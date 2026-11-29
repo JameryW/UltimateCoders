@@ -22,6 +22,8 @@ Or with explicit gRPC endpoint:
 from __future__ import annotations
 
 import argparse
+import logging
+import os
 import sys
 
 try:
@@ -58,11 +60,40 @@ from ultimate_coders.agent.ontology import (
     lookup_term as ontology_lookup_term,
 )
 from ultimate_coders.agent.ontology import ontology_mcp_enabled
+from ultimate_coders.agent.planters_fence import (
+    INJECTABLE,
+    READ_ONLY,
+    SIDE_EFFECT,
+    PlanterToolGate,
+    approved_tool_name,
+    build_fence,
+)
 from ultimate_coders.engine import Engine
+
+logger = logging.getLogger(__name__)
 
 #: Read-only ontology MCP tool names (T20 / D9). Never advertise write tools.
 TOOL_LIST_ONTOLOGY = "list_ontology_terms"
 TOOL_LOOKUP_ONTOLOGY = "lookup_ontology_term"
+
+#: PlanTERS classes for every MCP tool this server can advertise (#105).
+#: Web search/fetch read untrusted external content; memory writes apply a
+#: side effect. An unlisted tool is denied by the gate, never defaulted to
+#: read-only, so a new tool must be classified before the fence lets it pass.
+PLANTER_TOOL_CLASSES: dict[str, str] = {
+    "search_code": READ_ONLY,
+    "read_memory": READ_ONLY,
+    "recall_coding_memory": READ_ONLY,
+    TOOL_LIST_ONTOLOGY: READ_ONLY,
+    TOOL_LOOKUP_ONTOLOGY: READ_ONLY,
+    TOOL_SEARCH: INJECTABLE,
+    TOOL_FETCH: INJECTABLE,
+    "write_memory": SIDE_EFFECT,
+    "remember_coding_memory": SIDE_EFFECT,
+}
+
+#: Tools that read content originating outside the trusted task workspace.
+PLANTER_UNTRUSTED_READS: frozenset[str] = frozenset({TOOL_SEARCH, TOOL_FETCH})
 
 #: Lazily-built coding-memory backend for the hy-memory MCP tools. None
 #: until the first tool call; stays None (tools hidden) when the optional
@@ -80,7 +111,6 @@ def _memory_backend() -> CodingMemory | None:
     global _MEMORY_BACKEND
     if _MEMORY_BACKEND is not None or not hy_memory_available():
         return _MEMORY_BACKEND
-    import os
 
     _MEMORY_BACKEND = CodingMemory(
         user_id=os.environ.get("UC_MEMORY_USER_ID", "default"),
@@ -284,10 +314,21 @@ def _create_server(engine: Engine) -> object:
         sys.exit(1)
 
     server = Server("uc-engine")
+    fence = build_fence()
+    gate = (
+        PlanterToolGate(
+            fence,
+            PLANTER_TOOL_CLASSES,
+            PLANTER_UNTRUSTED_READS,
+            pre_approved_tool=approved_tool_name(),
+        )
+        if fence is not None
+        else None
+    )
 
     @server.list_tools()
     async def list_tools() -> list[Tool]:
-        return [
+        tools = [
             Tool(
                 name="search_code",
                 description="Search across indexed repositories for code. "
@@ -378,30 +419,62 @@ def _create_server(engine: Engine) -> object:
             *_deepseek_web_tools(),
             *_ontology_tools(),
         ]
+        if gate is not None:
+            tools = gate.filter_tools(tools)
+        return tools
 
     @server.call_tool()
     async def call_tool(name: str, arguments: dict) -> list[TextContent]:
-        if name == "search_code":
-            return await _search_code(engine, arguments)
-        if name == "recall_coding_memory":
-            return await _recall_coding_memory(engine, arguments)
-        if name == "remember_coding_memory":
-            return await _remember_coding_memory(engine, arguments)
-        if name == "read_memory":
-            return await _read_memory(engine, arguments)
-        if name == "write_memory":
-            return await _write_memory(engine, arguments)
-        if name == TOOL_SEARCH:
-            return await _deepseek_web_search(arguments)
-        if name == TOOL_FETCH:
-            return await _deepseek_web_fetch(arguments)
-        if name == TOOL_LIST_ONTOLOGY:
-            return await _list_ontology_terms(arguments)
-        if name == TOOL_LOOKUP_ONTOLOGY:
-            return await _lookup_ontology_term(arguments)
-        return [TextContent(type="text", text=f"Unknown tool: {name}")]
+        if gate is not None:
+            decision = gate.decision(name)
+            if not decision.allowed:
+                logger.warning(
+                    "PlanTERS fence blocked MCP tool %s: %s", name, decision.reason
+                )
+                hint = (
+                    " Human review can approve this tool."
+                    if decision.requires_review
+                    else ""
+                )
+                return [
+                    TextContent(
+                        type="text",
+                        text=f"Blocked by PlanTERS fence: {decision.reason}.{hint}",
+                    )
+                ]
+        result = await _dispatch_tool(engine, name, arguments)
+        if gate is not None and gate.note_call(name):
+            logger.info(
+                "PlanTERS fence tainted after reading untrusted content via %s",
+                name,
+            )
+        return result
 
     return server
+
+
+async def _dispatch_tool(engine: Engine, name: str, arguments: dict) -> list[TextContent]:
+    """Dispatch one MCP tool call; the PlanTERS gate wraps this function."""
+
+    if name == "search_code":
+        return await _search_code(engine, arguments)
+    if name == "recall_coding_memory":
+        return await _recall_coding_memory(engine, arguments)
+    if name == "remember_coding_memory":
+        return await _remember_coding_memory(engine, arguments)
+    if name == "read_memory":
+        return await _read_memory(engine, arguments)
+    if name == "write_memory":
+        return await _write_memory(engine, arguments)
+    if name == TOOL_SEARCH:
+        return await _deepseek_web_search(arguments)
+    if name == TOOL_FETCH:
+        return await _deepseek_web_fetch(arguments)
+    if name == TOOL_LIST_ONTOLOGY:
+        return await _list_ontology_terms(arguments)
+    if name == TOOL_LOOKUP_ONTOLOGY:
+        return await _lookup_ontology_term(arguments)
+    return [TextContent(type="text", text=f"Unknown tool: {name}")]
 
 
 def _format_ontology_term(term: object) -> str:

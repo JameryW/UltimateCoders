@@ -1057,7 +1057,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # context wiring added its module, test, and map mention (1684 -> 1686),
     # and the V29 #138 rubric wiring added two more (1686 -> 1688), and the
     # V10 #30 history wiring added its module and test (1688 -> 1690).
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1690
+    # V24 #104 added its test, and V24 #105 names the engine MCP seam, its
+    # adapter and the PyO3 binding (1690 -> 1693).
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1693
 
 
 def test_real_corpus_has_no_false_content_mismatch():

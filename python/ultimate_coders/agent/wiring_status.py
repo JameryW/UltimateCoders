@@ -51,6 +51,7 @@ SURFACES: dict[str, str] = {
     "harness": "python/ultimate_coders/agent/harness_local_loop.py",
     "worker": "python/ultimate_coders/agent/worker.py",
     "memory": "python/ultimate_coders/memory/memory.py",
+    "engine_mcp": "python/ultimate_coders/agent/engine_mcp.py",
 }
 
 STATE_ON = "on"
@@ -174,6 +175,16 @@ WIRINGS: tuple[Wiring, ...] = (
         requires=(),
         events=(),
         summary="Journals every memory write and backfills long-term search lexically.",
+    ),
+    Wiring(
+        wiring_id="planters-fence",
+        ledger="#105",
+        surface="engine_mcp",
+        module="ultimate_coders.agent.planters_fence",
+        env="UC_PLANTERS_FENCE",
+        requires=(),
+        events=("planter fence",),
+        summary="Revokes injectable and side-effect MCP tools after an untrusted read.",
     ),
     Wiring(
         wiring_id="probe-brief",

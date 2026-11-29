@@ -5,6 +5,7 @@
 
 mod async_support;
 mod engine;
+mod planter;
 mod scheduler;
 mod types;
 
@@ -14,6 +15,8 @@ use pyo3::prelude::*;
 #[pymodule]
 fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<engine::PyEngine>()?;
+    // Governance policy wrappers
+    m.add_class::<planter::PyPlanterFence>()?;
     // Health types
     m.add_class::<types::PyHealthStatus>()?;
     m.add_class::<types::PyComponentHealth>()?;

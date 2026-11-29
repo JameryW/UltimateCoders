@@ -12,7 +12,7 @@ Every feature flag defaults off.
 | --- | --- | --- | --- | --- |
 | Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs` | n/a (library) | KV cache planning; no engine caller yet | module only |
 | Task-adaptive code views | `python/ultimate_coders/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
-| Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs` | n/a (library) | tool authorisation; no engine caller yet | module only |
+| Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
 | Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | model draft scheduling; no caller yet | module only |
 | Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | acceptance fuzzing; no caller yet | module only |
 | Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | context and KV planning; no caller yet | module only |
@@ -67,6 +67,27 @@ Privileged calls are denied unless a human-review request for that specific
 tool has been approved, and review requests are bounded by a deterministic
 approval budget. The invariant is monotone: once tainted, the session never
 returns to an untainted state.
+
+**Production wiring (engine MCP tool surface).** `engine_mcp.py` is the MCP
+server sandbox agents use for repository search, shared memory, the
+CONTEXT ontology, and the optional DeepSeek Search/Fetch tools. Every
+advertised tool now has an explicit PlanTERS class:
+`search_code`/`read_memory`/`recall_coding_memory` and the ontology reads are
+read-only; DeepSeek search and fetch are injectable untrusted reads; the two
+memory writes are side effects. A `PlanterFence` instance is process-local,
+which matches one MCP server per agent session.
+
+Before a tool is advertised or dispatched, the gate asks the fence for a
+decision, so after the first web read the injectable and side-effect tools
+disappear from `list_tools` and are denied by `call_tool`; read-only tools
+continue to work. An unclassified future tool is denied rather than silently
+treated as read-only. `UC_PLANTERS_APPROVED_TOOL` names one operator-approved
+tool for the non-interactive MCP process (validated against the tool map), and
+`UC_PLANTERS_APPROVAL_BUDGET` bounds that pre-approval budget (default 3).
+`PyPlanterFence` exposes the Rust policy through PyO3; a deterministic Python
+mirror enforces the same rules when the extension was not rebuilt, so the
+fence never degrades to allow-all. With `UC_PLANTERS_FENCE` unset,
+`list_tools` and `call_tool` are byte-identical to the previous server.
 
 ## Adversarial speculative reasoning (#106)
 
@@ -127,7 +148,8 @@ is clean.
 - `triple_kv_manager` does not allocate or move real KV blocks.
 - `adaptive_code_view` does not fetch files; callers provide candidates and
   snippets, and `render_view` only projects the supplied text.
-- `planters_fence` is not an OS sandbox or a real human-review service.
+- `planters_fence` is not an OS sandbox or a real human-review service; the
+  MCP wiring uses an operator-supplied pre-approval.
 - `adv_spec_reasoner` does not train or serve a model.
 - `diff_bisect_fuzzer` does not execute workloads or read compiler logs.
 - `cache_graft` does not touch real KV cache or NVMe hardware.
