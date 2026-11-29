@@ -5519,6 +5519,62 @@ class Worker:
             value = 2000
         return max(256, value)
 
+    def _graft_search_entries(
+        self,
+        entries: list[tuple[str, str, str, str, float]],
+    ) -> list[tuple[str, str, str, str, float]]:
+        """Apply the #108 document graft plan to retrieval hits.
+
+        The planner selects documents in score order under the shared context
+        budget and reports the token share of a truncated tail document.  We
+        use only that deterministic budget decision; no KV cache or embedding
+        is touched.  With ``UC_CACHE_GRAFT`` off the input list is returned
+        unchanged.
+        """
+        if not entries:
+            return entries
+        from ultimate_coders.search.cache_graft import (
+            CacheGraftPlanner,
+            Document,
+            cache_graft_enabled,
+        )
+
+        if not cache_graft_enabled():
+            return entries
+
+        ordered = sorted(entries, key=lambda item: float(item[4] or 0.0), reverse=True)
+        by_id: dict[str, tuple[str, str, str, str, float]] = {}
+        documents: list[Document] = []
+        for index, (repo, path, snippet, symbol, score) in enumerate(ordered):
+            document_id = f"{index}:{repo}:{path}"
+            by_id[document_id] = (repo, path, snippet, symbol, score)
+            documents.append(
+                Document(
+                    document_id=document_id,
+                    text=snippet,
+                    token_count=max(1, (len(snippet) + 3) // 4),
+                )
+            )
+
+        budget = self._context_budget_tokens()
+        plan = CacheGraftPlanner().graft(documents, budget_tokens=budget)
+        grafted: list[tuple[str, str, str, str, float]] = []
+        for item in plan.documents:
+            repo, path, snippet, symbol, score = by_id[item.document_id]
+            if item.truncated:
+                snippet = snippet[: max(0, item.graft_tokens * 4)].rstrip()
+            if snippet:
+                grafted.append((repo, path, snippet, symbol, score))
+        logger.debug(
+            "cache graft: documents=%d selected=%d tokens=%d budget=%d host_memory=%.1fGiB",
+            len(documents),
+            len(grafted),
+            plan.total_graft_tokens,
+            budget,
+            plan.host_memory_gib,
+        )
+        return grafted
+
     def _build_adaptive_view_block(
         self,
         subtask: Subtask,
@@ -5734,6 +5790,13 @@ class Worker:
                     score = float(getattr(r, "score", 0.0) or 0.0)
                 if snippet:
                     entries.append((repo, path, snippet, symbol, score))
+            if not entries:
+                return None
+            # Latent-space context grafting (#108) is a document-budget
+            # pre-pass: the planner selects hits in score order under the same
+            # UC_CONTEXT_BUDGET_TOKENS and truncates the tail document.  It is
+            # planning only -- no KV cache or embedding is read or written.
+            entries = self._graft_search_entries(entries)
             if not entries:
                 return None
             # Adaptive code views are opt-in (#104): the task wording selects

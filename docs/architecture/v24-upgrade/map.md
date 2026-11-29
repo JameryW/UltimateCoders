@@ -15,7 +15,7 @@ Every feature flag defaults off.
 | Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
 | Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
 | Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | acceptance fuzzing; no caller yet | module only |
-| Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | context and KV planning; no caller yet | module only |
+| Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | worker `_build_search_context` document budget | wired (opt-in) |
 
 ## Three-tier KV residency (#103)
 
@@ -131,6 +131,19 @@ prefetch deadline and offloads them until the host-memory target is met,
 reporting the offloaded layer ids and deadlines. The planner does not read
 or write real KV cache or NVMe devices.
 
+**Production wiring (worker context assembly).** `Worker._build_search_context`
+runs the deterministic half of the planner before any shaping. Retrieval hits
+become `Document` records in score order with a four-characters-per-token
+estimate; `CacheGraftPlanner.graft` selects them under
+`UC_CONTEXT_BUDGET_TOKENS`, drops documents past the tail, and truncates the
+one that straddles the budget. The worker uses only that budget decision and
+the reported `total_graft_tokens`/projected host-memory figure for its debug
+log — no embedding, KV block or device is touched. Adaptive code views, Rivet
+and the legacy renderer all run on the grafted list, so the total document
+budget holds even when none of the shapers is enabled. With
+`UC_CACHE_GRAFT` unset the entry list and prompt are byte-identical to
+before.
+
 ## Verification
 
 Verification performed on 2026-11-24:
@@ -168,4 +181,5 @@ is clean.
   MCP wiring uses an operator-supplied pre-approval.
 - `adv_spec_reasoner` does not train or serve a model.
 - `diff_bisect_fuzzer` does not execute workloads or read compiler logs.
-- `cache_graft` does not touch real KV cache or NVMe hardware.
+- `cache_graft` does not touch real KV cache or NVMe hardware; the worker
+  calls only its document-budget planner.

@@ -237,6 +237,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Projects retrieval hits into task-appropriate code views before prompting.",
     ),
     Wiring(
+        wiring_id="cache-graft",
+        ledger="#108",
+        surface="worker",
+        module="ultimate_coders.search.cache_graft",
+        env="UC_CACHE_GRAFT",
+        requires=(),
+        events=(),
+        summary="Caps retrieved documents to the shared context token budget before shaping.",
+    ),
+    Wiring(
         wiring_id="focus-resumption",
         ledger="#135",
         surface="worker",
