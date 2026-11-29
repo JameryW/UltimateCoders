@@ -42,6 +42,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ultimate_coders.agent.adv_spec_reasoner import (
+    AdversarialSpeculativeReasoner,
+    ReasoningFork,
+    adv_spec_reasoner_enabled,
+)
 from ultimate_coders.agent.completion_review import (
     CompletionReviewGate,
     TestRun,
@@ -101,8 +106,13 @@ RADIO_INBOX_ENV = "UC_RADIO_INBOX_JSON"
 CREDENTIAL_LEASE_ENV = "UC_CREDENTIAL_LEASE"
 CREDENTIAL_BROKER_ENV = "UC_CREDENTIAL_BROKER"
 TRACE_LOGPROBS_ENV = "UC_TRACE_LOGPROBS"
+ADV_SPEC_MAX_RESTARTS_ENV = "UC_ADV_SPEC_MAX_RESTARTS"
 MAX_TURN_LIKELIHOODS = 64
 MAX_PREFIX_CACHE_SAMPLES = 64
+#: Tool calls whose next token decides whether the patch / command / completion
+#: is safe.  A low-confidence write, command or done() is the critical fork the
+#: adversarial reasoner exists for; read-only turns are not worth resampling.
+ADV_SPEC_CRITICAL_TOOLS = frozenset({"write_file", "run_command", "done"})
 
 # Deliberately SHORT — large instruction blobs are what break small models.
 _SYSTEM_PROMPT = """\
@@ -666,6 +676,96 @@ def _token_logprobs(response: Any) -> list[dict[str, Any]]:
         return []
 
 
+def _response_logprobs(response: Any) -> list[float]:
+    """Provider token logprobs without requiring token ids.
+
+    TITO export needs ids, but the adversarial reasoner only needs the
+    log-probabilities, so this helper accepts the common OpenAI-compatible
+    shape that ``_token_logprobs`` deliberately rejects.
+    """
+
+    try:
+        choice = response.choices[0]
+        logprobs = getattr(choice, "logprobs", None)
+        if logprobs is None:
+            return []
+        content = getattr(logprobs, "content", None)
+        if content is None and isinstance(logprobs, dict):
+            content = logprobs.get("content")
+        if not content:
+            return []
+        values: list[float] = []
+        for item in content:
+            value = getattr(item, "logprob", None)
+            if value is None and isinstance(item, dict):
+                value = item.get("logprob")
+            if (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(float(value))
+            ):
+                values.append(float(value))
+        return values
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return []
+
+
+def _adv_spec_max_restarts() -> int:
+    """Bounded resamples per turn, ``UC_ADV_SPEC_MAX_RESTARTS`` (default 2)."""
+
+    try:
+        value = int(os.environ.get(ADV_SPEC_MAX_RESTARTS_ENV, "2"))
+    except (TypeError, ValueError):
+        value = 2
+    return max(0, min(5, value))
+
+
+def _is_critical_fork(tool_calls: Any) -> bool:
+    """Whether this completion is a decision fork worth resampling.
+
+    A write, command or ``done()`` decides side effects or completion, so it
+    is critical.  A final answer with no tool call is critical too; pure read
+    or directory-listing turns are not.
+    """
+
+    calls = list(tool_calls or [])
+    if not calls:
+        return True
+    return any(
+        getattr(getattr(call, "function", None), "name", "") in ADV_SPEC_CRITICAL_TOOLS
+        for call in calls
+    )
+
+
+def _adv_spec_fork(response: Any, step: int, *, critical: bool) -> ReasoningFork | None:
+    """Build the reasoner's fork from one completion's sampled logprobs.
+
+    The only signals a black-box provider exposes are the sampled token
+    log-probabilities, so the module's published entropy/confidence inputs are
+    deterministic proxies: ``-mean(logprob)`` for entropy (nats) and
+    ``exp(mean(logprob))`` for confidence.  No logprobs means no fork, never an
+    invented score.
+    """
+
+    values = _response_logprobs(response)
+    if not values:
+        return None
+    mean = sum(values) / len(values)
+    confidence = min(1.0, max(1e-300, math.exp(mean)))
+    return ReasoningFork(
+        step=max(0, int(step)),
+        entropy=max(0.0, -mean),
+        target_confidence=confidence,
+        critical=bool(critical),
+    )
+
+
+def _adv_spec_reasoner() -> AdversarialSpeculativeReasoner:
+    """The default adversarial restart policy (entropy 1.0, confidence 0.6)."""
+
+    return AdversarialSpeculativeReasoner()
+
+
 def _prefix_cache_usage(response: Any) -> dict[str, Any] | None:
     """Provider-reported prompt-cache usage for one completion.
 
@@ -733,6 +833,8 @@ class _RunStats:
     turn_likelihoods: list[float] = field(default_factory=list)
     turn_tokens: list[list[dict[str, Any]]] = field(default_factory=list)
     prefix_cache: list[dict[str, Any]] = field(default_factory=list)
+    adv_spec_forks: int = 0
+    adv_spec_restarts: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1211,6 +1313,25 @@ def _completion(
         return litellm.completion(**kwargs)
 
 
+async def _complete(
+    messages: list[dict[str, Any]],
+    request_logprobs: bool,
+) -> tuple[Any, bool]:
+    """One completion, returning the response and the surviving logprobs flag.
+
+    A provider that rejects the optional ``logprobs`` parameter is detected by
+    ``_completion``; subsequent turns stop requesting it instead of paying a
+    failed request every turn.
+    """
+
+    global _logprobs_rejected_flag
+    if not request_logprobs:
+        return await asyncio.to_thread(_completion, messages), False
+    _logprobs_rejected_flag = False
+    response = await asyncio.to_thread(_completion, messages, request_logprobs=True)
+    return response, not _logprobs_rejected_flag
+
+
 async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     """The agent loop. Returns a process exit code (0 = success)."""
     root = Path(cwd).resolve()
@@ -1274,7 +1395,15 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     # between is reported once; the ledger never blocks a tool.
     state_ledger = StateLedger() if state_ledger_enabled() else None
     radio_watcher = _radio_watcher_from_env()
-    request_logprobs = trace_logprobs_enabled() or trajectory_export_enabled()
+    # The adversarial resampler (#106) needs sampled token logprobs, so the
+    # flag also turns the optional logprobs request on.  With the flag off this
+    # is the same expression as before.
+    adv_spec = adv_spec_reasoner_enabled()
+    adv_spec_reasoner = _adv_spec_reasoner() if adv_spec else None
+    adv_spec_max_restarts = _adv_spec_max_restarts() if adv_spec else 0
+    request_logprobs = (
+        trace_logprobs_enabled() or trajectory_export_enabled() or adv_spec
+    )
 
     final_summary = ""
     hit_done = False
@@ -1290,18 +1419,52 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                     stats.files_written,
                 )
                 _inject_drift_advisor(messages, drift)
-            if request_logprobs:
-                global _logprobs_rejected_flag
-                _logprobs_rejected_flag = False
-                response = await asyncio.to_thread(
-                    _completion,
-                    messages,
-                    request_logprobs=True,
-                )
-                if _logprobs_rejected_flag:
-                    request_logprobs = False
-            else:
-                response = await asyncio.to_thread(_completion, messages)
+            response, request_logprobs = await _complete(messages, request_logprobs)
+            if adv_spec_reasoner is not None:
+                for _ in range(adv_spec_max_restarts):
+                    message = response.choices[0].message
+                    tool_calls = list(getattr(message, "tool_calls", None) or [])
+                    fork = _adv_spec_fork(
+                        response,
+                        stats.turns,
+                        critical=_is_critical_fork(tool_calls),
+                    )
+                    if fork is None:
+                        break
+                    stats.adv_spec_forks += 1
+                    decision = adv_spec_reasoner.should_restart(fork)
+                    if not decision.restart:
+                        break
+                    stats.adv_spec_restarts += 1
+                    _emit(
+                        {
+                            "event": "reasoning_restart",
+                            "turn": stats.turns,
+                            "reason": decision.reason,
+                            "entropy": round(fork.entropy, 6),
+                            "confidence": round(fork.target_confidence, 6),
+                        }
+                    )
+                    # The discarded sample still cost tokens; count it so the
+                    # run envelope does not under-report the resample spend.
+                    discarded_usage = getattr(response, "usage", None)
+                    if discarded_usage is not None:
+                        _emit(
+                            {
+                                "event": "usage",
+                                "turn": stats.turns,
+                                "prompt_tokens": getattr(
+                                    discarded_usage, "prompt_tokens", 0
+                                ),
+                                "completion_tokens": getattr(
+                                    discarded_usage, "completion_tokens", 0
+                                ),
+                                "resampled": True,
+                            }
+                        )
+                    response, request_logprobs = await _complete(
+                        messages, request_logprobs
+                    )
             message = response.choices[0].message
             assistant_text = (getattr(message, "content", None) or "").strip()
             if assistant_text:
@@ -1595,19 +1758,23 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     except KeyboardInterrupt:
         raise
     except Exception as exc:
-        _emit(
-            {
-                "event": "final",
-                "success": False,
-                "summary": f"Local harness failed: {type(exc).__name__}: {exc}",
-                "turns": stats.turns,
-                "tool_calls": stats.tool_calls,
-                "test_output": stats.last_failed_output,
-                "turn_likelihoods": list(stats.turn_likelihoods),
-                "turn_tokens": stats.turn_tokens,
-                "prefix_cache": stats.prefix_cache,
+        failure: dict[str, Any] = {
+            "event": "final",
+            "success": False,
+            "summary": f"Local harness failed: {type(exc).__name__}: {exc}",
+            "turns": stats.turns,
+            "tool_calls": stats.tool_calls,
+            "test_output": stats.last_failed_output,
+            "turn_likelihoods": list(stats.turn_likelihoods),
+            "turn_tokens": stats.turn_tokens,
+            "prefix_cache": stats.prefix_cache,
+        }
+        if adv_spec:
+            failure["adv_spec_reasoner"] = {
+                "forks": stats.adv_spec_forks,
+                "restarts": stats.adv_spec_restarts,
             }
-        )
+        _emit(failure)
         return 1
 
     envelope: dict[str, Any] = {
@@ -1629,6 +1796,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["completion_review"] = review_gate.to_dict()
     if state_ledger is not None:
         envelope["state_ledger"] = state_ledger.to_dict()
+    if adv_spec:
+        envelope["adv_spec_reasoner"] = {
+            "forks": stats.adv_spec_forks,
+            "restarts": stats.adv_spec_restarts,
+        }
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:

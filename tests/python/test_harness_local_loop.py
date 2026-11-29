@@ -906,3 +906,138 @@ class TestRunnerLoop:
         assert not prompt.exists()
         # No API key configured path may vary; main itself must return an int.
         assert isinstance(code, int)
+
+
+class TestAdversarialSpeculativeReasonerWiring:
+    """Ledger #106: low-confidence critical turns are resampled once, bounded."""
+
+    def test_fork_uses_sampled_logprobs(self) -> None:
+        response = _resp(
+            [("write_file", {"path": "out.txt", "content": "x"})],
+            logprobs=[-0.2, -0.4],
+        )
+        fork = hll._adv_spec_fork(response, 3, critical=True)
+        assert fork is not None
+        assert fork.step == 3
+        assert fork.entropy == pytest.approx(0.3)
+        assert fork.target_confidence == pytest.approx(math.exp(-0.3))
+        assert fork.critical
+
+    def test_no_logprobs_means_no_fork(self) -> None:
+        response = _resp([("write_file", {"path": "out.txt", "content": "x"})])
+        assert hll._adv_spec_fork(response, 1, critical=True) is None
+
+    def test_critical_fork_definition(self) -> None:
+        def call(name: str) -> SimpleNamespace:
+            return SimpleNamespace(function=SimpleNamespace(name=name))
+
+        assert hll._is_critical_fork([])
+        assert hll._is_critical_fork([call("write_file")])
+        assert hll._is_critical_fork([call("run_command")])
+        assert hll._is_critical_fork([call("done")])
+        assert not hll._is_critical_fork([call("read_file")])
+        assert not hll._is_critical_fork([call("list_dir")])
+
+    def test_max_restarts_is_bounded(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(hll.ADV_SPEC_MAX_RESTARTS_ENV, "99")
+        assert hll._adv_spec_max_restarts() == 5
+        monkeypatch.setenv(hll.ADV_SPEC_MAX_RESTARTS_ENV, "nope")
+        assert hll._adv_spec_max_restarts() == 2
+
+    def test_low_confidence_write_is_resampled(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_ADV_SPEC_REASONER", "1")
+        monkeypatch.setenv(hll.ADV_SPEC_MAX_RESTARTS_ENV, "1")
+        responses = iter(
+            [
+                _resp(
+                    [("write_file", {"path": "out.txt", "content": "hi"})],
+                    logprobs=[-2.0, -2.0],
+                ),
+                _resp(
+                    [("write_file", {"path": "out.txt", "content": "hi"})],
+                    logprobs=[-0.1],
+                ),
+                _resp([("done", {"summary": "wrote out.txt"})], logprobs=[-0.1]),
+            ]
+        )
+        requests: list[bool] = []
+
+        def completion(messages, *, request_logprobs=False):
+            requests.append(request_logprobs)
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 10))
+        assert code == 0
+        assert requests == [True, True, True]
+        assert (tmp_path / "out.txt").read_text(encoding="utf-8") == "hi"
+
+        events = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        restarts = [event for event in events if event.get("event") == "reasoning_restart"]
+        assert len(restarts) == 1
+        assert restarts[0]["turn"] == 1
+        final = [event for event in events if event.get("event") == "final"][-1]
+        assert final["adv_spec_reasoner"] == {"forks": 2, "restarts": 1}
+
+    def test_restart_is_bounded_to_the_configured_count(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_ADV_SPEC_REASONER", "1")
+        monkeypatch.setenv(hll.ADV_SPEC_MAX_RESTARTS_ENV, "1")
+        responses = iter(
+            [
+                _resp([("done", {"summary": "first"})], logprobs=[-2.0]),
+                _resp([("done", {"summary": "second"})], logprobs=[-2.0]),
+            ]
+        )
+        calls = 0
+
+        def completion(messages, *, request_logprobs=False):
+            nonlocal calls
+            calls += 1
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        assert calls == 2
+
+    def test_provider_without_logprobs_never_restarts(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_ADV_SPEC_REASONER", "1")
+        calls = 0
+
+        def completion(messages, *, request_logprobs=False):
+            nonlocal calls
+            calls += 1
+            return _resp([("done", {"summary": "ok"})])
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert calls == 1
+
+    def test_wiring_inventory_lists_the_reasoner(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "adv-spec-restart"
+        )
+        assert row.ledger == "#106"
+        assert row.surface == "harness"
+        assert row.env == "UC_ADV_SPEC_REASONER"

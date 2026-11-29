@@ -13,7 +13,7 @@ Every feature flag defaults off.
 | Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs` | n/a (library) | KV cache planning; no engine caller yet | module only |
 | Task-adaptive code views | `python/ultimate_coders/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
 | Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
-| Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | model draft scheduling; no caller yet | module only |
+| Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
 | Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | acceptance fuzzing; no caller yet | module only |
 | Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | context and KV planning; no caller yet | module only |
 
@@ -97,6 +97,22 @@ adversarial draft (0.06–0.28% of parameters). `should_restart` requires a
 critical fork with both low confidence and high entropy; `plan` emits the
 restart decisions and aggregate density. The module does not train or call
 a model; it only computes the restart policy.
+
+**Production wiring (local harness).** The local harness already has the
+provider signals the policy needs. With `UC_ADV_SPEC_REASONER` set it also
+requests token logprobs, derives the published inputs deterministically —
+entropy proxy `-mean(logprob)` and confidence `exp(mean(logprob))` — and
+marks a turn critical when its tool call is `write_file`, `run_command` or
+`done`, or when it is the final no-tool answer. `should_restart` is then
+consulted before the turn's tool calls are applied; on a restart the same
+prompt is resampled and the discarded first response is never executed.
+`UC_ADV_SPEC_MAX_RESTARTS` bounds resamples per turn (default 2, clamp 0–5).
+Each restart emits a `reasoning_restart` event with its entropy/confidence,
+and the final envelope carries `adv_spec_reasoner` fork/restart counts. A
+provider that returns no logprobs, or rejects the `logprobs` parameter, is
+left on the legacy path with no invented score. With the flag off the
+harness requests exactly the logprobs it did before and the envelope is
+unchanged.
 
 ## Differential bisect fuzzing (#107)
 

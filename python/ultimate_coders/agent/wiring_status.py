@@ -157,6 +157,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Keeps a bounded explicit run-state ledger and reports rewrite thrash.",
     ),
     Wiring(
+        wiring_id="adv-spec-restart",
+        ledger="#106",
+        surface="harness",
+        module="ultimate_coders.agent.adv_spec_reasoner",
+        env="UC_ADV_SPEC_REASONER",
+        requires=(),
+        events=("reasoning_restart",),
+        summary="Resamples low-confidence critical turns before applying their tool calls.",
+    ),
+    Wiring(
         wiring_id="overserve-guard",
         ledger="#137",
         surface="harness",
