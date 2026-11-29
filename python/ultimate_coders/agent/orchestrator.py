@@ -244,6 +244,9 @@ class Orchestrator:
         # loop's weak references don't GC them mid-flight (CPython asyncio
         # warns/finalizes unreferenced tasks). Cleared as each completes.
         self._pending_arbitration: set[asyncio.Task[Any]] = set()
+        # Hold strong refs to fire-and-forget task-event emissions (the #107
+        # failure-bisect diagnostic is sync to call and async to record).
+        self._pending_events: set[asyncio.Task[Any]] = set()
         self.config = OrchestratorConfig()
         self.conflict_detector = ConflictDetector()
         self.event_emitter: TaskEventEmitter | Any = TaskEventEmitter()
@@ -1139,6 +1142,117 @@ class Orchestrator:
             return True
         return False
 
+    def _bisect_task_failure(self, task: Task) -> dict[str, Any] | None:
+        """Locate the first divergent subtask in a failed task graph (#107).
+
+        Subtask ``depends_on`` edges are the computation graph; a completed
+        node is a pass, a failed node is the divergence, and a still-pending
+        independent node is not a divergence (its branch simply did not run
+        before the task failed).  This uses the graph-bisection half of the
+        module, not its input fuzzer.
+        """
+        from ultimate_coders.acceptance.diff_bisect_fuzzer import (
+            ComputationGraph,
+            DifferentialBisector,
+            GraphNode,
+            diff_bisect_fuzzer_enabled,
+        )
+
+        if not diff_bisect_fuzzer_enabled() or not task.subtasks:
+            return None
+        by_id = {subtask.id: subtask for subtask in task.subtasks}
+        graph = ComputationGraph()
+        remaining = list(task.subtasks)
+        pending_ids = {subtask.id for subtask in remaining}
+        while remaining:
+            added = False
+            for subtask in list(remaining):
+                if any(dep not in by_id for dep in subtask.depends_on):
+                    return None
+                if any(dep in pending_ids for dep in subtask.depends_on):
+                    continue
+                graph.add(
+                    GraphNode(
+                        node_id=subtask.id,
+                        op=(subtask.description[:80].strip() or "subtask"),
+                        inputs=tuple(subtask.depends_on),
+                    )
+                )
+                pending_ids.discard(subtask.id)
+                remaining.remove(subtask)
+                added = True
+            if not added:
+                logger.warning(
+                    "Task %s failure bisect skipped: dependency cycle or missing node",
+                    task.id,
+                )
+                return None
+
+        # Pending subtasks are not evidence of divergence; only FAILED nodes
+        # are. Marking them True keeps the first failure as the origin.
+        matching = {
+            subtask.id: subtask.status != SubtaskStatus.FAILED for subtask in task.subtasks
+        }
+        result = DifferentialBisector().bisect(graph, matching)
+        if result.faulty_node is None:
+            return None
+        return {
+            "faulty_node": result.faulty_node,
+            "path": list(result.path),
+            "divergence_index": result.divergence_index,
+            "confidence": result.confidence,
+        }
+
+    def _report_task_failure_bisect(self, task: Task) -> dict[str, Any] | None:
+        """Compute and record the #107 failure bisect for one failed task."""
+
+        bisect = self._bisect_task_failure(task)
+        if bisect is None:
+            return None
+        faulty = next(
+            (subtask for subtask in task.subtasks if subtask.id == bisect["faulty_node"]),
+            None,
+        )
+        logger.warning(
+            "Task %s failure bisect: first divergent subtask %s (%s; path=%s; confidence=%.2f)",
+            task.id,
+            bisect["faulty_node"],
+            (faulty.description[:60] if faulty is not None else "?"),
+            " -> ".join(bisect["path"]),
+            bisect["confidence"],
+        )
+        self._schedule_task_event(
+            "task_failure_bisect",
+            task.id,
+            bisect["faulty_node"],
+            bisect,
+        )
+        return bisect
+
+    def _schedule_task_event(
+        self,
+        event_type: str,
+        task_id: str,
+        subtask_id: str,
+        data: dict[str, Any],
+    ) -> None:
+        """Record one diagnostic task event without blocking the sync path."""
+
+        try:
+            event_task = asyncio.create_task(
+                self.event_emitter.emit(
+                    event_type,
+                    task_id=task_id,
+                    subtask_id=subtask_id,
+                    data=data,
+                )
+            )
+        except RuntimeError:
+            logger.debug("cannot schedule %s event (no running event loop)", event_type)
+            return
+        self._pending_events.add(event_task)
+        event_task.add_done_callback(self._pending_events.discard)
+
     def _update_task_status(self, task: Task) -> None:
         """Update task status based on subtask states."""
         if task.subtasks and all(st.status == SubtaskStatus.COMPLETED for st in task.subtasks):
@@ -1167,7 +1281,10 @@ class Orchestrator:
                 not any(st.status in active_statuses for st in task.subtasks)
                 and self.select_next_subtask(task) is None
             ):
+                was_failed = task.status == TaskStatus.FAILED
                 task.status = TaskStatus.FAILED
+                if not was_failed:
+                    self._report_task_failure_bisect(task)
 
     async def _publish_task_update(self, task: Task) -> None:
         """Publish the current task snapshot to the gateway with bounded retry.

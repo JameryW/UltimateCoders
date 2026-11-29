@@ -52,6 +52,7 @@ SURFACES: dict[str, str] = {
     "worker": "python/ultimate_coders/agent/worker.py",
     "memory": "python/ultimate_coders/memory/memory.py",
     "engine_mcp": "python/ultimate_coders/agent/engine_mcp.py",
+    "orchestrator": "python/ultimate_coders/agent/orchestrator.py",
 }
 
 STATE_ON = "on"
@@ -195,6 +196,16 @@ WIRINGS: tuple[Wiring, ...] = (
         requires=(),
         events=("planter fence",),
         summary="Revokes injectable and side-effect MCP tools after an untrusted read.",
+    ),
+    Wiring(
+        wiring_id="diff-bisect-failure",
+        ledger="#107",
+        surface="orchestrator",
+        module="ultimate_coders.acceptance.diff_bisect_fuzzer",
+        env="UC_DIFF_BISECT_FUZZER",
+        requires=(),
+        events=("task_failure_bisect",),
+        summary="Localizes the first divergent subtask when a task graph fails.",
     ),
     Wiring(
         wiring_id="probe-brief",

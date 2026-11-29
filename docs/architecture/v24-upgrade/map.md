@@ -14,7 +14,7 @@ Every feature flag defaults off.
 | Task-adaptive code views | `python/ultimate_coders/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
 | Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
 | Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
-| Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | acceptance fuzzing; no caller yet | module only |
+| Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | orchestrator failed-task graph bisect | wired (opt-in) |
 | Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | worker `_build_search_context` document budget | wired (opt-in) |
 
 ## Three-tier KV residency (#103)
@@ -122,6 +122,20 @@ generates defect-guided mutations and `FuzzCampaign` records pass/fail
 triage across cases. The module is a deterministic test-planning helper and
 does not execute workloads or collect real compiler traces.
 
+**Production wiring (orchestrator failed-task diagnosis).** A failed task is
+already a computation graph: each subtask is a node and `depends_on` is an
+edge. On the transition to `FAILED`, `Orchestrator._update_task_status` builds
+that graph in dependency order and runs the module's graph bisector. Completed
+nodes are passes, failed nodes are divergences, and pending independent
+branches are treated as not-yet-run rather than failures, so the report names
+the first divergent subtask with its dependency path and confidence. The
+orchestrator logs the result and records one `task_failure_bisect` event with
+the same payload; a repeated status update does not report the same failure
+twice, and a dependency cycle or missing node skips the report instead of
+inventing a root cause. Only the graph-bisection half of the module is used;
+the fuzzer and mutator remain planning helpers. With
+`UC_DIFF_BISECT_FUZZER` off the failure path is unchanged.
+
 ## Latent-space context grafting (#108)
 
 `cache_graft.py` plans latent document grafts. `CacheGraftPlanner.graft`
@@ -180,6 +194,7 @@ is clean.
 - `planters_fence` is not an OS sandbox or a real human-review service; the
   MCP wiring uses an operator-supplied pre-approval.
 - `adv_spec_reasoner` does not train or serve a model.
-- `diff_bisect_fuzzer` does not execute workloads or read compiler logs.
+- `diff_bisect_fuzzer` does not execute workloads or read compiler logs; the
+  orchestrator supplies the task's subtask graph.
 - `cache_graft` does not touch real KV cache or NVMe hardware; the worker
   calls only its document-budget planner.
