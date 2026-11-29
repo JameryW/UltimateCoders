@@ -296,6 +296,17 @@ first, then the workers.** Enforcement:
   after the base-branch push. Every captured record stays attempt-scoped until the gate
   promotes it; promotion denials never mutate the claim.
 
+## Opt-in execution wirings
+
+Eleven upgrades from the architecture ledger (periods 1–23) now have live callers, all behind
+env flags that default to false. Run `python -m ultimate_coders.agent.wiring_status` (add
+`--json` for machines) to print each wiring's ledger item, surface, flags and state: `on`,
+`blocked` (flag set but a prerequisite such as `UC_PROBE_RECOVERY` is not, so nothing runs) or
+`off`. The registry lives in `python/ultimate_coders/agent/wiring_status.py`, and its test
+checks every row against the source tree, so a rename cannot leave a stale entry. Per-item
+design notes are under `docs/architecture/` in the `v<N>-upgrade` map for the ledger period that
+introduced the mechanism.
+
 ## Agent Skills
 
 ### Issue tracker

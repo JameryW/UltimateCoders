@@ -1,0 +1,332 @@
+"""Inventory of the opt-in execution wirings and whether each one is armed.
+
+Every ledger upgrade that reaches a live run does so through a feature flag, and the flags are
+deliberately off by default. That makes a repository where a dozen improvements exist but nobody
+can see them: the only way to learn that ``UC_COMPLETION_REVIEW`` exists is to read the commit
+that added it.
+
+This module is the one place to look. ``python -m ultimate_coders.agent.wiring_status`` prints
+every wiring with its ledger item, its surface (harness loop, worker, memory layer), the exact
+environment variables involved, the events it contributes, and its current state:
+
+``on``
+    The flag is truthy and every prerequisite is truthy, so the wiring is live.
+``blocked``
+    The flag is truthy but a prerequisite is off, so nothing happens — the usual cause when a
+    wiring "does not seem to work".
+``off``
+    The flag is false; the wiring is dormant.
+
+The registry is pure data: no imports of the modules it describes, no model calls, no I/O beyond
+reading the environment. ``tests/python/test_v30_wiring_status.py`` checks every row against the
+source tree (the module exists, it really assigns that string to a module-level constant, and the
+surface really imports it), so a rename cannot silently leave a stale row behind.
+
+Feature flag: none. This is a read-only report and stays available whether or not any wiring is on.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+__all__ = [
+    "SURFACES",
+    "WIRINGS",
+    "Wiring",
+    "WiringStatus",
+    "main",
+    "render",
+    "status",
+    "wiring_enabled",
+]
+
+_TRUTHY = frozenset({"1", "true", "yes", "on"})
+
+#: Surface name -> the file that performs the wiring, relative to the repository root.
+SURFACES: dict[str, str] = {
+    "harness": "python/ultimate_coders/agent/harness_local_loop.py",
+    "worker": "python/ultimate_coders/agent/worker.py",
+    "memory": "python/ultimate_coders/memory/memory.py",
+}
+
+STATE_ON = "on"
+STATE_BLOCKED = "blocked"
+STATE_OFF = "off"
+
+
+@dataclass(frozen=True)
+class Wiring:
+    """One opt-in upgrade that has a live caller.
+
+    Attributes:
+        wiring_id: Stable kebab-case name, used in ``--json`` output.
+        ledger: Ledger item this wiring implements, e.g. ``#137``.
+        surface: Key into :data:`SURFACES` naming the file that calls it.
+        module: Dotted import path of the module that owns the flag.
+        env: Environment variable that arms this wiring.
+        requires: Further variables that must also be truthy; the module's own
+            ``*_enabled()`` helper enforces the same set.
+        events: Event names or envelope keys visible in a run, so an operator can grep
+            for them. Empty when the wiring only changes a stored value.
+        summary: One sentence on what turning this on actually changes.
+    """
+
+    wiring_id: str
+    ledger: str
+    surface: str
+    module: str
+    env: str
+    requires: tuple[str, ...]
+    events: tuple[str, ...]
+    summary: str
+
+    @property
+    def flags(self) -> tuple[str, ...]:
+        """Every variable that has to be truthy for this wiring to run."""
+        return (self.env, *self.requires)
+
+    @property
+    def surface_path(self) -> str:
+        """Repository-relative path of the file that calls this wiring."""
+        return SURFACES[self.surface]
+
+    def to_dict(self, *, state: str | None = None) -> dict[str, object]:
+        """Serialize the row; ``state`` is filled in by :func:`status`."""
+        payload: dict[str, object] = {
+            "id": self.wiring_id,
+            "ledger": self.ledger,
+            "surface": self.surface,
+            "surface_path": self.surface_path,
+            "module": self.module,
+            "flags": list(self.flags),
+            "env": self.env,
+            "requires": list(self.requires),
+            "events": list(self.events),
+            "summary": self.summary,
+        }
+        if state is not None:
+            payload["state"] = state
+        return payload
+
+
+#: Every opt-in upgrade with a live caller, oldest ledger item first.
+WIRINGS: tuple[Wiring, ...] = (
+    Wiring(
+        wiring_id="shift-guard",
+        ledger="#26",
+        surface="harness",
+        module="ultimate_coders.agent.shift_guard",
+        env="UC_SHIFT_GUARD",
+        requires=(),
+        events=("shift_block", "shift"),
+        summary="Freezes writes after the workspace shifts underneath an attempt.",
+    ),
+    Wiring(
+        wiring_id="history-context",
+        ledger="#30",
+        surface="harness",
+        module="ultimate_coders.agent.history_context",
+        env="UC_HISTORY_CONTEXT",
+        requires=("UC_CHRONOS_PR_GRAPH",),
+        events=("history_context",),
+        summary="Mines `git log` into change cards and appends them to the harness prompt.",
+    ),
+    Wiring(
+        wiring_id="completion-review",
+        ledger="#40",
+        surface="harness",
+        module="ultimate_coders.agent.completion_review",
+        env="UC_COMPLETION_REVIEW",
+        requires=(),
+        events=("completion_review", "completion_review_block"),
+        summary="Reviews the run diff and this run's test exits before accepting done().",
+    ),
+    Wiring(
+        wiring_id="state-ledger",
+        ledger="#80",
+        surface="harness",
+        module="ultimate_coders.agent.state_ledger",
+        env="UC_STATE_LEDGER",
+        requires=("UC_STATE_FILTER",),
+        events=("state_ledger",),
+        summary="Keeps a bounded explicit run-state ledger and reports rewrite thrash.",
+    ),
+    Wiring(
+        wiring_id="overserve-guard",
+        ledger="#137",
+        surface="harness",
+        module="ultimate_coders.agent.overserve_guard",
+        env="UC_OVERSERVE_GUARD",
+        requires=(),
+        events=("overserve", "overserve_block"),
+        summary="Throttles repeated polls of unchanged state and blocks unsupported completions.",
+    ),
+    Wiring(
+        wiring_id="memory-recall-journal",
+        ledger="#133",
+        surface="memory",
+        module="ultimate_coders.memory.grepmem_memorix",
+        env="UC_GREPMEM_MEMORIX",
+        requires=(),
+        events=(),
+        summary="Journals every memory write and backfills long-term search lexically.",
+    ),
+    Wiring(
+        wiring_id="probe-brief",
+        ledger="#70",
+        surface="worker",
+        module="ultimate_coders.agent.probe_brief",
+        env="UC_PROBE_BRIEF",
+        requires=("UC_PROBE_RECOVERY",),
+        events=("failure_diagnosis",),
+        summary="Hands a failed step's next attempt a bounded structured failure brief.",
+    ),
+    Wiring(
+        wiring_id="stair-plan-reuse",
+        ledger="#74",
+        surface="worker",
+        module="ultimate_coders.agent.plan_reuse",
+        env="UC_PLAN_REUSE",
+        requires=("UC_STAIR_TREE",),
+        events=("stair_plan",),
+        summary="Renders the prior attempt as a three-level reusable repair plan.",
+    ),
+    Wiring(
+        wiring_id="requirement-audit",
+        ledger="#89",
+        surface="worker",
+        module="ultimate_coders.agent.requirement_audit",
+        env="UC_REQUIREMENT_AUDIT",
+        requires=("UC_REQUIREMENT_TRACKER",),
+        events=("requirement audit",),
+        summary="Checks each acceptance bullet against the patch and reports coverage.",
+    ),
+    Wiring(
+        wiring_id="focus-resumption",
+        ledger="#135",
+        surface="worker",
+        module="ultimate_coders.agent.focus_context",
+        env="UC_FOCUS_CONTEXT",
+        requires=("UC_FOCUS_RESUMPTION",),
+        events=("focus resumption",),
+        summary="Shows a subtask which sibling subtasks are still in flight in the same repo.",
+    ),
+    Wiring(
+        wiring_id="rubric-audit",
+        ledger="#138",
+        surface="worker",
+        module="ultimate_coders.agent.rubric_audit",
+        env="UC_RUBRIC_AUDIT",
+        requires=("UC_REPO_RUBRIC_SCORER",),
+        events=("rubric audit",),
+        summary="Scores the attempt against a frozen repository rubric, advisers only.",
+    ),
+)
+
+
+@dataclass(frozen=True)
+class WiringStatus:
+    """The evaluated state of one wiring."""
+
+    wiring: Wiring
+    state: str
+    missing: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, object]:
+        """Serialize the row, including which prerequisites are missing."""
+        payload = self.wiring.to_dict(state=self.state)
+        payload["missing"] = list(self.missing)
+        return payload
+
+
+def _truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in _TRUTHY
+
+
+def wiring_enabled(wiring: Wiring) -> bool:
+    """Whether every flag this wiring needs is truthy."""
+    return all(_truthy(name) for name in wiring.flags)
+
+
+def evaluate(wiring: Wiring) -> WiringStatus:
+    """Classify one wiring as on, blocked (a prerequisite is missing), or off."""
+    missing = tuple(name for name in wiring.flags if not _truthy(name))
+    if not missing:
+        return WiringStatus(wiring=wiring, state=STATE_ON)
+    if missing[0] != wiring.env:
+        # Its own flag is on; a prerequisite is not, so nothing will run.
+        return WiringStatus(wiring=wiring, state=STATE_BLOCKED, missing=missing)
+    return WiringStatus(wiring=wiring, state=STATE_OFF, missing=missing)
+
+
+def status() -> list[WiringStatus]:
+    """Evaluate every registered wiring, in registry order."""
+    return [evaluate(wiring) for wiring in WIRINGS]
+
+
+def render(rows: list[WiringStatus] | None = None) -> str:
+    """Render the inventory as an aligned table plus a one-line summary."""
+    evaluated = status() if rows is None else rows
+    rendered = [(" + ".join(row.wiring.flags), row) for row in evaluated]
+    width = max([len("flags"), *(len(flags) for flags, _ in rendered)])
+    events_width = max([len("events"), *(len(", ".join(row.wiring.events)) for _, row in rendered)])
+    lines = [
+        f"{'state':<8} {'ledger':<6} {'surface':<8} {('flags'):<{width}} events",
+        f"{'-' * 8} {'-' * 6} {'-' * 8} {'-' * width} {'-' * events_width}",
+    ]
+    for flags, row in rendered:
+        events = ", ".join(row.wiring.events) or "(stored only)"
+        lines.append(
+            f"{row.state:<8} {row.wiring.ledger:<6} {row.wiring.surface:<8} "
+            f"{flags:<{width}} {events}"
+        )
+    lines.append("")
+
+    for row in evaluated:
+        if row.state == STATE_BLOCKED:
+            missing = ", ".join(row.missing)
+            lines.append(f"{row.wiring.wiring_id}: armed but missing {missing}")
+        elif row.state == STATE_ON:
+            lines.append(f"{row.wiring.wiring_id}: {row.wiring.summary}")
+
+    counts = {
+        state: sum(1 for row in evaluated if row.state == state)
+        for state in (STATE_ON, STATE_BLOCKED, STATE_OFF)
+    }
+    lines.append(
+        f"{len(evaluated)} wiring(s): {counts[STATE_ON]} on, "
+        f"{counts[STATE_BLOCKED]} blocked, {counts[STATE_OFF]} off"
+    )
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Print the inventory. ``--json`` emits the same data as machine-readable rows."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if any(arg in {"-h", "--help"} for arg in args):
+        print("usage: python -m ultimate_coders.agent.wiring_status [--json]")
+        print("Lists the opt-in execution wirings and whether each one is armed.")
+        return 0
+    if args and args != ["--json"]:
+        print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        return 2
+
+    rows = status()
+    if args == ["--json"]:
+        print(json.dumps([row.to_dict() for row in rows], indent=2, sort_keys=True))
+    else:
+        print(render(rows))
+    return 0
+
+
+def _repo_root() -> Path:
+    """Repository root, for callers that want to resolve ``module`` to a file."""
+    return Path(__file__).resolve().parents[3]
+
+
+if __name__ == "__main__":
+    sys.exit(main())
