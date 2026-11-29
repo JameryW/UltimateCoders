@@ -364,6 +364,7 @@ def test_real_repo_is_reconciled() -> None:
     (2993, 2984),  # 3.9 compatibility guard + its test.
     (2995, 2986),  # Test temp-dir guard + its test.
     (2997, 2988),  # Opt-in wiring inventory module + its test.
+    (2998, 2989),  # V24 #104 adaptive code-view wiring test.
         (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out

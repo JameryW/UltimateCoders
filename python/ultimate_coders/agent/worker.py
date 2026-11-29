@@ -5519,6 +5519,115 @@ class Worker:
             value = 2000
         return max(256, value)
 
+    def _build_adaptive_view_block(
+        self,
+        subtask: Subtask,
+        entries: list[tuple[str, str, str, str, float]],
+    ) -> str | None:
+        """Render retrieval hits through the task-adaptive code-view router.
+
+        Ledger item #104: the same repository is projected differently for
+        fault localisation, security patches and test reproduction.  This
+        helper derives each hit's available views from its snippet, routes the
+        subtask's issue wording to a task kind, and renders only the selected
+        projections under the shared context budget.  The module is
+        opt-in/default-off; the legacy rendering path is unchanged.
+        """
+        from ultimate_coders.search.adaptive_code_view import (
+            AdaptiveCodeViewRouter,
+            CodeCandidate,
+            classify_task,
+            estimate_tokens,
+            render_view,
+        )
+
+        task = classify_task(subtask.description)
+        by_label: dict[str, tuple[str, str]] = {}
+        candidates: list[CodeCandidate] = []
+        for repo, path, snippet, symbol, score in entries:
+            # Two hits in the same file are distinct evidence; keep their
+            # labels distinct so the router and dedupe do not collapse them.
+            base = f"[{repo}] {path}"
+            label = base
+            duplicate = 0
+            while label in by_label:
+                duplicate += 1
+                label = f"{duplicate}:{base}"
+            by_label[label] = (snippet, symbol)
+            try:
+                relevance = float(score or 0.0)
+            except (TypeError, ValueError):
+                relevance = 0.0
+            if not 0.0 < relevance <= 1.0:
+                relevance = 0.5
+            candidates.append(
+                CodeCandidate.from_snippet(
+                    label,
+                    snippet,
+                    symbol=symbol,
+                    relevance=relevance,
+                )
+            )
+        budget = self._context_budget_tokens()
+        plan = AdaptiveCodeViewRouter(budget_tokens=budget).route(task, candidates)
+        if not plan.views:
+            return None
+
+        header = "## Related code from indexed repositories"
+        baseline = sum(
+            estimate_tokens(snippet) for _repo, _path, snippet, _symbol, _score in entries
+        )
+        used = estimate_tokens(header)
+        rendered: list[str] = []
+        seen: set[tuple[str, str]] = set()
+        for selection in plan.views:
+            info = by_label.get(selection.path)
+            if info is None:
+                continue
+            snippet, symbol = info
+            body = render_view(
+                selection.view,
+                path=selection.path,
+                symbol=symbol,
+                content=snippet,
+            )
+            if not body:
+                continue
+            key = (selection.path, body)
+            if key in seen:
+                continue
+            tokens = estimate_tokens(body)
+            if used + tokens > budget:
+                remaining = budget - used
+                if remaining < 24:
+                    continue
+                body = render_view(
+                    selection.view,
+                    path=selection.path,
+                    symbol=symbol,
+                    content=snippet,
+                    limit_tokens=remaining,
+                )
+                tokens = estimate_tokens(body)
+                key = (selection.path, body)
+                if not body or key in seen or used + tokens > budget:
+                    continue
+            seen.add(key)
+            rendered.append(body)
+            used += tokens
+        if not rendered:
+            return None
+        logger.debug(
+            "adaptive code view: task=%s views=%d rendered=%d tokens=%d baseline=%d budget=%d",
+            plan.task,
+            len(plan.views),
+            len(rendered),
+            used,
+            baseline,
+            budget,
+        )
+        return "\n\n".join([header, *rendered])
+
     async def _build_search_context(self, subtask: Subtask) -> str | None:
         """Search across repos for code relevant to the subtask description.
 
@@ -5627,6 +5736,24 @@ class Worker:
                     entries.append((repo, path, snippet, symbol, score))
             if not entries:
                 return None
+            # Adaptive code views are opt-in (#104): the task wording selects
+            # the projection (AST/DEPS for fault localisation, CALLGRAPH/AST
+            # for security, HYBRID/DOCS for test reproduction, HYBRID for a
+            # general edit) so the prompt carries the signals the task needs
+            # instead of full snippets.  When it produces a block it is the
+            # shaping policy; otherwise Rivet below remains the fallback.
+            from ultimate_coders.search.adaptive_code_view import (
+                adaptive_code_view_enabled,
+            )
+
+            if adaptive_code_view_enabled():
+                try:
+                    adaptive_block = self._build_adaptive_view_block(subtask, entries)
+                except Exception:  # best-effort: retrieval must survive a shaping bug
+                    logger.debug("adaptive code view failed; using fallback", exc_info=True)
+                    adaptive_block = None
+                if adaptive_block is not None:
+                    return adaptive_block
             # Rivet shaping is opt-in: it grounds identifiers, links utility
             # edges and degrades snippet -> signature -> summary under the same
             # context budget instead of blindly truncating the hit list.

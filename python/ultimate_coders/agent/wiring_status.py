@@ -71,7 +71,7 @@ class Wiring:
         requires: Further variables that must also be truthy; the module's own
             ``*_enabled()`` helper enforces the same set.
         events: Event names or envelope keys visible in a run, so an operator can grep
-            for them. Empty when the wiring only changes a stored value.
+            for them. Empty when the wiring only changes a stored value or a prompt.
         summary: One sentence on what turning this on actually changes.
     """
 
@@ -204,6 +204,16 @@ WIRINGS: tuple[Wiring, ...] = (
         requires=("UC_REQUIREMENT_TRACKER",),
         events=("requirement audit",),
         summary="Checks each acceptance bullet against the patch and reports coverage.",
+    ),
+    Wiring(
+        wiring_id="adaptive-code-view",
+        ledger="#104",
+        surface="worker",
+        module="ultimate_coders.search.adaptive_code_view",
+        env="UC_ADAPTIVE_CODE_VIEW",
+        requires=(),
+        events=("adaptive code view",),
+        summary="Projects retrieval hits into task-appropriate code views before prompting.",
     ),
     Wiring(
         wiring_id="focus-resumption",
