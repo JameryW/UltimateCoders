@@ -5,6 +5,7 @@
 
 mod async_support;
 mod engine;
+mod kv;
 mod planter;
 mod scheduler;
 mod types;
@@ -17,6 +18,10 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<engine::PyEngine>()?;
     // Governance policy wrappers
     m.add_class::<planter::PyPlanterFence>()?;
+    // KV residency planning wrappers
+    m.add_class::<kv::PyTripleKvManager>()?;
+    m.add_class::<kv::PyKvPlan>()?;
+    m.add_class::<kv::PyKvStats>()?;
     // Health types
     m.add_class::<types::PyHealthStatus>()?;
     m.add_class::<types::PyComponentHealth>()?;

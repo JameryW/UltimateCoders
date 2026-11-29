@@ -158,6 +158,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Keeps a bounded explicit run-state ledger and reports rewrite thrash.",
     ),
     Wiring(
+        wiring_id="kv-residency",
+        ledger="#103",
+        surface="harness",
+        module="ultimate_coders.agent.kv_residency",
+        env="UC_KV_RESIDENCY",
+        requires=(),
+        events=("kv_residency",),
+        summary="Projects provider prefix-cache samples onto the three-tier KV planner.",
+    ),
+    Wiring(
         wiring_id="adv-spec-restart",
         ledger="#106",
         surface="harness",

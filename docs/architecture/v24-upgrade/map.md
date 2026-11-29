@@ -10,7 +10,7 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs` | n/a (library) | KV cache planning; no engine caller yet | module only |
+| Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs`, `crates/uc-python/src/kv.rs`, `python/ultimate_coders/agent/kv_residency.py` | `UC_KV_RESIDENCY` | harness prefix-cache residency projection | wired (opt-in) |
 | Task-adaptive code views | `python/ultimate_coders/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
 | Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
 | Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
@@ -26,6 +26,20 @@ demoted oldest-first to DRAM, DRAM overflow to SSD, and SSD overflow is
 dropped. A hit below GPU is promoted back to GPU while preserving the
 suffix that was already cached. The module is an in-memory planner; it does
 not allocate or move real KV blocks.
+
+**Production wiring (local harness projection).** The harness already records
+the provider's `prompt_tokens`/`cached_tokens` prefix-cache sample per turn.
+With `UC_KV_RESIDENCY` set, `kv_residency.py` splits each prompt into blocks
+(`UC_KV_BLOCK_TOKENS`, default 1024) and feeds those observed counts into
+`PyTripleKvManager`, the PyO3 binding of the Rust planner. Each turn emits a
+`kv_residency` event with the projected hit tiers, reused/recomputed tokens,
+evictions, SSD refills and resident blocks, and the final envelope carries the
+samples. GPU/DRAM/SSD capacities are configurable
+(`UC_KV_GPU_BLOCKS`/`UC_KV_DRAM_BLOCKS`/`UC_KV_SSD_BLOCKS`). This is a
+projection over measured cache usage for operators; it never allocates,
+moves or evicts a real KV block. Without the rebuilt extension the projector
+is unavailable and only the raw `prefix_cache` sample is recorded. With the
+flag off no projection runs and the envelope is unchanged.
 
 ## Task-adaptive code views (#104)
 
@@ -188,7 +202,8 @@ is clean.
 
 ## Non-goals
 
-- `triple_kv_manager` does not allocate or move real KV blocks.
+- `triple_kv_manager` does not allocate or move real KV blocks; the harness
+  feeds it measured prompt/cache counts for a projection only.
 - `adaptive_code_view` does not fetch files; callers provide candidates and
   snippets, and `render_view` only projects the supplied text.
 - `planters_fence` is not an OS sandbox or a real human-review service; the

@@ -57,6 +57,7 @@ from ultimate_coders.agent.completion_review import (
 from ultimate_coders.agent.drift_monitor import DriftMonitor, drift_monitor_enabled
 from ultimate_coders.agent.ecloop_gate import ECLoopGate, ecloop_gate_enabled
 from ultimate_coders.agent.history_context import build_history_block, history_context_enabled
+from ultimate_coders.agent.kv_residency import build_kv_projector
 from ultimate_coders.agent.overserve_guard import OverServeGuard, overserve_guard_enabled
 from ultimate_coders.agent.radio import (
     RADIO_INBOX_DIR_ENV,
@@ -833,6 +834,7 @@ class _RunStats:
     turn_likelihoods: list[float] = field(default_factory=list)
     turn_tokens: list[list[dict[str, Any]]] = field(default_factory=list)
     prefix_cache: list[dict[str, Any]] = field(default_factory=list)
+    kv_residency: list[dict[str, Any]] = field(default_factory=list)
     adv_spec_forks: int = 0
     adv_spec_restarts: int = 0
 
@@ -1404,6 +1406,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     request_logprobs = (
         trace_logprobs_enabled() or trajectory_export_enabled() or adv_spec
     )
+    kv_projector = build_kv_projector()
 
     final_summary = ""
     hit_done = False
@@ -1512,6 +1515,23 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         **cache,
                     }
                 )
+                if (
+                    kv_projector is not None
+                    and len(stats.kv_residency) < MAX_PREFIX_CACHE_SAMPLES
+                ):
+                    residency = kv_projector.observe(
+                        int(cache["prompt_tokens"]),
+                        int(cache["cached_tokens"]),
+                    )
+                    if residency is not None:
+                        stats.kv_residency.append(residency)
+                        _emit(
+                            {
+                                "event": "kv_residency",
+                                "turn": stats.turns,
+                                **residency,
+                            }
+                        )
             if not tool_calls:
                 final_summary = assistant_text or "Local harness finished"
                 hit_done = True
@@ -1774,6 +1794,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 "forks": stats.adv_spec_forks,
                 "restarts": stats.adv_spec_restarts,
             }
+        if stats.kv_residency:
+            failure["kv_residency"] = stats.kv_residency
         _emit(failure)
         return 1
 
@@ -1815,6 +1837,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["turn_tokens"] = stats.turn_tokens
     if stats.prefix_cache:
         envelope["prefix_cache"] = stats.prefix_cache
+    if stats.kv_residency:
+        envelope["kv_residency"] = stats.kv_residency
     if stats.last_failed_output:
         envelope["test_output"] = stats.last_failed_output
     _emit(envelope)

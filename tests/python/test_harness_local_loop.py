@@ -1041,3 +1041,84 @@ class TestAdversarialSpeculativeReasonerWiring:
         assert row.ledger == "#106"
         assert row.surface == "harness"
         assert row.env == "UC_ADV_SPEC_REASONER"
+
+
+class TestKvResidencyProjection:
+    """Ledger #103: observed prefix-cache samples become a tier projection."""
+
+    def test_block_tokens_are_clamped(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from ultimate_coders.agent import kv_residency as kvres
+
+        monkeypatch.setenv(kvres.KV_BLOCK_TOKENS_ENV, "99")
+        assert kvres.block_tokens() == 128
+        monkeypatch.setenv(kvres.KV_BLOCK_TOKENS_ENV, "99999")
+        assert kvres.block_tokens() == 8192
+        monkeypatch.setenv(kvres.KV_BLOCK_TOKENS_ENV, "nope")
+        assert kvres.block_tokens() == 1024
+
+    def test_missing_binding_is_unavailable(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from ultimate_coders.agent import kv_residency as kvres
+
+        monkeypatch.setattr(kvres, "_rust_manager_class", lambda: None)
+        projector = kvres.KvResidencyProjector()
+        assert projector.available is False
+        assert projector.observe(2048, 1024) is None
+
+    def test_projection_reuses_the_same_blocks_across_turns(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        try:
+            from ultimate_coders._uc_core import PyTripleKvManager  # noqa: F401
+        except (ImportError, AttributeError):
+            pytest.skip("PyTripleKvManager is not exported by this build")
+
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_KV_RESIDENCY", "1")
+        monkeypatch.setenv("UC_KV_BLOCK_TOKENS", "1024")
+        responses = iter(
+            [
+                _resp(
+                    [("list_dir", {"path": "."})],
+                    prompt_tokens=2048,
+                    completion_tokens=5,
+                    cached_tokens=0,
+                ),
+                _resp(
+                    [("done", {"summary": "done"})],
+                    prompt_tokens=2048,
+                    completion_tokens=5,
+                    cached_tokens=2048,
+                ),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        residency = [event for event in lines if event.get("event") == "kv_residency"]
+        assert len(residency) == 2
+        assert residency[0]["hit_tiers"]["miss"] == 2
+        assert residency[0]["recompute_tokens"] == 2048
+        assert residency[1]["hit_tiers"]["gpu"] == 2
+        assert residency[1]["reused_tokens"] == 2048
+        assert residency[1]["recompute_tokens"] == 0
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert len(final["kv_residency"]) == 2
+
+    def test_wiring_inventory_lists_the_kv_projection(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "kv-residency"
+        )
+        assert row.ledger == "#103"
+        assert row.surface == "harness"
+        assert row.env == "UC_KV_RESIDENCY"
