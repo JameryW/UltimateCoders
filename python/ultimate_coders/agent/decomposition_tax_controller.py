@@ -24,6 +24,7 @@ __all__ = [
     "RoutingDecision",
     "StageSpec",
     "decomposition_tax_enabled",
+    "decomposition_tax_controller_enabled",
     "reground_after_lossy_stage",
 ]
 
@@ -36,6 +37,12 @@ def decomposition_tax_enabled() -> bool:
     import os
 
     return os.environ.get(DECOMPOSITION_TAX_CONTROLLER_ENV, "").strip().lower() in _TRUTHY
+
+
+def decomposition_tax_controller_enabled() -> bool:
+    """Wiring-registry alias for the module's long-standing flag helper."""
+
+    return decomposition_tax_enabled()
 
 
 class DecompositionError(ValueError):

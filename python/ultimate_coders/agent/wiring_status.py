@@ -228,6 +228,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Localizes the first divergent subtask when a task graph fails.",
     ),
     Wiring(
+        wiring_id="decomposition-reanchor",
+        ledger="#56",
+        surface="worker",
+        module="ultimate_coders.agent.decomposition_tax_controller",
+        env="UC_DECOMPOSITION_TAX_CONTROLLER",
+        requires=(),
+        events=(),
+        summary="Re-anchors the original issue after every lossy workflow-step hand-off.",
+    ),
+    Wiring(
         wiring_id="probe-brief",
         ledger="#70",
         surface="worker",

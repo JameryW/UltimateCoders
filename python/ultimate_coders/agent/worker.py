@@ -5063,6 +5063,42 @@ class Worker:
             failed_file_changes=failed_file_changes,
         )
 
+    def _reanchor_step_prompt(
+        self,
+        rendered: str,
+        subtask: Subtask,
+        prev: AgentOutput | None,
+        idx: int,
+    ) -> str:
+        """Re-anchor the original issue after a lossy step hand-off (#56).
+
+        Workflow steps thread only ``prev_summary`` (or an indexed summary),
+        so every boundary after step 0 is lossy.  With
+        ``UC_DECOMPOSITION_TAX_CONTROLLER`` set, append the controller's
+        bounded original-issue block instead of trusting the summary alone.
+        The routing half of the controller is not used: these steps are
+        explicit user configuration, not a pipeline the worker may collapse.
+        """
+        if idx == 0 or prev is None:
+            return rendered
+        from ultimate_coders.agent.decomposition_tax_controller import (
+            decomposition_tax_enabled,
+            reground_after_lossy_stage,
+        )
+
+        if not decomposition_tax_enabled():
+            return rendered
+        original = (subtask.user_request or subtask.description or "").strip()
+        downstream = (prev.summary or "").strip()
+        if not original or not downstream:
+            return rendered
+        block = reground_after_lossy_stage(
+            original,
+            downstream,
+            f"step {idx}",
+        )
+        return f"{rendered}\n\n{block}"
+
     async def _run_single_step(
         self,
         step: WorkflowStep,
@@ -5103,6 +5139,7 @@ class Worker:
             context_block,
             file_constraints_str,
         )
+        rendered = self._reanchor_step_prompt(rendered, subtask, prev, idx)
         # Step templates opt into dependency context with {{context}}. An
         # explicit review still has to see the verdict contract when the
         # template omits that placeholder. Single-agent execution prepends

@@ -11,7 +11,7 @@ No new service, database migration, or scheduler is introduced.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AigTaintGuard` exported from `uc-engine` | module only |
-| Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | agent library; no planner caller yet | module only |
+| Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
 | TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | module only |
 | Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | n/a (library) | orchestrator skill loading; no live caller yet | module only |
 | SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | module only |
@@ -47,6 +47,19 @@ lossy stage that is not the first stage; the block re-anchors the original issue
 and declares that every entity, number, identifier, and relation must be
 preserved. `reground_many` requires one downstream input per lossy stage. The
 controller does not rewrite the issue or invoke a model.
+
+**Production wiring (worker workflow steps).** A subtask's ordered
+`WorkflowStep` chain threads only the previous step's summary, so every
+boundary after step 0 is a lossy hand-off. With
+`UC_DECOMPOSITION_TAX_CONTROLLER` set, `_run_single_step` calls
+`_reanchor_step_prompt` and appends `reground_after_lossy_stage` to the rendered
+step prompt: the original `user_request` (falling back to the subtask
+description), the previous summary as the current stage input, and the
+entity/relation preservation clause. Step 0 and steps without a previous output
+are unchanged, as is the whole prompt when the flag is off. The worker uses the
+re-anchoring half of the controller; the break-even `decide` routing is not
+used because workflow steps are explicit user configuration rather than a
+pipeline the worker may collapse.
 
 ## TokenCast budgeter (#57)
 
@@ -138,7 +151,7 @@ path fails on the very long default temp path.
 - `dsh_aig_taint_guard` does not call an LLM judge, execute a tool, or persist a
   quarantine record; callers supply the semantic judge and own the policy.
 - `decomposition_tax_controller` does not estimate stage sizes or call a model;
-  the caller supplies the output-token plan.
+  the worker only uses its re-anchoring helper on step hand-offs.
 - `tokencast_budgeter` does not tokenize prompts or enforce a hard truncation;
   it is a forecast and an action recommendation.
 - `meta_skill_adapter` does not load a skill registry or select a model tier; it
