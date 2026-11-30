@@ -138,6 +138,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Mines `git log` into change cards and appends them to the harness prompt.",
     ),
     Wiring(
+        wiring_id="auto-compact",
+        ledger="#31",
+        surface="harness",
+        module="ultimate_coders.agent.auto_compact",
+        env="UC_AUTO_COMPACT",
+        requires=(),
+        events=("auto_compact",),
+        summary="Folds old turns into a deterministic audited working-state summary.",
+    ),
+    Wiring(
         wiring_id="hi-sentinel",
         ledger="#32",
         surface="harness",

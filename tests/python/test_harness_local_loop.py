@@ -1261,3 +1261,105 @@ class TestHiSentinelWiring:
         assert row.ledger == "#32"
         assert row.surface == "harness"
         assert row.env == "UC_HI_SENTINEL"
+
+
+class TestAutoCompactWiring:
+    """Ledger #31: old turns fold into a deterministic working-state summary."""
+
+    def test_budget_is_clamped(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "1")
+        assert hll._auto_compact_budget() == 256
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "999999")
+        assert hll._auto_compact_budget() == 128_000
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "nope")
+        assert hll._auto_compact_budget() == 8000
+
+    def test_budget_pressure_compacts_old_turns(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_AUTO_COMPACT", "1")
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "1000")
+        responses = iter(
+            [
+                _resp(
+                    [("read_file", {"path": "missing.py"})],
+                    prompt_tokens=100,
+                    cached_tokens=0,
+                ),
+                _resp(
+                    [("write_file", {"path": "a.py", "content": "x"})],
+                    prompt_tokens=900,
+                    cached_tokens=0,
+                ),
+                _resp([("done", {"summary": "done"})], prompt_tokens=900, cached_tokens=0),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        compactions = [event for event in lines if event.get("event") == "auto_compact"]
+        assert len(compactions) == 1
+        assert compactions[0]["accepted"] is True
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["auto_compact"]["compactions"] == 1
+
+        assert seen[2][1] == {"role": "user", "content": "task"}
+        assert seen[2][2]["role"] == "system"
+        assert "# Auto Context Summary" in seen[2][2]["content"]
+        assert "a.py" in seen[2][2]["content"]
+
+    def test_flag_off_keeps_the_legacy_history(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_AUTO_COMPACT", raising=False)
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "1000")
+        responses = iter(
+            [
+                _resp(
+                    [("read_file", {"path": "missing.py"})],
+                    prompt_tokens=900,
+                    cached_tokens=0,
+                ),
+                _resp([("done", {"summary": "done"})], prompt_tokens=900, cached_tokens=0),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        assert not [event for event in lines if event.get("event") == "auto_compact"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "auto_compact" not in final
+        assert seen[1][2]["role"] == "assistant"
+
+    def test_wiring_inventory_lists_the_compactor(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "auto-compact"
+        )
+        assert row.ledger == "#31"
+        assert row.surface == "harness"
+        assert row.env == "UC_AUTO_COMPACT"

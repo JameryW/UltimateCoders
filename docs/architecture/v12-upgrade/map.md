@@ -11,7 +11,7 @@ scheduler, a model service, or a second knowledge authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | agent library; no harness caller yet | module only |
+| AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | harness budget-pressure history compaction | wired (opt-in) |
 | HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
 | Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SoeiLedger` / `ProvEdge` exported from `uc-engine` | module only |
 | CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | acceptance library; no worker caller yet | module only |
@@ -35,6 +35,21 @@ and touched files omitted from the summary. `AutoCompactPolicy.compact`
 accepts only a consistent draft, appends a checkpoint, and returns monotonic
 `TrajectorySegment`s whose advantage shares sum to one. Accepted checkpoints
 are bounded by the policy object; no transcript is rewritten or persisted.
+
+**Production wiring (local harness).** With `UC_AUTO_COMPACT` set, the harness
+feeds the policy a `WorkingState` built from observed state: the last
+provider-reported prompt-token count, `UC_AUTO_COMPACT_BUDGET_TOKENS`
+(default 8000, clamp 256–128000), a phase derived from the run (repair,
+verification, editing, or localization), unresolved first-line error text, and
+touched files. `AutoCompactPolicy.compact` uses its deterministic
+`build_summary` — no extra model call — and its audit must accept the summary
+before the harness rewrites anything. An accepted checkpoint keeps the system
+prompt and original task message, inserts the `# Auto Context Summary` as a
+system message, and keeps the latest assistant turn and its tool results, so
+tool-call/tool-result pairing stays valid. Each decision emits an
+`auto_compact` event and the envelope reports accepted compactions; a rejected
+audit leaves the transcript alone. With the flag off the message list and
+prompt are unchanged.
 
 ## HiSentinel pre-execution triage (#32)
 
@@ -169,8 +184,8 @@ temp path.
 
 ## Non-goals
 
-- `auto_compact` does not rewrite the live context or call a summarizer; it
-  validates a caller-produced summary and records checkpoint metadata.
+- `auto_compact` does not call a summarizer; the harness uses the policy's
+  deterministic working-state summary and performs the message rewrite itself.
 - `hi_sentinel` does not train the 0.6B/1.7B sentinel or intercept MCP calls;
   the local harness uses it as the gate for `write_file` and `run_command`.
 - `soei_ledger` does not persist to PostgreSQL or publish NATS events; it is an

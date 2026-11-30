@@ -48,6 +48,11 @@ from ultimate_coders.agent.adv_spec_reasoner import (
     ReasoningFork,
     adv_spec_reasoner_enabled,
 )
+from ultimate_coders.agent.auto_compact import (
+    AutoCompactPolicy,
+    WorkingState,
+    auto_compact_enabled,
+)
 from ultimate_coders.agent.completion_review import (
     CompletionReviewGate,
     TestRun,
@@ -114,6 +119,7 @@ CREDENTIAL_LEASE_ENV = "UC_CREDENTIAL_LEASE"
 CREDENTIAL_BROKER_ENV = "UC_CREDENTIAL_BROKER"
 TRACE_LOGPROBS_ENV = "UC_TRACE_LOGPROBS"
 ADV_SPEC_MAX_RESTARTS_ENV = "UC_ADV_SPEC_MAX_RESTARTS"
+AUTO_COMPACT_BUDGET_ENV = "UC_AUTO_COMPACT_BUDGET_TOKENS"
 MAX_TURN_LIKELIHOODS = 64
 MAX_PREFIX_CACHE_SAMPLES = 64
 #: Tool calls whose next token decides whether the patch / command / completion
@@ -727,6 +733,88 @@ def _adv_spec_max_restarts() -> int:
     return max(0, min(5, value))
 
 
+def _auto_compact_budget() -> int:
+    """Token budget the compaction policy measures against (default 8000)."""
+
+    try:
+        value = int(os.environ.get(AUTO_COMPACT_BUDGET_ENV, "8000"))
+    except (TypeError, ValueError):
+        value = 8000
+    return max(256, min(128_000, value))
+
+
+def _auto_compact_phase(stats: _RunStats) -> str:
+    if stats.last_failed_output:
+        return "repair"
+    if stats.test_runs:
+        return "verification"
+    if stats.files_written:
+        return "editing"
+    return "localization"
+
+
+def _maybe_autocompact(
+    policy: AutoCompactPolicy,
+    messages: list[dict[str, Any]],
+    stats: _RunStats,
+) -> dict[str, Any] | None:
+    """Compact old turns into the policy's deterministic working-state summary."""
+
+    if len(stats.prefix_cache) == 0:
+        return None
+    prompt_tokens = int(stats.prefix_cache[-1].get("prompt_tokens", 0) or 0)
+    if prompt_tokens <= 0:
+        return None
+    if (
+        len(messages) < 3
+        or messages[0].get("role") != "system"
+        or messages[1].get("role") != "user"
+    ):
+        return None
+    cut = None
+    for index in range(len(messages) - 1, -1, -1):
+        if messages[index].get("role") == "assistant":
+            cut = index
+            break
+    if cut is None or cut <= 2:
+        return None
+    unresolved = ()
+    if stats.last_failed_output:
+        first_line = stats.last_failed_output.strip().splitlines()[0][:200]
+        if first_line:
+            unresolved = (first_line,)
+    state = WorkingState(
+        step=stats.turns,
+        phase=_auto_compact_phase(stats),
+        used_tokens=prompt_tokens,
+        budget_tokens=_auto_compact_budget(),
+        unresolved_errors=unresolved,
+        files_touched=tuple(dict.fromkeys(stats.files_written)),
+        proposed_next_action="continue the current phase",
+    )
+    result = policy.compact(state, trigger=None)
+    if not result.decision.should_compact:
+        return None
+    event = result.to_dict()
+    event["turn"] = stats.turns
+    event["used_tokens"] = prompt_tokens
+    if not result.accepted:
+        _emit({"event": "auto_compact", **event})
+        return event
+    summary_message = {
+        "role": "system",
+        "content": result.summary,
+    }
+    kept = messages[cut:]
+    removed = cut - 2
+    messages[:] = [messages[0], messages[1], summary_message, *kept]
+    stats.auto_compactions += 1
+    event["removed_messages"] = removed
+    stats.auto_compact_events.append(event)
+    _emit({"event": "auto_compact", **event})
+    return event
+
+
 def _is_critical_fork(tool_calls: Any) -> bool:
     """Whether this completion is a decision fork worth resampling.
 
@@ -844,6 +932,8 @@ class _RunStats:
     adv_spec_forks: int = 0
     adv_spec_restarts: int = 0
     sentinel_blocks: int = 0
+    auto_compactions: int = 0
+    auto_compact_events: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1493,6 +1583,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     )
     kv_projector = build_kv_projector()
     sentinel = HiSentinel() if hi_sentinel_enabled() else None
+    compactor = (
+        AutoCompactPolicy(budget_tokens=_auto_compact_budget())
+        if auto_compact_enabled()
+        else None
+    )
 
     final_summary = ""
     hit_done = False
@@ -1866,6 +1961,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                             "checkpoint_id": folded.checkpoint.checkpoint_id,
                         }
                     )
+            if compactor is not None and not finished:
+                _maybe_autocompact(compactor, messages, stats)
             if drift is not None and not finished:
                 _inject_drift_advisor(messages, drift)
             if finished:
@@ -1893,6 +1990,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             }
         if sentinel is not None:
             failure["sentinel"] = {"blocks": stats.sentinel_blocks}
+        if compactor is not None:
+            failure["auto_compact"] = {
+                "compactions": stats.auto_compactions,
+                "events": stats.auto_compact_events[-4:],
+            }
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -1924,6 +2026,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         }
     if sentinel is not None:
         envelope["sentinel"] = {"blocks": stats.sentinel_blocks}
+    if compactor is not None:
+        envelope["auto_compact"] = {
+            "compactions": stats.auto_compactions,
+            "events": stats.auto_compact_events[-4:],
+        }
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:
