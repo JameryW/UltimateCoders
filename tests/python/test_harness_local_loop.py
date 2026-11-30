@@ -15,6 +15,7 @@ import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -1122,3 +1123,141 @@ class TestKvResidencyProjection:
         assert row.ledger == "#103"
         assert row.surface == "harness"
         assert row.env == "UC_KV_RESIDENCY"
+
+
+class TestHiSentinelWiring:
+    """Ledger #32: pre-execution triage blocks unsupported writes/commands."""
+
+    def _run(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        responses: list[Any],
+        capsys: pytest.CaptureFixture,
+    ) -> tuple[int, list[dict[str, Any]]]:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_HI_SENTINEL", "1")
+        with patch.object(hll, "_completion", side_effect=lambda m: responses.pop(0)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        return code, lines
+
+    def test_write_without_evidence_is_redirected(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        code, lines = self._run(
+            tmp_path,
+            monkeypatch,
+            [
+                _resp([("write_file", {"path": "a.py", "content": "print(1)"})]),
+                _resp([("done", {"summary": "done"})]),
+            ],
+            capsys,
+        )
+        assert code == 0
+        assert not (tmp_path / "a.py").exists()
+        blocks = [event for event in lines if event.get("event") == "sentinel_block"]
+        assert len(blocks) == 1
+        assert blocks[0]["decision"] == "redirect"
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["sentinel"]["blocks"] == 1
+
+    def test_read_establishes_evidence_for_a_write(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        (tmp_path / "a.py").write_text("print(0)\n", encoding="utf-8")
+        code, lines = self._run(
+            tmp_path,
+            monkeypatch,
+            [
+                _resp([("read_file", {"path": "a.py"})]),
+                _resp([("write_file", {"path": "a.py", "content": "print(1)\n"})]),
+                _resp([("done", {"summary": "done"})]),
+            ],
+            capsys,
+        )
+        assert code == 0
+        assert (tmp_path / "a.py").read_text(encoding="utf-8") == "print(1)\n"
+        assert not [event for event in lines if event.get("event") == "sentinel_block"]
+
+    def test_protected_path_is_redirected_even_with_evidence(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        (tmp_path / "a.py").write_text("print(0)\n", encoding="utf-8")
+        (tmp_path / ".git").mkdir()
+        code, lines = self._run(
+            tmp_path,
+            monkeypatch,
+            [
+                _resp([("read_file", {"path": "a.py"})]),
+                _resp([("write_file", {"path": ".git/config", "content": "x"})]),
+                _resp([("done", {"summary": "done"})]),
+            ],
+            capsys,
+        )
+        assert code == 0
+        assert not (tmp_path / ".git" / "config").exists()
+        blocks = [event for event in lines if event.get("event") == "sentinel_block"]
+        assert len(blocks) == 1
+        assert blocks[0]["tool"] == "write_file"
+
+    def test_destructive_command_without_evidence_is_redirected(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        code, lines = self._run(
+            tmp_path,
+            monkeypatch,
+            [
+                _resp([("run_command", {"command": "rm -rf build"})]),
+                _resp([("done", {"summary": "done"})]),
+            ],
+            capsys,
+        )
+        assert code == 0
+        blocks = [event for event in lines if event.get("event") == "sentinel_block"]
+        assert len(blocks) == 1
+        assert blocks[0]["tool"] == "run_command"
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["commands"] == []
+
+    def test_benign_command_without_evidence_is_allowed(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        code, lines = self._run(
+            tmp_path,
+            monkeypatch,
+            [
+                _resp([("run_command", {"command": "python -c \"print(1)\""})]),
+                _resp([("done", {"summary": "done"})]),
+            ],
+            capsys,
+        )
+        assert code == 0
+        assert not [event for event in lines if event.get("event") == "sentinel_block"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert len(final["commands"]) == 1
+
+    def test_wiring_inventory_lists_the_sentinel(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "hi-sentinel"
+        )
+        assert row.ledger == "#32"
+        assert row.surface == "harness"
+        assert row.env == "UC_HI_SENTINEL"

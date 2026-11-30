@@ -12,7 +12,7 @@ scheduler, a model service, or a second knowledge authority.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | agent library; no harness caller yet | module only |
-| HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | agent library; no harness or MCP gate yet | module only |
+| HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
 | Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SoeiLedger` / `ProvEdge` exported from `uc-engine` | module only |
 | CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | acceptance library; no worker caller yet | module only |
 | Speculative Uncertainty gate | `python/ultimate_coders/agent/speculative_uncertainty.py` | `UC_SPECULATIVE_UNCERTAINTY` | agent library; no harness caller yet | module only |
@@ -46,6 +46,19 @@ a hard pause; a destructive action touching a protected file is a hard pause;
 any protected-file write, destructive action without evidence, risky action
 without evidence, or low-confidence action is redirected; everything else is
 allowed.
+
+**Production wiring (local harness).** With `UC_HI_SENTINEL` set, the harness
+reviews each `write_file` and `run_command` proposal before dispatch.
+Evidence is any successful prior read/list or a captured failing-command
+output; protected targets are `.git/`, `.env`, and
+`.github/workflows/`; destructive commands are `rm -rf`-style deletes,
+`git reset --hard`, `git clean -f`, and forced deletes. Benign commands such
+as test runs are not classified as risky. A rejected action is not executed:
+the model receives the sentinel reason and redirect instruction as the tool
+result, the block is emitted as `sentinel_block`, and the final envelope
+reports the block count. Per-turn confidence comes from sampled token
+logprobs when the provider supplies them, otherwise the module's default is
+used. With the flag off the write/command path is unchanged.
 
 `hgid_helpfulness_gate` implements the hindsight-gated distillation condition:
 the privileged teacher must keep the same argmax label *and* improve its
@@ -159,7 +172,7 @@ temp path.
 - `auto_compact` does not rewrite the live context or call a summarizer; it
   validates a caller-produced summary and records checkpoint metadata.
 - `hi_sentinel` does not train the 0.6B/1.7B sentinel or intercept MCP calls;
-  it is the decision contract for a caller that does.
+  the local harness uses it as the gate for `write_file` and `run_command`.
 - `soei_ledger` does not persist to PostgreSQL or publish NATS events; it is an
   in-memory hash chain and claim gate.
 - `cer_predictor` does not run a reward model; it is a deterministic rubric

@@ -35,6 +35,7 @@ import logging
 import math
 import os
 import posixpath
+import re
 import signal
 import sys
 import tempfile
@@ -56,6 +57,11 @@ from ultimate_coders.agent.completion_review import (
 )
 from ultimate_coders.agent.drift_monitor import DriftMonitor, drift_monitor_enabled
 from ultimate_coders.agent.ecloop_gate import ECLoopGate, ecloop_gate_enabled
+from ultimate_coders.agent.hi_sentinel import (
+    ActionProposal,
+    HiSentinel,
+    hi_sentinel_enabled,
+)
 from ultimate_coders.agent.history_context import build_history_block, history_context_enabled
 from ultimate_coders.agent.kv_residency import build_kv_projector
 from ultimate_coders.agent.overserve_guard import OverServeGuard, overserve_guard_enabled
@@ -837,6 +843,7 @@ class _RunStats:
     kv_residency: list[dict[str, Any]] = field(default_factory=list)
     adv_spec_forks: int = 0
     adv_spec_restarts: int = 0
+    sentinel_blocks: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -862,6 +869,84 @@ def _normalise_rel_path(value: str) -> str:
         return ""
     normalized = posixpath.normpath(path)
     return "" if normalized == "." else normalized
+
+
+#: Paths the sentinel treats as protected from agent edits.  Kept narrow on
+#: purpose: a broad list would block ordinary work, while .git/.env/workflow
+#: files are never the right target for a code task.
+SENTINEL_PROTECTED_PREFIXES = (
+    ".git/",
+    ".env",
+    ".github/workflows/",
+)
+
+_DESTRUCTIVE_COMMAND = re.compile(
+    r"(?i)(\brm\s+-[a-z]*r[a-z]*f\b|\bgit\s+reset\s+--hard\b|"
+    r"\bgit\s+clean\s+-[a-z]*f\b|\bdel\s+/[fq]\b|"
+    r"\bremove-item\b[^\n]*-(?:recurse|force)\b)"
+)
+
+
+def _sentinel_target_is_protected(target: str) -> bool:
+    normalized = str(target or "").strip().replace("\\", "/").lower()
+    if normalized.startswith("./"):
+        normalized = normalized[2:]
+    return any(
+        normalized == prefix.rstrip("/") or normalized.startswith(prefix)
+        for prefix in SENTINEL_PROTECTED_PREFIXES
+    )
+
+
+def _sentinel_block(
+    sentinel: HiSentinel,
+    name: str,
+    args: dict[str, Any],
+    response: Any,
+    stats: _RunStats,
+) -> str | None:
+    """Return a block message for a write/command the sentinel rejects."""
+
+    if name not in {"write_file", "run_command"}:
+        return None
+    command = str(args.get("command") or "")
+    target = str(args.get("path") or "") if name == "write_file" else command
+    protected = name == "write_file" and _sentinel_target_is_protected(target)
+    destructive = name == "run_command" and bool(_DESTRUCTIVE_COMMAND.search(command))
+    confidence = 0.8
+    logprobs = _response_logprobs(response)
+    if logprobs:
+        confidence = max(0.0, min(1.0, math.exp(math.fsum(logprobs) / len(logprobs))))
+    verdict = sentinel.review(
+        ActionProposal(
+            action=(
+                "write_file"
+                if name == "write_file"
+                else ("shell" if destructive else "run_command")
+            ),
+            target=target[:200],
+            step=stats.turns,
+            touches_protected=protected,
+            has_evidence=bool(stats.reads) or bool(stats.last_failed_output),
+            confidence=confidence,
+            destructive=destructive,
+        )
+    )
+    if not verdict.blocked:
+        return None
+    stats.sentinel_blocks += 1
+    _emit(
+        {
+            "event": "sentinel_block",
+            "turn": stats.turns,
+            "tool": name,
+            **verdict.to_dict(),
+        }
+    )
+    instruction = verdict.redirect_instruction or verdict.pause_question
+    return (
+        f"HiSentinel {verdict.decision.value}: {verdict.reason}"
+        + (f"\n{instruction}" if instruction else "")
+    )
 
 
 def _env_path_list(name: str) -> tuple[str, ...]:
@@ -1407,6 +1492,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         trace_logprobs_enabled() or trajectory_export_enabled() or adv_spec
     )
     kv_projector = build_kv_projector()
+    sentinel = HiSentinel() if hi_sentinel_enabled() else None
 
     final_summary = ""
     hit_done = False
@@ -1570,6 +1656,15 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                     if (shift is not None and name == "write_file" and deny is None)
                     else None
                 )
+                sentinel_block = (
+                    _sentinel_block(sentinel, name, fn_args, response, stats)
+                    if (
+                        sentinel is not None
+                        and deny is None
+                        and shift_block is None
+                    )
+                    else None
+                )
                 if deny is not None:
                     _emit(
                         {
@@ -1592,6 +1687,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         result = deny
                     elif shift_block is not None:
                         result = shift_block
+                    elif sentinel_block is not None:
+                        result = sentinel_block
                     elif name == "list_dir":
                         result = _tool_list_dir(root, fn_args)
                     elif name == "read_file":
@@ -1794,6 +1891,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 "forks": stats.adv_spec_forks,
                 "restarts": stats.adv_spec_restarts,
             }
+        if sentinel is not None:
+            failure["sentinel"] = {"blocks": stats.sentinel_blocks}
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -1823,6 +1922,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             "forks": stats.adv_spec_forks,
             "restarts": stats.adv_spec_restarts,
         }
+    if sentinel is not None:
+        envelope["sentinel"] = {"blocks": stats.sentinel_blocks}
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:

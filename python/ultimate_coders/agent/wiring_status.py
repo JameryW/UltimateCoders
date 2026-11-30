@@ -138,6 +138,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Mines `git log` into change cards and appends them to the harness prompt.",
     ),
     Wiring(
+        wiring_id="hi-sentinel",
+        ledger="#32",
+        surface="harness",
+        module="ultimate_coders.agent.hi_sentinel",
+        env="UC_HI_SENTINEL",
+        requires=(),
+        events=("sentinel_block",),
+        summary="Redirects risky writes and destructive commands that lack evidence.",
+    ),
+    Wiring(
         wiring_id="completion-review",
         ledger="#40",
         surface="harness",
