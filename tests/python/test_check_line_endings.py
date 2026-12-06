@@ -370,6 +370,7 @@ def test_real_repo_is_reconciled() -> None:
     (3003, 2994),  # V24 #107 diff-bisect wiring test.
     (3005, 2996),  # V24 #103 KV binding + harness projector.
     (3006, 2997),  # V16 #56 decomposition re-anchoring test.
+    (3008, 2999),  # V27 #122 mandate binding + harness adapter.
         (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out

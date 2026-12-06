@@ -11,7 +11,7 @@ container runtime, or live route. Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | System-1 pointer routing | `python/ultimate_coders/architecture/anys1_router.py` | `UC_ANYS1_ROUTER` | behavior router; no caller yet | module only |
-| Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs` | n/a (library) | tool-boundary authorization; no engine caller yet | module only |
+| Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs`, `crates/uc-python/src/compaction_rules.rs`, `python/ultimate_coders/agent/compaction_rules.py` | `UC_COMPACTION_RULE_GUARD` | harness AutoCompact re-anchor + tool gate | wired (opt-in) |
 | Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | worker tool execution; no caller yet | module only |
 | Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | RL export; no caller yet | module only |
 | Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs` | n/a (library) | runtime metrics; no engine caller yet | module only |
@@ -103,8 +103,24 @@ is clean.
 ## Non-goals
 
 - `anys1_router` does not load a model or call an inference endpoint.
-- `compaction_rule_guard` does not summarise or inspect a model summary.
+- `compaction_rule_guard` does not summarise or inspect a model summary; the
+  harness supplies the compacted text and tool action at the boundary.
 - `stateful_ptc` does not execute real tools or manage a sandbox.
 - `token_credit_opsd` does not train a policy or call a sampler.
 - `runtime_metrics` token heat does not parse the prompt or call a model.
 - `decision_clarifier` does not generate questions with a language model.
+
+## Production wiring (#122)
+
+`UC_COMPACTION_RULE_GUARD` enables the
+PyO3 guard, loaded from `UC_COMPACTION_RULES_JSON` (a list of rules, or an
+object with a `rules` list; each rule has `id`, `statement`,
+`forbidden_actions`, and `protected_paths`). Every harness tool action is
+checked before dispatch; a violation emits `mandate_block`, returns the rule
+statement as the tool result, and increments the envelope's
+`compaction_rules.blocks`. When AutoCompact accepts a summary that omits a
+hard rule, the harness appends the rendered mandate block under
+`## Compaction-immune mandates`, so the rule survives the rewrite. A malformed
+rule set disables the guard with a warning rather than partially applying it.
+The flag defaults off; with it unset neither the tool boundary nor the
+compacted summary changes.

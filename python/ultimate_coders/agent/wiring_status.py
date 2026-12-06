@@ -208,6 +208,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Resamples low-confidence critical turns before applying their tool calls.",
     ),
     Wiring(
+        wiring_id="compaction-mandates",
+        ledger="#122",
+        surface="harness",
+        module="ultimate_coders.agent.compaction_rules",
+        env="UC_COMPACTION_RULE_GUARD",
+        requires=(),
+        events=("mandate_block",),
+        summary="Keeps hard mandates outside compacted history and gates tool actions.",
+    ),
+    Wiring(
         wiring_id="overserve-guard",
         ledger="#137",
         surface="harness",

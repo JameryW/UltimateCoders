@@ -1059,8 +1059,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # V10 #30 history wiring added its module and test (1688 -> 1690).
     # V24 #104 added its test, and V24 #105 names the engine MCP seam, its
     # adapter and the PyO3 binding (1690 -> 1693). V24 #103 names its Rust
-    # binding, harness projector and module row (1693 -> 1696).
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1696
+    # binding, harness projector and module row (1693 -> 1696). V27 #122 names
+    # its Rust binding and Python adapter (1696 -> 1698).
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1698
 
 
 def test_real_corpus_has_no_false_content_mismatch():

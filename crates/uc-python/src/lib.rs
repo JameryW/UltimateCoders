@@ -4,6 +4,7 @@
 //! LocalEngine (PyO3 FFI) and GrpcEngineClient (tonic) at construction time.
 
 mod async_support;
+mod compaction_rules;
 mod engine;
 mod kv;
 mod planter;
@@ -22,6 +23,10 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<kv::PyTripleKvManager>()?;
     m.add_class::<kv::PyKvPlan>()?;
     m.add_class::<kv::PyKvStats>()?;
+    // Compaction-immune mandate wrappers
+    m.add_class::<compaction_rules::PyCompactionRuleGuard>()?;
+    m.add_class::<compaction_rules::PyCompactionAnchor>()?;
+    m.add_class::<compaction_rules::PyRuleViolation>()?;
     // Health types
     m.add_class::<types::PyHealthStatus>()?;
     m.add_class::<types::PyComponentHealth>()?;

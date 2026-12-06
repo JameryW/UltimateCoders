@@ -1490,3 +1490,173 @@ class TestResponseStoreWiring:
         assert row.ledger == "#88"
         assert row.surface == "harness"
         assert row.env == "UC_RESPONSE_STORE"
+
+
+class TestCompactionMandateWiring:
+    """Ledger #122: hard mandates survive compaction and gate tools."""
+
+    def _set_rules(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        rules: list[dict[str, Any]],
+    ) -> None:
+        monkeypatch.setenv("UC_COMPACTION_RULE_GUARD", "1")
+        monkeypatch.setenv("UC_COMPACTION_RULES_JSON", json.dumps(rules))
+
+    def test_protected_write_is_blocked(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        self._set_rules(
+            monkeypatch,
+            [
+                {
+                    "id": "no-ci",
+                    "statement": "Never modify CI workflows",
+                    "protected_paths": [".github/workflows"],
+                }
+            ],
+        )
+        responses = iter(
+            [
+                _resp(
+                    [
+                        (
+                            "write_file",
+                            {"path": ".github/workflows/ci.yml", "content": "x"},
+                        )
+                    ]
+                ),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        assert not (tmp_path / ".github" / "workflows" / "ci.yml").exists()
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        blocks = [event for event in lines if event.get("event") == "mandate_block"]
+        assert len(blocks) == 1
+        assert blocks[0]["violations"][0]["rule_id"] == "no-ci"
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["compaction_rules"] == {"rules": 1, "blocks": 1}
+
+    def test_forbidden_command_is_blocked(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        self._set_rules(
+            monkeypatch,
+            [
+                {
+                    "id": "no-command",
+                    "statement": "Do not run shell commands",
+                    "forbidden_actions": ["run_command"],
+                }
+            ],
+        )
+        responses = iter(
+            [
+                _resp([("run_command", {"command": "python -c \"print(1)\""})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        assert [event for event in lines if event.get("event") == "mandate_block"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["commands"] == []
+
+    def test_autocompact_reanchors_the_mandates(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_AUTO_COMPACT", "1")
+        monkeypatch.setenv("UC_AUTO_COMPACT_BUDGET_TOKENS", "1000")
+        self._set_rules(
+            monkeypatch,
+            [
+                {
+                    "id": "no-ci",
+                    "statement": "Never modify CI workflows",
+                    "protected_paths": [".github/workflows"],
+                }
+            ],
+        )
+        responses = iter(
+            [
+                _resp(
+                    [("read_file", {"path": "missing.py"})],
+                    prompt_tokens=100,
+                    cached_tokens=0,
+                ),
+                _resp(
+                    [("write_file", {"path": "a.py", "content": "x"})],
+                    prompt_tokens=900,
+                    cached_tokens=0,
+                ),
+                _resp([("done", {"summary": "done"})], prompt_tokens=900, cached_tokens=0),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        compactions = [event for event in lines if event.get("event") == "auto_compact"]
+        assert len(compactions) == 1
+        assert compactions[0]["mandate_rules"] == 1
+        assert compactions[0]["mandates_missing"] == ["no-ci"]
+        assert "## Compaction-immune mandates" in seen[2][2]["content"]
+        assert "- [no-ci] Never modify CI workflows" in seen[2][2]["content"]
+
+    def test_invalid_rules_json_disables_the_guard(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_COMPACTION_RULE_GUARD", "1")
+        monkeypatch.setenv("UC_COMPACTION_RULES_JSON", "{not json")
+        responses = iter(
+            [
+                _resp([("write_file", {"path": "a.py", "content": "x"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        assert (tmp_path / "a.py").exists()
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "compaction_rules" not in final
+
+    def test_wiring_inventory_lists_the_guard(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring
+            for wiring in wiring_status.WIRINGS
+            if wiring.wiring_id == "compaction-mandates"
+        )
+        assert row.ledger == "#122"
+        assert row.surface == "harness"
+        assert row.env == "UC_COMPACTION_RULE_GUARD"

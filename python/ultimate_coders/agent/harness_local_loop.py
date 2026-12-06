@@ -53,6 +53,7 @@ from ultimate_coders.agent.auto_compact import (
     WorkingState,
     auto_compact_enabled,
 )
+from ultimate_coders.agent.compaction_rules import build_rule_guard
 from ultimate_coders.agent.completion_review import (
     CompletionReviewGate,
     TestRun,
@@ -799,6 +800,32 @@ def _store_tool_result(
     return json.dumps(payload, ensure_ascii=False), handle.artifact_id
 
 
+def _mandate_block(
+    guard: Any,
+    name: str,
+    args: dict[str, Any],
+) -> tuple[str, list[dict[str, str]]] | None:
+    """Check one tool action against the hard mandate registry."""
+
+    target = str(args.get("path") or args.get("command") or args.get("summary") or "")
+    violations = guard.violations(name, target)
+    if not violations:
+        return None
+    payload = [
+        {
+            "rule_id": str(violation.rule_id),
+            "kind": str(violation.kind),
+            "target": str(violation.target),
+            "statement": str(violation.statement),
+        }
+        for violation in violations
+    ]
+    message = "Blocked by a compaction-immune mandate: " + "; ".join(
+        f"[{item['rule_id']}] {item['statement']}" for item in payload
+    )
+    return message, payload
+
+
 def _auto_compact_phase(stats: _RunStats) -> str:
     if stats.last_failed_output:
         return "repair"
@@ -813,6 +840,7 @@ def _maybe_autocompact(
     policy: AutoCompactPolicy,
     messages: list[dict[str, Any]],
     stats: _RunStats,
+    mandates: Any = None,
 ) -> dict[str, Any] | None:
     """Compact old turns into the policy's deterministic working-state summary."""
 
@@ -857,9 +885,18 @@ def _maybe_autocompact(
     if not result.accepted:
         _emit({"event": "auto_compact", **event})
         return event
+    summary_content = result.summary
+    if mandates is not None:
+        anchor = mandates.anchor_after_compaction(summary_content)
+        event["mandate_rules"] = int(anchor.rules)
+        event["mandates_missing"] = list(anchor.missing)
+        if anchor.rendered and anchor.missing:
+            summary_content = (
+                f"{summary_content}\n\n## Compaction-immune mandates\n{anchor.rendered}"
+            )
     summary_message = {
         "role": "system",
-        "content": result.summary,
+        "content": summary_content,
     }
     kept = messages[cut:]
     removed = cut - 2
@@ -991,6 +1028,7 @@ class _RunStats:
     auto_compactions: int = 0
     auto_compact_events: list[dict[str, Any]] = field(default_factory=list)
     artifacts: int = 0
+    mandate_blocks: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1646,6 +1684,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         else None
     )
     response_store = ResponseStore() if response_store_enabled() else None
+    mandates = build_rule_guard()
 
     final_summary = ""
     hit_done = False
@@ -1809,12 +1848,23 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                     if (shift is not None and name == "write_file" and deny is None)
                     else None
                 )
+                mandate_hit = (
+                    _mandate_block(mandates, name, fn_args)
+                    if (
+                        mandates is not None
+                        and deny is None
+                        and shift_block is None
+                    )
+                    else None
+                )
+                mandate_block = mandate_hit[0] if mandate_hit is not None else None
                 sentinel_block = (
                     _sentinel_block(sentinel, name, fn_args, response, stats)
                     if (
                         sentinel is not None
                         and deny is None
                         and shift_block is None
+                        and mandate_block is None
                     )
                     else None
                 )
@@ -1835,11 +1885,23 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                             "phase": shift.phase.value if shift is not None else "",
                         }
                     )
+                elif mandate_block is not None:
+                    stats.mandate_blocks += 1
+                    _emit(
+                        {
+                            "event": "mandate_block",
+                            "turn": stats.turns,
+                            "tool": name,
+                            "violations": mandate_hit[1] if mandate_hit is not None else [],
+                        }
+                    )
                 try:
                     if deny is not None:
                         result = deny
                     elif shift_block is not None:
                         result = shift_block
+                    elif mandate_block is not None:
+                        result = mandate_block
                     elif sentinel_block is not None:
                         result = sentinel_block
                     elif name == "list_dir":
@@ -2077,7 +2139,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         }
                     )
             if compactor is not None and not finished:
-                _maybe_autocompact(compactor, messages, stats)
+                _maybe_autocompact(compactor, messages, stats, mandates)
             if drift is not None and not finished:
                 _inject_drift_advisor(messages, drift)
             if finished:
@@ -2112,6 +2174,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             }
         if response_store is not None:
             failure["response_store"] = {"artifacts": stats.artifacts}
+        if mandates is not None:
+            failure["compaction_rules"] = {
+                "rules": mandates.rule_count(),
+                "blocks": stats.mandate_blocks,
+            }
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -2150,6 +2217,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         }
     if response_store is not None:
         envelope["response_store"] = {"artifacts": stats.artifacts}
+    if mandates is not None:
+        envelope["compaction_rules"] = {
+            "rules": mandates.rule_count(),
+            "blocks": stats.mandate_blocks,
+        }
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:
