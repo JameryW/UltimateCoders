@@ -1363,3 +1363,130 @@ class TestAutoCompactWiring:
         assert row.ledger == "#31"
         assert row.surface == "harness"
         assert row.env == "UC_AUTO_COMPACT"
+
+
+class TestResponseStoreWiring:
+    """Ledger #88: large tool outputs become compact retrievable handles."""
+
+    def test_threshold_is_clamped(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("UC_RESPONSE_STORE_THRESHOLD", "1")
+        assert hll._response_store_threshold() == 256
+        monkeypatch.setenv("UC_RESPONSE_STORE_THRESHOLD", "999999")
+        assert hll._response_store_threshold() == 100_000
+        monkeypatch.setenv("UC_RESPONSE_STORE_THRESHOLD", "nope")
+        assert hll._response_store_threshold() == 2000
+
+    def test_large_command_output_is_stored_and_retrievable(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_RESPONSE_STORE", "1")
+        monkeypatch.setenv("UC_RESPONSE_STORE_THRESHOLD", "300")
+
+        async def fake_run(root: Path, args: dict[str, Any]) -> str:
+            return json.dumps({"exit_code": 0, "output": "x" * 1000})
+
+        responses = iter(
+            [
+                _resp([("run_command", {"command": "python -c \"print(1)\""})]),
+                _resp([("read_artifact", {"artifact_id": "artifact-1"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with (
+            patch.object(hll, "_tool_run_command", new=fake_run),
+            patch.object(hll, "_completion", side_effect=completion),
+        ):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        stored = [event for event in lines if event.get("event") == "artifact_stored"]
+        assert len(stored) == 1
+        assert stored[0]["artifact_id"] == "artifact-1"
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["response_store"]["artifacts"] == 1
+        tool_contents = [
+            message.get("content", "") for message in seen[2] if message["role"] == "tool"
+        ]
+        assert any("x" * 100 in content for content in tool_contents)
+
+    def test_flag_off_keeps_the_full_output(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_RESPONSE_STORE", raising=False)
+        monkeypatch.setenv("UC_RESPONSE_STORE_THRESHOLD", "300")
+
+        async def fake_run(root: Path, args: dict[str, Any]) -> str:
+            return json.dumps({"exit_code": 0, "output": "y" * 1000})
+
+        responses = iter(
+            [
+                _resp([("run_command", {"command": "python -c \"print(1)\""})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with (
+            patch.object(hll, "_tool_run_command", new=fake_run),
+            patch.object(hll, "_completion", side_effect=completion),
+        ):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        assert not [event for event in lines if event.get("event") == "artifact_stored"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "response_store" not in final
+        tool_contents = [
+            message.get("content", "") for message in seen[1] if message["role"] == "tool"
+        ]
+        assert any("y" * 100 in content for content in tool_contents)
+
+    def test_unknown_artifact_returns_an_error(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_RESPONSE_STORE", "1")
+        responses = iter(
+            [
+                _resp([("read_artifact", {"artifact_id": "missing"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["response_store"]["artifacts"] == 0
+
+    def test_wiring_inventory_lists_the_store(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "response-store"
+        )
+        assert row.ledger == "#88"
+        assert row.surface == "harness"
+        assert row.env == "UC_RESPONSE_STORE"

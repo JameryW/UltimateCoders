@@ -178,6 +178,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Keeps a bounded explicit run-state ledger and reports rewrite thrash.",
     ),
     Wiring(
+        wiring_id="response-store",
+        ledger="#88",
+        surface="harness",
+        module="ultimate_coders.search.response_store",
+        env="UC_RESPONSE_STORE",
+        requires=(),
+        events=("artifact_stored",),
+        summary="Externalises oversized tool outputs behind read_artifact handles.",
+    ),
+    Wiring(
         wiring_id="kv-residency",
         ledger="#103",
         surface="harness",

@@ -13,7 +13,7 @@ flag defaults off.
 | Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs` | n/a (library) | patch review and memory audit; no engine caller yet | module only |
 | LARK Lean 4 verifier | `python/ultimate_coders/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | module only |
 | Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | module only |
-| Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | retrieval/artifact exchange; no caller yet | module only |
+| Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
 | Requirement tracker | `python/ultimate_coders/agent/requirement_tracker.py`, `python/ultimate_coders/agent/requirement_audit.py` | `UC_REQUIREMENT_TRACKER`, `UC_REQUIREMENT_AUDIT` | acceptance-bullet coverage event per attempt | wired (opt-in) |
 | Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs` | n/a (library) | benchmark reporting; no engine caller yet | module only |
 
@@ -60,6 +60,17 @@ truncation for rendering), while `query` filters by kind and metadata.
 `DiscoveryDatabase` stores `Candidate` records per cell, keeps the best
 candidate per cell for `frontier`, and answers score-bounded queries. The
 store is in-memory and never writes durable storage.
+
+**Production wiring (local harness).** With `UC_RESPONSE_STORE` set, any
+`read_file` or `run_command` result longer than
+`UC_RESPONSE_STORE_THRESHOLD` characters (default 2000, clamp 256–100000)
+is put into the run's `ResponseStore`. The model receives a compact JSON
+handle with `artifact_id`, kind, token estimate, a 600-character preview, and
+a note; `read_artifact` is added to the tool menu and renders the stored text
+with a bounded `max_chars` (default 4000). Artifact kinds are `code_snippet`
+for file reads, and `test_log`/`build_output` for commands. Each store action
+emits `artifact_stored`, and the envelope reports the artifact count. The
+flag off path keeps the original tool menu and full outputs.
 
 ## Continuous requirement tracking (#89)
 
@@ -130,7 +141,8 @@ is clean.
   status and obligations.
 - `dsl_skill_compiler` does not generate DSL source; callers supply the
   compiler and editor callbacks.
-- `response_store` is in-memory and does not upload artifacts.
+- `response_store` is in-memory and does not upload artifacts; the harness
+  uses it only for the current run's oversized tool outputs.
 - `requirement_tracker` does not run tests or call a model.
 - `continuous_bench` does not execute a benchmark; it materialises the
   versioned budget and result ledger supplied by a caller.

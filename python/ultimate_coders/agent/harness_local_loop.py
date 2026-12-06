@@ -98,6 +98,12 @@ from ultimate_coders.architecture.context_folding import (
     folding_enabled,
 )
 from ultimate_coders.architecture.trajectory_export import trajectory_export_enabled
+from ultimate_coders.search.response_store import (
+    ArtifactKind,
+    ResponseStore,
+    ResponseStoreError,
+    response_store_enabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +126,7 @@ CREDENTIAL_BROKER_ENV = "UC_CREDENTIAL_BROKER"
 TRACE_LOGPROBS_ENV = "UC_TRACE_LOGPROBS"
 ADV_SPEC_MAX_RESTARTS_ENV = "UC_ADV_SPEC_MAX_RESTARTS"
 AUTO_COMPACT_BUDGET_ENV = "UC_AUTO_COMPACT_BUDGET_TOKENS"
+RESPONSE_STORE_THRESHOLD_ENV = "UC_RESPONSE_STORE_THRESHOLD"
 MAX_TURN_LIKELIHOODS = 64
 MAX_PREFIX_CACHE_SAMPLES = 64
 #: Tool calls whose next token decides whether the patch / command / completion
@@ -236,6 +243,24 @@ _TOOLS: list[dict[str, Any]] = [
         },
     },
 ]
+
+#: Only advertised when the response store is enabled; keeps the ordinary
+#: tool menu (and therefore the prompt) byte-identical when the flag is off.
+_READ_ARTIFACT_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "read_artifact",
+        "description": "Read a stored tool output by artifact id (large outputs are stored).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "artifact_id": {"type": "string"},
+                "max_chars": {"type": "integer", "minimum": 100, "maximum": 20000},
+            },
+            "required": ["artifact_id"],
+        },
+    },
+}
 
 
 def register(reg: Any) -> None:
@@ -743,6 +768,37 @@ def _auto_compact_budget() -> int:
     return max(256, min(128_000, value))
 
 
+def _response_store_threshold() -> int:
+    """Character threshold above which a tool result is externalised."""
+
+    try:
+        value = int(os.environ.get(RESPONSE_STORE_THRESHOLD_ENV, "2000"))
+    except (TypeError, ValueError):
+        value = 2000
+    return max(256, min(100_000, value))
+
+
+def _store_tool_result(
+    store: ResponseStore,
+    kind: ArtifactKind,
+    content: str,
+    summary: str,
+) -> tuple[str, str | None]:
+    """Store an oversized tool result and return a compact handle payload."""
+
+    if len(content) <= _response_store_threshold():
+        return content, None
+    handle = store.put(kind, content, summary=summary)
+    payload = {
+        "artifact_id": handle.artifact_id,
+        "kind": handle.kind.value,
+        "tokens": handle.tokens,
+        "preview": store.render(handle, max_chars=600),
+        "note": "Full output stored; call read_artifact(artifact_id) to read it.",
+    }
+    return json.dumps(payload, ensure_ascii=False), handle.artifact_id
+
+
 def _auto_compact_phase(stats: _RunStats) -> str:
     if stats.last_failed_output:
         return "repair"
@@ -934,6 +990,7 @@ class _RunStats:
     sentinel_blocks: int = 0
     auto_compactions: int = 0
     auto_compact_events: list[dict[str, Any]] = field(default_factory=list)
+    artifacts: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1456,7 +1513,7 @@ def _completion(
     kwargs: dict[str, Any] = {
         "model": model,
         "messages": messages,
-        "tools": _TOOLS,
+        "tools": ([*_TOOLS, _READ_ARTIFACT_TOOL] if response_store_enabled() else _TOOLS),
         "timeout": _parse_llm_timeout(),
     }
     if request_logprobs:
@@ -1588,6 +1645,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         if auto_compact_enabled()
         else None
     )
+    response_store = ResponseStore() if response_store_enabled() else None
 
     final_summary = ""
     hit_done = False
@@ -1799,6 +1857,24 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                 stats.reads.append(read_path)
                                 if shift is not None:
                                     shift.record_fresh_observation(read_path)
+                            if response_store is not None:
+                                result, artifact_id = _store_tool_result(
+                                    response_store,
+                                    ArtifactKind.CODE_SNIPPET,
+                                    result,
+                                    summary=f"read {read_path or fn_args.get('path')}",
+                                )
+                                if artifact_id is not None:
+                                    stats.artifacts += 1
+                                    _emit(
+                                        {
+                                            "event": "artifact_stored",
+                                            "turn": stats.turns,
+                                            "tool": name,
+                                            "kind": ArtifactKind.CODE_SNIPPET.value,
+                                            "artifact_id": artifact_id,
+                                        }
+                                    )
                     elif name == "write_file":
                         rel = str(fn_args.get("path") or "")
                         if drift is not None:
@@ -1862,6 +1938,45 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                             overserve.observe_command_step(failed=bool(failed_output))
                         if drift is not None:
                             _observe_drift_command(drift, result)
+                        if response_store is not None and command:
+                            command_kind = (
+                                ArtifactKind.TEST_LOG
+                                if looks_like_test_command(command)
+                                else ArtifactKind.BUILD_OUTPUT
+                            )
+                            result, artifact_id = _store_tool_result(
+                                response_store,
+                                command_kind,
+                                result,
+                                summary=f"command: {command[:80]}",
+                            )
+                            if artifact_id is not None:
+                                stats.artifacts += 1
+                                _emit(
+                                    {
+                                        "event": "artifact_stored",
+                                        "turn": stats.turns,
+                                        "tool": name,
+                                        "kind": command_kind.value,
+                                        "artifact_id": artifact_id,
+                                    }
+                                )
+                    elif name == "read_artifact":
+                        if response_store is None:
+                            result = json.dumps({"error": "response store is disabled"})
+                        else:
+                            try:
+                                max_chars = int(fn_args.get("max_chars") or 4000)
+                            except (TypeError, ValueError):
+                                max_chars = 4000
+                            max_chars = max(100, min(20_000, max_chars))
+                            try:
+                                result = response_store.render(
+                                    str(fn_args.get("artifact_id") or ""),
+                                    max_chars=max_chars,
+                                )
+                            except ResponseStoreError as exc:
+                                result = json.dumps({"error": str(exc)})
                     elif name == "uc_radio_post":
                         result = _radio_post_result(radio_watcher, fn_args, thread=False)
                     elif name == "uc_radio_create_thread":
@@ -1995,6 +2110,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 "compactions": stats.auto_compactions,
                 "events": stats.auto_compact_events[-4:],
             }
+        if response_store is not None:
+            failure["response_store"] = {"artifacts": stats.artifacts}
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -2031,6 +2148,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             "compactions": stats.auto_compactions,
             "events": stats.auto_compact_events[-4:],
         }
+    if response_store is not None:
+        envelope["response_store"] = {"artifacts": stats.artifacts}
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:
