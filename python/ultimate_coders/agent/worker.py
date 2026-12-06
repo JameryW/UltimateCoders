@@ -3017,6 +3017,9 @@ class Worker:
             # block the existing prompt path.
             context_block = self._apply_perception_pass(subtask, context_block, effective_wd)
             context_block, skill_event = self._apply_skill_card(subtask, context_block)
+            context_block = await self._residual_audit_block(
+                subtask, context_block, effective_wd
+            )
             if skill_event is not None:
                 await self._emit_step_event(
                     subtask,
@@ -5098,6 +5101,120 @@ class Worker:
             f"step {idx}",
         )
         return f"{rendered}\n\n{block}"
+
+    async def _residual_audit_block(
+        self,
+        subtask: Subtask,
+        context_block: str,
+        working_dir: str | None,
+    ) -> str:
+        """Prepend the #45 zero-trust residual audit to the agent context.
+
+        A workspace inherited from a previous attempt can carry dirty files
+        that encode the earlier misunderstanding.  With
+        ``UC_FORESIGHT_RESIDUAL_AUDITOR`` set, the worker labels those files
+        ``UNVERIFIED_RESIDUAL_TAINT`` and tells the agent to re-derive the
+        change from the issue instead of accepting the inherited diff.
+        """
+        from ultimate_coders.acceptance.foresight_residual_auditor import (
+            UNVERIFIED_RESIDUAL_TAINT,
+            ForesightAuditor,
+            ResidualFile,
+            ResidualWorkspace,
+            foresight_residual_auditor_enabled,
+        )
+
+        if not foresight_residual_auditor_enabled() or not working_dir:
+            return context_block
+        root = Path(working_dir).resolve()
+        dirty_paths = await self._dirty_workspace_paths(root)
+        if not dirty_paths:
+            return context_block
+        files: list[ResidualFile] = []
+        for rel in dirty_paths[:50]:
+            target = (root / rel).resolve()
+            try:
+                target.relative_to(root)
+            except ValueError:
+                continue
+            try:
+                content = target.read_text(encoding="utf-8", errors="replace")[:4000]
+            except OSError:
+                content = ""
+            files.append(ResidualFile(path=rel, content=content, dirty=True))
+        if not files:
+            return context_block
+        issue_text = f"{subtask.user_request}\n{subtask.description}".lower()
+        terms = tuple(
+            dict.fromkeys(
+                match
+                for match in re.findall(r"[a-z_][a-z0-9_.-]{3,}", issue_text)
+                if match
+            )
+        )[:20]
+        workspace = ResidualWorkspace(
+            attempt_id=f"{subtask.id}:{subtask.dispatch_retry_count}",
+            files=tuple(files),
+        )
+        audit = ForesightAuditor().audit(workspace, terms)
+        if not audit.requires_reanchor:
+            return context_block
+        lines = [
+            "## Residual workspace audit (#45)",
+            (
+                f"{len(audit.tainted)} inherited dirty file(s) are "
+                f"{UNVERIFIED_RESIDUAL_TAINT}."
+            ),
+            (
+                "Re-derive the change from the original issue and verify these "
+                "paths independently; do not accept the previous diff."
+            ),
+        ]
+        for taint in audit.tainted[:20]:
+            lines.append(f"- {taint.path}")
+        if audit.coverage_gap:
+            lines.append(
+                "Issue coverage missing from the inherited files: "
+                + ", ".join(audit.coverage_gap[:10])
+            )
+        logger.warning(
+            "Residual audit for subtask %s: %s",
+            subtask.id[:8],
+            audit.reason,
+        )
+        return self._append_bounded_section(context_block, "\n".join(lines), 20000)
+
+    async def _dirty_workspace_paths(self, root: Path) -> list[str]:
+        """Return git-dirty paths (tracked and untracked), bounded and safe."""
+
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+                cwd=str(root),
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            out, _ = await proc.communicate()
+        except OSError:
+            return []
+        if proc.returncode != 0:
+            return []
+        paths: list[str] = []
+        for line in out.decode("utf-8", errors="replace").splitlines():
+            if len(line) < 4:
+                continue
+            status = line[:2]
+            raw = line[3:].strip()
+            if " -> " in raw:
+                raw = raw.split(" -> ", 1)[1]
+            raw = raw.strip('"')
+            if not raw or status.strip() == "D":
+                continue
+            paths.append(raw)
+        return paths
 
     async def _run_single_step(
         self,

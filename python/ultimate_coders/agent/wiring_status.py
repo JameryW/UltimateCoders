@@ -258,6 +258,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Localizes the first divergent subtask when a task graph fails.",
     ),
     Wiring(
+        wiring_id="residual-audit",
+        ledger="#45",
+        surface="worker",
+        module="ultimate_coders.acceptance.foresight_residual_auditor",
+        env="UC_FORESIGHT_RESIDUAL_AUDITOR",
+        requires=(),
+        events=(),
+        summary="Re-anchors a dirty inherited workspace against the original issue.",
+    ),
+    Wiring(
         wiring_id="decomposition-reanchor",
         ledger="#56",
         surface="worker",
