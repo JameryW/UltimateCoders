@@ -188,3 +188,9 @@ re-anchor, the worker prepends a bounded `## Residual workspace audit (#45)`
 section that tells the agent to re-derive the change from the issue and lists
 the tainted paths and issue-coverage gaps. A clean workspace, a flag-off run,
 or a workspace outside the root leaves the context unchanged.
+
+After the agent returns, the worker also scans added `def`/`fn` lines in the
+patch for changed function names and attaches `ForesightSynthesizer`
+anticipation tests under `domain_result.foresight_tests`. These are
+deterministic test descriptions, not executed tests, and the field is absent
+when the patch adds no functions or the flag is off.

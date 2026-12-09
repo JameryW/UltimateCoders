@@ -16,7 +16,8 @@ from ultimate_coders.acceptance.foresight_residual_auditor import (
     FORESIGHT_RESIDUAL_AUDITOR_ENV,
 )
 from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.types import Subtask
+from ultimate_coders.agent.sandbox import AgentOutput
+from ultimate_coders.agent.types import FileChange, Subtask
 from ultimate_coders.agent.worker import Worker
 
 
@@ -89,6 +90,51 @@ def test_untracked_file_is_labelled(
     block = _block(tmp_path)
     assert "## Residual workspace audit (#45)" in block
     assert "- new.py" in block
+
+
+def test_changed_functions_get_anticipation_tests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(FORESIGHT_RESIDUAL_AUDITOR_ENV, "1")
+    output = AgentOutput(
+        summary="added parse_config",
+        file_changes=[
+            FileChange(
+                file_path="a.py",
+                diff="@@ -1 +1,2 @@\n+def parse_config(path):\n+    return path\n",
+            )
+        ],
+        success=True,
+    )
+    payload = Worker()._with_foresight_tests(_subtask(), output)
+    assert payload is not None
+    assert payload["foresight_tests"][0]["kind"] == "null"
+    assert payload["foresight_tests"][0]["target"] == "parse_config"
+
+
+def test_anticipation_is_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(FORESIGHT_RESIDUAL_AUDITOR_ENV, raising=False)
+    output = AgentOutput(
+        summary="added parse_config",
+        file_changes=[
+            FileChange(file_path="a.py", diff="+def parse_config(path):\n")
+        ],
+        success=True,
+    )
+    assert Worker()._with_foresight_tests(_subtask(), output) is None
+
+
+def test_no_changed_function_keeps_the_domain_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(FORESIGHT_RESIDUAL_AUDITOR_ENV, "1")
+    output = AgentOutput(
+        summary="docs only",
+        file_changes=[FileChange(file_path="README.md", diff="+hello\n")],
+        domain_result={"steps": []},
+        success=True,
+    )
+    assert Worker()._with_foresight_tests(_subtask(), output) == {"steps": []}
 
 
 def test_wiring_inventory_lists_the_audit() -> None:

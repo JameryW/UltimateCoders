@@ -3312,7 +3312,7 @@ class Worker:
                 success=success,
                 retryable=output.retryable,
                 cleanup_pending=output.cleanup_pending,
-                domain_result=output.domain_result,
+                domain_result=self._with_foresight_tests(subtask, output),
                 error=error[:2000],
                 review=review,
                 stderr_tail=stderr_tail,
@@ -5101,6 +5101,46 @@ class Worker:
             f"step {idx}",
         )
         return f"{rendered}\n\n{block}"
+
+    def _with_foresight_tests(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+    ) -> dict[str, Any] | None:
+        """Attach deterministic anticipation tests for changed functions (#45)."""
+
+        from ultimate_coders.acceptance.foresight_residual_auditor import (
+            ForesightSynthesizer,
+            foresight_residual_auditor_enabled,
+        )
+
+        if not foresight_residual_auditor_enabled():
+            return output.domain_result
+        if output.domain_result is not None and not isinstance(output.domain_result, dict):
+            return output.domain_result
+        functions: list[str] = []
+        for change in output.file_changes:
+            for line in (change.diff or "").splitlines():
+                if not line.startswith("+") or line.startswith("+++"):
+                    continue
+                match = re.match(
+                    r"\s*(?:pub\s+)?(?:async\s+)?(?:def|fn)\s+([A-Za-z_]\w*)",
+                    line[1:],
+                )
+                if match and match.group(1) not in functions:
+                    functions.append(match.group(1))
+        if not functions:
+            return output.domain_result
+        issue_text = f"{subtask.user_request}\n{subtask.description}".lower()
+        terms = tuple(
+            dict.fromkeys(re.findall(r"[a-z_][a-z0-9_.-]{3,}", issue_text))
+        )[:20]
+        tests = ForesightSynthesizer().synthesize(tuple(functions), terms)
+        if not tests:
+            return output.domain_result
+        payload = dict(output.domain_result or {})
+        payload["foresight_tests"] = [test.to_dict() for test in tests]
+        return payload
 
     async def _residual_audit_block(
         self,

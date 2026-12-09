@@ -265,7 +265,7 @@ WIRINGS: tuple[Wiring, ...] = (
         env="UC_FORESIGHT_RESIDUAL_AUDITOR",
         requires=(),
         events=(),
-        summary="Re-anchors a dirty inherited workspace against the original issue.",
+        summary="Re-anchors dirty inherited workspaces and synthesizes anticipation tests.",
     ),
     Wiring(
         wiring_id="decomposition-reanchor",
