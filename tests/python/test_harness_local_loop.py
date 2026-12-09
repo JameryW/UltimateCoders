@@ -1660,3 +1660,99 @@ class TestCompactionMandateWiring:
         assert row.ledger == "#122"
         assert row.surface == "harness"
         assert row.env == "UC_COMPACTION_RULE_GUARD"
+
+
+class TestCerPrefixPruning:
+    """Ledger #34: CER prunes a low-reward prefix with no passing test."""
+
+    def test_unproductive_prefix_is_pruned(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CER_PREDICTOR", "1")
+        monkeypatch.setenv("UC_CER_MILESTONE", "3")
+        responses = iter(
+            [
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("read_file", {"path": "missing.py"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 1
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        prunes = [event for event in lines if event.get("event") == "cer_prune"]
+        assert len(prunes) == 1
+        assert prunes[0]["turn"] == 3
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["success"] is False
+        assert final["cer"]["prune"] is True
+
+    def test_passing_test_prevents_pruning(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CER_PREDICTOR", "1")
+        monkeypatch.setenv("UC_CER_MILESTONE", "3")
+
+        async def fake_run(root: Path, args: dict[str, Any]) -> str:
+            return json.dumps({"exit_code": 0, "output": "1 passed"})
+
+        responses = iter(
+            [
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("run_command", {"command": "pytest -q"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with (
+            patch.object(hll, "_tool_run_command", new=fake_run),
+            patch.object(hll, "_completion", side_effect=lambda m: next(responses)),
+        ):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        assert not [event for event in lines if event.get("event") == "cer_prune"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["success"] is True
+
+    def test_flag_off_never_prunes(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_CER_PREDICTOR", raising=False)
+        responses = iter(
+            [
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("read_file", {"path": "missing.py"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 5))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        assert not [event for event in lines if event.get("event") == "cer_prune"]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "cer" not in final
+
+    def test_wiring_inventory_lists_the_predictor(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "cer-prune"
+        )
+        assert row.ledger == "#34"
+        assert row.surface == "harness"
+        assert row.env == "UC_CER_PREDICTOR"

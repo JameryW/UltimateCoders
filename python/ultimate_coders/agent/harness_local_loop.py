@@ -43,6 +43,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ultimate_coders.acceptance.cer_predictor import (
+    CerPredictor,
+    PrefixFeatures,
+    Stage,
+    cer_predictor_enabled,
+)
 from ultimate_coders.agent.adv_spec_reasoner import (
     AdversarialSpeculativeReasoner,
     ReasoningFork,
@@ -127,6 +133,7 @@ CREDENTIAL_BROKER_ENV = "UC_CREDENTIAL_BROKER"
 TRACE_LOGPROBS_ENV = "UC_TRACE_LOGPROBS"
 ADV_SPEC_MAX_RESTARTS_ENV = "UC_ADV_SPEC_MAX_RESTARTS"
 AUTO_COMPACT_BUDGET_ENV = "UC_AUTO_COMPACT_BUDGET_TOKENS"
+CER_MILESTONE_ENV = "UC_CER_MILESTONE"
 RESPONSE_STORE_THRESHOLD_ENV = "UC_RESPONSE_STORE_THRESHOLD"
 MAX_TURN_LIKELIHOODS = 64
 MAX_PREFIX_CACHE_SAMPLES = 64
@@ -836,6 +843,40 @@ def _auto_compact_phase(stats: _RunStats) -> str:
     return "localization"
 
 
+def _cer_milestone() -> int:
+    """Turn at which the CER predictor may prune (default 10)."""
+
+    try:
+        value = int(os.environ.get(CER_MILESTONE_ENV, "10"))
+    except (TypeError, ValueError):
+        value = 10
+    return max(3, min(50, value))
+
+
+def _cer_features(stats: _RunStats) -> PrefixFeatures:
+    """Build the prefix evidence CER scores from the run's own counters."""
+
+    if stats.tests_passed or stats.tests_failed:
+        stage = Stage.VERIFICATION
+    elif stats.last_failed_output:
+        stage = Stage.REPAIR
+    elif stats.files_written:
+        stage = Stage.EDITING
+    else:
+        stage = Stage.LOCALIZATION
+    return PrefixFeatures(
+        step=stats.turns,
+        stage=stage,
+        tests_passed=stats.tests_passed,
+        tests_failed=stats.tests_failed,
+        required_files_touched=len(stats.files_written),
+        required_files_total=0,
+        verification_seen=bool(stats.tests_passed or stats.tests_failed),
+        unresolved_errors=1 if stats.last_failed_output else 0,
+        progress_ratio=min(1.0, len(stats.files_written) / 2.0),
+    )
+
+
 def _maybe_autocompact(
     policy: AutoCompactPolicy,
     messages: list[dict[str, Any]],
@@ -1029,6 +1070,9 @@ class _RunStats:
     auto_compact_events: list[dict[str, Any]] = field(default_factory=list)
     artifacts: int = 0
     mandate_blocks: int = 0
+    tests_passed: int = 0
+    tests_failed: int = 0
+    cer_prune: dict[str, Any] | None = None
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1685,6 +1729,10 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     )
     response_store = ResponseStore() if response_store_enabled() else None
     mandates = build_rule_guard()
+    cer_predictor = CerPredictor() if cer_predictor_enabled() else None
+    cer_tags = tuple(
+        dict.fromkeys(re.findall(r"[a-z_][a-z0-9_.-]{3,}", prompt.lower()))
+    )[:20]
 
     final_summary = ""
     hit_done = False
@@ -1987,15 +2035,17 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                 state_ledger.record_command(
                                     stats.turns, command, ledger_code
                                 )
-                        if (
-                            review_gate is not None
-                            and looks_like_test_command(command)
-                        ):
+                        if looks_like_test_command(command):
                             exit_code = _command_exit_code(result)
                             if exit_code is not None:
-                                stats.test_runs.append(
-                                    TestRun(command=command, exit_code=exit_code)
-                                )
+                                if exit_code == 0:
+                                    stats.tests_passed += 1
+                                else:
+                                    stats.tests_failed += 1
+                                if review_gate is not None:
+                                    stats.test_runs.append(
+                                        TestRun(command=command, exit_code=exit_code)
+                                    )
                         if overserve is not None:
                             overserve.observe_command_step(failed=bool(failed_output))
                         if drift is not None:
@@ -2138,6 +2188,23 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                             "checkpoint_id": folded.checkpoint.checkpoint_id,
                         }
                     )
+            if cer_predictor is not None and not finished:
+                prediction = cer_predictor.predict(
+                    _cer_features(stats),
+                    cer_tags,
+                    milestone=_cer_milestone(),
+                )
+                if prediction.prune:
+                    stats.cer_prune = prediction.to_dict()
+                    _emit(
+                        {
+                            "event": "cer_prune",
+                            "turn": stats.turns,
+                            **stats.cer_prune,
+                        }
+                    )
+                    final_summary = f"Pruned by CER: {prediction.reason}"
+                    break
             if compactor is not None and not finished:
                 _maybe_autocompact(compactor, messages, stats, mandates)
             if drift is not None and not finished:
@@ -2179,6 +2246,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 "rules": mandates.rule_count(),
                 "blocks": stats.mandate_blocks,
             }
+        if stats.cer_prune:
+            failure["cer"] = stats.cer_prune
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -2222,6 +2291,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             "rules": mandates.rule_count(),
             "blocks": stats.mandate_blocks,
         }
+    if stats.cer_prune:
+        envelope["cer"] = stats.cer_prune
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:

@@ -14,7 +14,7 @@ scheduler, a model service, or a second knowledge authority.
 | AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | harness budget-pressure history compaction | wired (opt-in) |
 | HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
 | Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SoeiLedger` / `ProvEdge` exported from `uc-engine` | module only |
-| CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | acceptance library; no worker caller yet | module only |
+| CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | harness milestone prefix pruning | wired (opt-in) |
 | Speculative Uncertainty gate | `python/ultimate_coders/agent/speculative_uncertainty.py` | `UC_SPECULATIVE_UNCERTAINTY` | agent library; no harness caller yet | module only |
 | HSE skill evolver | `python/ultimate_coders/knowledge/hse_evolver.py` | `UC_HSE_EVOLVER` | knowledge library; no orchestrator caller yet | module only |
 
@@ -195,3 +195,16 @@ temp path.
 - `speculative_uncertainty` does not run the draft model or infer logits.
 - `hse_evolver` does not execute skills or profile services; it curates cards
   and audits caller-supplied latency and anti-pattern evidence.
+
+## Production wiring (#34)
+
+`UC_CER_PREDICTOR` scores the harness prefix after each turn from counters the
+run already owns: turn number, stage, passed/failed test-looking commands,
+written files, and unresolved command errors. `UC_CER_MILESTONE` (default 10,
+clamp 3–50) controls the first pruning turn. The synthetic rubric may prune
+only when the milestone is reached, no test has passed, the predicted reward is
+below its adaptive threshold, and fewer than two files have been written.
+A pruned run emits `cer_prune`, reports the prediction under the final
+envelope's `cer`, and exits unsuccessful without executing another completion.
+Passing tests or a substantive patch prevent pruning; the flag-off path never
+predicts or prunes.

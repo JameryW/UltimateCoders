@@ -158,6 +158,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Redirects risky writes and destructive commands that lack evidence.",
     ),
     Wiring(
+        wiring_id="cer-prune",
+        ledger="#34",
+        surface="harness",
+        module="ultimate_coders.acceptance.cer_predictor",
+        env="UC_CER_PREDICTOR",
+        requires=(),
+        events=("cer_prune",),
+        summary="Prunes unproductive harness prefixes at the configured milestone.",
+    ),
+    Wiring(
         wiring_id="completion-review",
         ledger="#40",
         surface="harness",
