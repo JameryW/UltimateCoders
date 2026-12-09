@@ -5769,6 +5769,44 @@ class Worker:
         )
         return grafted
 
+    def _build_atlas_block(
+        self,
+        entries: list[tuple[str, str, str, str, float]],
+    ) -> str | None:
+        """Project search hits into a compact RepoAtlas source index (#39).
+
+        The caller supplies the graph; here it is the scored hit set.  A
+        source-index view is used because no call edges are available from
+        retrieval alone, and the controller's budget bounds the render.
+        """
+        from ultimate_coders.search.repo_atlas_view import (
+            RepoAtlasController,
+            RepoGraph,
+            RepoNode,
+        )
+
+        nodes: list[RepoNode] = []
+        for index, (repo, path, _snippet, symbol, _score) in enumerate(entries):
+            node_id = f"hit:{index}:{repo}:{path}"
+            nodes.append(
+                RepoNode(
+                    id=node_id,
+                    path=f"[{repo}] {path}",
+                    symbols=tuple(value for value in (symbol,) if value),
+                )
+            )
+        if not nodes:
+            return None
+        try:
+            controller = RepoAtlasController(
+                RepoGraph(tuple(nodes)),
+                budget_tokens=self._context_budget_tokens(),
+            )
+            projection = controller.project_source_index()
+        except ValueError:
+            return None
+        return f"## Repository atlas (source index)\n{projection.rendered}"
+
     def _build_adaptive_view_block(
         self,
         subtask: Subtask,
@@ -5993,6 +6031,17 @@ class Worker:
             entries = self._graft_search_entries(entries)
             if not entries:
                 return None
+            # RepoAtlas (#39) is opt-in: the scored hit set becomes a compact
+            # source index with stable refs instead of full snippets.  No call
+            # edges are invented, so only the source-index projection is used.
+            from ultimate_coders.search.repo_atlas_view import (
+                repo_atlas_view_enabled,
+            )
+
+            if repo_atlas_view_enabled():
+                atlas_block = self._build_atlas_block(entries)
+                if atlas_block is not None:
+                    return atlas_block
             # Adaptive code views are opt-in (#104): the task wording selects
             # the projection (AST/DEPS for fault localisation, CALLGRAPH/AST
             # for security, HYBRID/DOCS for test reproduction, HYBRID for a

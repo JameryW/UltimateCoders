@@ -268,6 +268,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Localizes the first divergent subtask when a task graph fails.",
     ),
     Wiring(
+        wiring_id="repo-atlas-view",
+        ledger="#39",
+        surface="worker",
+        module="ultimate_coders.search.repo_atlas_view",
+        env="UC_REPO_ATLAS_VIEW",
+        requires=(),
+        events=(),
+        summary="Projects scored search hits into a compact source-index view.",
+    ),
+    Wiring(
         wiring_id="residual-audit",
         ledger="#45",
         surface="worker",
