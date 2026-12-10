@@ -13,7 +13,7 @@ second scheduler, a model service, or a second knowledge authority.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | HerAgent setup blocks | `crates/uc-engine/src/her_block_checkpoint.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `HerBlockController` exported from `uc-engine` | module only |
-| CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | agent library; no worker caller yet | module only |
+| CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
 | Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | module only |
 | RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | search library; no merge caller yet | module only |
@@ -194,3 +194,16 @@ patch for changed function names and attaches `ForesightSynthesizer`
 anticipation tests under `domain_result.foresight_tests`. These are
 deterministic test descriptions, not executed tests, and the field is absent
 when the patch adds no functions or the flag is off.
+
+## Production wiring (#44)
+
+`UC_CAMP2_FILE_MEMORY_OPD` makes the local harness own the two native memory
+files. At run start it creates `.uc_memory/notes.md` and
+`.uc_memory/continuation.md` if absent and appends `FileMemoryPrior`'s native
+interface instruction to the system prompt, so the model uses ordinary
+`read_file`/`write_file` calls rather than a memory tool. At every turn the
+harness re-reads both files, bounds each to 3000 characters, and refreshes a
+`## Task memory` section in the system prompt (continuation first, then notes).
+Files written by the model therefore survive context compaction and appear in
+the next prompt; the final envelope reports `file_memory.chars`. The harness
+creates the files only when the flag is on and never pastes whole logs.

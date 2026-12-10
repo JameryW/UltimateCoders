@@ -1756,3 +1756,106 @@ class TestCerPrefixPruning:
         assert row.ledger == "#34"
         assert row.surface == "harness"
         assert row.env == "UC_CER_PREDICTOR"
+
+
+class TestCamp2FileMemoryWiring:
+    """Ledger #44: native .uc_memory files are refreshed into the prompt."""
+
+    def test_bootstrap_and_native_instruction(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CAMP2_FILE_MEMORY_OPD", "1")
+        responses = iter([_resp([("done", {"summary": "done"})])])
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert (tmp_path / ".uc_memory" / "notes.md").exists()
+        assert (tmp_path / ".uc_memory" / "continuation.md").exists()
+        assert "Native file memory" in seen[0][0]["content"]
+        assert ".uc_memory/notes.md" in seen[0][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["file_memory"]["chars"] == 0
+
+    def test_written_notes_are_refreshed_into_the_next_prompt(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CAMP2_FILE_MEMORY_OPD", "1")
+        responses = iter(
+            [
+                _resp(
+                    [
+                        (
+                            "write_file",
+                            {
+                                "path": ".uc_memory/notes.md",
+                                "content": "# Decision\nuse the parser guard\n",
+                            },
+                        )
+                    ]
+                ),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert "## Task memory" in seen[1][0]["content"]
+        assert "use the parser guard" in seen[1][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["file_memory"]["chars"] > 0
+
+    def test_flag_off_creates_no_memory_directory(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_CAMP2_FILE_MEMORY_OPD", raising=False)
+        responses = iter([_resp([("done", {"summary": "done"})])])
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert not (tmp_path / ".uc_memory").exists()
+        assert "Native file memory" not in seen[0][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "file_memory" not in final
+
+    def test_wiring_inventory_lists_the_memory(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "file-memory"
+        )
+        assert row.ledger == "#44"
+        assert row.surface == "harness"
+        assert row.env == "UC_CAMP2_FILE_MEMORY_OPD"

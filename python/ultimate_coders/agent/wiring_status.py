@@ -178,6 +178,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Reviews the run diff and this run's test exits before accepting done().",
     ),
     Wiring(
+        wiring_id="file-memory",
+        ledger="#44",
+        surface="harness",
+        module="ultimate_coders.agent.camp2_file_memory_opd",
+        env="UC_CAMP2_FILE_MEMORY_OPD",
+        requires=(),
+        events=(),
+        summary="Refreshes .uc_memory notes and continuation into the system prompt.",
+    ),
+    Wiring(
         wiring_id="state-ledger",
         ledger="#80",
         surface="harness",

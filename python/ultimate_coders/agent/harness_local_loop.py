@@ -59,6 +59,12 @@ from ultimate_coders.agent.auto_compact import (
     WorkingState,
     auto_compact_enabled,
 )
+from ultimate_coders.agent.camp2_file_memory_opd import (
+    CONTINUATION_PATH,
+    NOTES_PATH,
+    FileMemoryPrior,
+    camp2_file_memory_opd_enabled,
+)
 from ultimate_coders.agent.compaction_rules import build_rule_guard
 from ultimate_coders.agent.completion_review import (
     CompletionReviewGate,
@@ -786,6 +792,31 @@ def _response_store_threshold() -> int:
     return max(256, min(100_000, value))
 
 
+def _file_memory_bootstrap(root: Path) -> None:
+    """Create the two native memory files without clobbering existing content."""
+
+    for relative in (CONTINUATION_PATH, NOTES_PATH):
+        target = root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            target.write_text("", encoding="utf-8")
+
+
+def _file_memory_block(root: Path) -> str:
+    """Render bounded continuation + notes content for the system prompt."""
+
+    blocks: list[str] = []
+    for relative in (CONTINUATION_PATH, NOTES_PATH):
+        try:
+            content = (root / relative).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        content = content.strip()
+        if content:
+            blocks.append(f"### {relative}\n{content[:3000]}")
+    return "\n\n".join(blocks)
+
+
 def _store_tool_result(
     store: ResponseStore,
     kind: ArtifactKind,
@@ -1073,6 +1104,7 @@ class _RunStats:
     tests_passed: int = 0
     tests_failed: int = 0
     cer_prune: dict[str, Any] | None = None
+    file_memory_chars: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1665,6 +1697,18 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         history = build_history_block(root, prompt)
         if history is not None:
             messages[1]["content"] = f"{prompt}\n\n## Repository history\n{history.block}"
+    # CAMP-II native file memory (#44) is opt-in.  The harness owns the two
+    # workspace files; the model reads/writes them with ordinary tools, and the
+    # current content is refreshed into the system prompt at each turn.
+    file_memory = camp2_file_memory_opd_enabled()
+    system_base = str(messages[0]["content"])
+    if file_memory:
+        _file_memory_bootstrap(root)
+        system_base = (
+            f"{system_base}\n\n## Native file memory\n"
+            f"{FileMemoryPrior().system_prompt()}"
+        )
+        messages[0]["content"] = system_base
     # ACP folding is opt-in.  The ledger exists only while folding is enabled,
     # so the legacy harness path (and its prompts) stays byte-identical by
     # default; when enabled, duplicate reads and over-budget intervals are
@@ -1739,6 +1783,14 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     try:
         while stats.turns < max_turns:
             stats.turns += 1
+            if file_memory:
+                memory_block = _file_memory_block(root)
+                stats.file_memory_chars = len(memory_block)
+                messages[0]["content"] = (
+                    f"{system_base}\n\n## Task memory\n{memory_block}"
+                    if memory_block
+                    else system_base
+                )
             _drain_radio_updates(messages, radio_watcher)
             if drift is not None and drift_required:
                 drift.observe_budget(
@@ -2248,11 +2300,15 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             }
         if stats.cer_prune:
             failure["cer"] = stats.cer_prune
+        if file_memory:
+            failure["file_memory"] = {"chars": stats.file_memory_chars}
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
         return 1
 
+    if file_memory:
+        stats.file_memory_chars = len(_file_memory_block(root))
     envelope: dict[str, Any] = {
         "event": "final",
         "success": hit_done,
@@ -2293,6 +2349,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         }
     if stats.cer_prune:
         envelope["cer"] = stats.cer_prune
+    if file_memory:
+        envelope["file_memory"] = {"chars": stats.file_memory_chars}
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:
