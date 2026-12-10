@@ -3573,6 +3573,32 @@ class Worker:
         keep = limit - len(section)
         return context_block[:keep] + section
 
+    def _skill_intent_scan(
+        self,
+        card: Any,
+        config: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Return a malicious-intent report for a skill card, or None."""
+
+        from ultimate_coders.search.skill_intent_scanner import (
+            SkillIntentScanner,
+            skill_intent_scanner_enabled,
+        )
+
+        if not skill_intent_scanner_enabled() or not str(card.skill_id).strip():
+            return None
+        dynamic = config.get("skill_dynamic_signals")
+        llm = config.get("skill_llm_signals")
+        report = SkillIntentScanner().scan(
+            card.skill_id,
+            f"{card.trigger}\n{card.procedure}\n{card.verification}",
+            dynamic_signals=tuple(str(value) for value in dynamic)
+            if isinstance(dynamic, list)
+            else (),
+            llm_signals=tuple(str(value) for value in llm) if isinstance(llm, list) else (),
+        )
+        return report.to_dict() if report.malicious else None
+
     def _apply_skill_card(
         self,
         subtask: Subtask,
@@ -3608,6 +3634,21 @@ class Worker:
             procedure=str(raw.get("procedure") or ""),
             verification=str(raw.get("verification") or ""),
         )
+        intent = self._skill_intent_scan(card, config)
+        if intent is not None:
+            logger.warning(
+                "Skill card %s rejected by intent scan (score=%s)",
+                card.skill_id,
+                intent.get("score"),
+            )
+            return context_block, {
+                "phase": "skill card",
+                "percent": 0,
+                "skill_id": card.skill_id,
+                "skill_status": "rejected_intent",
+                "skill_passed": False,
+                "skill_intent": intent,
+            }
         evidence = config.get("skill_evidence")
         report = four_stage_validate(card, evidence if isinstance(evidence, dict) else {})
         event = {
@@ -3649,6 +3690,7 @@ class Worker:
         config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
         curriculum = SkillCurriculum()
         reports: dict[str, Any] = {}
+        intent_reports: dict[str, dict[str, Any]] = {}
         for entry in raw_cards:
             if not isinstance(entry, dict):
                 continue
@@ -3661,6 +3703,15 @@ class Worker:
                 procedure=str(raw.get("procedure") or ""),
                 verification=str(raw.get("verification") or ""),
             )
+            intent = self._skill_intent_scan(card, config)
+            if intent is not None:
+                intent_reports[card.skill_id] = intent
+                logger.warning(
+                    "Skill card %s rejected by intent scan (score=%s)",
+                    card.skill_id,
+                    intent.get("score"),
+                )
+                continue
             try:
                 priority = int(entry.get("priority", 0))
             except (TypeError, ValueError):
@@ -3677,6 +3728,17 @@ class Worker:
             )
 
         if not len(curriculum):
+            if intent_reports:
+                first_id, first_intent = next(iter(intent_reports.items()))
+                return context_block, {
+                    "phase": "skill card",
+                    "percent": 0,
+                    "skill_id": first_id,
+                    "skill_status": "rejected_intent",
+                    "skill_passed": False,
+                    "skill_candidates": len(intent_reports),
+                    "skill_intent": first_intent,
+                }
             return context_block, None
         ordered = curriculum.curriculum_order(reports)
         chosen = next((card for card in ordered if reports[card.skill_id].passed), None)

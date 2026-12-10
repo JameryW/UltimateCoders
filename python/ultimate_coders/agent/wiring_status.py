@@ -348,6 +348,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Checks each acceptance bullet against the patch and reports coverage.",
     ),
     Wiring(
+        wiring_id="skill-intent-audit",
+        ledger="#101",
+        surface="worker",
+        module="ultimate_coders.search.skill_intent_scanner",
+        env="UC_SKILL_INTENT_SCANNER",
+        requires=("UC_SKILL_CURRICULUM",),
+        events=(),
+        summary="Rejects malicious third-party skill cards before injection.",
+    ),
+    Wiring(
         wiring_id="adaptive-code-view",
         ledger="#104",
         surface="worker",

@@ -14,7 +14,7 @@ Every feature flag defaults off.
 | MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs` | n/a (library) | MCP execution boundary; no caller yet | module only |
 | Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs` | n/a (library) | tool authorisation; no caller yet | module only |
 | Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | tool dispatch; no worker caller yet | module only |
-| Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | skill loading and provenance; no caller yet | module only |
+| Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
 | Metal command scheduling | `crates/uc-engine/src/metal_scheduler.rs` | n/a (library) | cross-node execution; no engine caller yet | module only |
 
 ## Sandbox residency virtualisation (#97)
@@ -109,3 +109,15 @@ is clean.
 - `shadow_mcp_router` does not call MCP servers; it only decides routing.
 - `skill_intent_scanner` does not execute third-party skills.
 - `metal_scheduler` does not connect to Apple Silicon nodes.
+
+## Production wiring (#101)
+
+`UC_SKILL_INTENT_SCANNER` audits caller-supplied skill cards before the skill
+curriculum can inject one. `Worker._apply_skill_card` scans the card's trigger,
+procedure, and verification text with the deterministic static rules, plus any
+`skill_dynamic_signals` / `skill_llm_signals` lists on the subtask config. A
+card at or above the scanner threshold is rejected with
+`skill_status="rejected_intent"` and never reaches the prompt; a card set
+skips malicious entries and chooses among the safe remainder. The scan is
+fail-open only when the flag is off, and the curriculum flag still gates
+whether cards are used at all.
