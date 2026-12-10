@@ -188,6 +188,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Refreshes .uc_memory notes and continuation into the system prompt.",
     ),
     Wiring(
+        wiring_id="codegrep-search",
+        ledger="#75",
+        surface="harness",
+        module="ultimate_coders.search.codegrep_retriever",
+        env="UC_CODEGREP_RETRIEVER",
+        requires=(),
+        events=("codegrep_search",),
+        summary="Adds a bounded workspace grep/glob/read search tool.",
+    ),
+    Wiring(
         wiring_id="state-ledger",
         ledger="#80",
         surface="harness",

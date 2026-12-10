@@ -111,6 +111,11 @@ from ultimate_coders.architecture.context_folding import (
     folding_enabled,
 )
 from ultimate_coders.architecture.trajectory_export import trajectory_export_enabled
+from ultimate_coders.search.codegrep_retriever import (
+    CodeGrepRetriever,
+    CodeIndex,
+    codegrep_retriever_enabled,
+)
 from ultimate_coders.search.response_store import (
     ArtifactKind,
     ResponseStore,
@@ -272,6 +277,20 @@ _READ_ARTIFACT_TOOL: dict[str, Any] = {
                 "max_chars": {"type": "integer", "minimum": 100, "maximum": 20000},
             },
             "required": ["artifact_id"],
+        },
+    },
+}
+
+#: Only advertised when the CodeGrep retriever is enabled.
+_SEARCH_CODE_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "search_code",
+        "description": "Search workspace text files with a bounded grep/glob/read policy.",
+        "parameters": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
         },
     },
 }
@@ -817,6 +836,71 @@ def _file_memory_block(root: Path) -> str:
     return "\n\n".join(blocks)
 
 
+_CODEGREP_SUFFIXES = frozenset(
+    {
+        ".py",
+        ".rs",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".jsx",
+        ".md",
+        ".toml",
+        ".yml",
+        ".yaml",
+        ".json",
+        ".sql",
+        ".sh",
+    }
+)
+_CODEGREP_SKIP_DIRS = frozenset(
+    {".git", ".venv", "node_modules", "target", "__pycache__", ".uc_memory"}
+)
+
+
+def _codegrep_search(root: Path, query: str) -> str:
+    """Run CodeGrep over a bounded local text index and return compact JSON."""
+
+    index = CodeIndex()
+    file_count = 0
+    for path in root.rglob("*"):
+        if file_count >= 200:
+            break
+        if not path.is_file() or path.suffix.lower() not in _CODEGREP_SUFFIXES:
+            continue
+        try:
+            relative = path.relative_to(root)
+        except ValueError:
+            continue
+        if any(part in _CODEGREP_SKIP_DIRS for part in relative.parts):
+            continue
+        try:
+            if path.stat().st_size > 20_000:
+                continue
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        index.add_file(relative.as_posix(), {path.stem or path.name: content})
+        file_count += 1
+    report = CodeGrepRetriever().retrieve(query, index)
+    payload = {
+        "hits": [
+            {
+                "path": hit.path,
+                "symbol": hit.symbol,
+                "line": hit.line,
+                "score": hit.score,
+                "content": hit.content[:600],
+            }
+            for hit in report.hits[:10]
+        ],
+        "precision": report.precision,
+        "fallback": report.fallback,
+        "repo_map": report.repo_map[:2000],
+    }
+    return json.dumps(payload, ensure_ascii=False)
+
+
 def _store_tool_result(
     store: ResponseStore,
     kind: ArtifactKind,
@@ -1105,6 +1189,7 @@ class _RunStats:
     tests_failed: int = 0
     cer_prune: dict[str, Any] | None = None
     file_memory_chars: int = 0
+    codegrep_searches: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1624,10 +1709,15 @@ def _completion(
 
     _logprobs_rejected_flag = False
     model = os.environ.get("OPENAI_DEFAULT_MODEL", "openai/qwen3.8-9b-uc")
+    tools = list(_TOOLS)
+    if response_store_enabled():
+        tools.append(_READ_ARTIFACT_TOOL)
+    if codegrep_retriever_enabled():
+        tools.append(_SEARCH_CODE_TOOL)
     kwargs: dict[str, Any] = {
         "model": model,
         "messages": messages,
-        "tools": ([*_TOOLS, _READ_ARTIFACT_TOOL] if response_store_enabled() else _TOOLS),
+        "tools": tools,
         "timeout": _parse_llm_timeout(),
     }
     if request_logprobs:
@@ -2145,6 +2235,20 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         result = _radio_post_result(radio_watcher, fn_args, thread=False)
                     elif name == "uc_radio_create_thread":
                         result = _radio_post_result(radio_watcher, fn_args, thread=True)
+                    elif name == "search_code":
+                        query = str(fn_args.get("query") or "").strip()
+                        if not query:
+                            result = json.dumps({"error": "query must not be empty"})
+                        else:
+                            result = _codegrep_search(root, query)
+                            stats.codegrep_searches += 1
+                            _emit(
+                                {
+                                    "event": "codegrep_search",
+                                    "turn": stats.turns,
+                                    "query": query,
+                                }
+                            )
                     elif name == "done":
                         blocked = None
                         if ecloop is not None:
@@ -2302,6 +2406,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             failure["cer"] = stats.cer_prune
         if file_memory:
             failure["file_memory"] = {"chars": stats.file_memory_chars}
+        if stats.codegrep_searches:
+            failure["codegrep"] = {"searches": stats.codegrep_searches}
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
         _emit(failure)
@@ -2351,6 +2457,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["cer"] = stats.cer_prune
     if file_memory:
         envelope["file_memory"] = {"chars": stats.file_memory_chars}
+    if stats.codegrep_searches:
+        envelope["codegrep"] = {"searches": stats.codegrep_searches}
     if history is not None:
         envelope["history_context"] = history.to_dict()
     if shift is not None:

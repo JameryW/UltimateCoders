@@ -1859,3 +1859,87 @@ class TestCamp2FileMemoryWiring:
         assert row.ledger == "#44"
         assert row.surface == "harness"
         assert row.env == "UC_CAMP2_FILE_MEMORY_OPD"
+
+
+class TestCodeGrepToolWiring:
+    """Ledger #75: the harness exposes a bounded CodeGrep search tool."""
+
+    def test_search_code_returns_workspace_hits(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CODEGREP_RETRIEVER", "1")
+        (tmp_path / "a.py").write_text(
+            "def parse_config(path):\n    return path\n", encoding="utf-8"
+        )
+        responses = iter(
+            [
+                _resp([("search_code", {"query": "parse_config"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        tool_contents = [
+            message.get("content", "") for message in seen[1] if message["role"] == "tool"
+        ]
+        assert any("a.py" in content and "parse_config" in content for content in tool_contents)
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        events = [event for event in lines if event.get("event") == "codegrep_search"]
+        assert len(events) == 1
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["codegrep"]["searches"] == 1
+
+    def test_empty_query_is_rejected(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_CODEGREP_RETRIEVER", "1")
+        responses = iter(
+            [
+                _resp([("search_code", {"query": "  "})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        tool_contents = [
+            message.get("content", "") for message in seen[1] if message["role"] == "tool"
+        ]
+        assert any("query must not be empty" in content for content in tool_contents)
+        final = [
+            json.loads(line)
+            for line in capsys.readouterr().out.strip().splitlines()
+            if line
+        ][-1]
+        assert "codegrep" not in final
+
+    def test_wiring_inventory_lists_the_search(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "codegrep-search"
+        )
+        assert row.ledger == "#75"
+        assert row.surface == "harness"
+        assert row.env == "UC_CODEGREP_RETRIEVER"
