@@ -30,6 +30,55 @@ const stateClass: Record<WiringRow["state"], string> = {
 };
 
 /**
+ * Pure render of the wiring inventory.  No fetch, no effects, so the SSR
+ * test can assert exactly what an operator sees.
+ */
+export function WiringStatusList({ data }: { data: WiringResponse }) {
+  return (
+    <section className="mb-2" aria-label="Execution wirings">
+      <div className="flex items-center justify-between mb-1">
+        <p className="text-xs font-medium text-[var(--text-secondary)]">Execution wirings</p>
+        <span className="text-[10px] text-[var(--text-muted)]">
+          {data.on} on · {data.blocked} blocked · {data.off} off
+        </span>
+      </div>
+      <div className="max-h-64 overflow-y-auto space-y-1 rounded border border-[var(--border-color)] p-2">
+        {data.wirings.map((wiring) => (
+          <div
+            key={wiring.id}
+            className="text-[10px] leading-snug"
+            title={wiring.summary}
+          >
+            <div className="flex items-center gap-2">
+              <span className={`font-medium ${stateClass[wiring.state]}`}>
+                {wiring.state}
+              </span>
+              <span className="text-[var(--text-primary)]">
+                {wiring.ledger} {wiring.id}
+              </span>
+              <span className="text-[var(--text-muted)]">{wiring.surface}</span>
+              <span className="ml-auto font-mono text-[var(--text-secondary)]">
+                {wiring.flags.join(" + ")}
+              </span>
+            </div>
+            {wiring.missing.length > 0 && (
+              <div className="text-yellow-400/80">
+                missing: {wiring.missing.join(", ")}
+              </div>
+            )}
+            {wiring.events.length > 0 && (
+              <div className="text-[var(--text-muted)]">
+                events: {wiring.events.join(", ")}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
  * Read-only execution-wiring inventory: which ledger upgrades have live
  * callers, the flags that arm them, and why a flag is blocked.  Same payload
  * as `python -m ultimate_coders.agent.wiring_status` / GET
@@ -73,46 +122,5 @@ export function WiringStatusPanel() {
     return <p className="text-xs text-[var(--text-muted)]">Loading execution wirings…</p>;
   }
 
-  return (
-    <section className="mb-2" aria-label="Execution wirings">
-      <div className="flex items-center justify-between mb-1">
-        <p className="text-xs font-medium text-[var(--text-secondary)]">Execution wirings</p>
-        <span className="text-[10px] text-[var(--text-muted)]">
-          {data.on} on · {data.blocked} blocked · {data.off} off
-        </span>
-      </div>
-      <div className="max-h-64 overflow-y-auto space-y-1 rounded border border-[var(--border-color)] p-2">
-        {data.wirings.map((wiring) => (
-          <div
-            key={wiring.id}
-            className="text-[10px] leading-snug"
-            title={wiring.summary}
-          >
-            <div className="flex items-center gap-2">
-              <span className={`font-medium ${stateClass[wiring.state]}`}>
-                {wiring.state}
-              </span>
-              <span className="text-[var(--text-primary)]">
-                {wiring.ledger} {wiring.id}
-              </span>
-              <span className="text-[var(--text-muted)]">{wiring.surface}</span>
-              <span className="ml-auto font-mono text-[var(--text-secondary)]">
-                {wiring.flags.join(" + ")}
-              </span>
-            </div>
-            {wiring.missing.length > 0 && (
-              <div className="text-yellow-400/80">
-                missing: {wiring.missing.join(", ")}
-              </div>
-            )}
-            {wiring.events.length > 0 && (
-              <div className="text-[var(--text-muted)]">
-                events: {wiring.events.join(", ")}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return <WiringStatusList data={data} />;
 }
