@@ -5,6 +5,7 @@ import { InteractionLog } from "@/components/panels/InteractionLog";
 import { ContextManifestTrail } from "@/components/panels/ContextManifestPanel";
 import { DecisionRecordTrail } from "@/components/panels/DecisionRecordPanel";
 import { KnowledgeOverviewPanel } from "@/components/panels/KnowledgeOverviewPanel";
+import { WiringStatusPanel } from "@/components/panels/WiringStatusPanel";
 import type { FileBrowserNavigateEvent } from "@/components/panels/FileBrowser";
 import { renderMermaid } from "@/lib/mermaid";
 import { clampPercent, isSubtaskDone, isSubtaskRunning, subtaskShortLabel } from "@/lib/taskProgress";
@@ -484,6 +485,9 @@ export function TaskDetail({ task, interactionLog, onNavigateFile, repoId, varia
 
       {/* Knowledge overview — evidence/claim counts and gate denials per task */}
       <KnowledgeOverviewPanel taskId={task.id} />
+
+      {/* Execution wirings — which opt-in upgrades are armed in this deployment */}
+      <WiringStatusPanel />
     </div>
   );
 }
