@@ -212,9 +212,10 @@ creates the files only when the flag is on and never pastes whole logs.
 
 `UC_REPONORM_COMPLIANCE` adds a `## Repository norms (from this repository's
 own guidance)` block to the local harness task prompt. At run start
-`repo_norms_context.py` reads the first 20,000 characters of `AGENTS.md`,
-`CONTRIBUTING.md` and `README.md` at the run root, distils every line that
-states a must/never/should with `RepoNormExtractor`, keeps blocking rules first
+`repo_norms_context.py` reads the first 20,000 characters of the repository's
+AGENTS, CONTRIBUTING and README guidance files at the run root, distils every
+line that states a must/never/should with `RepoNormExtractor`, keeps blocking
+rules first
 (deduplicated, at most ten, 1,200 characters) and appends them under the task
 with their category and source file. The final envelope reports
 `repo_norms.rules` and `repo_norms.files`. A directory with none of the

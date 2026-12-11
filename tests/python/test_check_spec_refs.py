@@ -1061,7 +1061,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # adapter and the PyO3 binding (1690 -> 1693). V24 #103 names its Rust
     # binding, harness projector and module row (1693 -> 1696). V27 #122 names
     # its Rust binding and Python adapter (1696 -> 1698).
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1698
+    # The V22 #94 and V14 #46 wiring notes name their adapters and seams
+    # (1698 -> 1699); all resolve, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1699
 
 
 def test_real_corpus_has_no_false_content_mismatch():
