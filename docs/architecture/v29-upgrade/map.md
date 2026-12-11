@@ -15,7 +15,7 @@ defaults off.
 | TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | RL trace export; no caller yet | module only |
 | Focus resumption and behavior fingerprint | `python/ultimate_coders/architecture/focus_resumption.py`, `python/ultimate_coders/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
 | Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs` | n/a (library) | delegation gate; no engine caller yet | module only |
-| OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | tool scheduling; no engine caller yet | module only |
+| OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler caller pending | wired (partial) |
 | Repository-grounded rubrics and collusion audit | `python/ultimate_coders/acceptance/repo_rubric_scorer.py`, `python/ultimate_coders/agent/rubric_audit.py` | `UC_REPO_RUBRIC_SCORER`, `UC_RUBRIC_AUDIT` | advisory per-attempt rubric event | wired (opt-in) |
 
 ## GrepMem log and Memorix views (#133)

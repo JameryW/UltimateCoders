@@ -306,7 +306,8 @@ env flags that default to false. Run `python -m ultimate_coders.agent.wiring_sta
 checks every row against the source tree, so a rename cannot leave a stale entry. The dashboard
 serves the same evaluated rows at /dashboard/api/wiring (subject to the dashboard token) and renders
 them in the TaskDetail execution-wirings panel. Pass --coverage to list architecture-map rows
-that still have no live caller. Per-item
+that still have no live caller, and --triage to classify those rows as open debt or archived
+libraries (the decision table lives in `python/ultimate_coders/agent/wiring_triage.py`). Per-item
 design notes are under `docs/architecture/` in the `v<N>-upgrade` map for the ledger period that
 introduced the mechanism.
 

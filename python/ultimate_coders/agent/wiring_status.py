@@ -580,19 +580,29 @@ def render_coverage(rows: list[dict[str, str]] | None = None) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     """Print the inventory. ``--json`` emits machine-readable rows, ``--coverage``
-    lists the architecture-map rows that are still module-only."""
+    lists the architecture-map rows that are still module-only, and ``--triage``
+    says which of those rows are debt versus archived libraries."""
     args = list(sys.argv[1:] if argv is None else argv)
     if any(arg in {"-h", "--help"} for arg in args):
-        print("usage: python -m ultimate_coders.agent.wiring_status [--json | --coverage]")
+        print(
+            "usage: python -m ultimate_coders.agent.wiring_status "
+            "[--json | --coverage | --triage]"
+        )
         print("Lists the opt-in execution wirings and whether each one is armed.")
         print("--coverage lists architecture-map rows that still have no live caller.")
+        print("--triage classifies those rows as open debt or archived libraries.")
         return 0
-    if args and args not in (["--json"], ["--coverage"]):
+    if args and args not in (["--json"], ["--coverage"], ["--triage"]):
         print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
         return 2
 
     if args == ["--coverage"]:
         print(render_coverage())
+        return 0
+    if args == ["--triage"]:
+        from ultimate_coders.agent.wiring_triage import render as render_triage
+
+        print(render_triage())
         return 0
     rows = status()
     if args == ["--json"]:
