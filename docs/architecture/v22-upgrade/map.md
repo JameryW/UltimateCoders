@@ -12,7 +12,7 @@ Every feature flag defaults off.
 | --- | --- | --- | --- | --- |
 | Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | agent coordination; no worker caller yet | module only |
 | Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | orchestrator RL helpers; no trainer hook yet | module only |
-| Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | memory and harness evolution; no caller yet | module only |
+| Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
 | Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | retrieval context; no caller yet | module only |
 | Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs` | n/a (library) | supervision boundary; no engine caller yet | module only |
 | Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | module only |
@@ -112,3 +112,15 @@ is clean.
   and call edges.
 - `monitor_firewall` does not run a monitor model; it validates evidence.
 - `repo_rubric_eval` does not execute tests or load Dory weights.
+
+## Production wiring (#93)
+
+`UC_REGLOS_MEMORY` adds a `remember` tool to the local harness. A call appends
+a `preference` or `fact` record to the process-local `AppendOnlyMemory`, or
+appends a tombstone when `forget=true`; a malformed key/value returns a tool
+error instead of mutating the ledger. At every turn the harness renders the
+active snapshot under `## Remembered preferences` in the system prompt, so a
+newer preference overrides an older one without deleting history. The final
+envelope reports record and active counts. The flag off path advertises no
+tool and leaves the system prompt unchanged; the ledger is process-local and
+never persists outside memory.

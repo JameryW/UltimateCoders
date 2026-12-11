@@ -1943,3 +1943,105 @@ class TestCodeGrepToolWiring:
         assert row.ledger == "#75"
         assert row.surface == "harness"
         assert row.env == "UC_CODEGREP_RETRIEVER"
+
+
+class TestAppendOnlyMemoryWiring:
+    """Ledger #93: append-only preferences are remembered and injected."""
+
+    def test_remembered_preference_reaches_the_next_prompt(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_REGLOS_MEMORY", "1")
+        responses = iter(
+            [
+                _resp(
+                    [
+                        (
+                            "remember",
+                            {"key": "indent", "value": "use tabs", "kind": "preference"},
+                        )
+                    ]
+                ),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert "Remembered preferences" in seen[1][0]["content"]
+        assert "indent: use tabs" in seen[1][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["memory_ledger"] == {"records": 1, "active": 1}
+
+    def test_forget_removes_the_active_preference(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_REGLOS_MEMORY", "1")
+        responses = iter(
+            [
+                _resp([("remember", {"key": "indent", "value": "use tabs"})]),
+                _resp([("remember", {"key": "indent", "forget": True})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 4))
+        assert code == 0
+        assert "indent: use tabs" not in seen[2][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["memory_ledger"] == {"records": 2, "active": 0}
+
+    def test_flag_off_has_no_memory_prompt(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_REGLOS_MEMORY", raising=False)
+        responses = iter([_resp([("done", {"summary": "done"})])])
+        seen: list[list[dict[str, Any]]] = []
+
+        def completion(messages: list[dict[str, Any]]) -> Any:
+            seen.append([dict(message) for message in messages])
+            return next(responses)
+
+        with patch.object(hll, "_completion", side_effect=completion):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        assert "Remembered preferences" not in seen[0][0]["content"]
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "memory_ledger" not in final
+
+    def test_wiring_inventory_lists_the_memory(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "append-memory"
+        )
+        assert row.ledger == "#93"
+        assert row.surface == "harness"
+        assert row.env == "UC_REGLOS_MEMORY"

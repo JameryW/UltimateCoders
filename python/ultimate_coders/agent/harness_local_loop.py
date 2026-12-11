@@ -116,6 +116,11 @@ from ultimate_coders.search.codegrep_retriever import (
     CodeIndex,
     codegrep_retriever_enabled,
 )
+from ultimate_coders.search.reglos_memory import (
+    AppendOnlyMemory,
+    MemoryKind,
+    reglos_memory_enabled,
+)
 from ultimate_coders.search.response_store import (
     ArtifactKind,
     ResponseStore,
@@ -291,6 +296,25 @@ _SEARCH_CODE_TOOL: dict[str, Any] = {
             "type": "object",
             "properties": {"query": {"type": "string"}},
             "required": ["query"],
+        },
+    },
+}
+
+#: Only advertised when the append-only memory ledger is enabled.
+_REMEMBER_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "remember",
+        "description": "Persist a preference or fact; set forget=true to tombstone a key.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "key": {"type": "string"},
+                "value": {"type": "string"},
+                "kind": {"type": "string", "enum": ["preference", "fact"]},
+                "forget": {"type": "boolean"},
+            },
+            "required": ["key"],
         },
     },
 }
@@ -836,6 +860,18 @@ def _file_memory_block(root: Path) -> str:
     return "\n\n".join(blocks)
 
 
+def _memory_snapshot_block(memory: AppendOnlyMemory) -> str:
+    """Render the active append-only memory snapshot for the system prompt."""
+
+    records = memory.snapshot()
+    if not records:
+        return ""
+    lines = ["## Remembered preferences"]
+    for record in records[:20]:
+        lines.append(f"- {record.key}: {record.value} ({record.kind.value})")
+    return "\n".join(lines)
+
+
 _CODEGREP_SUFFIXES = frozenset(
     {
         ".py",
@@ -1190,6 +1226,7 @@ class _RunStats:
     cer_prune: dict[str, Any] | None = None
     file_memory_chars: int = 0
     codegrep_searches: int = 0
+    remembered: int = 0
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -1714,6 +1751,8 @@ def _completion(
         tools.append(_READ_ARTIFACT_TOOL)
     if codegrep_retriever_enabled():
         tools.append(_SEARCH_CODE_TOOL)
+    if reglos_memory_enabled():
+        tools.append(_REMEMBER_TOOL)
     kwargs: dict[str, Any] = {
         "model": model,
         "messages": messages,
@@ -1799,6 +1838,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             f"{FileMemoryPrior().system_prompt()}"
         )
         messages[0]["content"] = system_base
+    memory_ledger = AppendOnlyMemory() if reglos_memory_enabled() else None
     # ACP folding is opt-in.  The ledger exists only while folding is enabled,
     # so the legacy harness path (and its prompts) stays byte-identical by
     # default; when enabled, duplicate reads and over-budget intervals are
@@ -1873,14 +1913,18 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     try:
         while stats.turns < max_turns:
             stats.turns += 1
-            if file_memory:
-                memory_block = _file_memory_block(root)
-                stats.file_memory_chars = len(memory_block)
-                messages[0]["content"] = (
-                    f"{system_base}\n\n## Task memory\n{memory_block}"
-                    if memory_block
-                    else system_base
-                )
+            if file_memory or memory_ledger is not None:
+                system_content = system_base
+                if file_memory:
+                    memory_block = _file_memory_block(root)
+                    stats.file_memory_chars = len(memory_block)
+                    if memory_block:
+                        system_content = f"{system_content}\n\n## Task memory\n{memory_block}"
+                if memory_ledger is not None:
+                    remembered = _memory_snapshot_block(memory_ledger)
+                    if remembered:
+                        system_content = f"{system_content}\n\n{remembered}"
+                messages[0]["content"] = system_content
             _drain_radio_updates(messages, radio_watcher)
             if drift is not None and drift_required:
                 drift.observe_budget(
@@ -2249,6 +2293,33 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                     "query": query,
                                 }
                             )
+                    elif name == "remember":
+                        if memory_ledger is None:
+                            result = json.dumps({"error": "memory ledger is disabled"})
+                        else:
+                            key = str(fn_args.get("key") or "").strip()
+                            try:
+                                if bool(fn_args.get("forget")):
+                                    record = memory_ledger.forget(key)
+                                else:
+                                    kind_name = str(
+                                        fn_args.get("kind") or "preference"
+                                    ).strip().lower()
+                                    record = memory_ledger.append(
+                                        key,
+                                        str(fn_args.get("value") or ""),
+                                        MemoryKind(kind_name),
+                                    )
+                                stats.remembered += 1
+                                result = json.dumps(
+                                    {
+                                        "record": record.to_dict(),
+                                        "active": len(memory_ledger.snapshot()),
+                                    },
+                                    ensure_ascii=False,
+                                )
+                            except (ValueError, TypeError) as exc:
+                                result = json.dumps({"error": str(exc)})
                     elif name == "done":
                         blocked = None
                         if ecloop is not None:
@@ -2406,6 +2477,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             failure["cer"] = stats.cer_prune
         if file_memory:
             failure["file_memory"] = {"chars": stats.file_memory_chars}
+        if memory_ledger is not None:
+            failure["memory_ledger"] = {
+                "records": len(memory_ledger),
+                "active": len(memory_ledger.snapshot()),
+            }
         if stats.codegrep_searches:
             failure["codegrep"] = {"searches": stats.codegrep_searches}
         if stats.kv_residency:
@@ -2457,6 +2533,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["cer"] = stats.cer_prune
     if file_memory:
         envelope["file_memory"] = {"chars": stats.file_memory_chars}
+    if memory_ledger is not None:
+        envelope["memory_ledger"] = {
+            "records": len(memory_ledger),
+            "active": len(memory_ledger.snapshot()),
+        }
     if stats.codegrep_searches:
         envelope["codegrep"] = {"searches": stats.codegrep_searches}
     if history is not None:

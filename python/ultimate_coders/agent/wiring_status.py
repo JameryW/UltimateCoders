@@ -218,6 +218,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Externalises oversized tool outputs behind read_artifact handles.",
     ),
     Wiring(
+        wiring_id="append-memory",
+        ledger="#93",
+        surface="harness",
+        module="ultimate_coders.search.reglos_memory",
+        env="UC_REGLOS_MEMORY",
+        requires=(),
+        events=(),
+        summary="Adds a remember/forget tool and injects the active preference ledger.",
+    ),
+    Wiring(
         wiring_id="kv-residency",
         ledger="#103",
         surface="harness",
