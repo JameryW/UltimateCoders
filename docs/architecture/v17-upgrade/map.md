@@ -10,12 +10,12 @@ migration, or scheduler is introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | orchestrator harness evolution; no live caller yet | module only |
-| Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | proposal promotion; no live caller yet | module only |
-| SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | module only |
-| T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | offline RL pipeline; no live caller yet | module only |
-| PAIChecker / SWE-DIVE | `python/ultimate_coders/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | module only |
-| Scientific grounding gate | `python/ultimate_coders/agent/scientific_grounding_gate.py` | `UC_SCIENTIFIC_GROUNDING_GATE` | planner-side external-knowledge injection; no planner caller yet | module only |
+| RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | orchestrator harness evolution; no live caller yet | library only |
+| Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | proposal promotion; no live caller yet | library only |
+| SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
+| T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | offline RL pipeline; no live caller yet | library only |
+| PAIChecker / SWE-DIVE | `python/ultimate_coders/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | archived |
+| Scientific grounding gate | `python/ultimate_coders/agent/scientific_grounding_gate.py` | `UC_SCIENTIFIC_GROUNDING_GATE` | planner-side external-knowledge injection; no planner caller yet | archived |
 
 ## RiseHarness flipping-task evolver (#61)
 

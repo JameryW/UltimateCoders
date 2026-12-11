@@ -12,13 +12,13 @@ second scheduler, a model service, or a second knowledge authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| HerAgent setup blocks | `crates/uc-engine/src/her_block_checkpoint.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `HerBlockController` exported from `uc-engine` | module only |
+| HerAgent setup blocks | `crates/uc-engine/src/her_block_checkpoint.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `HerBlockController` exported from `uc-engine` | library only |
 | CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
 | Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
-| CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | module only |
+| CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | library only |
 | RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude; patch audit needs authored rules | wired (partial) |
-| XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | orchestrator skill planning; no export caller yet | module only |
-| DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | module only |
+| XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | orchestrator skill planning; no export caller yet | library only |
+| DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
 
 ## HerAgent setup blocks (#43)
 

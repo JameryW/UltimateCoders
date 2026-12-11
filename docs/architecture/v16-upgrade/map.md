@@ -10,12 +10,12 @@ No new service, database migration, or scheduler is introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AigTaintGuard` exported from `uc-engine` | module only |
+| DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AigTaintGuard` exported from `uc-engine` | library only |
 | Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
-| TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | module only |
-| Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | n/a (library) | orchestrator skill loading; no live caller yet | module only |
-| SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | module only |
-| Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `ExpertRubricCalibrator` exported from `uc-engine` | module only |
+| TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | library only |
+| Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | n/a (library) | orchestrator skill loading; no live caller yet | library only |
+| SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
+| Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `ExpertRubricCalibrator` exported from `uc-engine` | library only |
 
 ## DSH A.I.G three-channel taint guard (#55)
 

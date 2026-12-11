@@ -10,12 +10,12 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Instruction-level skill evolution | `python/ultimate_coders/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | module only |
-| Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs` | n/a (library) | scheduler admission; no engine caller yet | module only |
+| Instruction-level skill evolution | `python/ultimate_coders/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | archived |
+| Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs` | n/a (library) | scheduler admission; no engine caller yet | library only |
 | Scoped memory and risk fence | `python/ultimate_coders/memory/mixua_scope_guard.py` | `UC_MIXUA_SCOPE_GUARD` | memory recall; no caller yet | module only |
-| Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs` | n/a (library) | governance audit; no engine caller yet | module only |
-| Serving and compression benchmark | `python/ultimate_coders/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | module only |
-| Certificate and formal-proof audit | `python/ultimate_coders/acceptance/certclaim_audit.py` | `UC_CERTCLAIM_AUDIT` | acceptance review; no caller yet | module only |
+| Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs` | n/a (library) | governance audit; no engine caller yet | library only |
+| Serving and compression benchmark | `python/ultimate_coders/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | archived |
+| Certificate and formal-proof audit | `python/ultimate_coders/acceptance/certclaim_audit.py` | `UC_CERTCLAIM_AUDIT` | acceptance review; no caller yet | archived |
 
 ## Instruction-level skill evolution (#127)
 

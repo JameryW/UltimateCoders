@@ -528,12 +528,14 @@ def render(rows: list[WiringStatus] | None = None) -> str:
     return "\n".join(lines)
 
 
-def coverage(docs_root: Path | None = None) -> list[dict[str, str]]:
-    """List architecture-map rows that still say ``module only``.
+def architecture_rows(docs_root: Path | None = None) -> list[dict[str, str]]:
+    """Every architecture-map status row, with the state it claims.
 
-    The registry covers what is *wired*; this is the complementary debt view.
-    It parses the status tables under ``docs/architecture/v*-upgrade/map.md``
-    and never imports the modules named in a row.
+    Only the five-column status table under
+    ``docs/architecture/v*-upgrade/map.md`` is parsed; the modules a row names
+    are never imported.  ``coverage()`` is the ``module only`` subset, and
+    ``wiring_triage`` requires the classified states (``archived``,
+    ``library only``, ``superseded by #N``) to agree with its decisions.
     """
 
     root = docs_root if docs_root is not None else _repo_root() / "docs" / "architecture"
@@ -544,11 +546,17 @@ def coverage(docs_root: Path | None = None) -> list[dict[str, str]]:
             lines = map_path.read_text(encoding="utf-8").splitlines()
         except OSError:
             continue
+        in_status = False
         for line in lines:
-            if not line.lstrip().startswith("|"):
+            stripped = line.strip()
+            if not stripped.startswith("|"):
+                in_status = False
                 continue
-            parts = [part.strip() for part in line.strip().strip("|").split("|")]
-            if len(parts) < 5 or parts[-1] != "module only":
+            parts = [part.strip() for part in stripped.strip("|").split("|")]
+            if not in_status:
+                in_status = len(parts) >= 5 and parts[0].lower() == "area"
+                continue
+            if len(parts) < 5 or not parts[4] or set(parts[4]) <= {"-", ":"}:
                 continue
             rows.append(
                 {
@@ -557,9 +565,21 @@ def coverage(docs_root: Path | None = None) -> list[dict[str, str]]:
                     "modules": parts[1],
                     "flag": parts[2],
                     "wired_at": parts[3],
+                    "state": parts[4],
                 }
             )
     return rows
+
+
+def coverage(docs_root: Path | None = None) -> list[dict[str, str]]:
+    """The open wiring debt: rows still marked ``module only``.
+
+    Triaged rows carry their decision in the map's state column instead
+    (``archived``, ``library only``, ``superseded by #N``), so this view stays
+    the small, real backlog instead of the whole library inventory.
+    """
+
+    return [row for row in architecture_rows(docs_root) if row["state"] == "module only"]
 
 
 def render_coverage(rows: list[dict[str, str]] | None = None) -> str:
@@ -585,11 +605,10 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if any(arg in {"-h", "--help"} for arg in args):
         print(
-            "usage: python -m ultimate_coders.agent.wiring_status "
-            "[--json | --coverage | --triage]"
+            "usage: python -m ultimate_coders.agent.wiring_status [--json | --coverage | --triage]"
         )
         print("Lists the opt-in execution wirings and whether each one is armed.")
-        print("--coverage lists architecture-map rows that still have no live caller.")
+        print("--coverage lists architecture-map rows still marked module only (open debt).")
         print("--triage classifies those rows as open debt or archived libraries.")
         return 0
     if args and args not in (["--json"], ["--coverage"], ["--triage"]):

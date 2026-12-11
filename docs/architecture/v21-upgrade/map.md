@@ -10,12 +10,12 @@ flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs` | n/a (library) | patch review and memory audit; no engine caller yet | module only |
-| LARK Lean 4 verifier | `python/ultimate_coders/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | module only |
-| Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | module only |
+| Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs` | n/a (library) | patch review and memory audit; no engine caller yet | library only |
+| LARK Lean 4 verifier | `python/ultimate_coders/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | archived |
+| Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | archived |
 | Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
 | Requirement tracker | `python/ultimate_coders/agent/requirement_tracker.py`, `python/ultimate_coders/agent/requirement_audit.py` | `UC_REQUIREMENT_TRACKER`, `UC_REQUIREMENT_AUDIT` | acceptance-bullet coverage event per attempt | wired (opt-in) |
-| Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs` | n/a (library) | benchmark reporting; no engine caller yet | module only |
+| Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs` | n/a (library) | benchmark reporting; no engine caller yet | library only |
 
 ## Vulnerability propagation and memory audit (#85)
 

@@ -12,12 +12,12 @@ authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | orchestrator harvest planning; no live caller yet | module only |
-| NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | orchestrator harness planning; no live caller yet | module only |
-| AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | module only |
-| SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | module only |
-| OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | module only |
-| SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | orchestrator RL accounting; no trainer caller yet | module only |
+| SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | orchestrator harvest planning; no live caller yet | library only |
+| NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | orchestrator harness planning; no live caller yet | library only |
+| AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
+| SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | library only |
+| OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | library only |
+| SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | orchestrator RL accounting; no trainer caller yet | library only |
 
 ## SessionFarmer work episodes (#49)
 

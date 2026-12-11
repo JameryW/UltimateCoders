@@ -18,6 +18,12 @@ Rows are keyed by map period and area, and
 ``wiring_status.coverage()`` to describe exactly the same set.  Wiring a row
 therefore fails the test until its decision is removed, instead of leaving a
 stale entry behind.
+
+Each decision is also written back into the map's ``State`` cell - an open row
+keeps ``module only``, an archived row says ``archived``, a library says
+``library only`` and a superseded row says ``superseded by #N`` - so
+``wiring_status.coverage()`` reports only the open debt while this module keeps
+the full classification.
 """
 
 from __future__ import annotations
@@ -636,8 +642,8 @@ def render() -> str:
     total = len(_RAW)
     open_count = sum(counts[decision] for decision in OPEN_DECISIONS)
     lines = [
-        f"{total} architecture row(s) without a live caller: "
-        f"{open_count} open, {total - open_count} closed"
+        f"{total} triaged architecture row(s): {open_count} open, {total - open_count} closed",
+        "open rows keep 'module only' in their map; closed rows carry the decision",
     ]
     for decision in DECISIONS:
         lines.append(f"  {decision:<15} {counts[decision]}")

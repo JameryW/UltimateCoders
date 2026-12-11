@@ -10,12 +10,12 @@ runtime, or live route. Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Harness refinement search | `packages/uc-orchestrator/src/rl/harness_flow_mcts.ts` | n/a (library) | harness evolution; no caller yet | module only |
-| Latent tool-observation compression | `python/ultimate_coders/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | module only |
-| Active-window note compactor | `python/ultimate_coders/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | module only |
-| Three-group tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree.ts` | n/a (library) | RL export; no caller yet | module only |
-| Cross-source compositional-harm guard | `crates/uc-engine/src/seam_compositional_guard.rs` | n/a (library) | tool dispatch authorization; no engine caller yet | module only |
-| Pooled prover and curiosity | `crates/uc-engine/src/prover_pool.rs` | n/a (library) | verification and investigation scheduling; no engine caller yet | module only |
+| Harness refinement search | `packages/uc-orchestrator/src/rl/harness_flow_mcts.ts` | n/a (library) | harness evolution; no caller yet | library only |
+| Latent tool-observation compression | `python/ultimate_coders/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | archived |
+| Active-window note compactor | `python/ultimate_coders/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | superseded by #31 |
+| Three-group tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree.ts` | n/a (library) | RL export; no caller yet | library only |
+| Cross-source compositional-harm guard | `crates/uc-engine/src/seam_compositional_guard.rs` | n/a (library) | tool dispatch authorization; no engine caller yet | library only |
+| Pooled prover and curiosity | `crates/uc-engine/src/prover_pool.rs` | n/a (library) | verification and investigation scheduling; no engine caller yet | library only |
 
 ## Harness refinement search (#115)
 

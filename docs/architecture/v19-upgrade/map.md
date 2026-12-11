@@ -13,9 +13,9 @@ live route is introduced, and every feature flag defaults off.
 | CodeSpec dual specs | `python/ultimate_coders/agent/codespec_compiler.py` | `UC_CODESPEC_COMPILER` | feature planning; no planner caller yet | module only |
 | STAIR plan reuse | `python/ultimate_coders/search/stair_tree.py`, `python/ultimate_coders/agent/plan_reuse.py` | `UC_STAIR_TREE`, `UC_PLAN_REUSE` | retry plan item in the recovery context block | wired (opt-in) |
 | CodeGrep retrieval | `python/ultimate_coders/search/codegrep_retriever.py` | `UC_CODEGREP_RETRIEVER` | harness `search_code` tool | wired (opt-in) |
-| PerfAgent optimization | `python/ultimate_coders/acceptance/perf_agent.py` | `UC_PERF_AGENT` | acceptance/optimization; no runner caller yet | module only |
-| Argus + PMG runtime | `crates/uc-engine/src/argus_pmg.rs` | n/a (library) | runtime strategy state; no engine caller yet | module only |
-| Agent Lightning / Self-Harness | `packages/uc-orchestrator/src/rl/agent_lightning.ts` | n/a (library) | offline RL/sample curation; no live caller yet | module only |
+| PerfAgent optimization | `python/ultimate_coders/acceptance/perf_agent.py` | `UC_PERF_AGENT` | acceptance/optimization; no runner caller yet | archived |
+| Argus + PMG runtime | `crates/uc-engine/src/argus_pmg.rs` | n/a (library) | runtime strategy state; no engine caller yet | library only |
+| Agent Lightning / Self-Harness | `packages/uc-orchestrator/src/rl/agent_lightning.ts` | n/a (library) | offline RL/sample curation; no live caller yet | library only |
 
 ## CodeSpec dual executable specifications (#73)
 

@@ -11,11 +11,11 @@ Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | orchestrator write-scope dispatch gate | wired (opt-in) |
-| Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | orchestrator RL helpers; no trainer hook yet | module only |
+| Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | orchestrator RL helpers; no trainer hook yet | library only |
 | Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
 | Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | worker retrieval context (guard prelude) | wired (opt-in) |
-| Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs` | n/a (library) | supervision boundary; no engine caller yet | module only |
-| Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | module only |
+| Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs` | n/a (library) | supervision boundary; no engine caller yet | library only |
+| Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | superseded by #138 |
 
 ## Parallel conflict mesh (#91)
 

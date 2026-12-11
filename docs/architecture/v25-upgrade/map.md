@@ -12,10 +12,10 @@ runtime, or live route. Every feature flag defaults off.
 | --- | --- | --- | --- | --- |
 | Agent workflow IR compiler | `python/ultimate_coders/agent/agentpro_compiler.py` | `UC_AGENTPRO_COMPILER` | planner workflow assembly; no caller yet | module only |
 | Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | retrieval and consolidation; no caller yet | module only |
-| Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | module only |
-| Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | module only |
-| Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | RL export and release gating; no caller yet | module only |
-| Infra RSI and compiler TCB | `packages/uc-orchestrator/src/rl/infra_rsi.ts` | n/a (library) | training infrastructure; no caller yet | module only |
+| Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | archived |
+| Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | library only |
+| Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | RL export and release gating; no caller yet | library only |
+| Infra RSI and compiler TCB | `packages/uc-orchestrator/src/rl/infra_rsi.ts` | n/a (library) | training infrastructure; no caller yet | library only |
 
 ## Agent workflow IR compiler (#109)
 

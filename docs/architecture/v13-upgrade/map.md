@@ -12,12 +12,12 @@ create a second scheduler, a model service, or a second knowledge authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| AsynCodeBench dependency checker | `crates/uc-engine/src/async_dep_checker.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AsyncDependencyChecker` exported from `uc-engine` | module only |
-| Risa sparse-MoE routing | `python/ultimate_coders/agent/risa_moe_controller.py` | `UC_RISA_MOE` | agent library; no worker caller yet | module only |
+| AsynCodeBench dependency checker | `crates/uc-engine/src/async_dep_checker.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AsyncDependencyChecker` exported from `uc-engine` | library only |
+| Risa sparse-MoE routing | `python/ultimate_coders/agent/risa_moe_controller.py` | `UC_RISA_MOE` | agent library; no worker caller yet | archived |
 | RepoAtlas repository views | `python/ultimate_coders/search/repo_atlas_view.py` | `UC_REPO_ATLAS_VIEW` | worker search-hit source index | wired (opt-in) |
 | L3 independent review | `python/ultimate_coders/acceptance/independent_reviewer.py`, `python/ultimate_coders/agent/completion_review.py` | `UC_INDEPENDENT_REVIEWER`, `UC_COMPLETION_REVIEW` | local harness `done()` gate over the run diff + test exits | wired (opt-in) |
-| ExLabel trajectory curation | `packages/uc-orchestrator/src/rl/exlabel_curator.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | module only |
-| Clean regrade + ProjectGuard | `crates/uc-engine/src/clean_regrader.rs`, `python/ultimate_coders/agent/project_guard.py` | `UC_PROJECT_GUARD` (Python) | engine regrade policy; agent progressive-spec library | module only |
+| ExLabel trajectory curation | `packages/uc-orchestrator/src/rl/exlabel_curator.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
+| Clean regrade + ProjectGuard | `crates/uc-engine/src/clean_regrader.rs`, `python/ultimate_coders/agent/project_guard.py` | `UC_PROJECT_GUARD` (Python) | engine regrade policy; agent progressive-spec library | superseded by #89 |
 
 ## AsynCodeBench dependency checker (#37)
 

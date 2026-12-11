@@ -10,12 +10,12 @@ scheduler, or live route is introduced, and every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs` | n/a (library) | tool dispatch; no engine caller yet | module only |
+| Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs` | n/a (library) | tool dispatch; no engine caller yet | library only |
 | Rate-limited explicit state | `python/ultimate_coders/search/state_filter.py`, `python/ultimate_coders/agent/state_ledger.py` | `UC_STATE_FILTER`, `UC_STATE_LEDGER` | run-state snapshot and thrash signal per write/command | wired (opt-in) |
-| MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs` | n/a (library) | memory retrieval scheduling; no engine caller yet | module only |
-| EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | module only |
-| SWE-WhatIf replay | `python/ultimate_coders/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | module only |
-| Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | telemetry analysis; no live caller yet | module only |
+| MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs` | n/a (library) | memory retrieval scheduling; no engine caller yet | library only |
+| EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
+| SWE-WhatIf replay | `python/ultimate_coders/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | archived |
+| Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | telemetry analysis; no live caller yet | library only |
 
 ## Harness awareness telemetry routing (#79)
 
