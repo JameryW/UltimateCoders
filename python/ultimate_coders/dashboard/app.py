@@ -901,6 +901,21 @@ class DashboardApp:
                     "Remote evidence unavailable; isolation retained", e
                 )
 
+        @app.get("/dashboard/api/wiring")
+        async def wiring_api(request: Request):
+            """Return every opt-in execution wiring and its current state."""
+            if (resp := self._check_auth(request)) is not None:
+                return resp
+            from ultimate_coders.agent.wiring_status import status
+
+            rows = [row.to_dict() for row in status()]
+            counts = {
+                "on": sum(1 for row in rows if row.get("state") == "on"),
+                "blocked": sum(1 for row in rows if row.get("state") == "blocked"),
+                "off": sum(1 for row in rows if row.get("state") == "off"),
+            }
+            return JSONResponse({"count": len(rows), **counts, "wirings": rows})
+
         @app.get("/dashboard/api/health")
         async def health_api(request: Request):
             """Return engine health JSON."""

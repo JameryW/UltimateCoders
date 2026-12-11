@@ -303,7 +303,8 @@ env flags that default to false. Run `python -m ultimate_coders.agent.wiring_sta
 `--json` for machines) to print each wiring's ledger item, surface, flags and state: `on`,
 `blocked` (flag set but a prerequisite such as `UC_PROBE_RECOVERY` is not, so nothing runs) or
 `off`. The registry lives in `python/ultimate_coders/agent/wiring_status.py`, and its test
-checks every row against the source tree, so a rename cannot leave a stale entry. Per-item
+checks every row against the source tree, so a rename cannot leave a stale entry. The dashboard
+serves the same evaluated rows at /dashboard/api/wiring (subject to the dashboard token). Per-item
 design notes are under `docs/architecture/` in the `v<N>-upgrade` map for the ledger period that
 introduced the mechanism.
 
