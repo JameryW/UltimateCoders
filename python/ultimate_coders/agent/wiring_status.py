@@ -38,8 +38,10 @@ __all__ = [
     "WIRINGS",
     "Wiring",
     "WiringStatus",
+    "coverage",
     "main",
     "render",
+    "render_coverage",
     "status",
     "wiring_enabled",
 ]
@@ -506,17 +508,72 @@ def render(rows: list[WiringStatus] | None = None) -> str:
     return "\n".join(lines)
 
 
+def coverage(docs_root: Path | None = None) -> list[dict[str, str]]:
+    """List architecture-map rows that still say ``module only``.
+
+    The registry covers what is *wired*; this is the complementary debt view.
+    It parses the status tables under ``docs/architecture/v*-upgrade/map.md``
+    and never imports the modules named in a row.
+    """
+
+    root = docs_root if docs_root is not None else _repo_root() / "docs" / "architecture"
+    rows: list[dict[str, str]] = []
+    for map_path in sorted(root.glob("v*-upgrade/map.md")):
+        period = map_path.parent.name
+        try:
+            lines = map_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            if not line.lstrip().startswith("|"):
+                continue
+            parts = [part.strip() for part in line.strip().strip("|").split("|")]
+            if len(parts) < 5 or parts[-1] != "module only":
+                continue
+            rows.append(
+                {
+                    "period": period,
+                    "area": parts[0],
+                    "modules": parts[1],
+                    "flag": parts[2],
+                    "wired_at": parts[3],
+                }
+            )
+    return rows
+
+
+def render_coverage(rows: list[dict[str, str]] | None = None) -> str:
+    """Render the remaining module-only rows grouped by architecture period."""
+
+    remaining = coverage() if rows is None else rows
+    lines = [f"{len(remaining)} module-only upgrade row(s)"]
+    by_period: dict[str, list[dict[str, str]]] = {}
+    for row in remaining:
+        by_period.setdefault(row["period"], []).append(row)
+    for period in sorted(by_period):
+        lines.append(f"{period}: {len(by_period[period])}")
+        for row in by_period[period]:
+            flag = row["flag"] or "n/a"
+            lines.append(f"  {row['area']} | {row['modules']} | {flag}")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Print the inventory. ``--json`` emits the same data as machine-readable rows."""
+    """Print the inventory. ``--json`` emits machine-readable rows, ``--coverage``
+    lists the architecture-map rows that are still module-only."""
     args = list(sys.argv[1:] if argv is None else argv)
     if any(arg in {"-h", "--help"} for arg in args):
-        print("usage: python -m ultimate_coders.agent.wiring_status [--json]")
+        print("usage: python -m ultimate_coders.agent.wiring_status [--json | --coverage]")
         print("Lists the opt-in execution wirings and whether each one is armed.")
+        print("--coverage lists architecture-map rows that still have no live caller.")
         return 0
-    if args and args != ["--json"]:
+    if args and args not in (["--json"], ["--coverage"]):
         print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
         return 2
 
+    if args == ["--coverage"]:
+        print(render_coverage())
+        return 0
     rows = status()
     if args == ["--json"]:
         print(json.dumps([row.to_dict() for row in rows], indent=2, sort_keys=True))
