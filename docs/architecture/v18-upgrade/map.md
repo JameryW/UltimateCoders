@@ -11,7 +11,7 @@ introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| ChainSWE chain isolation | `crates/uc-engine/src/chain_isolation.rs`, `python/ultimate_coders/agent/chain_editor.py` | `UC_CHAIN_EDITOR` (Python) | multi-bug maintenance; no live caller yet | module only |
+| ChainSWE chain isolation | `crates/uc-engine/src/chain_isolation.rs`, `python/ultimate_coders/agent/chain_editor.py` | `UC_CHAIN_EDITOR` (Python) | worker post-patch boundary audit | wired (opt-in) |
 | RST recursive synthesis | `packages/uc-orchestrator/src/rl/rst_synthesizer.ts` | n/a (library) | offline RL task synthesis; no live caller yet | module only |
 | SetupX LIFO setup | `crates/uc-engine/src/setupx_lifo.rs`, `python/ultimate_coders/search/xpu_store.py` | `UC_XPU_STORE` (Python) | environment setup; no live caller yet | module only |
 | PROBE failure recovery | `python/ultimate_coders/agent/probe_recovery.py`, `python/ultimate_coders/agent/probe_brief.py` | `UC_PROBE_RECOVERY`, `UC_PROBE_BRIEF` | worker step bridge (`failure_diagnosis` in `{{prev_outputs_json}}`) | wired (opt-in) |
@@ -171,3 +171,15 @@ is clean.
   branch is a deployment concern.
 - `swe_ci_loop` does not run tests or a CI service; it evaluates supplied
   commit outcomes against the monotone pass-set contract.
+
+## Production wiring (#67)
+
+`UC_CHAIN_EDITOR` makes the worker audit a completed patch against the
+subtask's declared `file_constraints`. Changed files become `Edit` records
+with added/removed line counts parsed from the diff; `ChainEditor.sanitize`
+keeps edits inside the boundary and reports stripped files, overshoot lines
+and ratio, required-symbol gaps, and chain survival. The result is attached
+as `domain_result.chain_audit` (merged with existing domain data) and an
+overshoot is logged. The orchestrator has already applied the patch, so this
+is a diagnostic audit, not a rollback. No constraints, no diff, or a flag-off
+run leaves the result unchanged.

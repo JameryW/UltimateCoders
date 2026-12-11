@@ -3312,7 +3312,11 @@ class Worker:
                 success=success,
                 retryable=output.retryable,
                 cleanup_pending=output.cleanup_pending,
-                domain_result=self._with_foresight_tests(subtask, output),
+                domain_result=self._merge_chain_audit(
+                    subtask,
+                    output,
+                    self._with_foresight_tests(subtask, output),
+                ),
                 error=error[:2000],
                 review=review,
                 stderr_tail=stderr_tail,
@@ -5163,6 +5167,87 @@ class Worker:
             f"step {idx}",
         )
         return f"{rendered}\n\n{block}"
+
+    def _chain_audit(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+    ) -> dict[str, Any] | None:
+        """Audit a patch against the subtask's minimum-change boundary (#67)."""
+
+        from ultimate_coders.agent.chain_editor import (
+            BugScope,
+            ChainEditor,
+            ChainPatch,
+            Edit,
+            chain_editor_enabled,
+        )
+
+        if not chain_editor_enabled() or not subtask.file_constraints:
+            return None
+        edits: list[Edit] = []
+        for change in output.file_changes:
+            added = sum(
+                1
+                for line in (change.diff or "").splitlines()
+                if line.startswith("+") and not line.startswith("+++")
+            )
+            removed = sum(
+                1
+                for line in (change.diff or "").splitlines()
+                if line.startswith("-") and not line.startswith("---")
+            )
+            if added or removed:
+                edits.append(
+                    Edit(
+                        path=change.file_path,
+                        symbol="",
+                        added_lines=added,
+                        removed_lines=removed,
+                    )
+                )
+        if not edits:
+            return None
+        try:
+            scope = BugScope(
+                bug_id=subtask.id,
+                paths=tuple(subtask.file_constraints),
+            )
+            patch = ChainPatch(bug_id=subtask.id, edits=tuple(edits))
+            sanitized = ChainEditor().sanitize(patch, scope)
+        except ValueError:
+            return None
+        if not sanitized.clean:
+            logger.warning(
+                "Chain audit for subtask %s: overshoot_lines=%d stripped=%s",
+                subtask.id[:8],
+                sanitized.overshoot_lines,
+                [edit.path for edit in sanitized.stripped],
+            )
+        return {
+            "clean": sanitized.clean,
+            "kept_lines": sanitized.kept_lines,
+            "overshoot_lines": sanitized.overshoot_lines,
+            "overshoot_ratio": sanitized.overshoot_ratio,
+            "stripped_paths": [edit.path for edit in sanitized.stripped],
+            "required_missing": list(sanitized.required_missing),
+            "survival": sanitized.survival,
+        }
+
+    def _merge_chain_audit(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        payload: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if payload is not None and not isinstance(payload, dict):
+            return payload
+        audit = self._chain_audit(subtask, output)
+        if audit is None:
+            return payload
+        merged = dict(payload or {})
+        merged["chain_audit"] = audit
+        return merged
 
     def _with_foresight_tests(
         self,
