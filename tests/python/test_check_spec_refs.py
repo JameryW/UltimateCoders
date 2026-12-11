@@ -1149,7 +1149,10 @@ def test_real_corpus_repaired_references_carry_their_symbol():
     the definition. The repo-wide hardening review moved it 2604 -> 2719, the
 V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
     credential-lease/radio/checkpoint guards landed above `_save_checkpoint`,
-    and the spec citation and pin were re-measured to 2813-2873.
+    and the spec citation and pin were re-measured to 2813-2873. The V22 #94
+    case-safeguard wiring moved it 2813 -> 2874 (the guard helper and prompt
+    prelude landed above the checkpoint helpers); the citation and pin were
+    re-measured to 2874-2934.
     """
     guard = _load_guard()
     want = {
@@ -1171,7 +1174,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
             "python/ultimate_coders/agent/worker.py",
             "_save_checkpoint",
-            2813,
+            2874,
         ),
     }
     rows = [

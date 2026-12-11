@@ -91,6 +91,10 @@ from ultimate_coders.agent.radio import (
     RadioMessage,
     radio_enabled,
 )
+from ultimate_coders.agent.repo_norms_context import (
+    build_norms_block,
+    repo_norms_context_enabled,
+)
 from ultimate_coders.agent.sandbox import (
     AgentAdapter,
     AgentOutput,
@@ -1826,6 +1830,16 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         history = build_history_block(root, prompt)
         if history is not None:
             messages[1]["content"] = f"{prompt}\n\n## Repository history\n{history.block}"
+    # Repository norms (V14 #46) are opt-in as well: the repository's own
+    # AGENTS/CONTRIBUTING/README lines that state a must/never are distilled into
+    # a bounded list and appended to the task, so the agent sees the policy it
+    # would otherwise only discover by reading the docs.  The patch-side audit
+    # half still needs authored rules, so this wiring is partial by design.
+    norms = None
+    if repo_norms_context_enabled():
+        norms = build_norms_block(root)
+        if norms is not None:
+            messages[1]["content"] = f"{messages[1]['content']}\n\n{norms.block}"
     # CAMP-II native file memory (#44) is opt-in.  The harness owns the two
     # workspace files; the model reads/writes them with ordinary tools, and the
     # current content is refreshed into the system prompt at each turn.
@@ -2542,6 +2556,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["codegrep"] = {"searches": stats.codegrep_searches}
     if history is not None:
         envelope["history_context"] = history.to_dict()
+    if norms is not None:
+        envelope["repo_norms"] = norms.to_dict()
     if shift is not None:
         envelope["shift"] = {
             "phase": shift.phase.value,

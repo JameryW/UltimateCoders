@@ -16,7 +16,7 @@ second scheduler, a model service, or a second knowledge authority.
 | CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
 | Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | module only |
-| RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | search library; no merge caller yet | module only |
+| RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude; patch audit needs authored rules | wired (partial) |
 | XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | orchestrator skill planning; no export caller yet | module only |
 | DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | module only |
 
@@ -207,3 +207,23 @@ harness re-reads both files, bounds each to 3000 characters, and refreshes a
 Files written by the model therefore survive context compaction and appear in
 the next prompt; the final envelope reports `file_memory.chars`. The harness
 creates the files only when the flag is on and never pastes whole logs.
+
+## Production wiring (#46)
+
+`UC_REPONORM_COMPLIANCE` adds a `## Repository norms (from this repository's
+own guidance)` block to the local harness task prompt. At run start
+`repo_norms_context.py` reads the first 20,000 characters of `AGENTS.md`,
+`CONTRIBUTING.md` and `README.md` at the run root, distils every line that
+states a must/never/should with `RepoNormExtractor`, keeps blocking rules first
+(deduplicated, at most ten, 1,200 characters) and appends them under the task
+with their category and source file. The final envelope reports
+`repo_norms.rules` and `repo_norms.files`. A directory with none of the
+guidance files, a document with no policy line, or a flag-off run leaves the
+prompt byte-identical.
+
+The audit half of the item stays unwired on purpose. `RepoNormExtractor` emits
+prose rules without `forbidden_pattern`/`required_pattern`, so
+`RepoNormCompliance.audit` would skip every extracted rule (`checked=0`); an
+honest patch audit needs an authored, machine-checkable policy package that the
+repository does not have yet. The map therefore marks this row `wired
+(partial)` rather than claiming a compliance gate.

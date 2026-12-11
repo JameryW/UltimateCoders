@@ -190,6 +190,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Refreshes .uc_memory notes and continuation into the system prompt.",
     ),
     Wiring(
+        wiring_id="repo-norms-context",
+        ledger="#46",
+        surface="harness",
+        module="ultimate_coders.agent.repo_norms_context",
+        env="UC_REPONORM_COMPLIANCE",
+        requires=(),
+        events=("repo_norms",),
+        summary="Appends the repository's own MUST/NEVER guidance to the harness prompt.",
+    ),
+    Wiring(
         wiring_id="codegrep-search",
         ledger="#75",
         surface="harness",
