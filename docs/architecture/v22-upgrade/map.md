@@ -13,7 +13,7 @@ Every feature flag defaults off.
 | Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | orchestrator write-scope dispatch gate | wired (opt-in) |
 | Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | orchestrator RL helpers; no trainer hook yet | module only |
 | Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
-| Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | retrieval context; no caller yet | module only |
+| Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | worker retrieval context (guard prelude) | wired (opt-in) |
 | Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs` | n/a (library) | supervision boundary; no engine caller yet | module only |
 | Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | module only |
 
@@ -137,3 +137,19 @@ constraints are unaffected, and with the flag off selection keeps its original
 declaration order. Only the deterministic scope-conflict half of the mesh is
 used; role failover needs per-agent verification evidence the orchestrator
 does not have.
+
+## Production wiring (#94)
+
+`UC_CASE_SAFEGUARD_CTX` makes the worker prepend a `## Safety guards (must
+remain)` block to the retrieval context. The hit set already carries each
+symbol name and snippet, so `_case_safeguard_block` derives the reverse call
+graph without parsing files: a symbol is classified as an auth,
+input-sanitisation or bounds guard by its camelCase/snake_case words, and a
+guard mentioned in another hit's snippet is treated as wrapping that hit.
+`CaseSafeguardContext.build(target)` then hoists the guards upstream of the
+best-scoring hit, auth first, bounded to depth 2 and 1,200 characters. The
+block is prepended to every shaping path (RepoAtlas, adaptive views, Rivet and
+the legacy render), so guards are read before the code they protect; the
+flag-off path computes nothing and every shape stays byte-identical. The
+derivation is lexical - no AST, git, or model call - and a miss simply yields
+no block.

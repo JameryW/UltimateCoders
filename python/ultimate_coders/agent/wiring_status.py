@@ -380,6 +380,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Checks each acceptance bullet against the patch and reports coverage.",
     ),
     Wiring(
+        wiring_id="case-safeguard-context",
+        ledger="#94",
+        surface="worker",
+        module="ultimate_coders.search.case_safeguard_ctx",
+        env="UC_CASE_SAFEGUARD_CTX",
+        requires=(),
+        events=(),
+        summary="Hoists auth, sanitisation and bounds guards above the code they protect.",
+    ),
+    Wiring(
         wiring_id="skill-intent-audit",
         ledger="#101",
         surface="worker",

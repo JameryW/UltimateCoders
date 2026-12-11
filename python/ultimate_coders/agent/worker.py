@@ -461,6 +461,67 @@ def _step_usage(
     )
 
 
+# Guard-name words for the CASE-Bench safeguard context (#94).  Symbols are
+# split on camelCase/snake_case before matching, so ``validate_token`` and
+# ``validateToken`` expose both words while ``tokenizer`` exposes neither.
+_GUARD_WORD_KINDS: tuple[tuple[str, frozenset[str]], ...] = (
+    (
+        "auth",
+        frozenset(
+            {
+                "acl",
+                "auth",
+                "authenticate",
+                "authorise",
+                "authorize",
+                "credential",
+                "credentials",
+                "grant",
+                "login",
+                "permission",
+                "rbac",
+                "token",
+            }
+        ),
+    ),
+    (
+        "input_sanitization",
+        frozenset({"clean", "escape", "quote", "sanitise", "sanitize", "validate", "validator"}),
+    ),
+    ("bounds_check", frozenset({"bound", "bounds", "clamp", "len", "length", "truncate"})),
+)
+
+_SYMBOL_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+
+
+def _guard_kind_name(symbol: str) -> str | None:
+    """Classify a symbol as a security guard by its name words, if it is one.
+
+    Classification is advisory: a false positive only reorders context, never
+    suppresses code, which is why the check is lexical rather than structural.
+    """
+    words = {match.group(0).lower() for match in _SYMBOL_WORD.finditer(symbol)}
+    for kind, tokens in _GUARD_WORD_KINDS:
+        if words & tokens:
+            return kind
+    return None
+
+
+def _mentions_symbol(snippet: str, symbol: str) -> bool:
+    """Whether ``snippet`` mentions ``symbol`` as a whole identifier."""
+    if not snippet or not symbol:
+        return False
+    pattern = rf"(?<![A-Za-z0-9_]){re.escape(symbol)}(?![A-Za-z0-9_])"
+    return re.search(pattern, snippet) is not None
+
+
+def _with_prelude(prelude: str | None, block: str | None) -> str | None:
+    """Prepend ``prelude`` to ``block``; never turn a missing block into one."""
+    if prelude is None or block is None:
+        return block
+    return f"{prelude}\n\n{block}"
+
+
 class Worker:
     """Executes subtasks via sandbox agent.
 
@@ -5916,6 +5977,79 @@ class Worker:
         )
         return grafted
 
+    def _case_safeguard_block(
+        self,
+        entries: list[tuple[str, str, str, str, float]],
+        max_depth: int = 2,
+    ) -> str | None:
+        """Hoist security guards above the code they protect (ledger #94).
+
+        CASE-Bench found coding agents notice a repository's auth,
+        input-sanitisation and bounds checks in only a third of trajectories,
+        and omitting one turns a working patch into an exploitable one.  The
+        retrieval hit set already carries each symbol's name and snippet, so a
+        small reverse call graph is derived without parsing files: a hit whose
+        snippet mentions a guard symbol is treated as protected by it.
+
+        This is a reading aid, not a proof - kinds are lexical and mentions are
+        textual.  Flag-gated by ``UC_CASE_SAFEGUARD_CTX`` (default off); with
+        the flag off, or no guard in the hit set, the caller renders exactly as
+        before.
+        """
+        from ultimate_coders.search.case_safeguard_ctx import (
+            CallEdge,
+            CaseSafeguardContext,
+            GuardFunction,
+            GuardIndex,
+            GuardKind,
+            case_safeguard_ctx_enabled,
+        )
+
+        if not case_safeguard_ctx_enabled() or len(entries) < 2:
+            return None
+        target = entries[0][3].strip()
+        if not target:
+            return None
+        guards: list[tuple[str, str, str]] = []
+        seen: set[str] = set()
+        for repo, path, _snippet, symbol, _score in entries[:8]:
+            name = symbol.strip()
+            kind = _guard_kind_name(name)
+            if kind is None or len(name) < 4 or name in seen:
+                continue
+            seen.add(name)
+            guards.append((name, f"[{repo}] {path}", kind))
+        if not guards:
+            return None
+        try:
+            index = GuardIndex()
+            for name, path, kind in guards:
+                index.add_guard(GuardFunction(name, path, GuardKind(kind)))
+            # An edge means "the guard wraps the protected symbol", which is the
+            # direction ``upstream_guards`` walks.  Same-file co-occurrence is
+            # enough because the snippets are the only evidence available.
+            for _repo, _path, snippet, symbol, _score in entries[:8]:
+                protected = symbol.strip()
+                if not protected:
+                    continue
+                for name, _guard_path, _kind in guards:
+                    if name != protected and _mentions_symbol(snippet, name):
+                        index.add_edge(CallEdge(name, protected))
+            context = CaseSafeguardContext(index).build(target, max_depth=max_depth)
+        except Exception:  # best-effort: retrieval must survive a malformed hit
+            logger.debug("case safeguard context failed", exc_info=True)
+            return None
+        if not context.guards:
+            return None
+        rendered = context.render()
+        logger.debug(
+            "case safeguard: target=%s guards=%d depth=%d",
+            target,
+            len(context.guards),
+            max_depth,
+        )
+        return rendered if len(rendered) <= 1200 else rendered[:1200] + "\n..."
+
     def _build_atlas_block(
         self,
         entries: list[tuple[str, str, str, str, float]],
@@ -6178,6 +6312,11 @@ class Worker:
             entries = self._graft_search_entries(entries)
             if not entries:
                 return None
+            # CASE-Bench safeguard context (#94) is opt-in: auth, input
+            # sanitisation and bounds checks the retrieved code depends on are
+            # hoisted above it.  With the flag off this is None, so every shape
+            # below renders byte-identically to the legacy prompt.
+            safeguard = self._case_safeguard_block(entries)
             # RepoAtlas (#39) is opt-in: the scored hit set becomes a compact
             # source index with stable refs instead of full snippets.  No call
             # edges are invented, so only the source-index projection is used.
@@ -6188,7 +6327,7 @@ class Worker:
             if repo_atlas_view_enabled():
                 atlas_block = self._build_atlas_block(entries)
                 if atlas_block is not None:
-                    return atlas_block
+                    return _with_prelude(safeguard, atlas_block)
             # Adaptive code views are opt-in (#104): the task wording selects
             # the projection (AST/DEPS for fault localisation, CALLGRAPH/AST
             # for security, HYBRID/DOCS for test reproduction, HYBRID for a
@@ -6206,7 +6345,7 @@ class Worker:
                     logger.debug("adaptive code view failed; using fallback", exc_info=True)
                     adaptive_block = None
                 if adaptive_block is not None:
-                    return adaptive_block
+                    return _with_prelude(safeguard, adaptive_block)
             # Rivet shaping is opt-in: it grounds identifiers, links utility
             # edges and degrades snippet -> signature -> summary under the same
             # context budget instead of blindly truncating the hit list.
@@ -6236,12 +6375,13 @@ class Worker:
                 lines = ["## Related code from indexed repositories"]
                 for evidence in shaped.shaped:
                     lines.append(evidence.text)
-                return "\n\n".join(lines)
+                return _with_prelude(safeguard, "\n\n".join(lines))
             lines = ["## Related code from indexed repositories"]
             for repo, path, snippet, _symbol, _score in entries:
                 lines.append(f"### [{repo}] {path}")
                 lines.append(f"```\n{snippet[:500]}\n```")
-            return "\n".join(lines) if len(lines) > 1 else None
+            body = "\n".join(lines) if len(lines) > 1 else None
+            return _with_prelude(safeguard, body)
         except Exception:
             # ponytail: search failure is non-fatal — subtask still executes
             return None

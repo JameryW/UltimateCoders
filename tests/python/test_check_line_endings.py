@@ -380,6 +380,7 @@ def test_real_repo_is_reconciled() -> None:
     (3015, 3006),  # V22 #91 ParallACT wiring test.
     (3016, 3007),  # V18 #67 chain-scope audit test.
     (3017, 3008),  # Wiring coverage report test.
+    (3018, 3009),  # V22 #94 CASE safeguard wiring test.
         (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out
