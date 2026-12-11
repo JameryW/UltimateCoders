@@ -81,7 +81,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#28",
         "ANTE belief world model",
         "needs-contract",
-        "ANTE needs the model to emit prediction fields first",
+        "no caller emits the predicted exit code and digest",
     ),
     (
         "v12-upgrade",
@@ -294,7 +294,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#73",
         "CodeSpec dual specs",
         "needs-contract",
-        "CodeSpec needs planner-produced sub-requirements",
+        "the planner emits subtasks, not the sub-requirements it compiles",
     ),
     ("v19-upgrade", "#76", "PerfAgent optimization", "archive", "needs profiler samples per patch"),
     (
@@ -421,7 +421,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#100",
         "Shadow MCP routing",
         "needs-contract",
-        "the shadow router needs SODS factors and a tool catalog",
+        "no source computes the SODS factors; no tool catalog is exposed here",
     ),
     (
         "v23-upgrade",
@@ -435,14 +435,14 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#109",
         "Agent workflow IR compiler",
         "needs-contract",
-        "AgentPRO needs a workflow op sequence, not a task DAG",
+        "the planner emits a subtask DAG, not the llm/tool/read op sequence",
     ),
     (
         "v25-upgrade",
         "#110",
         "Memory lifecycle and sleep merge",
         "needs-contract",
-        "MEMOIR needs per-record recall and usage statistics",
+        "memory writes carry no recall/usage counters for UCB and sleep merge",
     ),
     (
         "v25-upgrade",
@@ -526,7 +526,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#123",
         "Stateful programmatic tools",
         "needs-contract",
-        "stateful PTC needs a controlled tool executor in the harness",
+        "harness tools are stateless; PTC needs a typed executor session",
     ),
     (
         "v27-upgrade",
@@ -547,7 +547,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#126",
         "Decision-impact clarification",
         "needs-contract",
-        "the clarifier needs an interaction surface for questions",
+        "no in-band channel exists to ask and receive a clarification mid-run",
     ),
     (
         "v28-upgrade",
@@ -568,7 +568,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#129",
         "Scoped memory and risk fence",
         "needs-contract",
-        "MixUA needs scope and risk metadata on memory records",
+        "recall crosses the Rust engine and the OMP bridge; no task identity or risk",
     ),
     (
         "v28-upgrade",
