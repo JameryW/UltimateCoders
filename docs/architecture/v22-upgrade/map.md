@@ -10,7 +10,7 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | agent coordination; no worker caller yet | module only |
+| Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | orchestrator write-scope dispatch gate | wired (opt-in) |
 | Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | orchestrator RL helpers; no trainer hook yet | module only |
 | Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
 | Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | retrieval context; no caller yet | module only |
@@ -124,3 +124,16 @@ newer preference overrides an older one without deleting history. The final
 envelope reports record and active counts. The flag off path advertises no
 tool and leaves the system prompt unchanged; the ledger is process-local and
 never persists outside memory.
+
+## Production wiring (#91)
+
+`UC_PARALLACT_MESH` adds a write-scope gate to
+`Orchestrator.select_next_subtask`. Active subtasks register their declared
+`file_constraints` in a `ParallactMesh`; a pending candidate is registered too
+and skipped when `conflicts()` reports an overlapping path with any active
+work. The candidate then waits until the conflicting subtask finishes instead
+of being dispatched into the same path. Candidates with no declared
+constraints are unaffected, and with the flag off selection keeps its original
+declaration order. Only the deterministic scope-conflict half of the mesh is
+used; role failover needs per-agent verification evidence the orchestrator
+does not have.

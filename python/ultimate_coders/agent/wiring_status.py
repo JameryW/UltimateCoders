@@ -288,6 +288,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Revokes injectable and side-effect MCP tools after an untrusted read.",
     ),
     Wiring(
+        wiring_id="parallact-conflict-gate",
+        ledger="#91",
+        surface="orchestrator",
+        module="ultimate_coders.agent.parallact_mesh",
+        env="UC_PARALLACT_MESH",
+        requires=(),
+        events=(),
+        summary="Serializes pending subtasks whose declared file scopes overlap active work.",
+    ),
+    Wiring(
         wiring_id="diff-bisect-failure",
         ledger="#107",
         surface="orchestrator",

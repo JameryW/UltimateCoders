@@ -1635,6 +1635,43 @@ class Orchestrator:
         """Get current task state."""
         return self.tasks.get(task_id)
 
+    def _parallact_conflicts_with_active(
+        self,
+        candidate: Subtask,
+        active: list[Subtask],
+    ) -> bool:
+        """Whether a candidate's declared file scope conflicts with active work.
+
+        Only declared ``file_constraints`` are compared; the mesh's
+        capability/evidence layer is not used because the orchestrator has no
+        per-agent verification evidence.  Flag-gated by ``UC_PARALLACT_MESH``.
+        """
+        from ultimate_coders.agent.parallact_mesh import (
+            AgentCapability,
+            ParallactMesh,
+            WriteScope,
+        )
+
+        mesh = ParallactMesh()
+        for subtask in [*active, candidate]:
+            mesh.register_capability(
+                AgentCapability(
+                    subtask.id,
+                    role=subtask.id,
+                    evidence_partitioned=True,
+                )
+            )
+            mesh.register_scope(
+                WriteScope(
+                    subtask.id,
+                    paths=frozenset(subtask.file_constraints),
+                )
+            )
+        return any(
+            conflict.left == candidate.id or conflict.right == candidate.id
+            for conflict in mesh.conflicts()
+        )
+
     def select_next_subtask(
         self,
         task: Task,
@@ -1644,8 +1681,19 @@ class Orchestrator:
 
         If worker_capabilities is provided, only return subtasks whose
         required_capabilities are a subset of worker_capabilities (ALL match).
+        With ``UC_PARALLACT_MESH`` set, a candidate whose declared file
+        constraints overlap an active subtask is skipped so two agents cannot
+        be dispatched into the same path.
         """
         completed_ids = {st.id for st in task.subtasks if st.status == SubtaskStatus.COMPLETED}
+        active = [
+            st
+            for st in task.subtasks
+            if st.status in (SubtaskStatus.ASSIGNED, SubtaskStatus.IN_PROGRESS)
+        ]
+        from ultimate_coders.agent.parallact_mesh import parallact_mesh_enabled
+
+        guard_conflicts = parallact_mesh_enabled() and bool(active)
         worker_caps = set(worker_capabilities) if worker_capabilities else None
         for st in task.subtasks:
             if st.status != SubtaskStatus.PENDING:
@@ -1657,6 +1705,8 @@ class Orchestrator:
             if worker_caps is not None and st.required_capabilities:
                 if not set(st.required_capabilities).issubset(worker_caps):
                     continue
+            if guard_conflicts and self._parallact_conflicts_with_active(st, active):
+                continue
             return st
         return None
 
