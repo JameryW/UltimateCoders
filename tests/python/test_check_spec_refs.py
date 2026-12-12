@@ -1063,7 +1063,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # its Rust binding and Python adapter (1696 -> 1698).
     # The V22 #94 and V14 #46 wiring notes name their adapters and seams
     # (1698 -> 1699); all resolve, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1699
+    # The memory provenance contract draft names the MCP memory seam and the
+    # store paths (1699 -> 1701); all resolve, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1701
 
 
 def test_real_corpus_has_no_false_content_mismatch():
