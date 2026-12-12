@@ -310,6 +310,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Throttles repeated polls of unchanged state and blocks unsupported completions.",
     ),
     Wiring(
+        wiring_id="memoir-lifecycle",
+        ledger="#110",
+        surface="memory",
+        module="ultimate_coders.memory.memoir_tracker",
+        env="UC_MEMOIR_LIFECYCLE",
+        requires=(),
+        events=(),
+        summary="Tracks long-term entries and reports MEMOIR near-duplicate memories.",
+    ),
+    Wiring(
         wiring_id="memory-recall-journal",
         ledger="#133",
         surface="memory",

@@ -417,13 +417,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v25-upgrade",
-        "#110",
-        "Memory lifecycle and sleep merge",
-        "archive",
-        "MemoirLifecycle needs per-memory query vectors; the KV memory API exposes none",
-    ),
-    (
-        "v25-upgrade",
         "#111",
         "Verified-trace skill compiler",
         "archive",

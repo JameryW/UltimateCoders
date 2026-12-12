@@ -357,6 +357,9 @@ pub struct PyMemoryEntry {
     pub importance: f32,
     #[pyo3(get)]
     pub tags: Vec<String>,
+    /// Embedding vector, when the store has one (long-term entries only).
+    #[pyo3(get)]
+    pub embedding: Option<Vec<f32>>,
     #[pyo3(get)]
     pub created_at: i64,
     #[pyo3(get)]
@@ -479,6 +482,7 @@ impl From<uc_types::MemoryEntry> for PyMemoryEntry {
             source_agent: entry.metadata.source_agent,
             importance: entry.metadata.importance,
             tags: entry.metadata.tags,
+            embedding: entry.metadata.embedding,
             created_at: entry.created_at.timestamp(),
             updated_at: entry.updated_at.timestamp(),
             version: entry.version,

@@ -24,6 +24,28 @@ use std::sync::Arc;
 use std::sync::Arc as StdArc;
 use tokio::sync::RwLock;
 
+/// Dense float data from a Qdrant vector output, when it has one.
+#[cfg(feature = "storage")]
+fn dense_vector(output: &qdrant_client::qdrant::VectorOutput) -> Option<Vec<f32>> {
+    match output.vector.as_ref()? {
+        qdrant_client::qdrant::vector_output::Vector::Dense(dense) => Some(dense.data.clone()),
+        _ => None,
+    }
+}
+
+/// The stored embedding of a scored point, when the search asked for vectors.
+#[cfg(feature = "storage")]
+fn scored_point_embedding(point: &qdrant_client::qdrant::ScoredPoint) -> Option<Vec<f32>> {
+    match point.vectors.as_ref()?.vectors_options.as_ref()? {
+        qdrant_client::qdrant::vectors_output::VectorsOptions::Vector(vector) => {
+            dense_vector(vector)
+        }
+        qdrant_client::qdrant::vectors_output::VectorsOptions::Vectors(named) => {
+            named.vectors.values().find_map(dense_vector)
+        }
+    }
+}
+
 /// The Qdrant collection name for memory embeddings.
 #[cfg(feature = "storage")]
 const COLLECTION_NAME: &str = "memory_embeddings";
@@ -268,7 +290,8 @@ impl LongTermMemory {
             let mut search_builder =
                 SearchPointsBuilder::new(COLLECTION_NAME, query_embedding, max_results as u64)
                     .score_threshold(min_score)
-                    .with_payload(true);
+                    .with_payload(true)
+                    .with_vectors(true);
 
             if let Some(filter) = scope_to_filter(scope) {
                 search_builder = search_builder.filter(filter);
@@ -283,8 +306,10 @@ impl LongTermMemory {
                 .result
                 .into_iter()
                 .filter_map(|scored_point| {
+                    let embedding = scored_point_embedding(&scored_point);
                     let payload = scored_point.payload;
-                    let entry = payload_to_entry(&payload)?;
+                    let mut entry = payload_to_entry(&payload)?;
+                    entry.metadata.embedding = embedding;
                     Some(MemorySearchResult {
                         entry,
                         score: scored_point.score,
@@ -304,10 +329,9 @@ impl LongTermMemory {
                 .filter_map(|f| {
                     let score = cosine_similarity(&query_embedding, &f.vector, query_norm);
                     if score >= min_score {
-                        Some(MemorySearchResult {
-                            entry: f.entry.clone(),
-                            score,
-                        })
+                        let mut entry = f.entry.clone();
+                        entry.metadata.embedding = Some(f.vector.clone());
+                        Some(MemorySearchResult { entry, score })
                     } else {
                         None
                     }
@@ -335,10 +359,9 @@ impl LongTermMemory {
                 .filter_map(|f| {
                     let score = cosine_similarity(&query_embedding, &f.vector, query_norm);
                     if score >= min_score {
-                        Some(MemorySearchResult {
-                            entry: f.entry.clone(),
-                            score,
-                        })
+                        let mut entry = f.entry.clone();
+                        entry.metadata.embedding = Some(f.vector.clone());
+                        Some(MemorySearchResult { entry, score })
                     } else {
                         None
                     }

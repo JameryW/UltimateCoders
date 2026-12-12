@@ -21,6 +21,7 @@ from ultimate_coders.memory.grepmem_memorix import (
     GrepMemMemorix,
     grepmem_memorix_enabled,
 )
+from ultimate_coders.memory.memoir_tracker import track as track_memoir
 from ultimate_coders.memory.provenance import apply_provenance
 
 logger = logging.getLogger(__name__)
@@ -152,6 +153,7 @@ class MemoryEntry:
     source_agent: str = ""
     importance: float = 0.5
     tags: list[str] = field(default_factory=list)
+    embedding: list[float] | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -196,6 +198,7 @@ class MemoryEntry:
             source_agent=getattr(raw, "source_agent", "") or "",
             importance=importance,
             tags=list(getattr(raw, "tags", []) or []),
+            embedding=list(getattr(raw, "embedding", []) or []) or None,
             created_at=_to_dt(getattr(raw, "created_at", None)),
             updated_at=_to_dt(getattr(raw, "updated_at", None)),
         )
@@ -229,6 +232,7 @@ class MemoryEntry:
             source_agent=data.get("source_agent", ""),
             importance=data.get("importance", 0.5),
             tags=data.get("tags", []),
+            embedding=data.get("embedding"),
             created_at=data.get("created_at"),
             updated_at=data.get("updated_at"),
         )
@@ -456,6 +460,11 @@ class LongTermMemory:
         )
         entry = self._to_entry(raw)
         _journal_record(entry, layer=scope)
+        pairs = track_memoir(entry.id, entry.content, entry.embedding)
+        if pairs:
+            logger.info(
+                "MEMOIR: %s forms %d near-duplicate memory pair(s)", entry.id, len(pairs)
+            )
         return entry
 
     def search(
@@ -503,6 +512,8 @@ class LongTermMemory:
             pattern = lexical_pattern(query)
             if pattern:
                 entries = _recall_entries(pattern, limit=max_results)
+        for entry in entries:
+            track_memoir(entry.id, entry.content, entry.embedding)
         return entries
 
     def recall(self, pattern: str, *, limit: int = 20) -> list[MemoryEntry]:
