@@ -80,6 +80,22 @@ def test_a_plan_is_capped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     assert "at most" in payload["error"]
 
 
+def test_dispatch_is_gated_even_when_the_tool_is_not_advertised(tmp_path: Path) -> None:
+    (tmp_path / "a.txt").write_text("alpha", encoding="utf-8")
+    steps = [{"tool": "read_file", "args": {"path": "a.txt"}, "output": "a"}]
+    payload = json.loads(h._dispatch_run_plan(tmp_path, {"steps": steps}))
+    assert "only available" in payload["error"]
+
+
+def test_dispatch_runs_the_plan_when_armed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(STATEFUL_PTC_ENV, "1")
+    (tmp_path / "a.txt").write_text("alpha", encoding="utf-8")
+    steps = [{"tool": "read_file", "args": {"path": "a.txt"}, "output": "a"}]
+    payload = json.loads(h._dispatch_run_plan(tmp_path, {"steps": steps}))
+    assert payload["complete"] is True
+    assert json.loads(payload["outputs"]["a"])["content"] == "alpha"
+
+
 def test_wiring_inventory_lists_the_plan_tool() -> None:
     row = next(
         wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "stateful-plan-tool"

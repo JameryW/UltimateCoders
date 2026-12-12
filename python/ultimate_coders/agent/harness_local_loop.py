@@ -1779,6 +1779,19 @@ def _tool_run_plan(root: Path, args: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False)
 
 
+def _dispatch_run_plan(root: Path, args: dict[str, Any]) -> str:
+    """Serve ``run_plan`` only while the stateful-PTC flag is armed.
+
+    The tool is not advertised when the flag is off, but a provider can still
+    emit a call it has seen before; the dispatch must not execute a plan the
+    operator did not enable.
+    """
+
+    if not stateful_ptc_enabled():
+        return json.dumps({"error": "run_plan is only available when UC_STATEFUL_PTC is on"})
+    return _tool_run_plan(root, args)
+
+
 def _tool_list_dir(root: Path, args: dict[str, Any]) -> str:
     target = _safe_resolve(root, str(args.get("path") or "."))
     if not target.is_dir():
@@ -2375,7 +2388,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                         }
                                     )
                     elif name == "run_plan":
-                        result = _tool_run_plan(root, fn_args)
+                        result = _dispatch_run_plan(root, fn_args)
                     elif name == "write_file":
                         rel = str(fn_args.get("path") or "")
                         if drift is not None:
