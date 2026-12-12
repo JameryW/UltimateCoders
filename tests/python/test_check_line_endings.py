@@ -384,6 +384,7 @@ def test_real_repo_is_reconciled() -> None:
     (3020, 3011),  # V14 #46 RepoNorm adapter and its wiring test.
     (3022, 3013),  # Wiring triage table and its test.
     (3023, 3014),  # Memory provenance contract draft.
+    (3024, 3015),  # MCP memory tag round-trip test.
         (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out

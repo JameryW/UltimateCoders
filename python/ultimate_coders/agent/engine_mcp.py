@@ -382,6 +382,11 @@ def _create_server(engine: Engine) -> object:
                             "type": "string",
                             "description": ("Project scope (optional, global if empty)"),
                         },
+                        "include_tags": {
+                            "type": "boolean",
+                            "default": False,
+                            "description": "Append the entry's provenance tags to the result",
+                        },
                     },
                     "required": ["key"],
                 },
@@ -411,6 +416,11 @@ def _create_server(engine: Engine) -> object:
                             "enum": ["text", "structured", "code", "diff", "reference"],
                         },
                         "importance": {"type": "number", "default": 0.7},
+                        "tags": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Caller-supplied tags, preserved by the engine",
+                        },
                     },
                     "required": ["key", "content"],
                 },
@@ -582,7 +592,11 @@ async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     if result is None:
         return [TextContent(type="text", text=f"Memory key '{key}' not found.")]
     content = getattr(result, "content", str(result))
-    return [TextContent(type="text", text=str(content))]
+    text = str(content)
+    tags = getattr(result, "tags", None)
+    if args.get("include_tags") and isinstance(tags, list) and tags:
+        text += "\n\nTags: " + ", ".join(str(tag) for tag in tags)
+    return [TextContent(type="text", text=text)]
 
 
 async def _write_memory(engine: Engine, args: dict) -> list[TextContent]:
@@ -591,6 +605,8 @@ async def _write_memory(engine: Engine, args: dict) -> list[TextContent]:
     project_id = args.get("project_id", "")
     content_type = args.get("content_type", "text")
     importance = args.get("importance", 0.7)
+    raw_tags = args.get("tags")
+    tags = [str(tag) for tag in raw_tags] if isinstance(raw_tags, list) else None
     scope = "project" if project_id else "global"
     result = engine.write_memory(
         key_scope=scope,
@@ -599,6 +615,7 @@ async def _write_memory(engine: Engine, args: dict) -> list[TextContent]:
         content_type=content_type,
         source_agent="mcp:uc-engine",
         importance=importance,
+        tags=tags,
         project_id=project_id or None,
     )
     status = "ok" if result else "failed"

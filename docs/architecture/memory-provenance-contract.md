@@ -1,10 +1,10 @@
 # Memory provenance contract (draft)
 
-Status: **draft, not implemented** (2026-12-12). This is the prerequisite for
-ledger #129 (MixUA scope and risk fence) and #110 (MEMOIR usage statistics);
-both are `needs-contract` in `python/ultimate_coders/agent/wiring_triage.py`
-because no memory record today says where it came from or how risky it was
-when it was learned.
+Status: **draft; phase 1 (explicit tag round-trip) implemented** (2026-12-12).
+This is the prerequisite for ledger #129 (MixUA scope and risk fence) and #110
+(MEMOIR usage statistics); both are `needs-contract` in
+`python/ultimate_coders/agent/wiring_triage.py` because no memory record today
+says where it came from or how risky it was when it was learned.
 
 ## Why a contract is needed
 
@@ -22,12 +22,11 @@ Today neither store carries that information:
 | Hy-Memory coding memory (`CodingMemory`) | `user_id`, `workspace_id`, `branch`, extracted facts/experiences | risk tier, agent id, usage |
 | OMP memory bridge | passes `tags` on write | no read-side filtering |
 
-Two concrete gaps were verified while drafting this:
-
-- `engine_mcp._write_memory` calls `engine.write_memory` **without** `tags`,
-  so an MCP write drops the caller's tags even though the engine stores them.
-- `engine_mcp._read_memory` returns only the entry's `content`; its `tags`
-  never reach the caller, so a read-side filter has nothing to read.
+Two concrete gaps were verified while drafting this. The first is now fixed
+in phase 1: `engine_mcp._write_memory` forwards caller `tags`, and
+`engine_mcp._read_memory` returns them when `include_tags` is set (default
+off, so existing reads are byte-identical). The second remains: no record
+carries a default provenance set or a read-side filter yet.
 
 ## Contract v0: provenance rides the existing KV `tags`
 
@@ -61,10 +60,10 @@ Rules:
 
 | Stage | Path | Work |
 | --- | --- | --- |
-| write | `engine_mcp._write_memory` | forward `tags` (and a `TaskContext`-derived default set) |
+| write | `engine_mcp._write_memory` | forward `tags` (phase 1 done); `TaskContext`-derived defaults pending |
 | write | `LongTermMemory.write` / `ShortTermMemory.write` | accept the provenance tags callers pass today |
 | write | OMP `memory-bridge.ts` | already forwards `tags`; add the namespaced defaults |
-| read | `engine_mcp._read_memory` | return tags (or filter when a context is supplied) |
+| read | `engine_mcp._read_memory` | return tags via `include_tags` (phase 1 done); filter pending |
 | read | `LongTermMemory.search(context=...)` | filter through `MixUaScopeGuard` |
 | read | Hy-Memory `recall` (coding memory) | filter returned facts on client-side metadata |
 | context | worker | risk tier from the routed attempt; identity from worker/project config |
@@ -100,6 +99,16 @@ nothing, so the prompt and the memory contents are byte-identical to today.
   working as `provenance=unknown`.
 - No migration is required; there is no new store and no new service.
 - Rolling back is unsetting the flag. Tags already written stay inert.
+
+## Phase 1 implementation (done)
+
+The MCP adapter now round-trips explicit tags: `write_memory` accepts a
+`tags` string array and forwards it to `Engine.write_memory`; `read_memory`
+accepts `include_tags` and appends `Tags: ...` only when asked. A non-list
+`tags` value is ignored rather than raising, and omitting `include_tags`
+keeps the old content-only reply. This covers the explicit-parameter half of
+precedence rule 1; automatic namespaced defaults, shadow filtering and usage
+counters remain open.
 
 ## Open decisions (need an owner before implementation)
 
