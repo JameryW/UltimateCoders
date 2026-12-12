@@ -592,11 +592,77 @@ async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     if result is None:
         return [TextContent(type="text", text=f"Memory key '{key}' not found.")]
     content = getattr(result, "content", str(result))
+    _shadow_scope_check(key, str(content), getattr(result, "tags", None))
     text = str(content)
     tags = getattr(result, "tags", None)
     if args.get("include_tags") and isinstance(tags, list) and tags:
         text += "\n\nTags: " + ", ".join(str(tag) for tag in tags)
     return [TextContent(type="text", text=text)]
+
+
+def _shadow_scope_check(key: str, content: str, tags: object) -> None:
+    """Log what the MixUA guard would block, without dropping the memory.
+
+    The MCP server has no task context of its own, so identity and risk are
+    read from explicit ``UC_MEMORY_*`` variables.  Missing or malformed
+    provenance makes the record unknown and therefore visible.
+    """
+
+    from ultimate_coders.memory.mixua_scope_guard import (
+        MemoryRecord,
+        MixUaScopeGuard,
+        RiskTier,
+        Scope,
+        TaskContext,
+        mixua_scope_guard_enabled,
+    )
+
+    if not mixua_scope_guard_enabled() or not isinstance(tags, list):
+        return
+    user_id = os.environ.get("UC_MEMORY_USER_ID", "").strip()
+    agent_id = os.environ.get("UC_MEMORY_AGENT_ID", "").strip()
+    risk_name = os.environ.get("UC_MEMORY_RISK", "").strip().lower()
+    if not user_id or not agent_id or not risk_name:
+        return
+    try:
+        task_risk = RiskTier[risk_name.upper()]
+    except KeyError:
+        return
+
+    values: dict[str, str] = {}
+    for tag in tags:
+        if not isinstance(tag, str) or "=" not in tag:
+            continue
+        name, _, value = tag.partition("=")
+        if name.strip() in {"uc.scope", "uc.risk", "uc.user", "uc.agent"}:
+            values[name.strip()] = value.strip().lower()
+    risk_value = values.get("uc.risk")
+    if not risk_value:
+        return
+    try:
+        memory_risk = RiskTier[risk_value.upper()]
+        memory_scope = Scope(values.get("uc.scope", Scope.GLOBAL.value))
+        record = MemoryRecord(
+            id=key,
+            scope=memory_scope,
+            risk_tier=memory_risk,
+            content=content,
+            user_id=values.get("uc.user", ""),
+            agent_id=values.get("uc.agent", ""),
+        )
+    except (KeyError, ValueError):
+        return
+    report = MixUaScopeGuard().evaluate(
+        [record],
+        TaskContext(user_id=user_id, agent_id=agent_id, risk_tier=task_risk),
+    )
+    for decision in report.decisions:
+        if not decision.allowed:
+            logger.info(
+                "MixUA shadow: memory %r would be blocked (%s)",
+                key,
+                decision.reason,
+            )
 
 
 async def _write_memory(engine: Engine, args: dict) -> list[TextContent]:

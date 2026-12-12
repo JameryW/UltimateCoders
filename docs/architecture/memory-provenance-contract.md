@@ -1,10 +1,11 @@
 # Memory provenance contract (draft)
 
-Status: **draft; phase 1 (explicit tag round-trip) implemented** (2026-12-12).
-This is the prerequisite for ledger #129 (MixUA scope and risk fence) and #110
-(MEMOIR usage statistics); both are `needs-contract` in
-`python/ultimate_coders/agent/wiring_triage.py` because no memory record today
-says where it came from or how risky it was when it was learned.
+Status: **draft; phase 1 (explicit tag round-trip) and phase 2 (MCP shadow
+filter) implemented** (2026-12-12). This is the prerequisite for ledger #129
+(MixUA scope and risk fence) and #110 (MEMOIR usage statistics); both are
+`needs-contract` in `python/ultimate_coders/agent/wiring_triage.py` because no
+memory record today says where it came from or how risky it was when it was
+learned.
 
 ## Why a contract is needed
 
@@ -63,7 +64,7 @@ Rules:
 | write | `engine_mcp._write_memory` | forward `tags` (phase 1 done); `TaskContext`-derived defaults pending |
 | write | `LongTermMemory.write` / `ShortTermMemory.write` | accept the provenance tags callers pass today |
 | write | OMP `memory-bridge.ts` | already forwards `tags`; add the namespaced defaults |
-| read | `engine_mcp._read_memory` | return tags via `include_tags` (phase 1 done); filter pending |
+| read | `engine_mcp._read_memory` | tags via `include_tags` (phase 1); shadow guard log (phase 2); enforcement pending |
 | read | `LongTermMemory.search(context=...)` | filter through `MixUaScopeGuard` |
 | read | Hy-Memory `recall` (coding memory) | filter returned facts on client-side metadata |
 | context | worker | risk tier from the routed attempt; identity from worker/project config |
@@ -110,13 +111,26 @@ keeps the old content-only reply. This covers the explicit-parameter half of
 precedence rule 1; automatic namespaced defaults, shadow filtering and usage
 counters remain open.
 
+## Phase 2 implementation (shadow, done)
+
+`engine_mcp._read_memory` now runs `MixUaScopeGuard` over a single record when
+`UC_MIXUA_SCOPE_GUARD` is on and the explicit task identity is configured:
+`UC_MEMORY_USER_ID`, `UC_MEMORY_AGENT_ID` and `UC_MEMORY_RISK` (low / medium /
+high / critical). It parses `uc.scope`, `uc.risk`, `uc.user` and `uc.agent`
+from the entry tags; missing or malformed provenance makes the record unknown,
+which is always visible. A would-block is logged with the guard's reason, but
+the content is returned unchanged: this stage measures the fence, it does not
+enforce it. No context means no check, so flag-on deployments without the
+identity variables behave exactly as before.
+
 ## Open decisions (need an owner before implementation)
 
-1. **Identity source** - worker id, project owner, or explicit
-   `UC_MEMORY_USER_ID` / `UC_MEMORY_AGENT_ID`. A worker id is stable but is not
-   a user; a project owner is stable but is not an agent.
-2. **Risk source** - the per-attempt routed risk (`_model_router.route_subtask`)
-   is available in the worker; the MCP server has no task context at all.
+1. **Identity source** - phase 2 uses explicit `UC_MEMORY_USER_ID` /
+   `UC_MEMORY_AGENT_ID`; whether a worker id, project owner, or another
+   config should supply the defaults still needs an owner.
+2. **Risk source** - phase 2 uses explicit `UC_MEMORY_RISK`; injecting the
+   per-attempt routed risk (`_model_router.route_subtask`) into the MCP server
+   is still open.
 3. **Hy-Memory metadata** - whether the external service preserves unknown
    metadata fields on `remember` and returns them on `search`; must be verified
    against the pinned `hy-memory` version before relying on it.

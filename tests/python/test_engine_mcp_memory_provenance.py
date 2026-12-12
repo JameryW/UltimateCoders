@@ -8,6 +8,7 @@ no record is filtered here - that is the later MixUA/MEMOIR wiring.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 import pytest
@@ -80,3 +81,81 @@ def test_read_returns_tags_when_requested() -> None:
 def test_read_missing_key_is_unchanged() -> None:
     result = asyncio.run(_read_memory(_Engine(None), {"key": "missing"}))
     assert result[0].text == "Memory key 'missing' not found."
+
+
+def _shadow_env(monkeypatch: pytest.MonkeyPatch, risk: str = "high") -> None:
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD", "1")
+    monkeypatch.setenv("UC_MEMORY_USER_ID", "u1")
+    monkeypatch.setenv("UC_MEMORY_AGENT_ID", "a1")
+    monkeypatch.setenv("UC_MEMORY_RISK", risk)
+
+
+def test_low_risk_memory_is_shadow_blocked_from_a_high_risk_task(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _shadow_env(monkeypatch)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=low", "uc.user=u1"]))
+    with caplog.at_level(logging.INFO):
+        result = asyncio.run(_read_memory(engine, {"key": "low"}))
+    assert result[0].text == "body"
+    assert "would be blocked" in caplog.text
+    assert "risk_tier_too_permissive" in caplog.text
+
+
+def test_same_or_higher_risk_memory_passes(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _shadow_env(monkeypatch)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=high", "uc.user=u1"]))
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "high"}))
+    assert "would be blocked" not in caplog.text
+
+
+def test_identity_mismatch_is_shadow_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _shadow_env(monkeypatch)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=high", "uc.user=other"]))
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "other"}))
+    assert "identity_mismatch" in caplog.text
+
+
+def test_missing_context_disables_the_shadow_check(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD", "1")
+    monkeypatch.delenv("UC_MEMORY_USER_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_AGENT_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_RISK", raising=False)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=low", "uc.user=u1"]))
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "k"}))
+    assert "would be blocked" not in caplog.text
+
+
+def test_untagged_memory_is_unknown_and_visible(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _shadow_env(monkeypatch)
+    engine = _Engine(_Entry("body"))
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "k"}))
+    assert "would be blocked" not in caplog.text
+
+
+def test_malformed_risk_is_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    _shadow_env(monkeypatch)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=severe", "uc.user=u1"]))
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "k"}))
+    assert "would be blocked" not in caplog.text
