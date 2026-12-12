@@ -592,7 +592,17 @@ async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     if result is None:
         return [TextContent(type="text", text=f"Memory key '{key}' not found.")]
     content = getattr(result, "content", str(result))
-    _shadow_scope_check(key, str(content), getattr(result, "tags", None))
+    blocked_reason = _shadow_scope_check(key, str(content), getattr(result, "tags", None))
+    if blocked_reason is not None and _scope_guard_enforced():
+        return [
+            TextContent(
+                type="text",
+                text=(
+                    f"Memory key '{key}' is fenced by the memory scope guard "
+                    f"({blocked_reason})."
+                ),
+            )
+        ]
     text = str(content)
     tags = getattr(result, "tags", None)
     if args.get("include_tags") and isinstance(tags, list) and tags:
@@ -600,12 +610,24 @@ async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     return [TextContent(type="text", text=text)]
 
 
-def _shadow_scope_check(key: str, content: str, tags: object) -> None:
-    """Log what the MixUA guard would block, without dropping the memory.
+def _scope_guard_enforced() -> bool:
+    """Whether an MCP read should drop a shadow-blocked record."""
+
+    return os.environ.get("UC_MIXUA_SCOPE_GUARD_ENFORCE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def _shadow_scope_check(key: str, content: str, tags: object) -> str | None:
+    """Log what the MixUA guard would block and return its reason.
 
     The MCP server has no task context of its own, so identity and risk are
     read from explicit ``UC_MEMORY_*`` variables.  Missing or malformed
-    provenance makes the record unknown and therefore visible.
+    provenance makes the record unknown and therefore visible.  This function
+    never drops the record; the caller decides whether to enforce.
     """
 
     from ultimate_coders.memory.mixua_scope_guard import (
@@ -663,6 +685,8 @@ def _shadow_scope_check(key: str, content: str, tags: object) -> None:
                 key,
                 decision.reason,
             )
+            return decision.reason
+    return None
 
 
 async def _write_memory(engine: Engine, args: dict) -> list[TextContent]:

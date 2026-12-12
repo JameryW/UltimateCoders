@@ -1,11 +1,12 @@
 # Memory provenance contract (draft)
 
-Status: **draft; phase 1 (explicit tag round-trip and automatic defaults) and
-phase 2 (MCP shadow filter) implemented** (2026-12-12). This is the prerequisite
-for ledger #129 (MixUA scope and risk fence) and #110 (MEMOIR usage
-statistics); both are `needs-contract` in
+Status: **draft; phase 1 (explicit tag round-trip and automatic defaults), phase 2
+(MCP shadow filter) and phase 3 (MCP enforcement) implemented** (2026-12-12).
+This is the prerequisite for ledger #129 (MixUA scope and risk fence) and #110
+(MEMOIR usage statistics); both are `needs-contract` in
 `python/ultimate_coders/agent/wiring_triage.py` because no memory record today
-says where it came from or how risky it was when it was learned.
+says where it came from or how risky it was when it was learned, and the OMP /
+Rust recall paths still need the same task context.
 
 ## Why a contract is needed
 
@@ -64,7 +65,7 @@ Rules:
 | write | `engine_mcp._write_memory` | forward `tags` (phase 1 done); `TaskContext`-derived defaults pending |
 | write | `LongTermMemory.write` / `ShortTermMemory.write` | stamp namespaced defaults through `provenance.apply_provenance` (phase 1b done) |
 | write | OMP `memory-bridge.ts` | already forwards `tags`; add the namespaced defaults |
-| read | `engine_mcp._read_memory` | tags via `include_tags` (phase 1); shadow guard log (phase 2); enforcement pending |
+| read | `engine_mcp._read_memory` | tags via `include_tags` (phase 1); shadow log (phase 2); enforce flag (phase 3) |
 | read | `LongTermMemory.search(context=...)` | filter through `MixUaScopeGuard` |
 | read | Hy-Memory `recall` (coding memory) | filter returned facts on client-side metadata |
 | context | worker | risk tier from the routed attempt; identity from worker/project config |
@@ -137,6 +138,17 @@ which is always visible. A would-block is logged with the guard's reason, but
 the content is returned unchanged: this stage measures the fence, it does not
 enforce it. No context means no check, so flag-on deployments without the
 identity variables behave exactly as before.
+
+## Phase 3 implementation (MCP enforcement, done)
+
+`UC_MIXUA_SCOPE_GUARD_ENFORCE=1` turns the same MCP check from a log into a
+fence: a shadow-blocked read returns `Memory key '<key>' is fenced by the
+memory scope guard (<reason>).` and never returns the content. It still
+requires `UC_MIXUA_SCOPE_GUARD` and the explicit `UC_MEMORY_*` context; without
+that context the read is unchanged. The shadow log is emitted either way, so
+the enforcement rate can be compared with the preceding stage. This is the
+enforcement point for the MCP read path only; the OMP and Rust recall paths
+remain unwired and #129 therefore stays `needs-contract`.
 
 ## Open decisions (need an owner before implementation)
 

@@ -159,3 +159,32 @@ def test_malformed_risk_is_ignored(
     with caplog.at_level(logging.INFO):
         asyncio.run(_read_memory(engine, {"key": "k"}))
     assert "would be blocked" not in caplog.text
+
+
+def test_enforce_refuses_a_blocked_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    _shadow_env(monkeypatch)
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD_ENFORCE", "1")
+    engine = _Engine(_Entry("secret", ["uc.scope=user", "uc.risk=low", "uc.user=u1"]))
+    result = asyncio.run(_read_memory(engine, {"key": "low"}))
+    assert "fenced by the memory scope guard" in result[0].text
+    assert "risk_tier_too_permissive" in result[0].text
+    assert "secret" not in result[0].text
+
+
+def test_enforce_allows_a_same_risk_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    _shadow_env(monkeypatch)
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD_ENFORCE", "1")
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=high", "uc.user=u1"]))
+    result = asyncio.run(_read_memory(engine, {"key": "high"}))
+    assert result[0].text == "body"
+
+
+def test_enforce_without_context_is_a_noop(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD", "1")
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD_ENFORCE", "1")
+    monkeypatch.delenv("UC_MEMORY_USER_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_AGENT_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_RISK", raising=False)
+    engine = _Engine(_Entry("body", ["uc.scope=user", "uc.risk=low", "uc.user=u1"]))
+    result = asyncio.run(_read_memory(engine, {"key": "k"}))
+    assert result[0].text == "body"
