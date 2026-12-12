@@ -3373,10 +3373,14 @@ class Worker:
                 success=success,
                 retryable=output.retryable,
                 cleanup_pending=output.cleanup_pending,
-                domain_result=self._merge_chain_audit(
+                domain_result=self._merge_codespec_audit(
                     subtask,
                     output,
-                    self._with_foresight_tests(subtask, output),
+                    self._merge_chain_audit(
+                        subtask,
+                        output,
+                        self._with_foresight_tests(subtask, output),
+                    ),
                 ),
                 error=error[:2000],
                 review=review,
@@ -5308,6 +5312,63 @@ class Worker:
             return payload
         merged = dict(payload or {})
         merged["chain_audit"] = audit
+        return merged
+
+    def _codespec_audit(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+    ) -> dict[str, Any] | None:
+        """Check declared file coverage against a compiled CodeSpec (#73)."""
+
+        from ultimate_coders.agent.codespec_compiler import (
+            CodeSpecCompiler,
+            ComponentEvidence,
+            Requirement,
+            codespec_compiler_enabled,
+        )
+
+        if not codespec_compiler_enabled() or not subtask.file_constraints:
+            return None
+        paths = tuple(dict.fromkeys(path for path in subtask.file_constraints if path))
+        if not paths:
+            return None
+        requirements = [
+            Requirement(
+                id=f"{subtask.id}:{index}",
+                component=path,
+                behavior=subtask.description,
+            )
+            for index, path in enumerate(paths)
+        ]
+        evidence = [
+            ComponentEvidence(component=path, path=path) for path in paths
+        ]
+        compiler = CodeSpecCompiler()
+        spec = compiler.compile(requirements, evidence)
+        touched = tuple(
+            change.file_path for change in output.file_changes if change.file_path
+        )
+        report = compiler.validate(spec, touched_components=touched)
+        return {
+            "complete": spec.complete,
+            "consistent": report.consistent,
+            "gaps": [gap.to_dict() for gap in report.gaps],
+        }
+
+    def _merge_codespec_audit(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        payload: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if payload is not None and not isinstance(payload, dict):
+            return payload
+        audit = self._codespec_audit(subtask, output)
+        if audit is None:
+            return payload
+        merged = dict(payload or {})
+        merged["codespec"] = audit
         return merged
 
     def _with_foresight_tests(

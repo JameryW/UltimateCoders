@@ -10,7 +10,7 @@ live route is introduced, and every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| CodeSpec dual specs | `python/ultimate_coders/agent/codespec_compiler.py` | `UC_CODESPEC_COMPILER` | feature planning; no planner caller yet | module only |
+| CodeSpec dual specs | `python/ultimate_coders/agent/codespec_compiler.py` | `UC_CODESPEC_COMPILER` | worker declared-file coverage audit | wired (opt-in) |
 | STAIR plan reuse | `python/ultimate_coders/search/stair_tree.py`, `python/ultimate_coders/agent/plan_reuse.py` | `UC_STAIR_TREE`, `UC_PLAN_REUSE` | retry plan item in the recovery context block | wired (opt-in) |
 | CodeGrep retrieval | `python/ultimate_coders/search/codegrep_retriever.py` | `UC_CODEGREP_RETRIEVER` | harness `search_code` tool | wired (opt-in) |
 | PerfAgent optimization | `python/ultimate_coders/acceptance/perf_agent.py` | `UC_PERF_AGENT` | acceptance/optimization; no runner caller yet | archived |

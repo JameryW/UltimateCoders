@@ -400,6 +400,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Hands a failed step's next attempt a bounded structured failure brief.",
     ),
     Wiring(
+        wiring_id="codespec-coverage",
+        ledger="#73",
+        surface="worker",
+        module="ultimate_coders.agent.codespec_compiler",
+        env="UC_CODESPEC_COMPILER",
+        requires=(),
+        events=(),
+        summary="Checks that every declared file constraint was touched by the patch.",
+    ),
+    Wiring(
         wiring_id="stair-plan-reuse",
         ledger="#74",
         surface="worker",

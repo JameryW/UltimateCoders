@@ -288,13 +288,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "archive",
         "needs per-repository commit-outcome history",
     ),
-    (
-        "v19-upgrade",
-        "#73",
-        "CodeSpec dual specs",
-        "needs-contract",
-        "the planner emits subtasks, not the sub-requirements it compiles",
-    ),
     ("v19-upgrade", "#76", "PerfAgent optimization", "archive", "needs profiler samples per patch"),
     (
         "v19-upgrade",
