@@ -10,10 +10,11 @@ from __future__ import annotations
 import asyncio
 
 import pytest
+
+pytest.importorskip("mcp", reason="the MCP adapter is optional")
+
 from ultimate_coders.agent import engine_mcp, wiring_status
 from ultimate_coders.agent.shadow_mcp_router import SHADOW_MCP_ROUTER_ENV
-
-KEY = ("global", "-", "k")
 
 
 class _Engine:
