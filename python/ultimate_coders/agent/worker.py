@@ -3498,6 +3498,14 @@ class Worker:
                         f"- {check.get('name', 'check')}: {check.get('status', 'unknown')}"
                         + (f" — {detail}" if detail else "")
                     )
+        from ultimate_coders.agent.clarification_context import (
+            clarification_plan,
+            render_plan,
+        )
+
+        open_decisions = render_plan(clarification_plan(spec.checks))
+        if open_decisions is not None:
+            lines.append(open_decisions)
         if spec.target_files:
             from ultimate_coders.agent.planner_critic import (
                 PlanCritic,

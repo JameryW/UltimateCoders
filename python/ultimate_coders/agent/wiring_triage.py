@@ -514,13 +514,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "uc-engine library; awaits an engine consumer milestone",
     ),
     (
-        "v27-upgrade",
-        "#126",
-        "Decision-impact clarification",
-        "archive",
-        "DecisionClarifier needs a planner inventory of unknown-impact parameters",
-    ),
-    (
         "v28-upgrade",
         "#127",
         "Instruction-level skill evolution",

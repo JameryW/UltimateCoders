@@ -490,6 +490,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Caps retrieved documents to the shared context token budget before shaping.",
     ),
     Wiring(
+        wiring_id="spec-clarification",
+        ledger="#126",
+        surface="worker",
+        module="ultimate_coders.agent.clarification_context",
+        env="UC_DECISION_CLARIFIER",
+        requires=("UC_PERCEPTION_PASS",),
+        events=(),
+        summary="Asks the spec's unresolved mapping checks before implementation.",
+    ),
+    Wiring(
         wiring_id="focus-resumption",
         ledger="#135",
         surface="worker",
