@@ -571,13 +571,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v28-upgrade",
-        "#129",
-        "Scoped memory and risk fence",
-        "needs-contract",
-        "shadow filter lands in MCP; enforcement needs worker risk and Hy-Memory coverage",
-    ),
-    (
-        "v28-upgrade",
         "#130",
         "Hard/soft rule audit and propagation",
         "library-only",

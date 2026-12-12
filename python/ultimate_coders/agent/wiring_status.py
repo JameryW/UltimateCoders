@@ -300,6 +300,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Revokes injectable and side-effect MCP tools after an untrusted read.",
     ),
     Wiring(
+        wiring_id="memory-scope-shadow",
+        ledger="#129",
+        surface="engine_mcp",
+        module="ultimate_coders.memory.mixua_scope_guard",
+        env="UC_MIXUA_SCOPE_GUARD",
+        requires=("UC_MEMORY_USER_ID", "UC_MEMORY_AGENT_ID", "UC_MEMORY_RISK"),
+        events=(),
+        summary="Shadows the scope/risk fence on MCP reads and logs would-blocks.",
+    ),
+    Wiring(
         wiring_id="parallact-conflict-gate",
         ledger="#91",
         surface="orchestrator",
