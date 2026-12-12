@@ -410,13 +410,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v23-upgrade",
-        "#100",
-        "Shadow MCP routing",
-        "needs-contract",
-        "no source computes the SODS factors; no tool catalog is exposed here",
-    ),
-    (
-        "v23-upgrade",
         "#102",
         "Metal command scheduling",
         "library-only",

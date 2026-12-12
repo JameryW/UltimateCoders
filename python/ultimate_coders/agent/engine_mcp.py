@@ -22,6 +22,7 @@ Or with explicit gRPC endpoint:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import os
 import sys
@@ -584,6 +585,50 @@ async def _search_code(engine: Engine, args: dict) -> list[TextContent]:
     return [TextContent(type="text", text="\n".join(lines))]
 
 
+#: Bounded per-(tool, identity) polling guards for the shadow router (#100).
+_POLLING_GUARDS: dict[tuple[str, str], tuple[object, int]] = {}
+_POLLING_STEP = 0
+_MAX_POLLING_GUARDS = 256
+
+
+def _polling_backoff(tool: str, identity: str, digest: str) -> str | None:
+    """Back off a repeated identical poll before it refills the context (#100).
+
+    The full shadow router scores SODS features this server cannot compute; the
+    polling guard is the deterministic half that can run here.  With
+    ``UC_SHADOW_MCP_ROUTER`` off nothing is tracked and every read is unchanged.
+    """
+
+    global _POLLING_STEP
+    from ultimate_coders.agent.shadow_mcp_router import (
+        PollingGuard,
+        shadow_mcp_router_enabled,
+    )
+
+    if not shadow_mcp_router_enabled():
+        return None
+    _POLLING_STEP += 1
+    step = _POLLING_STEP
+    entry = _POLLING_GUARDS.get((tool, identity))
+    if entry is None:
+        if len(_POLLING_GUARDS) >= _MAX_POLLING_GUARDS:
+            _POLLING_GUARDS.pop(next(iter(_POLLING_GUARDS)))
+        guard = PollingGuard()
+        _POLLING_GUARDS[(tool, identity)] = (guard, step)
+        entry = (guard, step)
+    guard, allowed_step = entry
+    if step < allowed_step:
+        return (
+            f"polling backoff: identical {tool} for {identity!r} is throttled; "
+            f"next poll at step {allowed_step}"
+        )
+    next_allowed = guard.observe(step, digest)
+    _POLLING_GUARDS[(tool, identity)] = (guard, next_allowed if next_allowed is not None else step)
+    if next_allowed is None:
+        return f"polling guard: {tool} for {identity!r} exceeded its polling bound"
+    return None
+
+
 async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     key = args["key"]
     project_id = args.get("project_id", "")
@@ -592,6 +637,13 @@ async def _read_memory(engine: Engine, args: dict) -> list[TextContent]:
     if result is None:
         return [TextContent(type="text", text=f"Memory key '{key}' not found.")]
     content = getattr(result, "content", str(result))
+    notice = _polling_backoff(
+        "read_memory",
+        f"{scope}:{project_id or '-'}:{key}",
+        hashlib.sha256(str(content).encode("utf-8")).hexdigest()[:16],
+    )
+    if notice is not None:
+        return [TextContent(type="text", text=notice)]
     blocked_reason = _shadow_scope_check(key, str(content), getattr(result, "tags", None))
     if blocked_reason is not None and _scope_guard_enforced():
         return [

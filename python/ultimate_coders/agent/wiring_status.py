@@ -310,6 +310,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Journals every memory write and backfills long-term search lexically.",
     ),
     Wiring(
+        wiring_id="mcp-polling-guard",
+        ledger="#100",
+        surface="engine_mcp",
+        module="ultimate_coders.agent.shadow_mcp_router",
+        env="UC_SHADOW_MCP_ROUTER",
+        requires=(),
+        events=(),
+        summary="Backs off repeated identical memory reads before they refill context.",
+    ),
+    Wiring(
         wiring_id="planters-fence",
         ledger="#105",
         surface="engine_mcp",
