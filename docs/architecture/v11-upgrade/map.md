@@ -14,7 +14,7 @@ authority, or a network service.
 | Out-of-order speculative execution | `crates/uc-engine/src/tomasu_ooo.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `RunAheadController` / `TraceIrValidator` exported from `uc-engine` | library only |
 | SWE-Shift mid-execution guard | `crates/uc-engine/src/shift_reconciler.rs`, `python/ultimate_coders/agent/shift_guard.py` | `UC_SHIFT_GUARD` | local harness write gate + fresh-observation recovery | wired (opt-in) |
 | LatentSift candidate filter | `python/ultimate_coders/acceptance/latent_sift.py` | `UC_LATENT_SIFT` | acceptance library; no worker caller yet | archived |
-| ANTE belief world model | `python/ultimate_coders/agent/ante_world_model.py` | `UC_ANTE_WORLD_MODEL` | agent library; no harness caller yet | module only |
+| ANTE belief world model | `python/ultimate_coders/agent/ante_world_model.py` | `UC_ANTE_WORLD_MODEL` | harness run_command prediction/scoring | wired (opt-in) |
 | Rivet context shaper | `python/ultimate_coders/search/rivet_shaper.py` | `UC_RIVET_SHAPER` | worker `_build_search_context` after MemCredit / before rendering | wired |
 | Chronos PR evolution graph | `python/ultimate_coders/knowledge/chronos_pr_graph.py`, `python/ultimate_coders/agent/history_context.py` | `UC_CHRONOS_PR_GRAPH`, `UC_HISTORY_CONTEXT` | git-history cards appended to the local harness prompt | wired (opt-in) |
 

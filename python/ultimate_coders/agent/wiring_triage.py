@@ -83,13 +83,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "needs model hidden states; retrieval cannot supply them",
     ),
     (
-        "v11-upgrade",
-        "#28",
-        "ANTE belief world model",
-        "needs-contract",
-        "no caller emits the predicted exit code and digest",
-    ),
-    (
         "v12-upgrade",
         "#33",
         "Soei evidence ledger",

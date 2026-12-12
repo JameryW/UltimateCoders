@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -53,6 +54,13 @@ from ultimate_coders.agent.adv_spec_reasoner import (
     AdversarialSpeculativeReasoner,
     ReasoningFork,
     adv_spec_reasoner_enabled,
+)
+from ultimate_coders.agent.ante_world_model import (
+    ActionPrediction,
+    AnteWorldModel,
+    ConfidenceDecision,
+    PredictionOutcome,
+    ante_world_model_enabled,
 )
 from ultimate_coders.agent.auto_compact import (
     AutoCompactPolicy,
@@ -1413,6 +1421,12 @@ def _command_exit_code(result: str) -> int | None:
     return code
 
 
+def _ante_digest(result: str) -> str:
+    """Stable bounded digest of a command observation for ANTE scoring."""
+
+    return hashlib.sha256(result.encode("utf-8", errors="replace")).hexdigest()[:16]
+
+
 def _written_path(result: str) -> str | None:
     """Return the path a write_file payload reports, when it wrote one."""
 
@@ -1898,6 +1912,14 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     # transcript.  A path rewritten repeatedly with no passing command in
     # between is reported once; the ledger never blocks a tool.
     state_ledger = StateLedger() if state_ledger_enabled() else None
+    # ANTE belief world model (#28): predict each command's exit status and
+    # observation digest from the previous command, then score the prediction.
+    # The baseline is deliberately simple; the model's bounded accuracy and
+    # BAPO penalty are what the envelope reports.
+    ante = AnteWorldModel() if ante_world_model_enabled() else None
+    ante_last_exit = 0
+    ante_last_digest = ""
+    ante_evals: list[Any] = []
     radio_watcher = _radio_watcher_from_env()
     # The adversarial resampler (#106) needs sampled token logprobs, so the
     # flag also turns the optional logprobs request on.  With the flag off this
@@ -2225,7 +2247,36 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         if command:
                             stats.commands_run.append(command)
                             _emit({"event": "command", "turn": stats.turns, "command": command})
+                        ante_action: str | None = None
+                        if ante is not None and command:
+                            ante_action = f"cmd-{len(stats.commands_run)}"
+                            ante.register(
+                                ante_action,
+                                ActionPrediction(
+                                    predicted_exit_code=ante_last_exit,
+                                    predicted_observation_digest=ante_last_digest,
+                                    confidence_decision=(
+                                        ConfidenceDecision.TRUST
+                                        if ante.should_trust()
+                                        else ConfidenceDecision.ABSTAIN
+                                    ),
+                                ),
+                            )
                         result = await _tool_run_command(root, fn_args)
+                        if ante is not None and ante_action is not None:
+                            actual_exit = _command_exit_code(result)
+                            if actual_exit is not None:
+                                ante_last_exit = actual_exit
+                                ante_last_digest = _ante_digest(result)
+                                ante_evals.append(
+                                    ante.observe(
+                                        ante_action,
+                                        PredictionOutcome(
+                                            exit_code=actual_exit,
+                                            observation_digest=ante_last_digest,
+                                        ),
+                                    )
+                                )
                         failed_output = _failed_command_output(result)
                         if failed_output:
                             stats.last_failed_output = failed_output
@@ -2514,6 +2565,14 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         "files_written": stats.files_written,
         "commands": stats.commands_run,
     }
+    if ante is not None:
+        envelope["ante"] = {
+            "predictions": len(ante_evals),
+            "accuracy": round(ante.estimate_accuracy(), 4),
+            "trusted": ante.should_trust(),
+            "exit_matches": sum(1 for record in ante_evals if record.exit_match),
+            "digest_matches": sum(1 for record in ante_evals if record.digest_match),
+        }
     if drift is not None:
         envelope["drift_signals"] = [signal.value for signal in drift.triggered()]
     if ecloop is not None:

@@ -130,6 +130,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Freezes writes after the workspace shifts underneath an attempt.",
     ),
     Wiring(
+        wiring_id="ante-world-model",
+        ledger="#28",
+        surface="harness",
+        module="ultimate_coders.agent.ante_world_model",
+        env="UC_ANTE_WORLD_MODEL",
+        requires=(),
+        events=(),
+        summary="Predicts and scores each command's exit status and observation digest.",
+    ),
+    Wiring(
         wiring_id="history-context",
         ledger="#30",
         surface="harness",

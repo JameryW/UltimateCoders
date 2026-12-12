@@ -2045,3 +2045,63 @@ class TestAppendOnlyMemoryWiring:
         assert row.ledger == "#93"
         assert row.surface == "harness"
         assert row.env == "UC_REGLOS_MEMORY"
+
+
+class TestAnteWorldModelWiring:
+    """Ledger #28: command predictions are scored after execution."""
+
+    def test_command_prediction_is_scored(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_ANTE_WORLD_MODEL", "1")
+        responses = iter(
+            [
+                _resp([("run_command", {"command": "python -c \"print(1)\""})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+
+        async def fake_run(root: Path, args: dict[str, Any]) -> str:
+            return json.dumps({"exit_code": 0, "output": "ok"})
+
+        with (
+            patch.object(hll, "_tool_run_command", new=fake_run),
+            patch.object(hll, "_completion", side_effect=lambda m: next(responses)),
+        ):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["ante"]["predictions"] == 1
+        assert final["ante"]["exit_matches"] == 1
+        assert final["ante"]["digest_matches"] == 0
+
+    def test_flag_off_emits_no_ante(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_ANTE_WORLD_MODEL", raising=False)
+        responses = iter([_resp([("done", {"summary": "done"})])])
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "ante" not in final
+
+    def test_wiring_inventory_lists_the_model(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "ante-world-model"
+        )
+        assert row.ledger == "#28"
+        assert row.surface == "harness"
+        assert row.env == "UC_ANTE_WORLD_MODEL"
