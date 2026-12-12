@@ -2105,3 +2105,57 @@ class TestAnteWorldModelWiring:
         assert row.ledger == "#28"
         assert row.surface == "harness"
         assert row.env == "UC_ANTE_WORLD_MODEL"
+
+
+class TestAgentProCompilerWiring:
+    """Ledger #109: the executed tool trace is compiled for redundant reads."""
+
+    def test_repeated_read_is_eliminated(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.setenv("UC_AGENTPRO_COMPILER", "1")
+        (tmp_path / "a.txt").write_text("hello\n", encoding="utf-8")
+        responses = iter(
+            [
+                _resp([("write_file", {"path": "a.txt", "content": "hello\n"})]),
+                _resp([("read_file", {"path": "a.txt"})]),
+                _resp([("done", {"summary": "done"})]),
+            ]
+        )
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 4))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert final["agentpro"]["removed_reads"] == ["a.txt"]
+        assert final["agentpro"]["original_tokens"] > final["agentpro"]["compiled_tokens"]
+
+    def test_flag_off_emits_no_agentpro(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture,
+    ) -> None:
+        monkeypatch.setenv("OPENAI_API_KEY", "test")
+        monkeypatch.delenv("UC_AGENTPRO_COMPILER", raising=False)
+        responses = iter([_resp([("done", {"summary": "done"})])])
+        with patch.object(hll, "_completion", side_effect=lambda m: next(responses)):
+            code = asyncio.run(hll.run_loop("task", str(tmp_path), 3))
+        assert code == 0
+        lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+        final = [event for event in lines if event.get("event") == "final"][-1]
+        assert "agentpro" not in final
+
+    def test_wiring_inventory_lists_the_compiler(self) -> None:
+        from ultimate_coders.agent import wiring_status
+
+        row = next(
+            wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "agentpro-compile"
+        )
+        assert row.ledger == "#109"
+        assert row.surface == "harness"
+        assert row.env == "UC_AGENTPRO_COMPILER"

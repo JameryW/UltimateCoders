@@ -431,13 +431,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v25-upgrade",
-        "#109",
-        "Agent workflow IR compiler",
-        "needs-contract",
-        "the planner emits a subtask DAG, not the llm/tool/read op sequence",
-    ),
-    (
-        "v25-upgrade",
         "#110",
         "Memory lifecycle and sleep merge",
         "needs-contract",

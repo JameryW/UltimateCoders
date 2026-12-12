@@ -55,6 +55,12 @@ from ultimate_coders.agent.adv_spec_reasoner import (
     ReasoningFork,
     adv_spec_reasoner_enabled,
 )
+from ultimate_coders.agent.agentpro_compiler import (
+    AgentProCompiler,
+    AgentProError,
+    WorkflowOp,
+    agentpro_compiler_enabled,
+)
 from ultimate_coders.agent.ante_world_model import (
     ActionPrediction,
     AnteWorldModel,
@@ -1427,6 +1433,38 @@ def _ante_digest(result: str) -> str:
     return hashlib.sha256(result.encode("utf-8", errors="replace")).hexdigest()[:16]
 
 
+def _agentpro_record(
+    ops: list[WorkflowOp],
+    op_id: str,
+    name: str,
+    args: dict[str, Any],
+) -> None:
+    """Append the actual tool call to the AgentPro workflow trace."""
+
+    if name == "done":
+        return
+    token_cost = max(1, len(json.dumps(args, ensure_ascii=False)) // 4)
+    target = str(args.get("path") or args.get("query") or "")
+    if name in {"read_file", "list_dir", "search_code"}:
+        ops.append(
+            WorkflowOp(
+                id=op_id,
+                kind="read",
+                reads=(target,) if target else (),
+                token_cost=token_cost,
+            )
+        )
+    elif name in {"write_file", "run_command"}:
+        ops.append(
+            WorkflowOp(
+                id=op_id,
+                kind="tool",
+                writes=(target,) if name == "write_file" and target else (),
+                token_cost=token_cost,
+            )
+        )
+
+
 def _written_path(result: str) -> str | None:
     """Return the path a write_file payload reports, when it wrote one."""
 
@@ -1920,6 +1958,9 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     ante_last_exit = 0
     ante_last_digest = ""
     ante_evals: list[Any] = []
+    agentpro_ops: list[WorkflowOp] | None = (
+        [] if agentpro_compiler_enabled() else None
+    )
     radio_watcher = _radio_watcher_from_env()
     # The adversarial resampler (#106) needs sampled token logprobs, so the
     # flag also turns the optional logprobs request on.  With the flag off this
@@ -2112,6 +2153,10 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 except json.JSONDecodeError:
                     fn_args = {}
                 _emit({"event": "tool_call", "tool": name, "args_preview": str(fn_args)[:200]})
+                if agentpro_ops is not None:
+                    _agentpro_record(
+                        agentpro_ops, f"op-{stats.tool_calls}", name, fn_args
+                    )
                 deny = overserve.gate_tool(name, fn_args) if overserve is not None else None
                 shift_block = (
                     _shift_write_gate(shift, root, str(fn_args.get("path") or ""))
@@ -2573,6 +2618,13 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             "exit_matches": sum(1 for record in ante_evals if record.exit_match),
             "digest_matches": sum(1 for record in ante_evals if record.digest_match),
         }
+    if agentpro_ops:
+        try:
+            compiled = AgentProCompiler().compile(agentpro_ops)
+        except AgentProError:
+            compiled = None
+        if compiled is not None:
+            envelope["agentpro"] = compiled.to_dict()
     if drift is not None:
         envelope["drift_signals"] = [signal.value for signal in drift.triggered()]
     if ecloop is not None:

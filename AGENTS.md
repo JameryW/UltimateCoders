@@ -298,7 +298,7 @@ first, then the workers.** Enforcement:
 
 ## Opt-in execution wirings
 
-Thirty-five upgrades from the architecture ledger (periods 1–23) now have live callers, all behind
+Thirty-six upgrades from the architecture ledger (periods 1–23) now have live callers, all behind
 env flags that default to false. Run `python -m ultimate_coders.agent.wiring_status` (add
 `--json` for machines) to print each wiring's ledger item, surface, flags and state: `on`,
 `blocked` (flag set but a prerequisite such as `UC_PROBE_RECOVERY` is not, so nothing runs) or

@@ -270,6 +270,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Resamples low-confidence critical turns before applying their tool calls.",
     ),
     Wiring(
+        wiring_id="agentpro-compile",
+        ledger="#109",
+        surface="harness",
+        module="ultimate_coders.agent.agentpro_compiler",
+        env="UC_AGENTPRO_COMPILER",
+        requires=(),
+        events=(),
+        summary="Compiles the executed tool trace into guarded regions and redundant-read savings.",
+    ),
+    Wiring(
         wiring_id="compaction-mandates",
         ledger="#122",
         surface="harness",
