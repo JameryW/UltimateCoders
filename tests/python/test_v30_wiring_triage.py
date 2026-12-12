@@ -68,9 +68,10 @@ def test_open_count_matches_the_open_decisions() -> None:
 
 def test_render_reports_open_and_closed() -> None:
     rendered = wt.render()
-    assert rendered.splitlines()[0].startswith(f"{len(wt.triage())} triaged architecture row(s)")
-    assert "open" in rendered
-    assert "needs-contract:" in rendered
+    header = rendered.splitlines()[0]
+    assert header.startswith(f"{len(wt.triage())} triaged architecture row(s)")
+    assert f"{len(wt.open_rows())} open" in header
+    assert "archive" in rendered
 
 
 def test_cli_prints_the_triage(capsys: pytest.CaptureFixture) -> None:

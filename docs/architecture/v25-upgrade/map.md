@@ -11,7 +11,7 @@ runtime, or live route. Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Agent workflow IR compiler | `python/ultimate_coders/agent/agentpro_compiler.py` | `UC_AGENTPRO_COMPILER` | harness executed-tool trace compile | wired (opt-in) |
-| Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | retrieval and consolidation; no caller yet | module only |
+| Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | no caller planned; needs per-memory query vectors | archived |
 | Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | archived |
 | Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | library only |
 | Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | RL export and release gating; no caller yet | library only |

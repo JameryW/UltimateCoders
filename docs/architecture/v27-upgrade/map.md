@@ -15,7 +15,7 @@ container runtime, or live route. Every feature flag defaults off.
 | Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read-only tools); code-executing client pending | wired (partial) |
 | Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | RL export; no caller yet | library only |
 | Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs` | n/a (library) | runtime metrics; no engine caller yet | library only |
-| Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | planner clarification; no caller yet | module only |
+| Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | no caller planned; needs a planner parameter inventory | archived |
 
 ## System-1 pointer routing (#121)
 

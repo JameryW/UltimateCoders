@@ -419,8 +419,8 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "v25-upgrade",
         "#110",
         "Memory lifecycle and sleep merge",
-        "needs-contract",
-        "memory writes carry no recall/usage counters for UCB and sleep merge",
+        "archive",
+        "MemoirLifecycle needs per-memory query vectors; the KV memory API exposes none",
     ),
     (
         "v25-upgrade",
@@ -517,8 +517,8 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "v27-upgrade",
         "#126",
         "Decision-impact clarification",
-        "needs-contract",
-        "no in-band channel exists to ask and receive a clarification mid-run",
+        "archive",
+        "DecisionClarifier needs a planner inventory of unknown-impact parameters",
     ),
     (
         "v28-upgrade",
