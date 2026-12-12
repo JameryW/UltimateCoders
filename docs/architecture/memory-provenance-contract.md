@@ -3,10 +3,11 @@
 Status: **draft; phase 1 (explicit tag round-trip and automatic defaults), phase 2
 (MCP shadow filter) and phase 3 (MCP enforcement) implemented** (2026-12-12).
 This is the prerequisite for ledger #129 (MixUA scope and risk fence) and #110
-(MEMOIR usage statistics); both are `needs-contract` in
-`python/ultimate_coders/agent/wiring_triage.py` because no memory record today
-says where it came from or how risky it was when it was learned, and the OMP /
-Rust recall paths still need the same task context.
+(MEMOIR usage statistics). #129 is now registered as the partial
+memory-scope-shadow wiring (MCP reads only); #110 is still `needs-contract` in
+`python/ultimate_coders/agent/wiring_triage.py` because per-record recall counts
+are not written yet, and the OMP / Rust recall paths still need the same task
+context.
 
 ## Why a contract is needed
 
