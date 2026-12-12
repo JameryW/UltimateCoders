@@ -10,6 +10,10 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+import pytest
+
+pytest.importorskip("mcp", reason="the MCP adapter is optional")
+
 from ultimate_coders.agent.engine_mcp import _read_memory, _write_memory
 
 
