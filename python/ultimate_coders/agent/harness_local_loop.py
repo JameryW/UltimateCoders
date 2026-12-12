@@ -40,6 +40,7 @@ import re
 import signal
 import sys
 import tempfile
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -180,6 +181,29 @@ ADV_SPEC_CRITICAL_TOOLS = frozenset({"write_file", "run_command", "done"})
 MAX_PLAN_STEPS = 8
 MAX_PLAN_VALUE_CHARS = 4000
 _PLAN_TOOLS = frozenset({"read_file", "list_dir"})
+#: The code-executing half is a second, explicit opt-in: arbitrary Python is
+#: equivalent to ``run_command``, so PTC alone never grants it.
+PROGRAM_EXEC_ENV = "UC_STATEFUL_PTC_EXEC"
+MAX_PROGRAM_CHARS = 20_000
+_PROGRAM_PRELUDE = (
+    "from pathlib import Path as _Path\n"
+    "_ROOT = _Path.cwd()\n"
+    "def read_file(path):\n"
+    "    return (_ROOT / path).read_text(encoding='utf-8')\n"
+    "def list_dir(path='.'):\n"
+    "    return sorted(p.name for p in (_ROOT / path).iterdir())\n"
+)
+
+
+def program_exec_enabled() -> bool:
+    """Whether the program executor is armed (on top of ``UC_STATEFUL_PTC``)."""
+
+    return os.environ.get(PROGRAM_EXEC_ENV, "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 # Deliberately SHORT — large instruction blobs are what break small models.
 _SYSTEM_PROMPT = """\
@@ -320,6 +344,24 @@ _RUN_PLAN_TOOL: dict[str, Any] = {
                 }
             },
             "required": ["steps"],
+        },
+    },
+}
+
+#: Only advertised when stateful PTC and its explicit exec flag are both on.
+_RUN_PYTHON_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "run_python",
+        "description": (
+            "Run a short Python program in the workspace and return its output. "
+            "read_file(path) and list_dir(path) are provided; use one program for "
+            "a batch of reads or a computation instead of many tool calls."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {"code": {"type": "string"}},
+            "required": ["code"],
         },
     },
 }
@@ -1792,6 +1834,61 @@ def _dispatch_run_plan(root: Path, args: dict[str, Any]) -> str:
     return _tool_run_plan(root, args)
 
 
+async def _tool_run_python(root: Path, args: dict[str, Any]) -> str:
+    """Execute one short model-authored program in a subprocess (PTC #123).
+
+    The program runs with the workspace as its working directory and the
+    harness's own interpreter, so it is equivalent to ``run_command``: the
+    destructive-command pattern is checked first and execution needs the
+    explicit ``UC_STATEFUL_PTC_EXEC`` opt-in.  ``read_file`` / ``list_dir``
+    helpers make the read-only batch case convenient without a tool bridge.
+    """
+
+    code = str(args.get("code") or "")
+    if not code.strip():
+        return json.dumps({"error": "code must not be empty"})
+    if len(code) > MAX_PROGRAM_CHARS:
+        return json.dumps({"error": f"program may be at most {MAX_PROGRAM_CHARS} characters"})
+    if _DESTRUCTIVE_COMMAND.search(code):
+        return json.dumps({"error": "program contains a destructive command pattern"})
+    path = root / f".uc_program_{uuid.uuid4().hex}.py"
+    try:
+        path.write_text(_PROGRAM_PRELUDE + code, encoding="utf-8")
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(path),
+            cwd=str(root),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
+        )
+        try:
+            out, _ = await asyncio.wait_for(
+                proc.communicate(), timeout=RUN_COMMAND_TIMEOUT_SECS
+            )
+        except asyncio.TimeoutError:
+            proc.kill()
+            await proc.wait()
+            return json.dumps({"error": f"program timed out after {RUN_COMMAND_TIMEOUT_SECS}s"})
+        text = (out or b"").decode("utf-8", errors="replace")
+        exit_code = proc.returncode if proc.returncode is not None else -1
+        return json.dumps({"exit_code": exit_code, "output": text[-12000:]})
+    finally:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
+async def _execute_run_python(root: Path, args: dict[str, Any]) -> str:
+    """Serve ``run_python`` only when PTC and its explicit exec flag are armed."""
+
+    if not (stateful_ptc_enabled() and program_exec_enabled()):
+        return json.dumps(
+            {"error": "run_python requires UC_STATEFUL_PTC and UC_STATEFUL_PTC_EXEC"}
+        )
+    return await _tool_run_python(root, args)
+
+
 def _tool_list_dir(root: Path, args: dict[str, Any]) -> str:
     target = _safe_resolve(root, str(args.get("path") or "."))
     if not target.is_dir():
@@ -1978,6 +2075,8 @@ def _tool_definitions() -> list[dict[str, Any]]:
         tools.append(_REMEMBER_TOOL)
     if stateful_ptc_enabled():
         tools.append(_RUN_PLAN_TOOL)
+        if program_exec_enabled():
+            tools.append(_RUN_PYTHON_TOOL)
     return tools
 
 
@@ -2389,6 +2488,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                     )
                     elif name == "run_plan":
                         result = _dispatch_run_plan(root, fn_args)
+                    elif name == "run_python":
+                        result = await _execute_run_python(root, fn_args)
                     elif name == "write_file":
                         rel = str(fn_args.get("path") or "")
                         if drift is not None:

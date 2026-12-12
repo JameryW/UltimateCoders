@@ -297,7 +297,7 @@ WIRINGS: tuple[Wiring, ...] = (
         env="UC_STATEFUL_PTC",
         requires=(),
         events=(),
-        summary="Runs a fixed read-only tool plan with typed outputs in one call.",
+        summary="Runs a fixed plan or a short program in one bounded PTC call.",
     ),
     Wiring(
         wiring_id="overserve-guard",
