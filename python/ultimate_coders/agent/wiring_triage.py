@@ -574,7 +574,7 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "#129",
         "Scoped memory and risk fence",
         "needs-contract",
-        "recall crosses the Rust engine and the OMP bridge; no task identity or risk",
+        "shadow filter lands in MCP; enforcement needs worker risk and Hy-Memory coverage",
     ),
     (
         "v28-upgrade",

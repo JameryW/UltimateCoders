@@ -1,11 +1,11 @@
 # Memory provenance contract (draft)
 
-Status: **draft; phase 1 (explicit tag round-trip) and phase 2 (MCP shadow
-filter) implemented** (2026-12-12). This is the prerequisite for ledger #129
-(MixUA scope and risk fence) and #110 (MEMOIR usage statistics); both are
-`needs-contract` in `python/ultimate_coders/agent/wiring_triage.py` because no
-memory record today says where it came from or how risky it was when it was
-learned.
+Status: **draft; phase 1 (explicit tag round-trip and automatic defaults) and
+phase 2 (MCP shadow filter) implemented** (2026-12-12). This is the prerequisite
+for ledger #129 (MixUA scope and risk fence) and #110 (MEMOIR usage
+statistics); both are `needs-contract` in
+`python/ultimate_coders/agent/wiring_triage.py` because no memory record today
+says where it came from or how risky it was when it was learned.
 
 ## Why a contract is needed
 
@@ -62,7 +62,7 @@ Rules:
 | Stage | Path | Work |
 | --- | --- | --- |
 | write | `engine_mcp._write_memory` | forward `tags` (phase 1 done); `TaskContext`-derived defaults pending |
-| write | `LongTermMemory.write` / `ShortTermMemory.write` | accept the provenance tags callers pass today |
+| write | `LongTermMemory.write` / `ShortTermMemory.write` | stamp namespaced defaults through `provenance.apply_provenance` (phase 1b done) |
 | write | OMP `memory-bridge.ts` | already forwards `tags`; add the namespaced defaults |
 | read | `engine_mcp._read_memory` | tags via `include_tags` (phase 1); shadow guard log (phase 2); enforcement pending |
 | read | `LongTermMemory.search(context=...)` | filter through `MixUaScopeGuard` |
@@ -108,8 +108,23 @@ The MCP adapter now round-trips explicit tags: `write_memory` accepts a
 accepts `include_tags` and appends `Tags: ...` only when asked. A non-list
 `tags` value is ignored rather than raising, and omitting `include_tags`
 keeps the old content-only reply. This covers the explicit-parameter half of
-precedence rule 1; automatic namespaced defaults, shadow filtering and usage
-counters remain open.
+precedence rule 1; the automatic namespaced defaults are phase 1b below, and
+shadow filtering is phase 2.
+
+## Phase 1b implementation (automatic defaults, done)
+
+`python/ultimate_coders/memory/provenance.py` gives the Python memory writes the
+defaults the contract asks for. With `UC_MIXUA_SCOPE_GUARD` on,
+`LongTermMemory.write` and `ShortTermMemory.write` append any missing
+`uc.scope` / `uc.risk` / `uc.user` / `uc.agent` tag from `UC_MEMORY_SCOPE`
+(default `global`), `UC_MEMORY_RISK` (default `unknown`), `UC_MEMORY_USER_ID`
+and `UC_MEMORY_AGENT_ID`. An explicit tag always wins, a malformed value falls
+back to the default instead of raising, and with the flag off the tag list is
+returned unchanged (including `None`), so the engine call is byte-identical.
+Readers do not consult these tags yet: this is the dark-write half.
+`tests/python/test_memory_provenance.py` pins the default, the environment
+override, the explicit-tag precedence, the malformed-value fallback and the
+flag-off pass-through.
 
 ## Phase 2 implementation (shadow, done)
 

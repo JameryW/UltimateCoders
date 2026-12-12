@@ -1065,7 +1065,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1698 -> 1699); all resolve, unclassified 0.
     # The memory provenance contract draft names the MCP memory seam and the
     # store paths (1699 -> 1701); all resolve, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1701
+    # The phase-1b note names the provenance module and its test
+    # (1701 -> 1703); all resolve, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1703
 
 
 def test_real_corpus_has_no_false_content_mismatch():
