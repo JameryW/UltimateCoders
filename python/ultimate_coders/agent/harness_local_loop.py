@@ -123,6 +123,7 @@ from ultimate_coders.agent.shift_guard import (
     snapshot_workspace,
 )
 from ultimate_coders.agent.state_ledger import StateLedger, state_ledger_enabled
+from ultimate_coders.agent.stateful_ptc import stateful_ptc_enabled
 from ultimate_coders.architecture.context_folding import (
     ACPFolder,
     ReadLedger,
@@ -175,6 +176,10 @@ MAX_PREFIX_CACHE_SAMPLES = 64
 #: is safe.  A low-confidence write, command or done() is the critical fork the
 #: adversarial reasoner exists for; read-only turns are not worth resampling.
 ADV_SPEC_CRITICAL_TOOLS = frozenset({"write_file", "run_command", "done"})
+#: Stateful PTC (#123): one fixed plan of read-only tools per call.
+MAX_PLAN_STEPS = 8
+MAX_PLAN_VALUE_CHARS = 4000
+_PLAN_TOOLS = frozenset({"read_file", "list_dir"})
 
 # Deliberately SHORT — large instruction blobs are what break small models.
 _SYSTEM_PROMPT = """\
@@ -285,6 +290,39 @@ _TOOLS: list[dict[str, Any]] = [
         },
     },
 ]
+
+#: Only advertised when stateful PTC is enabled (#123). A plan may only call
+#: read-only tools, so a model-authored plan cannot write or run a command.
+_RUN_PLAN_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "run_plan",
+        "description": (
+            "Run a fixed plan of read-only tools (read_file / list_dir) in one call. "
+            "Each step names an output variable; the reply carries the typed outputs."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": MAX_PLAN_STEPS,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "tool": {"type": "string", "enum": sorted(_PLAN_TOOLS)},
+                            "args": {"type": "object"},
+                            "output": {"type": "string"},
+                        },
+                        "required": ["tool", "args"],
+                    },
+                }
+            },
+            "required": ["steps"],
+        },
+    },
+}
 
 #: Only advertised when the response store is enabled; keeps the ordinary
 #: tool menu (and therefore the prompt) byte-identical when the flag is off.
@@ -1666,6 +1704,81 @@ def _emit_ecloop_warning(action: str, target: str, decision: Any) -> None:
     )
 
 
+def _plan_value(value: Any) -> Any:
+    """Bound one plan output so a batch read cannot flood the context."""
+
+    if isinstance(value, str) and len(value) > MAX_PLAN_VALUE_CHARS:
+        return value[:MAX_PLAN_VALUE_CHARS] + "...[truncated]"
+    return value
+
+
+def _tool_run_plan(root: Path, args: dict[str, Any]) -> str:
+    """Execute one fixed plan of read-only tools (stateful PTC, ledger #123).
+
+    The model writes the plan once; the harness executes the steps in order,
+    keeps each result as a typed variable inside one ``ProgrammaticSession``,
+    and retries a transient step before failing the plan.  Only read-only tools
+    are admitted, so a plan cannot write files or run commands.
+    """
+
+    from ultimate_coders.agent.stateful_ptc import (
+        DeterministicPlan,
+        ProgrammaticSession,
+        ToolCall,
+    )
+
+    raw_steps = args.get("steps")
+    if not isinstance(raw_steps, list) or not raw_steps:
+        return json.dumps({"error": "steps must be a non-empty list"})
+    if len(raw_steps) > MAX_PLAN_STEPS:
+        return json.dumps({"error": f"a plan may have at most {MAX_PLAN_STEPS} steps"})
+    steps: list[ToolCall] = []
+    for index, raw in enumerate(raw_steps, start=1):
+        if not isinstance(raw, dict):
+            return json.dumps({"error": f"step {index} must be an object"})
+        tool = str(raw.get("tool") or "")
+        if tool not in _PLAN_TOOLS:
+            return json.dumps({"error": f"step {index}: unsupported tool {tool!r}"})
+        step_args = raw.get("args")
+        if not isinstance(step_args, dict):
+            return json.dumps({"error": f"step {index}: args must be an object"})
+        output = str(raw.get("output") or f"step_{index}")
+        try:
+            steps.append(ToolCall(tool=tool, args=step_args, output=output))
+        except ValueError as exc:
+            return json.dumps({"error": f"step {index}: {exc}"})
+
+    def executor(tool: str, call_args: Any) -> str:
+        if tool == "read_file":
+            value = _tool_read_file(root, dict(call_args))
+        else:
+            value = _tool_list_dir(root, dict(call_args))
+        if _result_is_error(value):
+            raise ValueError(value[:500])
+        return value
+
+    session = ProgrammaticSession(max_variables=MAX_PLAN_STEPS, max_attempts=2)
+    report = DeterministicPlan(steps).execute(session, executor)
+    payload = {
+        "complete": report.complete,
+        "retries": report.retries,
+        "outputs": {
+            record.output: _plan_value(record.value) for record in report.records if record.ok
+        },
+        "records": [
+            {
+                "tool": record.tool,
+                "output": record.output,
+                "ok": record.ok,
+                "attempts": record.attempts,
+                "error": record.error,
+            }
+            for record in report.records
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False)
+
+
 def _tool_list_dir(root: Path, args: dict[str, Any]) -> str:
     target = _safe_resolve(root, str(args.get("path") or "."))
     if not target.is_dir():
@@ -1802,13 +1915,7 @@ def _completion(
 
     _logprobs_rejected_flag = False
     model = os.environ.get("OPENAI_DEFAULT_MODEL", "openai/qwen3.8-9b-uc")
-    tools = list(_TOOLS)
-    if response_store_enabled():
-        tools.append(_READ_ARTIFACT_TOOL)
-    if codegrep_retriever_enabled():
-        tools.append(_SEARCH_CODE_TOOL)
-    if reglos_memory_enabled():
-        tools.append(_REMEMBER_TOOL)
+    tools = _tool_definitions()
     kwargs: dict[str, Any] = {
         "model": model,
         "messages": messages,
@@ -1844,6 +1951,21 @@ def _completion(
         )
         kwargs.pop("logprobs", None)
         return litellm.completion(**kwargs)
+
+
+def _tool_definitions() -> list[dict[str, Any]]:
+    """The tool menu for this run: the base set plus every armed opt-in tool."""
+
+    tools = list(_TOOLS)
+    if response_store_enabled():
+        tools.append(_READ_ARTIFACT_TOOL)
+    if codegrep_retriever_enabled():
+        tools.append(_SEARCH_CODE_TOOL)
+    if reglos_memory_enabled():
+        tools.append(_REMEMBER_TOOL)
+    if stateful_ptc_enabled():
+        tools.append(_RUN_PLAN_TOOL)
+    return tools
 
 
 async def _complete(
@@ -2252,6 +2374,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                                             "artifact_id": artifact_id,
                                         }
                                     )
+                    elif name == "run_plan":
+                        result = _tool_run_plan(root, fn_args)
                     elif name == "write_file":
                         rel = str(fn_args.get("path") or "")
                         if drift is not None:

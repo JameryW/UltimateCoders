@@ -501,13 +501,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v27-upgrade",
-        "#123",
-        "Stateful programmatic tools",
-        "needs-contract",
-        "harness tools are stateless; PTC needs a typed executor session",
-    ),
-    (
-        "v27-upgrade",
         "#124",
         "Token-level communication and rubric credit",
         "library-only",

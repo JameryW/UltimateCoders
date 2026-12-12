@@ -290,6 +290,16 @@ WIRINGS: tuple[Wiring, ...] = (
         summary="Keeps hard mandates outside compacted history and gates tool actions.",
     ),
     Wiring(
+        wiring_id="stateful-plan-tool",
+        ledger="#123",
+        surface="harness",
+        module="ultimate_coders.agent.stateful_ptc",
+        env="UC_STATEFUL_PTC",
+        requires=(),
+        events=(),
+        summary="Runs a fixed read-only tool plan with typed outputs in one call.",
+    ),
+    Wiring(
         wiring_id="overserve-guard",
         ledger="#137",
         surface="harness",

@@ -389,6 +389,7 @@ def test_real_repo_is_reconciled() -> None:
     (3027, 3018),  # V19 #73 CodeSpec coverage test.
     (3028, 3019),  # V23 #100 Shadow MCP polling test.
     (3028, 3019),  # V23 #100 shadow-router polling guard test.
+    (3029, 3020),  # V27 #123 stateful PTC plan-tool test.
         (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out
