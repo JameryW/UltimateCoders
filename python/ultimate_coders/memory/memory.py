@@ -21,6 +21,7 @@ from ultimate_coders.memory.grepmem_memorix import (
     GrepMemMemorix,
     grepmem_memorix_enabled,
 )
+from ultimate_coders.memory.provenance import apply_provenance
 
 logger = logging.getLogger(__name__)
 
@@ -313,7 +314,7 @@ class ShortTermMemory:
             content_type=content_type,
             source_agent=source_agent,
             importance=importance,
-            tags=tags,
+            tags=apply_provenance(tags),
             task_id=task_id,
             project_id=project_id,
         )
@@ -450,7 +451,7 @@ class LongTermMemory:
             content_type=content_type,
             source_agent=source_agent,
             importance=importance,
-            tags=tags,
+            tags=apply_provenance(tags),
             project_id=project_id,
         )
         entry = self._to_entry(raw)
