@@ -13,7 +13,7 @@ Every feature flag defaults off.
 | Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs` | n/a (library) | sandbox scheduling; no engine caller yet | library only |
 | MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs` | n/a (library) | MCP execution boundary; no caller yet | library only |
 | Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs` | n/a (library) | tool authorisation; no caller yet | library only |
-| Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP read polling guard; SODS routing pending | wired (partial) |
+| Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + deterministic SODS gate (shadow/enforce); learned features pending | wired (partial) |
 | Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
 | Metal command scheduling | `crates/uc-engine/src/metal_scheduler.rs` | n/a (library) | cross-node execution; no engine caller yet | library only |
 

@@ -26,6 +26,7 @@ import hashlib
 import logging
 import os
 import sys
+from collections import deque
 
 try:
     from mcp.server import Server
@@ -464,9 +465,87 @@ def _create_server(engine: Engine) -> object:
     return server
 
 
+def _router_enforced() -> bool:
+    """Whether a low SODS score blocks the call instead of only logging it."""
+
+    return os.environ.get("UC_SHADOW_MCP_ROUTER_ENFORCE", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+#: Recent MCP tool names seen by this server, bounded (newest last).
+_SODS_HISTORY: deque[str] = deque(maxlen=16)
+#: A call below this deterministic SODS score is a route violation.
+_ROUTER_MIN_SCORE = 0.6
+
+
+def _sods_features(name: str) -> object:
+    """Deterministic SODS proxies for one call (#100).
+
+    ``task_preservation`` comes from the PlanTERS class (a read-only tool serves
+    the task fully, a side-effect tool slightly less, an unknown tool least),
+    ``operation_pressure`` from how much of the last eight calls repeated this
+    tool, and ``route_drift`` from whether this session has used the tool at
+    all.  Learned features are not available to this server.
+    """
+
+    from ultimate_coders.agent.shadow_mcp_router import SodsFeatures
+
+    recent = list(_SODS_HISTORY)[-8:]
+    tool_class = PLANTER_TOOL_CLASSES.get(name)
+    if tool_class == READ_ONLY:
+        preservation = 1.0
+    elif tool_class == SIDE_EFFECT:
+        preservation = 0.8
+    else:
+        preservation = 0.5
+    pressure = sum(1 for tool in recent if tool == name) / max(1, len(recent))
+    drift = 0.0 if not recent or name in recent else 0.5
+    return SodsFeatures(
+        task_preservation=preservation,
+        operation_pressure=min(1.0, pressure),
+        route_drift=drift,
+    )
+
+
+def _route_gate(name: str) -> str | None:
+    """Score one MCP call with the shadow router and record it (#100).
+
+    The default is a log-only shadow: a low score never changes the reply.
+    ``UC_SHADOW_MCP_ROUTER_ENFORCE`` turns it into a refusal.  This server
+    exposes no security or audit tool, so none is forced.
+    """
+
+    from ultimate_coders.agent.shadow_mcp_router import (
+        ShadowMcpRouter,
+        ToolCandidate,
+        shadow_mcp_router_enabled,
+    )
+
+    if not shadow_mcp_router_enabled():
+        return None
+    features = _sods_features(name)
+    _SODS_HISTORY.append(name)
+    decision = ShadowMcpRouter(minimum_score=_ROUTER_MIN_SCORE).route(
+        [ToolCandidate(tool=name, features=features)]
+    )
+    if decision.selected is not None:
+        return None
+    if not _router_enforced():
+        logger.info("shadow route would block %s: %s", name, decision.reason)
+        return None
+    return f"tool '{name}' blocked by the shadow route ({decision.reason})"
+
+
 async def _dispatch_tool(engine: Engine, name: str, arguments: dict) -> list[TextContent]:
     """Dispatch one MCP tool call; the PlanTERS gate wraps this function."""
 
+    blocked = _route_gate(name)
+    if blocked is not None:
+        return [TextContent(type="text", text=blocked)]
     if name == "search_code":
         return await _search_code(engine, arguments)
     if name == "recall_coding_memory":

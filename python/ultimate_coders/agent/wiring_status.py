@@ -337,7 +337,7 @@ WIRINGS: tuple[Wiring, ...] = (
         env="UC_SHADOW_MCP_ROUTER",
         requires=(),
         events=(),
-        summary="Backs off repeated identical memory reads before they refill context.",
+        summary="Guards memory polling and gates MCP calls on a deterministic SODS score.",
     ),
     Wiring(
         wiring_id="planters-fence",
