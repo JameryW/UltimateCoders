@@ -16,7 +16,7 @@ second scheduler, a model service, or a second knowledge authority.
 | CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
 | Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | library only |
-| RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude; patch audit needs authored rules | wired (partial) |
+| RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude + worker patch audit (authored rules) | wired (opt-in) |
 | XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | orchestrator skill planning; no export caller yet | library only |
 | DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
 
@@ -222,9 +222,12 @@ with their category and source file. The final envelope reports
 guidance files, a document with no policy line, or a flag-off run leaves the
 prompt byte-identical.
 
-The audit half of the item stays unwired on purpose. `RepoNormExtractor` emits
-prose rules without `forbidden_pattern`/`required_pattern`, so
-`RepoNormCompliance.audit` would skip every extracted rule (`checked=0`); an
-honest patch audit needs an authored, machine-checkable policy package that the
-repository does not have yet. The map therefore marks this row `wired
-(partial)` rather than claiming a compliance gate.
+The patch audit is wired through an authored policy package. When
+`UC_REPONORM_RULES_JSON` contains a JSON array of machine-checkable rules,
+`_reponorm_audit` builds a `NormPackage`, reads the changed patch from the
+worktree's `HEAD`, and runs `RepoNormCompliance.audit`. The report is attached
+under `domain_result.reponorm` with checked/skipped counts, changed paths and
+typed violations. Rules without a regex are skipped rather than counted; a
+missing or malformed rule package, no patch, or a flag-off run leaves the result
+unchanged. Extracted prose rules still cannot be audited on their own, so an
+operator must supply the authored patterns.

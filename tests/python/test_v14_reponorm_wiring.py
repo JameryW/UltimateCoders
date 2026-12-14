@@ -8,6 +8,8 @@ marks the row ``wired (partial)``.
 
 from __future__ import annotations
 
+import asyncio
+import json
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,9 @@ from ultimate_coders.agent.repo_norms_context import (
     build_norms_block,
     repo_norms_context_enabled,
 )
+from ultimate_coders.agent.sandbox import AgentOutput
+from ultimate_coders.agent.types import FileChange, Subtask
+from ultimate_coders.agent.worker import Worker
 
 
 def _guidance(tmp_path: Path, text: str, name: str = "AGENTS.md") -> Path:
@@ -93,3 +98,68 @@ def test_registry_lists_the_partial_wiring() -> None:
     assert row.ledger == "#46"
     assert row.surface == "harness"
     assert row.env == REPO_NORMS_ENV
+
+
+def _output() -> AgentOutput:
+    return AgentOutput(
+        summary="patched",
+        file_changes=[FileChange(file_path="src/a.py", diff="+print('TODO')\n")],
+        success=True,
+    )
+
+
+def _subtask() -> Subtask:
+    return Subtask(id="s1", description="change a.py")
+
+
+def test_patch_audit_reports_a_blocking_violation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(REPO_NORMS_ENV, "1")
+    monkeypatch.setenv(
+        "UC_REPONORM_RULES_JSON",
+        json.dumps(
+            [
+                {
+                    "rule_id": "no-todo",
+                    "category": "style",
+                    "text": "Do not leave TODO markers in patches.",
+                    "severity": "blocking",
+                    "forbidden_pattern": "TODO",
+                }
+            ]
+        ),
+    )
+
+    async def fake_patch(self: Worker, working_dir: str, output: AgentOutput) -> str:
+        return "+print('TODO')\n"
+
+    monkeypatch.setattr(Worker, "_changed_patch", fake_patch)
+    report = asyncio.run(Worker()._reponorm_audit("repo", _subtask(), _output()))
+    assert report is not None
+    assert report["compliant"] is False
+    assert report["violations"][0]["rule_id"] == "no-todo"
+    assert report["violations"][0]["severity"] == "blocking"
+
+
+def test_patch_audit_skips_without_authored_rules(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(REPO_NORMS_ENV, "1")
+    monkeypatch.delenv("UC_REPONORM_RULES_JSON", raising=False)
+    assert asyncio.run(Worker()._reponorm_audit("repo", _subtask(), _output())) is None
+
+
+def test_patch_audit_ignores_malformed_rules(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(REPO_NORMS_ENV, "1")
+    monkeypatch.setenv("UC_REPONORM_RULES_JSON", "{not-json")
+    assert asyncio.run(Worker()._reponorm_audit("repo", _subtask(), _output())) is None
+
+
+def test_patch_audit_flag_off_skips(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(REPO_NORMS_ENV, raising=False)
+    assert asyncio.run(Worker()._reponorm_audit("repo", _subtask(), _output())) is None

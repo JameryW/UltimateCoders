@@ -3365,6 +3365,19 @@ class Worker:
             focus_event = self._focus_finish(subtask)
             if focus_event is not None:
                 await self._emit_step_event(subtask, "subtask_progress", **focus_event)
+            domain_result = self._merge_codespec_audit(
+                subtask,
+                output,
+                self._merge_chain_audit(
+                    subtask,
+                    output,
+                    self._with_foresight_tests(subtask, output),
+                ),
+            )
+            domain_result = self._merge_reponorm_audit(
+                domain_result,
+                await self._reponorm_audit(working_dir, subtask, output),
+            )
             return SubtaskResult(
                 subtask_id=subtask.id,
                 worker_id=self.worker_id,
@@ -3373,15 +3386,7 @@ class Worker:
                 success=success,
                 retryable=output.retryable,
                 cleanup_pending=output.cleanup_pending,
-                domain_result=self._merge_codespec_audit(
-                    subtask,
-                    output,
-                    self._merge_chain_audit(
-                        subtask,
-                        output,
-                        self._with_foresight_tests(subtask, output),
-                    ),
-                ),
+                domain_result=domain_result,
                 error=error[:2000],
                 review=review,
                 stderr_tail=stderr_tail,
@@ -5320,6 +5325,82 @@ class Worker:
             return payload
         merged = dict(payload or {})
         merged["chain_audit"] = audit
+        return merged
+
+    async def _reponorm_audit(
+        self,
+        working_dir: str,
+        subtask: Subtask,
+        output: AgentOutput,
+    ) -> dict[str, Any] | None:
+        """Audit the changed patch against authored RepoNorm rules (#46)."""
+
+        from ultimate_coders.search.reponorm_compliance import (
+            NormCategory,
+            NormPackage,
+            NormRule,
+            NormSeverity,
+            RepoNormCompliance,
+            reponorm_compliance_enabled,
+        )
+
+        if not reponorm_compliance_enabled():
+            return None
+        raw_rules = os.environ.get("UC_REPONORM_RULES_JSON", "").strip()
+        if not raw_rules:
+            return None
+        try:
+            parsed = json.loads(raw_rules)
+        except (TypeError, ValueError):
+            return None
+        if not isinstance(parsed, list):
+            return None
+        rules: list[NormRule] = []
+        for item in parsed:
+            if not isinstance(item, dict):
+                continue
+            try:
+                rules.append(
+                    NormRule(
+                        rule_id=str(item["rule_id"]),
+                        category=NormCategory(str(item["category"])),
+                        text=str(item["text"]),
+                        severity=NormSeverity(str(item.get("severity", "required"))),
+                        forbidden_pattern=str(item.get("forbidden_pattern", "")),
+                        required_pattern=str(item.get("required_pattern", "")),
+                    )
+                )
+            except (KeyError, ValueError):
+                continue
+        if not rules:
+            return None
+        patch = await self._changed_patch(working_dir, output)
+        if not patch:
+            return None
+        package = NormPackage(
+            repo=os.path.basename(working_dir.rstrip("/\\")) or "repo",
+            rules=tuple(rules),
+        )
+        report = RepoNormCompliance().audit(
+            patch,
+            package,
+            changed_paths=tuple(
+                change.file_path for change in output.file_changes if change.file_path
+            ),
+        )
+        return report.to_dict()
+
+    def _merge_reponorm_audit(
+        self,
+        payload: dict[str, Any] | None,
+        report: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if report is None:
+            return payload
+        if payload is not None and not isinstance(payload, dict):
+            return payload
+        merged = dict(payload or {})
+        merged["reponorm"] = report
         return merged
 
     def _codespec_audit(

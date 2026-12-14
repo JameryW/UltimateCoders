@@ -207,7 +207,7 @@ WIRINGS: tuple[Wiring, ...] = (
         env="UC_REPONORM_COMPLIANCE",
         requires=(),
         events=("repo_norms",),
-        summary="Appends the repository's own MUST/NEVER guidance to the harness prompt.",
+        summary="Appends repository guidance and audits patches against authored rules.",
     ),
     Wiring(
         wiring_id="codegrep-search",
