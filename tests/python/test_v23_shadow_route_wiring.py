@@ -19,6 +19,7 @@ def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(ENV, raising=False)
     monkeypatch.delenv(ENFORCE, raising=False)
     engine_mcp._SODS_HISTORY.clear()
+    engine_mcp._TOOL_OUTCOMES.clear()
 
 
 def test_flag_off_records_nothing() -> None:
@@ -81,3 +82,40 @@ def test_wiring_inventory_covers_the_router() -> None:
     )
     assert row.ledger == "#100"
     assert row.surface == "engine_mcp"
+
+
+def test_tool_outcomes_calibrate_task_preservation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    engine_mcp._record_tool_outcome(
+        "write_memory",
+        [engine_mcp.TextContent(type="text", text="error: failed")],
+    )
+    assert engine_mcp._observed_success("write_memory") == 0.0
+    features = engine_mcp._sods_features("write_memory")
+    assert features.task_preservation == pytest.approx(0.4)
+
+
+def test_successful_outcomes_raise_task_preservation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    engine_mcp._record_tool_outcome(
+        "write_memory",
+        [engine_mcp.TextContent(type="text", text="ok")],
+    )
+    assert engine_mcp._observed_success("write_memory") == 1.0
+    features = engine_mcp._sods_features("write_memory")
+    assert features.task_preservation == pytest.approx(0.9)
+
+
+def test_outcome_feedback_is_off_with_the_flag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(ENV, raising=False)
+    engine_mcp._record_tool_outcome(
+        "write_memory",
+        [engine_mcp.TextContent(type="text", text="ok")],
+    )
+    assert engine_mcp._TOOL_OUTCOMES == {}

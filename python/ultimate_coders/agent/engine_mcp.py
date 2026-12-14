@@ -455,6 +455,7 @@ def _create_server(engine: Engine) -> object:
                     )
                 ]
         result = await _dispatch_tool(engine, name, arguments)
+        _record_tool_outcome(name, result)
         if gate is not None and gate.note_call(name):
             logger.info(
                 "PlanTERS fence tainted after reading untrusted content via %s",
@@ -478,18 +479,47 @@ def _router_enforced() -> bool:
 
 #: Recent MCP tool names seen by this server, bounded (newest last).
 _SODS_HISTORY: deque[str] = deque(maxlen=16)
+#: Recent success/failure observations per tool, bounded (oldest first).
+_TOOL_OUTCOMES: dict[str, deque[bool]] = {}
 #: A call below this deterministic SODS score is a route violation.
 _ROUTER_MIN_SCORE = 0.6
+
+
+def _record_tool_outcome(name: str, result: object) -> None:
+    """Feed one observed MCP result back into the SODS task-preservation score."""
+
+    from ultimate_coders.agent.shadow_mcp_router import shadow_mcp_router_enabled
+
+    if not shadow_mcp_router_enabled():
+        return
+    text = " ".join(
+        str(getattr(item, "text", "")) for item in (result or ())
+    ).lower()[:400]
+    failed = any(
+        marker in text
+        for marker in ("error", "failed", "unavailable", "blocked by", "not found")
+    )
+    history = _TOOL_OUTCOMES.setdefault(name, deque(maxlen=8))
+    history.append(not failed)
+    if len(_TOOL_OUTCOMES) > 64:
+        _TOOL_OUTCOMES.pop(next(iter(_TOOL_OUTCOMES)))
+
+
+def _observed_success(name: str) -> float | None:
+    history = _TOOL_OUTCOMES.get(name)
+    if not history:
+        return None
+    return sum(1 for ok in history if ok) / len(history)
 
 
 def _sods_features(name: str) -> object:
     """Deterministic SODS proxies for one call (#100).
 
-    ``task_preservation`` comes from the PlanTERS class (a read-only tool serves
-    the task fully, a side-effect tool slightly less, an unknown tool least),
-    ``operation_pressure`` from how much of the last eight calls repeated this
-    tool, and ``route_drift`` from whether this session has used the tool at
-    all.  Learned features are not available to this server.
+    ``task_preservation`` blends the PlanTERS class with the observed success
+    rate of this tool (when the server has seen it); ``operation_pressure``
+    comes from how much of the last eight calls repeated this tool, and
+    ``route_drift`` from whether this session has used the tool at all.  This
+    is online outcome feedback, not a trained feature model.
     """
 
     from ultimate_coders.agent.shadow_mcp_router import SodsFeatures
@@ -497,11 +527,17 @@ def _sods_features(name: str) -> object:
     recent = list(_SODS_HISTORY)[-8:]
     tool_class = PLANTER_TOOL_CLASSES.get(name)
     if tool_class == READ_ONLY:
-        preservation = 1.0
+        class_preservation = 1.0
     elif tool_class == SIDE_EFFECT:
-        preservation = 0.8
+        class_preservation = 0.8
     else:
-        preservation = 0.5
+        class_preservation = 0.5
+    observed = _observed_success(name)
+    preservation = (
+        class_preservation
+        if observed is None
+        else 0.5 * class_preservation + 0.5 * observed
+    )
     pressure = sum(1 for tool in recent if tool == name) / max(1, len(recent))
     drift = 0.0 if not recent or name in recent else 0.5
     return SodsFeatures(
