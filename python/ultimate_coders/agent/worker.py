@@ -3508,7 +3508,14 @@ class Worker:
             render_plan,
         )
 
-        open_decisions = render_plan(clarification_plan(spec.checks))
+        config = getattr(subtask, "agent_config", None)
+        config = config if isinstance(config, dict) else {}
+        open_decisions = render_plan(
+            clarification_plan(
+                spec.checks,
+                config.get("clarification_parameters"),
+            )
+        )
         if open_decisions is not None:
             lines.append(open_decisions)
         if spec.target_files:

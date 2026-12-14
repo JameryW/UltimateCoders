@@ -54,12 +54,39 @@ def clarification_context_enabled() -> bool:
     return decision_clarifier_enabled()
 
 
-def clarification_plan(checks: Iterable[Mapping[str, Any]] | None) -> ClarificationPlan | None:
-    """Turn the spec's non-pass mapping checks into a clarification plan."""
+def clarification_plan(
+    checks: Iterable[Mapping[str, Any]] | None,
+    declared: Iterable[Mapping[str, Any]] | None = None,
+) -> ClarificationPlan | None:
+    """Turn the spec's mapping checks and declared planner unknowns into a plan.
+
+    ``declared`` is the explicit planner inventory: a sequence of
+    ``{name, impact, known, question, options}`` mappings supplied through
+    ``agent_config["clarification_parameters"]``.  Malformed entries are
+    ignored rather than failing the run.
+    """
 
     if not clarification_context_enabled():
         return None
     parameters: list[DecisionParameter] = []
+    for raw in declared or ():
+        if not isinstance(raw, Mapping):
+            continue
+        try:
+            options = tuple(
+                str(option) for option in raw.get("options", ()) if str(option).strip()
+            )
+            parameters.append(
+                DecisionParameter(
+                    name=str(raw["name"]),
+                    impact=float(raw["impact"]),
+                    known=bool(raw.get("known", False)),
+                    question=str(raw["question"]),
+                    options=options,
+                )
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
     for check in checks or ():
         status = str(check.get("status") or "")
         impact = _IMPACT.get(status)
@@ -95,5 +122,7 @@ def render_plan(plan: ClarificationPlan | None) -> str | None:
     lines = ["### Open decisions (clarification, impact-ranked)"]
     for question in plan.questions:
         options = " / ".join(question.options) or "proceed"
-        lines.append(f"- [{question.impact:.2f}] {question.question} ({options})")
+        lines.append(
+            f"- [{question.impact:.2f}] {question.name}: {question.question} ({options})"
+        )
     return "\n".join(lines)

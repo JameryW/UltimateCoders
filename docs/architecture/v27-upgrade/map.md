@@ -15,7 +15,7 @@ container runtime, or live route. Every feature flag defaults off.
 | Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read/list/search) + run_python; write/command intentionally excluded | wired (partial) |
 | Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | RL export; no caller yet | library only |
 | Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs` | n/a (library) | runtime metrics; no engine caller yet | library only |
-| Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec-derived open decisions (missing mapping checks); planner inventory pending | wired (partial) |
+| Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec checks + declared `clarification_parameters` inventory | wired (opt-in) |
 
 ## System-1 pointer routing (#121)
 
@@ -72,6 +72,13 @@ clears the threshold and whose answer could change the selected action;
 `apply_answers` applies the supplied values. `GovernanceSpec` rejects an
 enforced obligation without a concrete `blocking_action`, so a requirement
 cannot be recorded as merely traceable. The module does not call a model.
+
+The worker wires both inventories into the PerceptionPass block: non-pass
+mapping checks become `DecisionParameter`s, and a planner may supply explicit
+unknowns through `agent_config["clarification_parameters"]` (`name`, `impact`,
+`known`, `question`, optional `options`). Malformed declared entries are
+ignored; known entries are not asked. The rendered block names each parameter
+so an operator can tie the question back to the plan.
 
 ## Verification
 

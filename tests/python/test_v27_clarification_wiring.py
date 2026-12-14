@@ -73,6 +73,73 @@ def test_questions_are_capped_and_ranked(monkeypatch: pytest.MonkeyPatch) -> Non
     ]
 
 
+def test_declared_planner_inventory_is_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(CLARIFIER_ENV, "1")
+    plan = clarification_plan(
+        [],
+        [
+            {
+                "name": "storage_backend",
+                "impact": 0.9,
+                "known": False,
+                "question": "Which storage backend should the task use?",
+                "options": ["sqlite", "postgres"],
+            }
+        ],
+    )
+    assert plan is not None
+    assert plan.risk == "ask"
+    rendered = render_plan(plan)
+    assert rendered is not None
+    assert "storage_backend" in rendered
+    assert "(sqlite / postgres)" in rendered
+
+
+def test_declared_known_or_malformed_values_are_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(CLARIFIER_ENV, "1")
+    plan = clarification_plan(
+        [],
+        [
+            {
+                "name": "known_value",
+                "impact": 0.9,
+                "known": True,
+                "question": "Already answered",
+            },
+            {"name": "bad", "impact": "not-a-number", "question": "Incomplete"},
+        ],
+    )
+    assert plan is not None
+    assert render_plan(plan) is None
+
+
+def test_worker_appends_the_block_for_declared_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(PERCEPTION_ENV, "1")
+    monkeypatch.setenv(CLARIFIER_ENV, "1")
+    subtask = Subtask(
+        id="s1",
+        description="Edit `missing.py` to add a function.",
+        agent_config={
+            "clarification_parameters": [
+                {
+                    "name": "storage_backend",
+                    "impact": 0.9,
+                    "known": False,
+                    "question": "Which storage backend?",
+                }
+            ]
+        },
+    )
+    worker = object.__new__(Worker)
+    block = worker._apply_perception_pass(subtask, "base", str(tmp_path))
+    assert "## Implementation spec (PerceptionPass)" in block
+    assert "storage_backend" in block
+
+
 def test_worker_appends_the_block_for_a_missing_target(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
