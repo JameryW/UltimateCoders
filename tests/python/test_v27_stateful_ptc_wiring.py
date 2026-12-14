@@ -73,6 +73,16 @@ def test_write_tools_are_rejected(tmp_path: Path) -> None:
     assert "unsupported tool" in payload["error"]
 
 
+def test_plan_can_bridge_a_code_search(tmp_path: Path) -> None:
+    (tmp_path / "a.py").write_text("needle = 1\n", encoding="utf-8")
+    payload = _run(
+        tmp_path,
+        [{"tool": "search_code", "args": {"query": "needle"}, "output": "hits"}],
+    )
+    assert payload["complete"] is True
+    assert "needle" in payload["outputs"]["hits"]
+
+
 def test_a_plan_is_capped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(STATEFUL_PTC_ENV, "1")
     steps = [{"tool": "list_dir", "args": {"path": "."}, "output": f"s{i}"} for i in range(9)]

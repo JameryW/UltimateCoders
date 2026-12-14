@@ -180,7 +180,7 @@ ADV_SPEC_CRITICAL_TOOLS = frozenset({"write_file", "run_command", "done"})
 #: Stateful PTC (#123): one fixed plan of read-only tools per call.
 MAX_PLAN_STEPS = 8
 MAX_PLAN_VALUE_CHARS = 4000
-_PLAN_TOOLS = frozenset({"read_file", "list_dir"})
+_PLAN_TOOLS = frozenset({"read_file", "list_dir", "search_code"})
 #: The code-executing half is a second, explicit opt-in: arbitrary Python is
 #: equivalent to ``run_command``, so PTC alone never grants it.
 PROGRAM_EXEC_ENV = "UC_STATEFUL_PTC_EXEC"
@@ -322,7 +322,7 @@ _RUN_PLAN_TOOL: dict[str, Any] = {
     "function": {
         "name": "run_plan",
         "description": (
-            "Run a fixed plan of read-only tools (read_file / list_dir) in one call. "
+            "Run a fixed plan of read-only tools (read_file / list_dir / search_code) in one call. "
             "Each step names an output variable; the reply carries the typed outputs."
         ),
         "parameters": {
@@ -1793,6 +1793,8 @@ def _tool_run_plan(root: Path, args: dict[str, Any]) -> str:
     def executor(tool: str, call_args: Any) -> str:
         if tool == "read_file":
             value = _tool_read_file(root, dict(call_args))
+        elif tool == "search_code":
+            value = _codegrep_search(root, str(dict(call_args).get("query") or ""))
         else:
             value = _tool_list_dir(root, dict(call_args))
         if _result_is_error(value):
