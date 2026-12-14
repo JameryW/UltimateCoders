@@ -31,6 +31,16 @@ def test_wiring_api_lists_evaluated_rows() -> None:
     assert row["surface_path"].endswith("harness_local_loop.py")
 
 
+def test_wiring_api_exposes_the_partial_rows() -> None:
+    payload = _client().get("/dashboard/api/wiring").json()
+    assert payload["partial_count"] == len(payload["partials"])
+    if payload["partials"]:
+        row = payload["partials"][0]
+        assert row["state"] == "wired (partial)"
+        assert row["area"]
+        assert row["wired_at"]
+
+
 def test_wiring_api_reflects_an_armed_flag(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("UC_SHIFT_GUARD", "1")
     payload = _client().get("/dashboard/api/wiring").json()

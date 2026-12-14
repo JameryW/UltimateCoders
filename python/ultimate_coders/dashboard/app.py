@@ -906,15 +906,24 @@ class DashboardApp:
             """Return every opt-in execution wiring and its current state."""
             if (resp := self._check_auth(request)) is not None:
                 return resp
-            from ultimate_coders.agent.wiring_status import status
+            from ultimate_coders.agent.wiring_status import partials, status
 
             rows = [row.to_dict() for row in status()]
+            partial_rows = partials()
             counts = {
                 "on": sum(1 for row in rows if row.get("state") == "on"),
                 "blocked": sum(1 for row in rows if row.get("state") == "blocked"),
                 "off": sum(1 for row in rows if row.get("state") == "off"),
             }
-            return JSONResponse({"count": len(rows), **counts, "wirings": rows})
+            return JSONResponse(
+                {
+                    "count": len(rows),
+                    **counts,
+                    "partial_count": len(partial_rows),
+                    "partials": partial_rows,
+                    "wirings": rows,
+                }
+            )
 
         @app.get("/dashboard/api/health")
         async def health_api(request: Request):
