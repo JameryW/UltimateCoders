@@ -40,8 +40,10 @@ __all__ = [
     "WiringStatus",
     "coverage",
     "main",
+    "partials",
     "render",
     "render_coverage",
+    "render_partials",
     "status",
     "wiring_enabled",
 ]
@@ -678,25 +680,60 @@ def render_coverage(rows: list[dict[str, str]] | None = None) -> str:
     return "\n".join(lines)
 
 
+def partials(docs_root: Path | None = None) -> list[dict[str, str]]:
+    """Rows whose map state is ``wired (partial)``.
+
+    These are not open debt — a caller exists — but each row names a capability
+    that still needs an external input or an explicit safety boundary.
+    """
+
+    return [
+        row
+        for row in architecture_rows(docs_root)
+        if row["state"].startswith("wired (partial")
+    ]
+
+
+def render_partials(rows: list[dict[str, str]] | None = None) -> str:
+    """Render the partial wirings grouped by architecture period."""
+
+    remaining = partials() if rows is None else rows
+    lines = [f"{len(remaining)} partial wiring row(s)"]
+    by_period: dict[str, list[dict[str, str]]] = {}
+    for row in remaining:
+        by_period.setdefault(row["period"], []).append(row)
+    for period in sorted(by_period):
+        lines.append(f"{period}: {len(by_period[period])}")
+        for row in by_period[period]:
+            lines.append(f"  {row['area']} | {row['wired_at']}")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the inventory. ``--json`` emits machine-readable rows, ``--coverage``
-    lists the architecture-map rows that are still module-only, and ``--triage``
-    says which of those rows are debt versus archived libraries."""
+    lists the architecture-map rows that are still module-only, ``--partials``
+    lists wired rows with a remaining capability, and ``--triage`` says which
+    unwired rows are debt versus archived libraries."""
     args = list(sys.argv[1:] if argv is None else argv)
     if any(arg in {"-h", "--help"} for arg in args):
         print(
-            "usage: python -m ultimate_coders.agent.wiring_status [--json | --coverage | --triage]"
+            "usage: python -m ultimate_coders.agent.wiring_status "
+            "[--json | --coverage | --partials | --triage]"
         )
         print("Lists the opt-in execution wirings and whether each one is armed.")
         print("--coverage lists architecture-map rows still marked module only (open debt).")
-        print("--triage classifies those rows as open debt or archived libraries.")
+        print("--partials lists wired rows whose map state is wired (partial).")
+        print("--triage classifies unwired rows as open debt or archived libraries.")
         return 0
-    if args and args not in (["--json"], ["--coverage"], ["--triage"]):
+    if args and args not in (["--json"], ["--coverage"], ["--partials"], ["--triage"]):
         print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
         return 2
 
     if args == ["--coverage"]:
         print(render_coverage())
+        return 0
+    if args == ["--partials"]:
+        print(render_partials())
         return 0
     if args == ["--triage"]:
         from ultimate_coders.agent.wiring_triage import render as render_triage

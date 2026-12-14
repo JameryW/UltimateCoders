@@ -67,6 +67,41 @@ def test_render_coverage_groups_by_period(tmp_path: Path) -> None:
     assert "v23-upgrade: 2" in rendered
 
 
+def test_architecture_rows_carry_the_declared_state(tmp_path: Path) -> None:
+    _write_map(
+        tmp_path,
+        "v27",
+        [
+            "| Full | `a.py` | `UC_A` | worker | wired (opt-in) |",
+            "| Partial | `b.py` | `UC_B` | worker | wired (partial) |",
+        ],
+    )
+    states = {row["area"]: row["state"] for row in ws.architecture_rows(tmp_path)}
+    assert states == {"Full": "wired (opt-in)", "Partial": "wired (partial)"}
+
+
+def test_partials_render_the_remaining_capability(tmp_path: Path) -> None:
+    _write_map(
+        tmp_path,
+        "v27",
+        [
+            "| Partial | `b.py` | `UC_B` | worker test-artifact gate | wired (partial) |",
+            "| Full | `a.py` | `UC_A` | worker | wired (opt-in) |",
+        ],
+    )
+    rows = ws.partials(tmp_path)
+    assert [row["area"] for row in rows] == ["Partial"]
+    rendered = ws.render_partials(rows)
+    assert rendered.startswith("1 partial wiring row(s)")
+    assert "worker test-artifact gate" in rendered
+
+
+def test_cli_prints_the_partials(capsys: pytest.CaptureFixture) -> None:
+    assert ws.main(["--partials"]) == 0
+    out = capsys.readouterr().out
+    assert "partial wiring row(s)" in out
+
+
 def test_real_maps_have_no_structural_failure() -> None:
     # The debt may legitimately be cleared; every remaining row must still be
     # well formed, and a cleared backlog is not a parse failure.
