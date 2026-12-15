@@ -502,9 +502,10 @@ impl MemoryStore {
             .long_term
             .search(query_embedding, &request.scope, max_results, min_score)
             .await?;
-
+        let results = self.retain_recallable(results, &request.scope).await?;
+        let context = mixua_context_from_env();
         Ok(MemorySearchResponse {
-            results: self.retain_recallable(results, &request.scope).await?,
+            results: mixua_filter_results(results, context.as_ref()),
         })
     }
 
@@ -535,7 +536,9 @@ impl MemoryStore {
             .long_term
             .search(query_embedding, &scope, max_results, min_score)
             .await?;
-        self.retain_recallable(results, &scope).await
+        let results = self.retain_recallable(results, &scope).await?;
+        let context = mixua_context_from_env();
+        Ok(mixua_filter_results(results, context.as_ref()))
     }
 
     /// Drop semantic hits that must not be recalled: tombstones, expired
@@ -691,6 +694,111 @@ impl MemoryStore {
             },
         ]
     }
+}
+
+#[derive(Debug, Clone)]
+struct MixUaContext {
+    user_id: String,
+    agent_id: String,
+    risk_tier: u8,
+}
+
+fn mixua_context_from_env() -> Option<MixUaContext> {
+    let enabled = std::env::var("UC_MIXUA_SCOPE_GUARD").ok()?;
+    if !matches!(
+        enabled.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    ) {
+        return None;
+    }
+    let user_id = std::env::var("UC_MIXUA_USER_ID").ok()?.trim().to_string();
+    let agent_id = std::env::var("UC_MIXUA_AGENT_ID").ok()?.trim().to_string();
+    let risk_tier = match std::env::var("UC_MIXUA_RISK_TIER")
+        .ok()?
+        .trim()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "low" => 0,
+        "medium" => 1,
+        "high" => 2,
+        "critical" => 3,
+        _ => return None,
+    };
+    if user_id.is_empty() || agent_id.is_empty() {
+        return None;
+    }
+    Some(MixUaContext {
+        user_id,
+        agent_id,
+        risk_tier,
+    })
+}
+
+fn mixua_filter_results(
+    results: Vec<MemorySearchResult>,
+    context: Option<&MixUaContext>,
+) -> Vec<MemorySearchResult> {
+    let Some(context) = context else {
+        return results;
+    };
+    results
+        .into_iter()
+        .filter(|result| mixua_allows(&result.entry.metadata.tags, context))
+        .collect()
+}
+
+fn mixua_allows(tags: &[String], context: &MixUaContext) -> bool {
+    let mut parsed: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for tag in tags {
+        let Some(rest) = tag.strip_prefix("mixua:") else {
+            continue;
+        };
+        if let Some((key, value)) = rest.split_once('=') {
+            if !key.is_empty() {
+                parsed.insert(key.to_ascii_lowercase(), value.to_ascii_lowercase());
+            }
+        }
+    }
+    if parsed.is_empty() {
+        return true;
+    }
+    let scope = parsed.get("scope").map(String::as_str);
+    let user_id = context.user_id.to_ascii_lowercase();
+    let agent_id = context.agent_id.to_ascii_lowercase();
+    match scope {
+        Some("user-agent") => {
+            if parsed.get("user").map(String::as_str) != Some(user_id.as_str())
+                || parsed.get("agent").map(String::as_str) != Some(agent_id.as_str())
+            {
+                return false;
+            }
+        }
+        Some("user") => {
+            if parsed.get("user").map(String::as_str) != Some(user_id.as_str()) {
+                return false;
+            }
+        }
+        Some("agent") => {
+            if parsed.get("agent").map(String::as_str) != Some(agent_id.as_str()) {
+                return false;
+            }
+        }
+        Some("global") | None => {}
+        Some(_) => return false,
+    }
+    if let Some(risk) = parsed.get("risk").and_then(|value| match value.as_str() {
+        "low" => Some(0u8),
+        "medium" => Some(1),
+        "high" => Some(2),
+        "critical" => Some(3),
+        _ => None,
+    }) {
+        if risk < context.risk_tier {
+            return false;
+        }
+    }
+    true
 }
 
 fn tombstone_entry(key: &MemoryKey, version: u64) -> MemoryEntry {
@@ -1612,5 +1720,39 @@ mod tests {
             &project_b
         ));
         assert!(!scope_allows(&MemorySearchScope::Global, &project_a));
+    }
+
+    #[test]
+    fn test_mixua_tag_filter_matches_identity_and_risk() {
+        let context = MixUaContext {
+            user_id: "alice".to_string(),
+            agent_id: "agent-1".to_string(),
+            risk_tier: 2,
+        };
+        assert!(mixua_allows(&[], &context));
+        assert!(mixua_allows(
+            &[
+                "mixua:scope=user".to_string(),
+                "mixua:risk=high".to_string(),
+                "mixua:user=alice".to_string(),
+            ],
+            &context
+        ));
+        assert!(!mixua_allows(
+            &[
+                "mixua:scope=user".to_string(),
+                "mixua:risk=low".to_string(),
+                "mixua:user=alice".to_string(),
+            ],
+            &context
+        ));
+        assert!(!mixua_allows(
+            &[
+                "mixua:scope=user".to_string(),
+                "mixua:risk=high".to_string(),
+                "mixua:user=bob".to_string(),
+            ],
+            &context
+        ));
     }
 }
