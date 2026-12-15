@@ -1611,6 +1611,9 @@ class Worker:
                         gateway_truncated=gateway_truncated,
                         risk=attempt_route.risk,
                     )
+                    diagnosis_block = self._runtime_diagnosis_block(subtask)
+                    if diagnosis_block:
+                        context_block = f"{context_block}\n\n{diagnosis_block}"
                 # Re-acquire workspace each attempt: prior attempt released it
                 # (or never had one). Without this, retry runs against a freed
                 # worktree and double-releases. ponytail: per-attempt acquire
@@ -3232,6 +3235,7 @@ class Worker:
                 )
             diagnosis = self._runtime_diagnosis(output)
             if diagnosis is not None:
+                subtask._last_runtime_diagnosis = diagnosis
                 await self._emit_step_event(subtask, "subtask_progress", **diagnosis)
             # T18 #668: the workflow path collected one record per executed step
             # as it went; the legacy single-agent path declares no step yet still
@@ -4061,6 +4065,31 @@ class Worker:
         if not report.summary and not report.divergence_frame and not report.snapshots:
             return None
         return payload
+
+    def _runtime_diagnosis_block(self, subtask: Subtask) -> str | None:
+        """Render the previous attempt's SWE-Doctor diagnosis for a retry."""
+
+        payload = getattr(subtask, "_last_runtime_diagnosis", None)
+        if not isinstance(payload, dict):
+            return None
+        lines = ["## Runtime diagnosis (previous attempt)"]
+        summary = str(payload.get("runtime_summary") or "").strip()
+        if summary:
+            lines.append(summary[:600])
+        frame = str(payload.get("divergence_frame") or "").strip()
+        if frame:
+            lines.append(f"Divergence frame: {frame[:400]}")
+        for item in payload.get("expected") or ():
+            if isinstance(item, dict) and item.get("clause"):
+                lines.append(f"- expected: {str(item['clause'])[:300]}")
+        for item in payload.get("snapshots") or ():
+            if isinstance(item, dict):
+                name = str(item.get("name") or item.get("frame") or "frame")
+                value = str(item.get("value") or item.get("locals") or "")[:300]
+                lines.append(f"- snapshot {name}: {value}")
+        if len(lines) == 1:
+            return None
+        return "\n".join(lines)[:2000]
 
     async def _verify_output_anti_patterns(
         self,

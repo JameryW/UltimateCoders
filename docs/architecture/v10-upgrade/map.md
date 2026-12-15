@@ -28,7 +28,7 @@ mandate store.
 | TRACE credit | `packages/uc-orchestrator/src/rl/trace_credit.ts`, `packages/uc-orchestrator/src/rl/trace_runtime.ts` | `UC_TRACE_LOGPROBS` | worker turn likelihoods → orchestrator collector | wired (partial) |
 | Observed test execution | `python/ultimate_coders/acceptance/test_execution.py` | `UC_TEST_EXECUTION` | worker observed F2P/P2P delta + opt-in enforce gate | wired (opt-in) |
 | GDPO + skills | `python/ultimate_coders/acceptance/gdpo_scorer.py`, `python/ultimate_coders/knowledge/skill_curriculum.py` | `UC_GDPO_SCORER`, `UC_SKILL_CURRICULUM` | worker declared/observed acceptance-score diagnostic and validated skill-card selection/injection | wired (partial) |
-| SWE-Doctor | `python/ultimate_coders/acceptance/swe_doctor_diag.py` | `UC_SWE_DOCTOR` | worker failed-run diagnosis | wired (partial) |
+| SWE-Doctor | `python/ultimate_coders/acceptance/swe_doctor_diag.py` | `UC_SWE_DOCTOR` | worker failed-run diagnosis + retry context | wired (diagnostic) |
 | RL hardening | `crates/uc-engine/src/rl_hardening.rs`, `crates/uc-engine/src/sandbox/cgroup.rs` | `UC_RL_CGROUP` | Linux subprocess sandbox cgroup guard | wired (Linux, default-off) |
 
 ## Boundary contract and planning
@@ -286,9 +286,11 @@ local harness reports the bounded output of its most recent failed
 `run_command` as `AgentOutput.test_output`; when `UC_SWE_DOCTOR` is on, a
 failed worker run publishes a `subtask_progress` event with
 `phase: "runtime diagnosis"` plus the bounded expected clauses, snapshots,
-and divergence frame. This is a partial diagnosis boundary: only pytest-like
-text the harness actually observed is parsed, adapters that cannot observe
-command output report nothing, and the report is never used to pass a run.
+and divergence frame. The diagnosis is also retained on the subtask and
+rendered as a bounded `## Runtime diagnosis (previous attempt)` block for the
+next retry. This is a diagnostic boundary: only pytest-like text the harness
+actually observed is parsed, adapters that cannot observe command output
+report nothing, and the report is never used to pass a run.
 
 ## Sandbox/RL boundary
 

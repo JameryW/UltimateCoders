@@ -1158,7 +1158,9 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
     and the spec citation and pin were re-measured to 2813-2873. The V22 #94
     case-safeguard wiring moved it 2813 -> 2874 (the guard helper and prompt
     prelude landed above the checkpoint helpers); the citation and pin were
-    re-measured to 2874-2934.
+    re-measured to 2874-2934. The V10 SWE-Doctor retry diagnosis moved it
+    2874 -> 2877 (the diagnosis renderer landed above the checkpoint helpers);
+    the citation and pin were re-measured to 2877-2937.
     """
     guard = _load_guard()
     want = {
@@ -1180,7 +1182,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
             "python/ultimate_coders/agent/worker.py",
             "_save_checkpoint",
-            2874,
+            2877,
         ),
     }
     rows = [

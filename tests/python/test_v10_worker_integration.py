@@ -131,6 +131,30 @@ def test_plan_critic_enforce_off_does_not_mark(
     assert not hasattr(subtask, "_planner_critic_rejection")
 
 
+def test_previous_runtime_diagnosis_is_rendered_for_a_retry() -> None:
+    worker = object.__new__(Worker)
+    subtask = SimpleNamespace(
+        _last_runtime_diagnosis={
+            "runtime_summary": "test_add failed at assertion",
+            "divergence_frame": "test_swe_doctor.py:12",
+            "expected": [{"clause": "test_add returns 3"}],
+            "snapshots": [{"name": "test_add", "value": "{'x': 1}"}],
+        }
+    )
+    block = worker._runtime_diagnosis_block(subtask)
+    assert block is not None
+    assert "Runtime diagnosis (previous attempt)" in block
+    assert "assertion" in block
+    assert "test_swe_doctor.py:12" in block
+    assert "expected: test_add returns 3" in block
+    assert "snapshot test_add" in block
+
+
+def test_no_runtime_diagnosis_renders_nothing() -> None:
+    worker = object.__new__(Worker)
+    assert worker._runtime_diagnosis_block(SimpleNamespace()) is None
+
+
 def test_runtime_diagnosis_reads_failed_command_output(monkeypatch) -> None:
     worker = object.__new__(Worker)
     output = AgentOutput(
