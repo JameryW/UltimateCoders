@@ -54,6 +54,56 @@ export function formatMemorySearchLine(result: { content: string; score: number 
 	return `[${score}] ${excerptWithMarker(result.content, MEMORY_EXCERPT_CHARS, MEMORY_RECOVERY)}`;
 }
 
+const MIXUA_RISK: Record<string, number> = { low: 0, medium: 1, high: 2, critical: 3 };
+const MIXUA_TRUTHY = new Set(["1", "true", "yes", "on"]);
+
+export interface MixUaFilterContext {
+	userId: string;
+	agentId: string;
+	riskTier: number;
+}
+
+/** Build the MixUA context from env; null when the flag or identity is absent. */
+export function mixuaFilterContext(
+	env: Record<string, string | undefined> = process.env,
+): MixUaFilterContext | null {
+	if (!MIXUA_TRUTHY.has((env.UC_MIXUA_SCOPE_GUARD ?? "").trim().toLowerCase())) return null;
+	const userId = (env.UC_MIXUA_USER_ID ?? "").trim();
+	const agentId = (env.UC_MIXUA_AGENT_ID ?? "").trim();
+	const riskTier = MIXUA_RISK[(env.UC_MIXUA_RISK_TIER ?? "").trim().toLowerCase()];
+	if (!userId || !agentId || riskTier === undefined) return null;
+	return { userId, agentId, riskTier };
+}
+
+/** Drop tagged memories whose MixUA scope, identity, or risk does not fit. */
+export function filterScopedMemoryResults<
+	T extends { content: string; score: number; tags?: string[] },
+>(results: T[], context = mixuaFilterContext()): T[] {
+	if (context === null) return results;
+	return results.filter((result) => {
+		const tags = new Map<string, string>();
+		for (const tag of result.tags ?? []) {
+			if (!tag.startsWith("mixua:")) continue;
+			const [key, ...rest] = tag.slice("mixua:".length).split("=");
+			if (key && rest.length > 0) tags.set(key.toLowerCase(), rest.join("=").toLowerCase());
+		}
+		if (tags.size === 0) return true;
+		const scope = tags.get("scope");
+		if (scope === "user-agent") {
+			if (tags.get("user") !== context.userId.toLowerCase() || tags.get("agent") !== context.agentId.toLowerCase()) return false;
+		} else if (scope === "user") {
+			if (tags.get("user") !== context.userId.toLowerCase()) return false;
+		} else if (scope === "agent") {
+			if (tags.get("agent") !== context.agentId.toLowerCase()) return false;
+		} else if (scope && scope !== "global") {
+			return false;
+		}
+		const risk = MIXUA_RISK[tags.get("risk") ?? ""];
+		if (risk !== undefined && risk < context.riskTier) return false;
+		return true;
+	});
+}
+
 export function formatSearchResultLine(result: { filePath: string; snippet: string; score: number }): string {
 	const score = Number.isFinite(result.score) ? result.score.toFixed(2) : "0.00";
 	return `${result.filePath} (score=${score}): ${excerptWithMarker(result.snippet, SEARCH_SNIPPET_CHARS, SEARCH_RECOVERY)}`;
@@ -120,7 +170,9 @@ export function registerMemoryTools(pi: ExtensionAPI, bridge: GrpcBridge): void 
 					};
 				}
 				if (p.action === "search") {
-					const results = await bridge.searchMemory(p.key, mapScope(p.scope));
+					const results = filterScopedMemoryResults(
+						await bridge.searchMemory(p.key, mapScope(p.scope)),
+					);
 					if (results.length === 0) {
 						return { content: [{ type: "text" as const, text: "(no results)" }], useless: true };
 					}

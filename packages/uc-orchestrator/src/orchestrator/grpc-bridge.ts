@@ -684,7 +684,7 @@ export class GrpcBridge {
 		scopeType = "all",
 		projectId = "",
 		maxResults = 5,
-	): Promise<Array<{ content: string; score: number }>> {
+	): Promise<Array<{ content: string; score: number; tags: string[] }>> {
 		return this.withReconnect(async () => {
 			const resp = await this.engineClient.searchMemory(
 				create(SearchMemoryRequestSchema, { query, scopeType, projectId, maxResults }),
@@ -692,6 +692,7 @@ export class GrpcBridge {
 			return resp.results.map((r) => ({
 				content: r.entry?.content ?? "",
 				score: r.score,
+				tags: [...(r.entry?.tags ?? [])],
 			}));
 		}, []);
 	}

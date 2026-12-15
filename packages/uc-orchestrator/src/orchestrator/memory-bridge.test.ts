@@ -15,8 +15,10 @@ import {
 	MEMORY_EXCERPT_CHARS,
 	SEARCH_SNIPPET_CHARS,
 	excerptWithMarker,
+	filterScopedMemoryResults,
 	formatMemorySearchLine,
 	formatSearchResultLine,
+	mixuaFilterContext,
 } from "./memory-bridge";
 
 describe("excerptWithMarker", () => {
@@ -59,5 +61,32 @@ describe("result line formatting", () => {
 		expect(line.startsWith("src/app.ts (score=0.40): ")).toBe(true);
 		expect(line).toContain(`truncated: ${SEARCH_SNIPPET_CHARS}/`);
 		expect(line).toContain("open the file at that path");
+	});
+});
+
+describe("MixUA scope filtering", () => {
+	const results = [
+		{ content: "low user memory", score: 0.9, tags: ["mixua:scope=user", "mixua:risk=low", "mixua:user=alice"] },
+		{ content: "matching user memory", score: 0.8, tags: ["mixua:scope=user", "mixua:risk=high", "mixua:user=alice"] },
+		{ content: "untagged legacy", score: 0.7, tags: [] },
+	];
+
+	it("does nothing without a configured context", () => {
+		expect(mixuaFilterContext({})).toBeNull();
+		expect(filterScopedMemoryResults(results, null)).toBe(results);
+	});
+
+	it("filters identity mismatch and low-risk shortcuts for a high-risk task", () => {
+		const context = mixuaFilterContext({
+			UC_MIXUA_SCOPE_GUARD: "1",
+			UC_MIXUA_USER_ID: "alice",
+			UC_MIXUA_AGENT_ID: "agent-1",
+			UC_MIXUA_RISK_TIER: "high",
+		});
+		expect(context).not.toBeNull();
+		expect(filterScopedMemoryResults(results, context).map((r) => r.content)).toEqual([
+			"matching user memory",
+			"untagged legacy",
+		]);
 	});
 });
