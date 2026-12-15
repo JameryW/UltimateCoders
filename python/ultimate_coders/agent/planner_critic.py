@@ -35,14 +35,18 @@ __all__ = [
     "DEFAULT_MIN_PRECISION",
     "DEFAULT_MIN_RECALL",
     "PLANNER_CRITIC_ENV",
+    "PLANNER_CRITIC_ENFORCE_ENV",
     "PlanCritic",
     "PlanCritique",
     "critic_prompt",
     "planner_critic_enabled",
+    "planner_critic_enforce_enabled",
 ]
 
 #: Environment flag that enables Plan Critic review.
 PLANNER_CRITIC_ENV = "UC_PLANNER_CRITIC"
+#: Optional second flag: an unapproved critique fails the preflight.
+PLANNER_CRITIC_ENFORCE_ENV = "UC_PLANNER_CRITIC_ENFORCE"
 DEFAULT_MIN_RECALL = 0.8
 DEFAULT_MIN_PRECISION = 0.5
 DEFAULT_MAX_CORRECTIONS = 10
@@ -55,6 +59,12 @@ def planner_critic_enabled() -> bool:
     """Return whether the Plan Critic is enabled via ``UC_PLANNER_CRITIC``."""
 
     return os.environ.get(PLANNER_CRITIC_ENV, "").strip().lower() in _TRUTHY
+
+
+def planner_critic_enforce_enabled() -> bool:
+    """Return whether an unapproved critique should fail the preflight."""
+
+    return os.environ.get(PLANNER_CRITIC_ENFORCE_ENV, "").strip().lower() in _TRUTHY
 
 
 @dataclass(frozen=True)

@@ -12,7 +12,7 @@ mandate store.
 | --- | --- | --- | --- | --- |
 | Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` | wired (partial) |
 | PerceptionPass | `python/ultimate_coders/agent/planner.py` | `UC_PERCEPTION_PASS` | worker `_apply_perception_pass` | wired |
-| Plan critic | `python/ultimate_coders/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight | wired (partial) |
+| Plan critic | `python/ultimate_coders/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight + opt-in fail-fast | wired (partial) |
 | Prefix context assembly | `python/ultimate_coders/search/context_assembler.py`, `python/ultimate_coders/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples | wired (partial) |
 | Anti-pattern gate | `python/ultimate_coders/acceptance/anti_pattern_gate.py` | `UC_ANTI_PATTERN_GATE` | worker `_verify_output_anti_patterns` | wired |
 | Mutation augmentation | `python/ultimate_coders/acceptance/mutation_augment.py`, `python/ultimate_coders/acceptance/mutation_cli.py` | `UC_MUTATION_AUGMENT` | acceptance dataset CLI (`python -m ultimate_coders.acceptance.mutation_cli`) | wired (CLI dataset builder) |
@@ -79,10 +79,13 @@ back to the original context on any compile error.
 When `UC_PLANNER_CRITIC` is also on, the worker runs `PlanCritic` over the
 spec's target boundaries before rendering: each target is an observation with
 evidence only when the path exists in the working directory. A rejected
-critique appends the bounded corrections prompt. This is a partial
-preflight, not a full exploration review: the caller does not yet collect
-independent read/grep observations or a two-hop evidence graph, so the
-precision/recall values describe static target coverage only.
+critique appends the bounded corrections prompt. `UC_PLANNER_CRITIC_ENFORCE`
+turns an unapproved critique into a non-retryable preflight failure with a
+`plan critic` progress event; without the second flag the critique stays
+advisory. This remains a partial preflight, not a full exploration review:
+the caller does not yet collect independent read/grep observations or a
+two-hop evidence graph, so the precision/recall values describe static target
+coverage only.
 
 ## Context assembly and failure map
 

@@ -81,6 +81,56 @@ def test_plan_critic_flags_missing_target_after_perception(
     assert "Collect concrete evidence for `missing.py`" in rendered
 
 
+def test_plan_critic_enforce_marks_the_subtask_for_rejection(
+    tmp_path: Path, monkeypatch
+) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "core.py").write_text(
+        "def build(value):\n    return value + 1\n",
+        encoding="utf-8",
+    )
+    worker = object.__new__(Worker)
+    subtask = SimpleNamespace(
+        id="s1",
+        parent_id="task-1",
+        description="Change `pkg/core.py` and `missing.py`.",
+        file_constraints=["pkg/core.py", "missing.py"],
+        agent_config={},
+    )
+    monkeypatch.setenv("UC_PERCEPTION_PASS", "1")
+    monkeypatch.setenv("UC_PLANNER_CRITIC", "1")
+    monkeypatch.setenv("UC_PLANNER_CRITIC_ENFORCE", "1")
+
+    worker._apply_perception_pass(subtask, "base context", str(tmp_path))
+    rejection = subtask._planner_critic_rejection
+    assert rejection["approved"] is False
+    assert any("missing.py" in correction for correction in rejection["corrections"])
+
+
+def test_plan_critic_enforce_off_does_not_mark(
+    tmp_path: Path, monkeypatch
+) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "core.py").write_text(
+        "def build(value):\n    return value + 1\n",
+        encoding="utf-8",
+    )
+    worker = object.__new__(Worker)
+    subtask = SimpleNamespace(
+        id="s1",
+        parent_id="task-1",
+        description="Change `pkg/core.py` and `missing.py`.",
+        file_constraints=["pkg/core.py", "missing.py"],
+        agent_config={},
+    )
+    monkeypatch.setenv("UC_PERCEPTION_PASS", "1")
+    monkeypatch.setenv("UC_PLANNER_CRITIC", "1")
+    monkeypatch.delenv("UC_PLANNER_CRITIC_ENFORCE", raising=False)
+
+    worker._apply_perception_pass(subtask, "base context", str(tmp_path))
+    assert not hasattr(subtask, "_planner_critic_rejection")
+
+
 def test_runtime_diagnosis_reads_failed_command_output(monkeypatch) -> None:
     worker = object.__new__(Worker)
     output = AgentOutput(

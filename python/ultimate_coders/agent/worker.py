@@ -3077,6 +3077,26 @@ class Worker:
             # It is read-only and flag-gated; failure to compile must never
             # block the existing prompt path.
             context_block = self._apply_perception_pass(subtask, context_block, effective_wd)
+            critic_rejection = getattr(subtask, "_planner_critic_rejection", None)
+            if critic_rejection:
+                await self._emit_step_event(
+                    subtask,
+                    "subtask_progress",
+                    phase="plan critic",
+                    approved=False,
+                    corrections=list(critic_rejection.get("corrections", ())),
+                )
+                return SubtaskResult(
+                    subtask_id=subtask.id,
+                    worker_id=self.worker_id,
+                    summary="Plan critic rejected the preflight",
+                    success=False,
+                    retryable=False,
+                    error=(
+                        "Plan critic rejected the preflight: "
+                        + "; ".join(critic_rejection.get("corrections", ())[:5])
+                    )[:2000],
+                )
             context_block, skill_event = self._apply_skill_card(subtask, context_block)
             context_block = await self._residual_audit_block(
                 subtask, context_block, effective_wd
@@ -3442,6 +3462,7 @@ class Worker:
         invokes a model; any failure leaves the original context untouched.
         """
 
+        subtask.__dict__.pop("_planner_critic_rejection", None)
         from ultimate_coders.agent.boundary_contract import (
             BoundaryContract,
             boundary_contract_enabled,
@@ -3523,6 +3544,7 @@ class Worker:
                 PlanCritic,
                 critic_prompt,
                 planner_critic_enabled,
+                planner_critic_enforce_enabled,
             )
 
             if planner_critic_enabled():
@@ -3547,6 +3569,8 @@ class Worker:
                 )
                 if not critique.approved:
                     lines.append(critic_prompt(critique))
+                    if planner_critic_enforce_enabled():
+                        subtask._planner_critic_rejection = critique.to_dict()
         rendered = "\n".join(lines)[:6000]
         return f"{context_block}\n\n{rendered}".strip()
 
