@@ -13,7 +13,7 @@ mandate store.
 | Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` (Python read-model) | wired (Python read-model) |
 | PerceptionPass | `python/ultimate_coders/agent/planner.py` | `UC_PERCEPTION_PASS` | worker `_apply_perception_pass` | wired |
 | Plan critic | `python/ultimate_coders/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight + opt-in fail-fast (static targets) | wired (preflight) |
-| Prefix context assembly | `python/ultimate_coders/search/context_assembler.py`, `python/ultimate_coders/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples | wired (partial) |
+| Prefix context assembly | `python/ultimate_coders/search/context_assembler.py`, `python/ultimate_coders/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples (harness system prefix outside) | wired (opt-in) |
 | Anti-pattern gate | `python/ultimate_coders/acceptance/anti_pattern_gate.py` | `UC_ANTI_PATTERN_GATE` | worker `_verify_output_anti_patterns` | wired |
 | Mutation augmentation | `python/ultimate_coders/acceptance/mutation_augment.py`, `python/ultimate_coders/acceptance/mutation_cli.py` | `UC_MUTATION_AUGMENT` | acceptance dataset CLI (`python -m ultimate_coders.acceptance.mutation_cli`) | wired (CLI dataset builder) |
 | SWE-Prime | `packages/uc-orchestrator/src/rl/swe_prime.ts`, `packages/uc-orchestrator/src/rl/task_trajectory.ts` | `UC_SWE_PRIME`, `UC_SWE_PRIME_EXPORT_DIR` | orchestrator progress collector → task completion → optional JSONL export | wired (orchestrator diagnostic + segment export) |
@@ -99,10 +99,11 @@ worker projects the already-compiled `ContextManifest` into those slots when
 `UC_PREFIX_CONTEXT_ASSEMBLY` is on, preserving every item exactly once and
 recording `full_sha256`, `prefix_cache_hint`, slot names and token counts on
 the started context summary. Slot stability is monotonic: once a slot has a
-volatile item, later slots are volatile too. The harness still owns the system
-prompt/tool schema and adds it outside this block, so slot 0 is not byte-level
-identical to the final provider prefix yet. When the provider reports
-prompt-cache usage, the local harness forwards `prompt_tokens`,
+volatile item, later slots are volatile too. This is the worker-side assembly
+boundary: the harness owns the system prompt/tool schema and prepends it, so
+the worker hashes and cache hint cover its context block rather than the
+literal provider first token. When the provider reports prompt-cache usage,
+the local harness forwards `prompt_tokens`,
 `cached_tokens`, and `cache_hit_ratio` per turn, and the worker emits a
 bounded `prefix cache` progress event; a provider that reports nothing stays
 “not reported”, never a synthetic 0% hit rate.
