@@ -25,7 +25,7 @@ mandate store.
 | Cumulative regression | `crates/uc-engine/src/dag.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/orchestrator.py` | n/a (observed-data gate) | gateway result-ingestion gate + Python orchestrator completion gate; Rust plan remains canonical | wired (gateway + Python orchestrator) |
 | Dockerless verifier | `python/ultimate_coders/acceptance/dockerless_verifier.py` | `UC_DOCKERLESS_VERIFIER` | Oracle fallback / TITO filter | wired (diagnostic) |
 | ECLoop gate | `python/ultimate_coders/agent/ecloop_gate.py` | `UC_ECLOOP_GATE` | local-harness edit/submit tool boundary | wired (local harness) |
-| TRACE credit | `packages/uc-orchestrator/src/rl/trace_credit.ts`, `packages/uc-orchestrator/src/rl/trace_runtime.ts` | `UC_TRACE_LOGPROBS` | worker turn likelihoods → orchestrator collector | wired (partial) |
+| TRACE credit | `packages/uc-orchestrator/src/rl/trace_credit.ts`, `packages/uc-orchestrator/src/rl/trace_runtime.ts` | `UC_TRACE_LOGPROBS` | worker turn likelihoods → orchestrator collector (diagnostic credit) | wired (diagnostic) |
 | Observed test execution | `python/ultimate_coders/acceptance/test_execution.py` | `UC_TEST_EXECUTION` | worker observed F2P/P2P delta + opt-in enforce gate | wired (opt-in) |
 | GDPO + skills | `python/ultimate_coders/acceptance/gdpo_scorer.py`, `python/ultimate_coders/knowledge/skill_curriculum.py` | `UC_GDPO_SCORER`, `UC_SKILL_CURRICULUM` | worker declared/observed acceptance scores + validated skill-card injection | wired (opt-in) |
 | SWE-Doctor | `python/ultimate_coders/acceptance/swe_doctor_diag.py` | `UC_SWE_DOCTOR` | worker failed-run diagnosis + retry context | wired (diagnostic) |
@@ -241,7 +241,9 @@ the collector still cannot invent a likelihood. If a provider rejects the
 harness emits `logprobs_unavailable` and retries the completion once without it
 rather than failing the subtask. Likelihoods are bucketed per subtask, so a
 task DAG never computes credits across an artificial subtask boundary; other
-adapters leave `AgentOutput.turn_likelihoods` empty.
+adapters leave `AgentOutput.turn_likelihoods` empty. The collector ends at a
+diagnostic credit signal; a trainer consuming it is outside this wiring, not
+a missing caller.
 `packages/uc-orchestrator/src/rl/swe_prime.ts` labels exploration, localization, editing,
 verification, and repair segments, masks reverted or repeated-ineffective
 segments, and keeps at most 10% high-value trajectories.
