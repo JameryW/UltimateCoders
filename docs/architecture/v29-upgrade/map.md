@@ -15,7 +15,7 @@ defaults off.
 | TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | RL trace export; no caller yet | library only |
 | Focus resumption and behavior fingerprint | `python/ultimate_coders/architecture/focus_resumption.py`, `python/ultimate_coders/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
 | Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs` | n/a (library) | delegation gate; no engine caller yet | library only |
-| OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler caller pending | wired (partial) |
+| OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler manual-trigger throttle | wired (opt-in) |
 | Repository-grounded rubrics and collusion audit | `python/ultimate_coders/acceptance/repo_rubric_scorer.py`, `python/ultimate_coders/agent/rubric_audit.py` | `UC_REPO_RUBRIC_SCORER`, `UC_RUBRIC_AUDIT` | advisory per-attempt rubric event | wired (opt-in) |
 
 ## GrepMem log and Memorix views (#133)
@@ -94,6 +94,10 @@ observed. `ProviderCrashFuse` denies framework-synthesized completion after a
 provider content-filter crash, so a fabricated final answer cannot be emitted.
 `OverServeGuard` is the facade over all three. The module has no clock and no
 randomness; callers supply timestamps/observations and decide how to roll back.
+The scheduler now uses `PollThrottle` for repeated manual triggers of the same
+standing plan: the first poke is admitted, a repeated trigger for the unchanged
+state returns `RateLimited` with the backoff, and scheduled fires keep their
+own retry/rearm path unchanged.
 
 ## Repository-grounded rubrics and collusion audit (#138)
 

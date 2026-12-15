@@ -25,6 +25,7 @@ use uc_types::{EngineError, ExecutionHistory, ExecutionStatus, ScheduledTask};
 
 use super::lock::{LockProvider, NoOpLockProvider};
 use super::night_window::NightWindow;
+use super::overserve_evidence_guard::{OverServeGuard, PollObservation};
 use super::store::ScheduleStore;
 
 /// Number of execution-history rows restored into the dashboard cache during
@@ -153,6 +154,8 @@ pub struct SchedulerService {
     lock_provider: Arc<RwLock<Arc<dyn LockProvider>>>,
     /// The persistence store for scheduled tasks and execution history.
     store: Arc<dyn ScheduleStore>,
+    /// Repeated manual triggers for the same standing plan are throttled.
+    over_serve: Arc<RwLock<OverServeGuard>>,
     /// Whether the scheduler has been started.
     started: Arc<RwLock<bool>>,
     /// The tokio-cron-scheduler instance (when the `scheduler` feature is enabled).
@@ -189,6 +192,7 @@ impl SchedulerService {
             dispatcher: Arc::new(RwLock::new(dispatcher)),
             lock_provider: Arc::new(RwLock::new(Arc::new(NoOpLockProvider))),
             store,
+            over_serve: Arc::new(RwLock::new(OverServeGuard::default())),
             started: Arc::new(RwLock::new(false)),
             #[cfg(feature = "scheduler")]
             job_scheduler: Arc::new(RwLock::new(None)),
@@ -611,6 +615,37 @@ impl SchedulerService {
                 .map(|m| m.task.clone())
                 .ok_or_else(|| EngineError::TaskError(format!("Job {} not found", task_id)))?
         };
+
+        // Repeated manual triggers for the same standing plan are the
+        // scheduler-side polling case OverServe protects against: the plan
+        // did not advance, so a second poke backs off instead of over-serving
+        // the job. Scheduled fires are untouched — their retry/rearm logic
+        // already owns the budget and changes `next_execution`.
+        if source == DispatchSource::Manual {
+            let state_key = format!(
+                "{}:{}",
+                task_id,
+                task.next_execution
+                    .map(|next| next.to_rfc3339())
+                    .unwrap_or_default()
+            );
+            let mut guard = self.over_serve.write().await;
+            match guard
+                .throttle
+                .observe(&PollObservation::new("scheduler.manual_trigger", state_key))
+            {
+                Ok(verdict)
+                    if verdict.reason == "repeated_state_backoff"
+                        || verdict.reason == "completed_state_breaker" =>
+                {
+                    return Err(EngineError::RateLimited((verdict.delay_ms / 1000).max(1)));
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    warn!(task_id = %task_id, error = %error, "OverServe throttle check failed");
+                }
+            }
+        }
 
         // Check night window guard. Asking for the reopening *instant* (rather
         // than the prose error `check_night_window` returns) is what makes a
@@ -2899,6 +2934,35 @@ mod tests {
                 .contains("retry"),
             "a manual failure announces no automatic retry"
         );
+    }
+
+    #[tokio::test]
+    async fn repeated_manual_trigger_is_throttled_by_overserve() {
+        let service = SchedulerService::with_dispatcher(Arc::new(DownDispatcher));
+        let planned = Utc::now() + chrono::Duration::hours(2);
+        let task = make_one_shot_task(planned);
+        let task_id = task.id;
+        service.add_one_shot_job(task).await.unwrap();
+
+        let first = service
+            .dispatch_with_guard_from(&task_id, DispatchSource::Manual)
+            .await;
+        assert!(first.is_err(), "the dispatcher is down");
+        assert!(
+            !matches!(first, Err(EngineError::RateLimited(_))),
+            "the first trigger is admitted"
+        );
+
+        let second = service
+            .dispatch_with_guard_from(&task_id, DispatchSource::Manual)
+            .await;
+        assert!(
+            matches!(second, Err(EngineError::RateLimited(_))),
+            "a repeated trigger for the same standing plan backs off"
+        );
+        let job = service.get_job(&task_id).await.unwrap();
+        assert_eq!(job.next_execution, Some(planned));
+        assert_eq!(job.dispatch_attempts, 0);
     }
 
     #[tokio::test]
