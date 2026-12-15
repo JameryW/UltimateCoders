@@ -19,7 +19,7 @@ mandate store.
 | SWE-Prime | `packages/uc-orchestrator/src/rl/swe_prime.ts`, `packages/uc-orchestrator/src/rl/task_trajectory.ts` | `UC_SWE_PRIME`, `UC_SWE_PRIME_EXPORT_DIR` | orchestrator progress collector → task completion → optional JSONL export | wired (orchestrator diagnostic + segment export) |
 | Failure heatmap | `dashboard/src/lib/failureHeatmap.ts`, `dashboard/src/components/FailureHeatmap.tsx` | n/a (presentation) | dashboard overview failure panel | wired (overview feed) |
 | AgentRadio | `python/ultimate_coders/agent/radio.py` | `UC_AGENT_RADIO` | worker tool/step boundary + outbound NATS + inbound JSONL spool | wired (local harness + outbound/inbound NATS spool) |
-| ExecCritic | `python/ultimate_coders/acceptance/exec_critic.py` | `UC_EXEC_CRITIC` | worker test-artifact gate | wired (partial) |
+| ExecCritic | `python/ultimate_coders/acceptance/exec_critic.py` | `UC_EXEC_CRITIC` | worker declared test-artifact gate (enforced opt-in) | wired (opt-in) |
 | RETRACE | `python/ultimate_coders/acceptance/retrace_verifier.py` | `UC_RETRACE_VERIFIER` | worker diagnostic | wired (diagnostic) |
 | Drift monitor | `python/ultimate_coders/agent/drift_monitor.py` | `UC_DRIFT_MONITOR` | local-harness loop (`drift_advisor`) | wired (local harness) |
 | Cumulative regression | `crates/uc-engine/src/dag.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/orchestrator.py` | n/a (observed-data gate) | gateway result-ingestion gate + Python orchestrator completion gate; Rust plan remains canonical | wired (gateway + Python orchestrator) |
