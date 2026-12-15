@@ -11,7 +11,7 @@ runtime, or live route. Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Agent workflow IR compiler | `python/ultimate_coders/agent/agentpro_compiler.py` | `UC_AGENTPRO_COMPILER` | harness executed-tool trace compile | wired (opt-in) |
-| Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | long-term write/search feed MEMOIR merge candidates; UCB retrieval needs a query vector | wired (partial) |
+| Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | long-term write/search feed MEMOIR merge candidates; UCB retrieval via caller-supplied `query_vector` | wired (opt-in) |
 | Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | archived |
 | Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | library only |
 | Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | RL export and release gating; no caller yet | library only |
@@ -34,6 +34,12 @@ sleep consolidation proposes similar pairs and merges only when the
 secondary content adds no missing evidence tokens; otherwise the decision
 records the lost evidence and keeps both entries. The module does not call
 a model or an embedding service.
+
+`LongTermMemory.search` now feeds both write and search entries into the
+process-local tracker and accepts an optional `query_vector`; when supplied,
+`memoir_tracker.retrieve` applies UCB exploration over the tracked entries and
+reorders the semantic results, while omitted vectors keep the engine order.
+The caller supplies the vector and the adapter never invents one.
 
 ## Verified-trace skill compiler (#111)
 

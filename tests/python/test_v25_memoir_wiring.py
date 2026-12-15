@@ -1,4 +1,4 @@
-"""MEMOIR lifecycle wiring for long-term memory (V25 #110, partial)."""
+"""MEMOIR lifecycle wiring for long-term memory (V25 #110)."""
 
 from __future__ import annotations
 
@@ -103,3 +103,38 @@ def test_wiring_inventory_lists_the_tracker() -> None:
     assert row.ledger == "#110"
     assert row.surface == "memory"
     assert row.env == ENV
+
+
+def test_ucb_retrieve_needs_a_query_vector(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    memoir_tracker.track("m1", "one", EMBEDDING)
+    assert memoir_tracker.retrieve(None) == ()
+    assert memoir_tracker.retrieve([1.0, 0.0, 0.0, 0.0]) == ("m1",)
+
+
+def test_search_reranks_with_a_caller_supplied_query_vector(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    engine = _Engine([])
+    engine.searches = [
+        _entry("m1", "first", [1.0, 0.0, 0.0, 0.0]),
+        _entry("m2", "second", [0.0, 1.0, 0.0, 0.0]),
+    ]
+    entries = LongTermMemory(engine).search(
+        "second", query_vector=[0.0, 1.0, 0.0, 0.0]
+    )
+    assert [entry.id for entry in entries] == ["m2", "m1"]
+
+
+def test_search_without_query_vector_keeps_engine_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    engine = _Engine([])
+    engine.searches = [
+        _entry("m1", "first", [1.0, 0.0, 0.0, 0.0]),
+        _entry("m2", "second", [0.0, 1.0, 0.0, 0.0]),
+    ]
+    entries = LongTermMemory(engine).search("second")
+    assert [entry.id for entry in entries] == ["m1", "m2"]

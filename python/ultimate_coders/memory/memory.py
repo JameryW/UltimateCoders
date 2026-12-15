@@ -21,6 +21,7 @@ from ultimate_coders.memory.grepmem_memorix import (
     GrepMemMemorix,
     grepmem_memorix_enabled,
 )
+from ultimate_coders.memory.memoir_tracker import retrieve as retrieve_memoir
 from ultimate_coders.memory.memoir_tracker import track as track_memoir
 from ultimate_coders.memory.provenance import apply_provenance
 
@@ -473,6 +474,7 @@ class LongTermMemory:
         project_id: str | None = None,
         max_results: int = 20,
         min_score: float = 0.5,
+        query_vector: list[float] | tuple[float, ...] | None = None,
     ) -> list[MemoryEntry]:
         """Search long-term memory semantically.
 
@@ -482,6 +484,8 @@ class LongTermMemory:
                          If None, searches global scope.
             max_results: Maximum number of results.
             min_score: Minimum similarity score (0.0-1.0).
+            query_vector: Optional query embedding for MEMOIR UCB reranking.
+                When omitted, the engine's semantic order is returned unchanged.
 
         Returns:
             List of MemoryEntry objects ranked by relevance.
@@ -514,6 +518,11 @@ class LongTermMemory:
                 entries = _recall_entries(pattern, limit=max_results)
         for entry in entries:
             track_memoir(entry.id, entry.content, entry.embedding)
+        if query_vector and entries:
+            order = retrieve_memoir(query_vector, k=len(entries))
+            if order:
+                rank = {memory_id: index for index, memory_id in enumerate(order)}
+                entries.sort(key=lambda entry: rank.get(entry.id, len(rank)))
         return entries
 
     def recall(self, pattern: str, *, limit: int = 20) -> list[MemoryEntry]:

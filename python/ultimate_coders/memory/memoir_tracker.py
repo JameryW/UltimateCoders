@@ -2,12 +2,12 @@
 
 MEMOIR separates two concerns: a query-time UCB retrieval (which needs the query
 embedding) and a training-free lifecycle that finds near-duplicate memories and
-merges them.  The engine now returns each long-term entry's embedding, so this
-adapter can run the lifecycle half: every written or retrieved entry is tracked
-by cosine similarity, and a write reports the pairs that would merge.
-
-The UCB half still needs the query vector, so the map marks this row
-``wired (partial)``; the tracker is deliberately process-local and bounded.
+merges them.  The engine returns each long-term entry's embedding, so this adapter runs the
+lifecycle half: every written or retrieved entry is tracked by cosine
+similarity, and a write reports the pairs that would merge.  The UCB half is
+available through ``retrieve(query_vector, k)``; callers supply the query
+vector, and ``LongTermMemory.search(..., query_vector=...)`` wires the ranking
+back onto semantic results.
 
 Flag: ``UC_MEMOIR_LIFECYCLE``.
 """
@@ -26,6 +26,7 @@ __all__ = [
     "memoir_tracker_enabled",
     "merge_pairs",
     "reset_tracker",
+    "retrieve",
     "track",
     "tracked_ids",
 ]
@@ -76,6 +77,27 @@ def merge_pairs() -> tuple[tuple[str, str], ...]:
     if lifecycle is None:
         return ()
     return tuple((pair[0], pair[1]) for pair in lifecycle.merge_candidates())
+
+
+def retrieve(
+    query_vector: list[float] | tuple[float, ...] | None,
+    k: int = 5,
+) -> tuple[str, ...]:
+    """Rank tracked entries with MEMOIR UCB for one query vector.
+
+    The caller supplies the vector (for example from an embedding provider);
+    this adapter never invents one.  Malformed or empty vectors return no
+    ranking, and entries added beyond ``MAX_TRACKED`` stay untracked.
+    """
+
+    lifecycle = _lifecycle()
+    if lifecycle is None or not query_vector:
+        return ()
+    try:
+        items = lifecycle.retrieve(tuple(query_vector), k=max(1, int(k)))
+    except (ValueError, TypeError):
+        return ()
+    return tuple(item.id for item in items)
 
 
 def track(
