@@ -10,7 +10,7 @@ mandate store.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` | wired (partial) |
+| Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` (Python read-model) | wired (Python read-model) |
 | PerceptionPass | `python/ultimate_coders/agent/planner.py` | `UC_PERCEPTION_PASS` | worker `_apply_perception_pass` | wired |
 | Plan critic | `python/ultimate_coders/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight + opt-in fail-fast | wired (partial) |
 | Prefix context assembly | `python/ultimate_coders/search/context_assembler.py`, `python/ultimate_coders/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples | wired (partial) |
@@ -49,7 +49,9 @@ that are not editable as a `boundary contract` progress event; with
 `UC_BOUNDARY_CONTRACT_ENFORCE` a violation fails the attempt. This is a Python
 read-model boundary, not the Rust engine hot-update path: `required` and
 `protected` entries are accepted but not inferred automatically, and
-`BoundaryChallengeRequest` adjudication remains unimplemented here.
+`BoundaryChallengeRequest` adjudication remains unimplemented here: it is the
+Rust engine's capability, while the Python worker side (build, verify, report,
+opt-in enforce) is complete and no longer partial.
 
 On the Rust gateway side, `uc.task.update` now carries each worker's
 `modified_files` and optional `boundary_challenge` through the flattened
