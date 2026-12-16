@@ -326,13 +326,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v25-upgrade",
-        "#113",
-        "Process reward and release gate",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v25-upgrade",
         "#114",
         "Infra RSI and compiler TCB",
         "library-only",

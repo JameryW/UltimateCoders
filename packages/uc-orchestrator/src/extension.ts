@@ -137,6 +137,14 @@ import {
 	type CommunicationFact,
 	type RubricItem,
 } from "./rl/token_credit_opsd";
+import {
+	NullModelGate,
+	PnPProcessVerifier,
+	ThreeValuedGate,
+	formatProcessRewardReport,
+	type PolicyPackage,
+	type ProcessArtifact,
+} from "./rl/pnp_process_verifier";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -519,7 +527,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1375,6 +1383,59 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "pnp": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc pnp <artifacts.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							artifacts?: unknown;
+							policy?: unknown;
+							context?: unknown;
+							nullModel?: {
+								baseline?: unknown;
+								candidate?: unknown;
+								minDelta?: unknown;
+							};
+						};
+						if (!parsed || !Array.isArray(parsed.artifacts)) {
+							throw new Error("expected an object with an artifacts array");
+						}
+						const reward = new PnPProcessVerifier().aggregate(
+							parsed.artifacts as ProcessArtifact[],
+						);
+						const gate =
+							parsed.policy && typeof parsed.policy === "object"
+								? new ThreeValuedGate().evaluate(
+										parsed.policy as PolicyPackage,
+										(parsed.context ?? {}) as Record<string, string | undefined>,
+									)
+								: undefined;
+						const nullModel =
+							parsed.nullModel && typeof parsed.nullModel === "object"
+								? new NullModelGate(
+										typeof parsed.nullModel.minDelta === "number"
+											? parsed.nullModel.minDelta
+											: undefined,
+									).evaluate(
+										Number(parsed.nullModel.baseline),
+										Number(parsed.nullModel.candidate),
+									)
+								: undefined;
+						ctx.ui.notify(
+							formatProcessRewardReport(reward, gate, nullModel),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`PnP verifier failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1406,6 +1467,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc didpo <samples.json>       DiDPO sub-diff credit and A2 credit",
 							"  /uc lightning <samples.json>   Self-Harness weaknesses and proposals",
 							"  /uc tokencredit <facts.json>   OPSD communication/rubric token credit",
+							"  /uc pnp <artifacts.json>       PnP process reward and release gates",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

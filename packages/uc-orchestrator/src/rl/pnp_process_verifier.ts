@@ -159,3 +159,25 @@ function round(value: number): number {
 }
 
 export const PNP_DEFAULT_WEIGHTS = DEFAULT_WEIGHTS;
+
+/** Bounded summary for the explicit `/uc pnp` command. */
+export function formatProcessRewardReport(
+	reward: ProcessReward,
+	gate?: GateResult,
+	nullModel?: NullModelResult,
+): string {
+	const lines = [
+		`PnP process reward: total=${reward.total.toFixed(3)}, verified=${reward.verifiedCount}, plan=${reward.components.plan.toFixed(3)}, patch=${reward.components.patch.toFixed(3)}, test=${reward.components.test.toFixed(3)}, trace=${reward.components.trace.toFixed(3)}`,
+	];
+	if (gate) {
+		lines.push(
+			`  gate=${gate.applicability} missing=${gate.missing.length} mismatched=${gate.mismatched.length}`,
+		);
+	}
+	if (nullModel) {
+		lines.push(
+			`  nullModel delta=${nullModel.delta.toFixed(3)} pseudoRepair=${nullModel.pseudoRepair}`,
+		);
+	}
+	return lines.join("\n");
+}

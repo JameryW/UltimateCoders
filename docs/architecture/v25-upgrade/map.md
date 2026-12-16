@@ -14,7 +14,7 @@ runtime, or live route. Every feature flag defaults off.
 | Memory lifecycle and sleep merge | `python/ultimate_coders/search/memoir_lifecycle.py` | `UC_MEMOIR_LIFECYCLE` | long-term write/search feed MEMOIR merge candidates; UCB retrieval via caller-supplied `query_vector` | wired (opt-in) |
 | Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | archived |
 | Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | library only |
-| Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | RL export and release gating; no caller yet | library only |
+| Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | explicit `/uc pnp <artifacts.json>` command | wired (command) |
 | Infra RSI and compiler TCB | `packages/uc-orchestrator/src/rl/infra_rsi.ts` | n/a (library) | training infrastructure; no caller yet | library only |
 
 ## Agent workflow IR compiler (#109)
@@ -66,7 +66,9 @@ into a bounded dense reward. `ThreeValuedGate` reports `APPLICABLE`,
 `NOT_APPLICABLE`, or `UNKNOWN` from policy preconditions, keeping missing
 facts distinct from mismatches. `NullModelGate` flags a candidate whose
 improvement over the unchanged-system baseline is below the configured
-delta as a pseudo repair.
+delta as a pseudo repair. The explicit `/uc pnp <artifacts.json>` command
+aggregates caller artifacts, evaluates an optional policy package against a
+context, and reports an optional null-model baseline check.
 
 ## Infra RSI and compiler TCB (#114)
 

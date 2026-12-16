@@ -5,6 +5,7 @@ import {
   NullModelGate,
   PnPProcessVerifier,
   ThreeValuedGate,
+  formatProcessRewardReport,
 } from "./pnp_process_verifier";
 
 const artifact = (id: string, kind: "plan" | "patch" | "test" | "trace" = "patch", verified = true) => ({
@@ -95,5 +96,21 @@ describe("null-model release gate", () => {
 
   test("rejects invalid delta", () => {
     expect(() => new NullModelGate(-1)).toThrow("minDelta");
+  });
+
+  test("formats a bounded process reward report", () => {
+    const reward = new PnPProcessVerifier().aggregate([
+      artifact("a", "plan"),
+      artifact("b", "patch"),
+    ]);
+    const gate = new ThreeValuedGate().evaluate(
+      { id: "pkg", preconditions: [{ key: "approved", expected: "yes" }] },
+      { approved: "yes" },
+    );
+    const nullModel = new NullModelGate(0.1).evaluate(0.8, 0.81);
+    const text = formatProcessRewardReport(reward, gate, nullModel);
+    expect(text).toContain("PnP process reward: total=0.600");
+    expect(text).toContain("gate=applicable missing=0 mismatched=0");
+    expect(text).toContain("pseudoRepair=true");
   });
 });
