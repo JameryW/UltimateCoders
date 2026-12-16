@@ -185,6 +185,38 @@ export function ptaBenchmarkScore(estimate: PtaEstimate): number {
 	return sigmoid(estimate.ability);
 }
 
+/** Bounded summary for the explicit `/uc sinkflex` command. */
+export function formatSinkFlexReport(
+	attention: SinkAttentionOutput | undefined,
+	memory: MemoryEstimate | undefined,
+	aggregate: NashAggregate | undefined,
+	estimate: PtaEstimate | undefined,
+): string {
+	const lines: string[] = [];
+	if (attention) {
+		lines.push(
+			`SINKFLEX: alpha=${attention.alphaSink.toFixed(3)} output=${attention.output.toFixed(3)} logit=${attention.sinkLogit.toFixed(3)}`,
+		);
+	}
+	if (memory) {
+		lines.push(
+			`Memory: ${memory.baselineGb.toFixed(2)} -> ${memory.optimizedGb.toFixed(2)}GB, saved=${memory.savedGb.toFixed(2)}GB, reduction=${memory.reduction.toFixed(3)}`,
+		);
+	}
+	if (aggregate) {
+		const weights = Object.entries(aggregate.weights)
+			.map(([role, weight]) => `${role}=${weight.toFixed(3)}`)
+			.join(", ");
+		lines.push(`MAGPIE: value=${aggregate.value.toFixed(3)} weights=${weights}`);
+	}
+	if (estimate) {
+		lines.push(
+			`PTA-IRT: ability=${estimate.ability.toFixed(3)} evidence=${estimate.evidence.toFixed(3)} se=${estimate.standardError.toFixed(3)} score=${ptaBenchmarkScore(estimate).toFixed(3)}`,
+		);
+	}
+	return lines.join("\n");
+}
+
 /** Convenience facade used by the training module. */
 export class SinkFlexMagpieTrainer {
 	attention(ell: number, stdOutput: number, config: SinkFlexConfig = {}): SinkAttentionOutput {

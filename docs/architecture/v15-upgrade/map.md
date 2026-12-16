@@ -17,7 +17,7 @@ authority.
 | AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
 | SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | library only |
 | OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | library only |
-| SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | orchestrator RL accounting; no trainer caller yet | library only |
+| SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | explicit `/uc sinkflex <input.json>` command | wired (command) |
 
 ## SessionFarmer work episodes (#49)
 
@@ -113,7 +113,10 @@ values and reproduces the published 19.7% reduction at 4,096 tokens.
 weighted preference value. `ptaIrtEstimate` performs a one-parameter logistic
 update with trace-weighted evidence and returns ability, evidence, and standard
 error; `ptaBenchmarkScore` maps the latent ability back into `[0, 1]`.
-`SinkFlexMagpieTrainer` is the convenience facade for all three.
+`SinkFlexMagpieTrainer` is the convenience facade for all three. The explicit
+`/uc sinkflex <input.json>` command evaluates optional attention, memory,
+role-preference, and PTA response inputs through the same library helpers and
+prints one bounded report.
 
 ## Verification
 

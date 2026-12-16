@@ -164,6 +164,13 @@ import {
 	formatTriGrpoSiblingReport,
 	type CreditBranch,
 } from "./rl/trigrpo_tree_credit";
+import {
+	SinkFlexMagpieTrainer,
+	formatSinkFlexReport,
+	memoryEstimate,
+	type PtaResponse,
+	type RolePreference,
+} from "./rl/sinkflex_magpie_rl";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -546,7 +553,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "trigrpo-sibling", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "trigrpo-sibling", "sinkflex", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1680,6 +1687,69 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "sinkflex": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc sinkflex <input.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							attention?: { ell?: unknown; stdOutput?: unknown; sinkEta?: unknown };
+							memory?: { baselineGb?: unknown; optimizedGb?: unknown };
+							preferences?: unknown;
+							responses?: unknown;
+							priorAbility?: unknown;
+						};
+						if (!parsed || typeof parsed !== "object") {
+							throw new Error("expected an object");
+						}
+						const trainer = new SinkFlexMagpieTrainer();
+						const attention =
+							parsed.attention && typeof parsed.attention === "object"
+								? trainer.attention(
+										Number(parsed.attention.ell),
+										Number(parsed.attention.stdOutput),
+										typeof parsed.attention.sinkEta === "number"
+											? { sinkEta: parsed.attention.sinkEta }
+											: {},
+									)
+								: undefined;
+						const memory =
+							parsed.memory && typeof parsed.memory === "object"
+								? memoryEstimate(
+										Number(parsed.memory.baselineGb),
+										Number(parsed.memory.optimizedGb),
+									)
+								: undefined;
+						const aggregate = Array.isArray(parsed.preferences)
+							? trainer.aggregate(parsed.preferences as RolePreference[])
+							: undefined;
+						const estimate = Array.isArray(parsed.responses)
+							? trainer.estimate(
+									parsed.responses as PtaResponse[],
+									typeof parsed.priorAbility === "number"
+										? parsed.priorAbility
+										: undefined,
+								)
+							: undefined;
+						if (!attention && !memory && !aggregate && !estimate) {
+							throw new Error(
+								"nothing to evaluate: supply attention, memory, preferences, or responses",
+							);
+						}
+						ctx.ui.notify(
+							formatSinkFlexReport(attention, memory, aggregate, estimate),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`SINKFLEX failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1716,6 +1786,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc swarm <swarm.json>         Cooperative agent discovery metrics",
 							"  /uc trigrpo <nodes.json>       Three-group tree credit advantages",
 							"  /uc trigrpo-sibling <json>     Sibling-expanded TriGRPO token credit",
+							"  /uc sinkflex <input.json>       SINKFLEX attention, MAGPIE, PTA-IRT",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

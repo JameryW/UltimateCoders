@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import {
 	SinkFlexMagpieTrainer,
 	SINKFLEX_PUBLISHED_PEAK_REDUCTION,
+	formatSinkFlexReport,
 	magpieAggregate,
 	memoryEstimate,
 	ptaBenchmarkScore,
@@ -140,5 +141,17 @@ describe("PTA-IRT privileged trace evidence", () => {
 		assert.equal(trainer.attention(0, 2).output, 1);
 		assert.equal(trainer.aggregate([{ role: "a", reward: 1 }]).value, 1);
 		assert.ok(trainer.estimate([{ difficulty: 0, passed: true }]).ability > 0);
+	});
+
+	it("formats the SINKFLEX/MAGPIE/PTA report", () => {
+		const attention = sinkFlexAttention(0, 4);
+		const memory = memoryEstimate(10, 8);
+		const aggregate = magpieAggregate([{ role: "a", reward: 1 }]);
+		const estimate = ptaIrtEstimate([{ difficulty: 0, passed: true }]);
+		const text = formatSinkFlexReport(attention, memory, aggregate, estimate);
+		assert.match(text, /^SINKFLEX: alpha=0\.500 output=2\.000/);
+		assert.match(text, /Memory: 10\.00 -> 8\.00GB/);
+		assert.match(text, /MAGPIE: value=1\.000 weights=a=1\.000/);
+		assert.match(text, /PTA-IRT: ability=/);
 	});
 });

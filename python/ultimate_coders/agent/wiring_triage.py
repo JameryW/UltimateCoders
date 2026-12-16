@@ -148,13 +148,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "uc-engine library; awaits an engine consumer milestone",
     ),
     (
-        "v15-upgrade",
-        "#54",
-        "SINKFLEX / MAGPIE / PTA-IRT",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
         "v16-upgrade",
         "#57",
         "TokenCast budgeter",
