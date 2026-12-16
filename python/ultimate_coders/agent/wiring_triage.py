@@ -113,13 +113,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ("v13-upgrade", "#38", "Risa sparse-MoE routing", "archive", "needs an MoE routing model"),
     (
         "v13-upgrade",
-        "#41",
-        "ExLabel trajectory curation",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v13-upgrade",
         "#42",
         "Clean regrade + ProjectGuard",
         "superseded",

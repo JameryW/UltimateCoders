@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 
 import {
 	ExLabelCurator,
+	formatCurationReport,
 	type ExperienceRecord,
 	type TestCoverageInput,
 } from "./exlabel_curator";
@@ -151,5 +152,17 @@ describe("ExLabelCurator", () => {
 			labels: ["vague acceptance criteria"],
 			thresholds: { clarity: 0.6, coverage: 0.6 },
 		});
+	});
+
+	it("formats curation verdicts with bounded reasons", () => {
+		const curator = new ExLabelCurator();
+		curator.learn(record());
+		const verdicts = curator.curateBatch([
+			{ task: "fix src/a.ts", tests: tests() },
+			{ task: "fix src/a.ts vague acceptance criteria", tests: tests() },
+		]);
+		const text = formatCurationReport(verdicts);
+		assert.match(text, /^ExLabel: 1\/2 trajectory candidate\(s\) kept/);
+		assert.match(text, /low_task_clarity/);
 	});
 });

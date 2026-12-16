@@ -97,6 +97,12 @@ import {
 	type SkillTrace,
 	type TaskFamily,
 } from "./skills/xreposkill_distiller";
+import {
+	ExLabelCurator,
+	formatCurationReport,
+	type ExperienceRecord,
+	type TestCoverageInput,
+} from "./rl/exlabel_curator";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -479,7 +485,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1102,6 +1108,42 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "exlabel": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc exlabel <candidates.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							records?: unknown;
+							candidates?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.candidates)) {
+							throw new Error("expected an object with a candidates array");
+						}
+						const curator = new ExLabelCurator();
+						if (Array.isArray(parsed.records)) {
+							for (const raw of parsed.records) {
+								curator.learn(raw as ExperienceRecord);
+							}
+						}
+						const candidates = parsed.candidates as Array<{
+							task: string;
+							tests: TestCoverageInput;
+						}>;
+						ctx.ui.notify(
+							formatCurationReport(curator.curateBatch(candidates)),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`ExLabel failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1127,6 +1169,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc rise <diagnostics.json>    RiseHarness flipping-task diagnosis",
 							"  /uc evolve <proposal.json>     Governed self-evolution gate check",
 							"  /uc xreposkill <traces.json>   Cross-repo skill candidates and profile",
+							"  /uc exlabel <candidates.json>  ExLabel task/test curation verdicts",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

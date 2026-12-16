@@ -57,6 +57,22 @@ export interface CurationVerdict {
 	reasons: string[];
 }
 
+/** Bounded summary for the explicit `/uc exlabel` command. */
+export function formatCurationReport(verdicts: readonly CurationVerdict[]): string {
+	const kept = verdicts.filter((verdict) => verdict.keep).length;
+	const lines = [`ExLabel: ${kept}/${verdicts.length} trajectory candidate(s) kept`];
+	for (const verdict of verdicts.slice(0, 10)) {
+		const reasons = verdict.reasons.length > 0 ? ` reasons=${verdict.reasons.join(",")}` : "";
+		lines.push(
+			`  keep=${verdict.keep} clarity=${verdict.clarity.score.toFixed(2)} coverage=${verdict.coverage.score.toFixed(2)}${reasons}`,
+		);
+	}
+	if (verdicts.length > 10) {
+		lines.push(`  … ${verdicts.length - 10} more candidate(s)`);
+	}
+	return lines.join("\n");
+}
+
 /** Curator thresholds and bounds. */
 export interface CuratorOptions {
 	clarityThreshold?: number;

@@ -16,7 +16,7 @@ create a second scheduler, a model service, or a second knowledge authority.
 | Risa sparse-MoE routing | `python/ultimate_coders/agent/risa_moe_controller.py` | `UC_RISA_MOE` | agent library; no worker caller yet | archived |
 | RepoAtlas repository views | `python/ultimate_coders/search/repo_atlas_view.py` | `UC_REPO_ATLAS_VIEW` | worker search-hit source index | wired (opt-in) |
 | L3 independent review | `python/ultimate_coders/acceptance/independent_reviewer.py`, `python/ultimate_coders/agent/completion_review.py` | `UC_INDEPENDENT_REVIEWER`, `UC_COMPLETION_REVIEW` | local harness `done()` gate over the run diff + test exits | wired (opt-in) |
-| ExLabel trajectory curation | `packages/uc-orchestrator/src/rl/exlabel_curator.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
+| ExLabel trajectory curation | `packages/uc-orchestrator/src/rl/exlabel_curator.ts` | n/a (library) | explicit `/uc exlabel <candidates.json>` command | wired (command) |
 | Clean regrade + ProjectGuard | `crates/uc-engine/src/clean_regrader.rs`, `python/ultimate_coders/agent/project_guard.py` | `UC_PROJECT_GUARD` (Python) | engine regrade policy; agent progressive-spec library | superseded by #89 |
 
 ## AsynCodeBench dependency checker (#37)
@@ -114,6 +114,9 @@ with no P2P tests is treated as fully P2P-covered rather than penalised.
 `curate` keeps a trajectory only when both thresholds pass, F2P tests exist,
 and neither coverage axis nor the weighted score is below threshold. The
 curator is deterministic, does not call a model, and preserves batch order.
+The explicit `/uc exlabel <candidates.json>` command learns optional
+`ExperienceRecord` entries from the caller file and prints the bounded
+`curateBatch` verdicts.
 
 ## Clean regrade and ProjectGuard (#42)
 
