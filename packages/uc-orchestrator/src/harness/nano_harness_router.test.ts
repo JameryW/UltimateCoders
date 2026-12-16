@@ -9,7 +9,9 @@ import {
 	COMPONENT_GAINS,
 	COMPONENT_ORDER,
 	NanoHarnessRouter,
+	formatHarnessPlan,
 	guideMcpError,
+	parseHarnessCommand,
 } from "./nano_harness_router";
 
 describe("NanoHarness component routing", () => {
@@ -81,6 +83,31 @@ describe("NanoHarness component routing", () => {
 		assert.equal(COMPONENT_GAINS["repo-generation"]["tool-registry"], 4.57);
 		assert.equal(COMPONENT_GAINS["repo-generation"]["task-subagents"], 5.91);
 		assert.equal(COMPONENT_GAINS["bug-fix"]["tool-registry"], 3.54);
+	});
+});
+
+describe("NanoHarness command surface", () => {
+	it("parses the two positional arguments", () => {
+		assert.deepEqual(parseHarnessCommand([" Strong ", "BUG-FIX"]), {
+			tier: "strong",
+			task: "bug-fix",
+		});
+	});
+
+	it("rejects missing or unknown arguments", () => {
+		assert.equal(parseHarnessCommand([]), null);
+		assert.equal(parseHarnessCommand(["strong"]), null);
+		assert.equal(parseHarnessCommand(["strong", "bug-fix", "extra"]), null);
+		assert.equal(parseHarnessCommand(["tiny", "bug-fix"]), null);
+		assert.equal(parseHarnessCommand(["mid", "unknown"]), null);
+	});
+
+	it("renders the enabled and disabled components in one line", () => {
+		const plan = new NanoHarnessRouter().route("small", "bug-fix");
+		const line = formatHarnessPlan(plan);
+		assert.match(line, /^NanoHarness small\/bug-fix: /);
+		assert.match(line, /enabled=tool-registry, task-subagents, compensation-prompts/);
+		assert.match(line, /disabled=generic-subagents, lossy-compaction/);
 	});
 });
 

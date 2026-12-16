@@ -13,7 +13,7 @@ authority.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | orchestrator harvest planning; no live caller yet | library only |
-| NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | orchestrator harness planning; no live caller yet | library only |
+| NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | explicit `/uc harness <tier> <task>` plan command | wired (command) |
 | AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
 | SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | library only |
 | OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | library only |
@@ -43,6 +43,9 @@ keeps task-specific subagents for repository generation and repair, disables
 generic subagents, disables lossy compaction, and enables the didactic
 compensation prompts only for the smallest model tier. `COMPONENT_GAINS` records
 the published absolute gains; `COMPONENT_ORDER` fixes the serialization order.
+The OMP `/uc harness <small|mid|strong> <repo-generation|bug-fix|localized-edit|test-generation>`
+command is the live caller: it validates the two positional arguments and
+prints the enabled/disabled component plan.
 
 `guideMcpError` converts an MCP/tool failure into one executable next action:
 path verification for `ENOENT`, permission inspection for `EACCES`, bounded

@@ -52,6 +52,11 @@ import { createTaskResultRenderer } from "./ui/task-result-renderer";
 import { FooterStatusRenderer, type StatusRenderer } from "./ui/status-renderer";
 import { formatTaskList, formatTaskDetail, sortTasksForStatus, highlightQuery } from "./ui/status-formatter";
 import type { OrchestratorEventType, OrchestratorEvents } from "./orchestrator/events";
+import {
+	formatHarnessPlan,
+	NanoHarnessRouter,
+	parseHarnessCommand,
+} from "./harness/nano_harness_router";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -434,7 +439,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -831,6 +836,19 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "harness": {
+					const parsed = parseHarnessCommand(rest.split(/\s+/).filter(Boolean));
+					if (!parsed) {
+						ctx.ui.notify(
+							"Usage: /uc harness <small|mid|strong> <repo-generation|bug-fix|localized-edit|test-generation>",
+							"error",
+						);
+						return;
+					}
+					const plan = new NanoHarnessRouter().route(parsed.tier, parsed.task);
+					ctx.ui.notify(formatHarnessPlan(plan), "info");
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -850,6 +868,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc resume <task-id>           Resume a paused or failed task",
 							"  /uc search <query>             Search across indexed repos",
 							"  /uc schedule [trigger|add|remove] Scheduler status / actions",
+							"  /uc harness <tier> <task>      NanoHarness component plan",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

@@ -161,6 +161,29 @@ export interface McpErrorGuidance {
 	readonly executable: boolean;
 }
 
+/** Parse the positional arguments of `/uc harness <tier> <task>`. */
+export function parseHarnessCommand(
+	args: readonly string[],
+): { tier: ModelTier; task: TaskKind } | null {
+	if (args.length !== 2) return null;
+	const [tier, task] = args.map((part) => part.trim().toLowerCase());
+	if (!tier || !task) return null;
+	try {
+		assertTier(tier);
+		assertTask(task);
+		return { tier, task };
+	} catch {
+		return null;
+	}
+}
+
+/** One-line bounded summary for the `/uc harness` command. */
+export function formatHarnessPlan(plan: HarnessPlan): string {
+	const enabled = plan.components.filter((component) => component.enabled).map((component) => component.id);
+	const disabled = plan.components.filter((component) => !component.enabled).map((component) => component.id);
+	return `NanoHarness ${plan.tier}/${plan.task}: enabled=${enabled.join(", ")}; disabled=${disabled.join(", ")}`;
+}
+
 /** Turn an MCP/tool failure into one concrete next action. */
 export function guideMcpError(message: string): McpErrorGuidance {
 	const lower = message.toLowerCase();
