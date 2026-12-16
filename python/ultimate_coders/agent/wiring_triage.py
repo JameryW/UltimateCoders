@@ -403,13 +403,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v29-upgrade",
-        "#134",
-        "TriGRPO sibling tree credit",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v29-upgrade",
         "#136",
         "Weakest-subagent safety barrier",
         "library-only",

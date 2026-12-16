@@ -148,3 +148,30 @@ export class TriGrpoTreeCredit {
 }
 
 export { TriGrpoError };
+
+/** Bounded summary for the explicit `/uc trigrpo-sibling` command. */
+export function formatTriGrpoSiblingReport(
+	scores: ReadonlyMap<string, TriGrpoScore>,
+	best: CreditBranch | null,
+	tokenCredit?: { id: string; values: readonly number[] },
+): string {
+	const lines = [
+		`TriGRPO sibling tree: ${scores.size} branch(es), best=${best?.id ?? "(none)"}${best ? ` reward=${best.reward.toFixed(3)}` : ""}`,
+	];
+	for (const [id, score] of [...scores.entries()].slice(0, 5)) {
+		lines.push(
+			`  ${id}: root=${score.root.toFixed(3)}, node=${score.node.toFixed(3)}, cross=${score.crossTask.toFixed(3)}, total=${score.total.toFixed(3)}`,
+		);
+	}
+	if (scores.size > 5) {
+		lines.push(`  … ${scores.size - 5} more branch(es)`);
+	}
+	if (tokenCredit) {
+		const total = tokenCredit.values.reduce((sum, value) => sum + value, 0);
+		const active = tokenCredit.values.filter((value) => value !== 0).length;
+		lines.push(
+			`  tokenCredit[${tokenCredit.id}] tokens=${tokenCredit.values.length} active=${active} sum=${total.toFixed(3)}`,
+		);
+	}
+	return lines.join("\n");
+}

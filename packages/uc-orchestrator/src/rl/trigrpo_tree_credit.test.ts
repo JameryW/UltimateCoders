@@ -5,7 +5,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { TriGrpoTreeCredit, TriGrpoTreeCreditError } from "./trigrpo_tree_credit";
+import {
+	TriGrpoTreeCredit,
+	TriGrpoTreeCreditError,
+	formatTriGrpoSiblingReport,
+} from "./trigrpo_tree_credit";
 import type { CreditBranch } from "./trigrpo_tree_credit";
 
 function branch(
@@ -120,5 +124,15 @@ describe("TriGrpoTreeCredit", () => {
 		assert.equal(tree.best()?.id, "feature");
 		assert.equal(tree.advantages().size, 4);
 		assert.throws(() => tree.advantage("missing"), /unknown branch/);
+	});
+
+	it("formats sibling-expanded credit with token distribution", () => {
+		const tree = fixture();
+		const text = formatTriGrpoSiblingReport(tree.advantages(), tree.best(), {
+			id: "b",
+			values: tree.tokenCredit("b", [true, true]),
+		});
+		assert.match(text, /^TriGRPO sibling tree: 4 branch\(es\), best=feature/);
+		assert.match(text, /tokenCredit\[b\] tokens=2 active=2/);
 	});
 });

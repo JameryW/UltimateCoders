@@ -12,7 +12,7 @@ defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | GrepMem log and Memorix views | `python/ultimate_coders/memory/grepmem_memorix.py` | `UC_GREPMEM_MEMORIX` | `memory.py` write journal + lexical search fallback | wired (opt-in) |
-| TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | RL trace export; no caller yet | library only |
+| TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | explicit `/uc trigrpo-sibling <branches.json>` command | wired (command) |
 | Focus resumption and behavior fingerprint | `python/ultimate_coders/architecture/focus_resumption.py`, `python/ultimate_coders/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
 | Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs` | n/a (library) | delegation gate; no engine caller yet | library only |
 | OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler manual-trigger throttle | wired (opt-in) |
@@ -51,7 +51,9 @@ decision state. The failed branches then receive a counterfactual comparator
 instead of only a terminal zero. `tokenCredit` distributes a branch advantage
 across its response tokens and honours an optional loss mask; an all-false mask
 returns zeros. The layer is deterministic and performs no rollout, sampling, or
-training.
+training. The explicit `/uc trigrpo-sibling <branches.json>` command loads
+branches and optional late-success siblings, optionally computes token credit
+for one branch, and prints the bounded report.
 
 ## Focus resumption and behavior fingerprint (#135)
 
