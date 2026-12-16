@@ -154,6 +154,11 @@ import {
 	type MemoryTrial,
 } from "./rl/infra_rsi";
 import { S3Swarm, formatSwarmReport } from "./rl/s3_swarm_rl";
+import {
+	TriGrpoTree,
+	formatTriGrpoReport,
+	type TrajectoryNode,
+} from "./rl/trigrpo_tree";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -536,7 +541,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1559,6 +1564,48 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "trigrpo": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc trigrpo <nodes.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							nodes?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.nodes)) {
+							throw new Error("expected an object with a nodes array");
+						}
+						const tree = new TriGrpoTree();
+						for (const raw of parsed.nodes) {
+							if (!raw || typeof raw !== "object") {
+								throw new Error("each node must be an object");
+							}
+							const node = raw as Partial<TrajectoryNode>;
+							tree.add({
+								id: String(node.id ?? ""),
+								promptId: String(node.promptId ?? ""),
+								taskFamily: String(node.taskFamily ?? ""),
+								parentId:
+									node.parentId === null || node.parentId === undefined
+										? null
+										: String(node.parentId),
+								reward: Number(node.reward),
+							});
+						}
+						ctx.ui.notify(
+							formatTriGrpoReport(tree.advantages(), tree.best()),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`TriGRPO failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1593,6 +1640,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc pnp <artifacts.json>       PnP process reward and release gates",
 							"  /uc infrar <input.json>        Memory model, compiler TCB, and MFU RSI",
 							"  /uc swarm <swarm.json>         Cooperative agent discovery metrics",
+							"  /uc trigrpo <nodes.json>       Three-group tree credit advantages",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

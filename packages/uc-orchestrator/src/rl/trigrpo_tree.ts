@@ -27,6 +27,25 @@ export interface TriGrpoScore {
   readonly total: number;
 }
 
+/** Bounded summary for the explicit `/uc trigrpo` command. */
+export function formatTriGrpoReport(
+  scores: ReadonlyMap<string, TriGrpoScore>,
+  best: TrajectoryNode | null,
+): string {
+  const lines = [
+    `TriGRPO tree: ${scores.size} node(s), best=${best?.id ?? "(none)"}${best ? ` reward=${best.reward.toFixed(3)}` : ""}`,
+  ];
+  for (const [id, score] of [...scores.entries()].slice(0, 5)) {
+    lines.push(
+      `  ${id}: root=${score.root.toFixed(3)}, node=${score.node.toFixed(3)}, cross=${score.crossTask.toFixed(3)}, total=${score.total.toFixed(3)}`,
+    );
+  }
+  if (scores.size > 5) {
+    lines.push(`  … ${scores.size - 5} more node(s)`);
+  }
+  return lines.join("\n");
+}
+
 export class TriGrpoError extends Error {}
 
 export const ROOT_GROUP_WEIGHT = 0.4;

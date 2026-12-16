@@ -11,6 +11,7 @@ import {
 	ROOT_GROUP_WEIGHT,
 	TriGrpoError,
 	TriGrpoTree,
+	formatTriGrpoReport,
 } from "./trigrpo_tree";
 import type { TrajectoryNode } from "./trigrpo_tree";
 
@@ -100,5 +101,15 @@ describe("TriGRPO tree credit", () => {
 		assert.throws(() => tree.add(node({ id: "x", promptId: " " })), TriGrpoError);
 		assert.throws(() => tree.add(node({ id: "x", taskFamily: "" })), TriGrpoError);
 		assert.throws(() => tree.add(node({ id: "x", reward: Number.NaN })), TriGrpoError);
+	});
+
+	it("formats a bounded tree credit report", () => {
+		const tree = new TriGrpoTree();
+		tree.add(node({ id: "root", reward: 0.2 }));
+		tree.add(node({ id: "child", parentId: "root", reward: 0.8 }));
+		const text = formatTriGrpoReport(tree.advantages(), tree.best());
+		assert.match(text, /^TriGRPO tree: 2 node\(s\), best=child reward=0\.800/);
+		assert.match(text, /child: root=/);
+		assert.match(text, /total=/);
 	});
 });
