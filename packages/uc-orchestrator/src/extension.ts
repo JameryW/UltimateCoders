@@ -73,6 +73,14 @@ import {
 	SessionFarmer,
 	type WorkTurn,
 } from "./harvest/session_farmer";
+import {
+	HarnessHandbook,
+	RiseHarnessEvolver,
+	formatEvolutionReport,
+	type FlippingTask,
+	type HarnessHandbookEntry,
+	type HarnessResponsibility,
+} from "./harness/rise_harness_evolver";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -455,7 +463,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -930,6 +938,58 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "rise": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc rise <diagnostics.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							handbook?: unknown;
+							tasks?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.tasks)) {
+							throw new Error("expected an object with a tasks array");
+						}
+						const handbook = new HarnessHandbook();
+						const rawHandbook = Array.isArray(parsed.handbook) ? parsed.handbook : [];
+						const validResponsibilities = new Set([
+							"command_execution",
+							"feedback_truncation",
+							"context_compression",
+							"completion_gate",
+						]);
+						for (const raw of rawHandbook) {
+							const entry = raw as Partial<HarnessHandbookEntry> | null;
+							if (
+								!entry ||
+								typeof entry.responsibility !== "string" ||
+								!validResponsibilities.has(entry.responsibility) ||
+								typeof entry.sourceFile !== "string" ||
+								typeof entry.functionName !== "string"
+							) {
+								throw new Error("handbook entry is malformed");
+							}
+							handbook.register({
+								responsibility: entry.responsibility as HarnessResponsibility,
+								sourceFile: entry.sourceFile,
+								functionName: entry.functionName,
+								notes: typeof entry.notes === "string" ? entry.notes : "",
+							});
+						}
+						const report = new RiseHarnessEvolver(handbook).diagnose(
+							parsed.tasks as FlippingTask[],
+						);
+						ctx.ui.notify(formatEvolutionReport(report), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`RiseHarness failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -952,6 +1012,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc harness <tier> <task>      NanoHarness component plan",
 							"  /uc behavior [task-id]         Behavioral phase fingerprint",
 							"  /uc harvest <turns.json>       Cluster recorded turns into episodes",
+							"  /uc rise <diagnostics.json>    RiseHarness flipping-task diagnosis",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

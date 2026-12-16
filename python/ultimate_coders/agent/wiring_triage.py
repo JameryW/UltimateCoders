@@ -205,13 +205,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v17-upgrade",
-        "#61",
-        "RiseHarness flipping-task diagnosis",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v17-upgrade",
         "#62",
         "Governed self-evolution gate",
         "library-only",

@@ -153,6 +153,22 @@ export interface EvolutionReport {
 	readonly proposals: readonly EvolutionProposal[];
 }
 
+/** Bounded summary for the explicit `/uc rise` command. */
+export function formatEvolutionReport(report: EvolutionReport): string {
+	const lines = [
+		`RiseHarness: ${report.flippingTasks.length} flipping task(s), ${report.proposals.length} proposal(s)`,
+	];
+	for (const proposal of report.proposals.slice(0, 10)) {
+		lines.push(
+			`  ${proposal.responsibility}: ${proposal.sourceFile}#${proposal.functionName} — ${proposal.evidence}`,
+		);
+	}
+	if (report.proposals.length > 10) {
+		lines.push(`  … ${report.proposals.length - 10} more proposal(s)`);
+	}
+	return lines.join("\n");
+}
+
 const RESPONSIBILITY_ORDER: readonly HarnessResponsibility[] = [
 	"command_execution",
 	"feedback_truncation",

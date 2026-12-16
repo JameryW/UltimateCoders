@@ -10,7 +10,7 @@ migration, or scheduler is introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | orchestrator harness evolution; no live caller yet | library only |
+| RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | explicit `/uc rise <diagnostics.json>` command | wired (command) |
 | Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | proposal promotion; no live caller yet | library only |
 | SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
 | T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | offline RL pipeline; no live caller yet | library only |
@@ -31,7 +31,9 @@ truncation, context compression, completion gate — to a source file and
 function. `RiseHarnessEvolver.diagnose` emits one proposal per responsible area
 that has both handbook evidence and a suspicious step. `port` records an
 external-framework mechanism for the same responsibility. The evolver never
-edits a file or calls a model.
+edits a file or calls a model. The explicit `/uc rise <diagnostics.json>`
+command loads optional handbook entries and task attempts from a caller file,
+runs `diagnose`, and prints the bounded proposal summary.
 
 ## Governed self-evolution gate (#62)
 

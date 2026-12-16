@@ -10,6 +10,7 @@ import {
 	RiseHarnessEvolver,
 	alignTraces,
 	findFlippingTasks,
+	formatEvolutionReport,
 	type FlippingTask,
 	type HarnessAttempt,
 } from "./rise_harness_evolver";
@@ -173,5 +174,24 @@ describe("trace alignment and diagnosis", () => {
 		assert.match(proposal.evidence, /external-harness/);
 		assert.throws(() => evolver.port("completion_gate", "external"));
 		assert.throws(() => evolver.port("command_execution", " "));
+	});
+
+	it("formats a bounded evolution report", () => {
+		const handbook = new HarnessHandbook();
+		handbook.register({
+			responsibility: "command_execution",
+			sourceFile: "run.py",
+			functionName: "execute",
+			notes: "",
+		});
+		const report = new RiseHarnessEvolver(handbook).diagnose([
+			task("flip", [
+				attempt("ok", true, "cfg-a", "run", "ok"),
+				attempt("bad", false, "cfg-a", "run", "timeout"),
+			]),
+		]);
+		const text = formatEvolutionReport(report);
+		assert.match(text, /^RiseHarness: 1 flipping task\(s\), 1 proposal\(s\)/);
+		assert.match(text, /command_execution: run\.py#execute/);
 	});
 });
