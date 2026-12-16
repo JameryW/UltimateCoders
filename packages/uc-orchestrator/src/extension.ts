@@ -118,6 +118,11 @@ import {
 	type Quadruple,
 	type SynthesizerOptions,
 } from "./rl/rst_synthesizer";
+import {
+	DiDPOTrainer,
+	formatDiDPOReport,
+	type TrajectorySample,
+} from "./rl/didpo_trainer";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -500,7 +505,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1234,6 +1239,48 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "didpo": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc didpo <samples.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							samples?: unknown;
+							encode?: {
+								sampleId?: unknown;
+								discovered?: unknown;
+								committed?: unknown;
+								groupBaseline?: unknown;
+							};
+						};
+						if (!parsed || !Array.isArray(parsed.samples) || parsed.samples.length === 0) {
+							throw new Error("expected a non-empty samples array");
+						}
+						const samples = parsed.samples as TrajectorySample[];
+						const trainer = new DiDPOTrainer();
+						const anchors = trainer.fit(samples);
+						const options = parsed.encode ?? {};
+						const sample =
+							(typeof options.sampleId === "string"
+								? samples.find((candidate) => candidate.id === options.sampleId)
+								: undefined) ?? samples[0]!;
+						const credit = trainer.encode(
+							sample,
+							options.discovered !== false,
+							options.committed !== false,
+							typeof options.groupBaseline === "number" ? options.groupBaseline : 0,
+						);
+						ctx.ui.notify(formatDiDPOReport(credit, anchors.length), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`DiDPO failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1262,6 +1309,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc exlabel <candidates.json>  ExLabel task/test curation verdicts",
 							"  /uc t1 <tokens.json>           T1 token-exact batch and SAT clip",
 							"  /uc rst <seed.json>            RST recursive task synthesis report",
+							"  /uc didpo <samples.json>       DiDPO sub-diff credit and A2 credit",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

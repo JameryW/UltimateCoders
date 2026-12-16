@@ -132,13 +132,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "library-only",
         "uc-engine library; awaits an engine consumer milestone",
     ),
-    (
-        "v14-upgrade",
-        "#48",
-        "DiDPO / A2Agent credit",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
     ("v15-upgrade", "#51", "AttnCompress middleware", "archive", "needs provider attention maps"),
     (
         "v15-upgrade",

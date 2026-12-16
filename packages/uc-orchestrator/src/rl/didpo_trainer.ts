@@ -103,6 +103,23 @@ export interface DiDPOCredit {
 	readonly total: number;
 }
 
+/** Bounded summary for the explicit `/uc didpo` command. */
+export function formatDiDPOReport(
+	credit: DiDPOCredit,
+	anchorCount: number,
+): string {
+	const lines = [
+		`DiDPO ${credit.sampleId}: ${anchorCount} anchor(s), discovery=${credit.discovery.toFixed(2)}, commitment=${credit.commitment.toFixed(2)}, total=${credit.total.toFixed(3)}`,
+	];
+	for (const item of credit.perSubDiff.slice(0, 10)) {
+		lines.push(`  ${item.subDiffId}: advantage=${item.advantage.toFixed(3)}`);
+	}
+	if (credit.perSubDiff.length > 10) {
+		lines.push(`  … ${credit.perSubDiff.length - 10} more sub-diff(s)`);
+	}
+	return lines.join("\n");
+}
+
 export const A2_DISCOVERY_WEIGHT = 0.4;
 export const A2_COMMITMENT_WEIGHT = 0.6;
 

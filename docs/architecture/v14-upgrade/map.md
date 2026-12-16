@@ -18,7 +18,7 @@ second scheduler, a model service, or a second knowledge authority.
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | library only |
 | RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude + worker patch audit (authored rules) | wired (opt-in) |
 | XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | explicit `/uc xreposkill <traces.json>` command | wired (command) |
-| DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
+| DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | explicit `/uc didpo <samples.json>` command | wired (command) |
 
 ## HerAgent setup blocks (#43)
 
@@ -123,7 +123,9 @@ independent of the trajectory-level outcome.
 `a2Credit` separates localization discovery from commitment, and
 `DiDPOTrainer.encode` combines the A2 credit with the diff-in-diff sub-diff
 advantage. The module is a pure planner; it does not run RL or update model
-weights.
+weights. The explicit `/uc didpo <samples.json>` command fits anchors from
+caller samples, encodes one selected sample, and prints the bounded credit
+report.
 
 ## Rollout and verification
 

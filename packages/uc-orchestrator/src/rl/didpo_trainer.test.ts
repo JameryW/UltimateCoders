@@ -13,6 +13,7 @@ import {
 	a2Credit,
 	applyDiffInDiff,
 	buildAnchors,
+	formatDiDPOReport,
 	splitSubDiffs,
 	type TrajectorySample,
 } from "./didpo_trainer";
@@ -127,5 +128,15 @@ describe("DiDPOTrainer", () => {
 		trainer.fit([sample("s1", 1), sample("s2", 0)]);
 		const credit = trainer.encode(sample("s3", 1), true, true, 0.25);
 		assert.equal(credit.total, 0.75);
+	});
+
+	it("formats the bounded DiDPO credit report", () => {
+		const trainer = new DiDPOTrainer();
+		const anchors = trainer.fit([sample("s1", 1), sample("s2", 0)]);
+		const credit = trainer.encode(sample("s3", 1));
+		const text = formatDiDPOReport(credit, anchors.length);
+		assert.match(text, /^DiDPO s3: 2 anchor\(s\)/);
+		assert.match(text, /discovery=0\.40, commitment=0\.60, total=1\.000/);
+		assert.match(text, /subdiff-\d+: advantage=/);
 	});
 });
