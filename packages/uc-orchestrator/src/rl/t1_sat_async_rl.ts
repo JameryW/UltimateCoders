@@ -181,3 +181,24 @@ export function t1DenseReward(
 	const fraction = Math.min(1, Math.max(0, result.passed / result.total));
 	return fraction + maxBonus * fraction;
 }
+
+/** Bounded summary for the explicit `/uc t1` command. */
+export function formatT1Report(
+	batch: TitoBatch,
+	routes: RouteReplay,
+	clip?: ClipRange,
+	reward?: number,
+): string {
+	const lines = [
+		`T1: ${batch.ids.length} token(s), ${batch.driftRepairs} drift repair(s), route replays=${routes.replayed}`,
+	];
+	if (clip) {
+		lines.push(
+			`  clip=[${clip.negative.toFixed(3)}, ${clip.positive.toFixed(3)}] threshold=${clip.threshold.toFixed(3)}`,
+		);
+	}
+	if (reward !== undefined) {
+		lines.push(`  denseReward=${reward.toFixed(3)}`);
+	}
+	return lines.join("\n");
+}

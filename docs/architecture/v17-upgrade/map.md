@@ -13,7 +13,7 @@ migration, or scheduler is introduced.
 | RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | explicit `/uc rise <diagnostics.json>` command | wired (command) |
 | Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | explicit `/uc evolve <proposal.json>` gate check | wired (command) |
 | SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
-| T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | offline RL pipeline; no live caller yet | library only |
+| T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | explicit `/uc t1 <tokens.json>` command | wired (command) |
 | PAIChecker / SWE-DIVE | `python/ultimate_coders/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | archived |
 | Scientific grounding gate | `python/ultimate_coders/agent/scientific_grounding_gate.py` | `UC_SCIENTIFIC_GROUNDING_GATE` | planner-side external-knowledge injection; no planner caller yet | archived |
 
@@ -78,7 +78,10 @@ threshold is the configured quantile of the batch's staleness values; a token at
 or above the threshold gets the outward clipping bound multiplied by
 `shrinkFactor`. Fresh tokens keep the base bound. `t1DenseReward` adds a bounded
 sub-verifier bonus over the pass fraction. The module is a batch-construction
-and objective helper; it does not run a trainer.
+and objective helper; it does not run a trainer. The explicit
+`/uc t1 <tokens.json>` command builds one batch from caller tokens, replays
+routes, reports the SAT clip when log ratios are supplied, and evaluates a
+declared sub-verifier fraction.
 
 ## PAIChecker and SWE-DIVE (#65)
 

@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import {
 	StalenessAdaptiveTrustRegion,
 	buildTitoBatch,
+	formatT1Report,
 	quantile,
 	replayMoERoutes,
 	stalenessFromLogRatio,
@@ -113,5 +114,21 @@ describe("T1 dense sub-verifier reward", () => {
 
 	it("rejects a zero-total sub-verifier", () => {
 		assert.throws(() => t1DenseReward({ passed: 0, total: 0 }));
+	});
+
+	it("formats a bounded T1 report", () => {
+		const tokens: SampledToken[] = [
+			{ id: 1, turn: 0, logprob: -0.1, route: "moe-a" },
+			{ id: 2, turn: 1, logprob: -0.2, route: "moe-b" },
+		];
+		const text = formatT1Report(
+			buildTitoBatch(tokens),
+			replayMoERoutes(tokens),
+			new StalenessAdaptiveTrustRegion().clipRange([0, 0.2]),
+			1.0,
+		);
+		assert.match(text, /^T1: 2 token\(s\), 0 drift repair\(s\), route replays=0/);
+		assert.match(text, /clip=\[/);
+		assert.match(text, /denseReward=1\.000/);
 	});
 });
