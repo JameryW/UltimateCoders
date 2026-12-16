@@ -241,13 +241,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ("v18-upgrade", "#69", "SetupX LIFO setup", "archive", "needs an environment-setup driver"),
     (
         "v18-upgrade",
-        "#71",
-        "AgentStepper micro-commits",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v18-upgrade",
         "#72",
         "SWE-CI continuous integration",
         "archive",

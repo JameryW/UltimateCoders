@@ -8,6 +8,7 @@ import { KnowledgeOverviewPanel } from "@/components/panels/KnowledgeOverviewPan
 import { WiringStatusPanel } from "@/components/panels/WiringStatusPanel";
 import type { FileBrowserNavigateEvent } from "@/components/panels/FileBrowser";
 import { renderMermaid } from "@/lib/mermaid";
+import { AgentStepper, agentEventsFromTaskEvents } from "@/lib/agentStepper";
 import { clampPercent, isSubtaskDone, isSubtaskRunning, subtaskShortLabel } from "@/lib/taskProgress";
 import { cn, shortId, truncate, statusBadgeClass } from "@/lib/utils";
 
@@ -272,6 +273,37 @@ function EventTimeline({ events }: { events: TaskEvent[] }) {
   );
 }
 
+function AgentShadowPanel({ events }: { events: TaskEvent[] }) {
+  const stepper = useMemo(() => {
+    const guard = new AgentStepper(512, 512, 32);
+    for (const event of agentEventsFromTaskEvents(events.slice(-512))) {
+      try {
+        guard.ingest(event);
+      } catch {
+        break;
+      }
+    }
+    return guard;
+  }, [events]);
+  if (stepper.commits.length === 0) return null;
+  const recent = stepper.commits.slice(-5).reverse();
+  return (
+    <div className="mb-2">
+      <p className="text-xs text-[var(--text-secondary)] mb-1">
+        Agent shadow commits: <span className="text-[var(--text-muted)]">{stepper.commits.length} · {stepper.state}</span>
+      </p>
+      <div className="space-y-0.5 max-h-36 overflow-y-auto">
+        {recent.map((commit) => (
+          <div key={commit.id} className="flex items-center gap-1.5 text-xs">
+            <span className="text-[var(--text-muted)] font-mono shrink-0">{commit.id}</span>
+            <span className="text-[var(--text-primary)] truncate">{commit.summary}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SwarmSubtaskRow({ st }: { st: SubtaskSummary }) {
   const done = isSubtaskDone(st);
   const running = isSubtaskRunning(st);
@@ -368,6 +400,7 @@ export function TaskDetail({ task, interactionLog, onNavigateFile, repoId, varia
 
       {/* Event timeline — emoji path folded into session log in terminal/CC mode */}
       {!terminal && <EventTimeline events={interactionLog} />}
+      <AgentShadowPanel events={interactionLog} />
 
       {/* Subtask list */}
       {subtasks.length > 0 && (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AgentStepper } from "../src/lib/agentStepper.ts";
+import { AgentStepper, agentEventsFromTaskEvents } from "../src/lib/agentStepper.ts";
 
 function event(seq, kind, summary = `e${seq}`) {
 	return { seq, kind, summary, diff: `diff-${seq}` };
@@ -81,7 +81,36 @@ test("commit capacity is enforced", () => {
 test("empty summary is rejected", () => {
 	const stepper = new AgentStepper();
 	assert.throws(
-		() => stepper.ingest({ seq: 1, kind: "before_llm_query", summary: " " }),
+		() => stepper.ingest({ seq: 1, kind: "before_tool_call", summary: " " }),
 		/must not be empty/,
 	);
+});
+
+test("dashboard task events map to stepper events without inventing tools", () => {
+	const events = agentEventsFromTaskEvents([
+		{ type: "tool_call", data: { tool_name: "read_file" } },
+		{ type: "tool_result", data: { diff: "diff --git a/x b/x", is_error: false } },
+		{ type: "subtask_progress", data: { phase: "thinking" } },
+		{ type: "tool_result", data: { is_error: true } },
+	]);
+	assert.deepEqual(events.map((event) => event.kind), [
+		"before_tool_call",
+		"after_tool_call",
+		"after_tool_call",
+	]);
+	assert.equal(events[0].summary, "read_file");
+	assert.equal(events[1].diff, "diff --git a/x b/x");
+	assert.equal(events[2].summary, "tool result (error)");
+});
+
+test("mapped events create shadow commits in the stepper", () => {
+	const stepper = new AgentStepper();
+	for (const event of agentEventsFromTaskEvents([
+		{ type: "tool_call", data: { tool_name: "write_file" } },
+		{ type: "tool_result", data: {} },
+	])) {
+		stepper.ingest(event);
+	}
+	assert.equal(stepper.commits.length, 1);
+	assert.equal(stepper.commits[0].summary, "tool result");
 });

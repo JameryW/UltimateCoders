@@ -44,6 +44,46 @@ export interface HotEdit {
 
 export class AgentStepperError extends Error {}
 
+/** Map dashboard task events to shadow-stepper events without inventing tools. */
+export function agentEventsFromTaskEvents(
+	events: readonly { type: string; data: Record<string, unknown>; subtask_id?: string }[],
+): AgentEvent[] {
+	const mapped: AgentEvent[] = [];
+	for (let index = 0; index < events.length; index += 1) {
+		const event = events[index]!;
+		const data = event.data ?? {};
+		let kind: AgentEventKind | null = null;
+		let summary = "";
+		if (event.type === "tool_call") {
+			kind = "before_tool_call";
+			summary = typeof data.tool_name === "string" ? data.tool_name : "tool call";
+		} else if (event.type === "tool_result") {
+			kind = "after_tool_call";
+			summary =
+				typeof data.tool_name === "string"
+					? data.tool_name
+					: data.is_error
+						? "tool result (error)"
+						: "tool result";
+		} else if (event.type === "llm_request") {
+			kind = "before_llm_query";
+			summary = "llm query";
+		} else if (event.type === "llm_response") {
+			kind = "after_llm_query";
+			summary = "llm response";
+		}
+		if (!kind) continue;
+		const diff =
+			typeof data.diff === "string"
+				? data.diff
+				: typeof data.result === "string"
+					? data.result
+					: undefined;
+		mapped.push({ seq: index + 1, kind, summary, diff });
+	}
+	return mapped;
+}
+
 const DEFAULT_MAX_EVENTS = 1024;
 const DEFAULT_MAX_COMMITS = 1024;
 const DEFAULT_MAX_OVERRIDES = 64;

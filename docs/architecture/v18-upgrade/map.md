@@ -15,7 +15,7 @@ introduced.
 | RST recursive synthesis | `packages/uc-orchestrator/src/rl/rst_synthesizer.ts` | n/a (library) | offline RL task synthesis; no live caller yet | library only |
 | SetupX LIFO setup | `crates/uc-engine/src/setupx_lifo.rs`, `python/ultimate_coders/search/xpu_store.py` | `UC_XPU_STORE` (Python) | environment setup; no live caller yet | archived |
 | PROBE failure recovery | `python/ultimate_coders/agent/probe_recovery.py`, `python/ultimate_coders/agent/probe_brief.py` | `UC_PROBE_RECOVERY`, `UC_PROBE_BRIEF` | worker step bridge (`failure_diagnosis` in `{{prev_outputs_json}}`) | wired (opt-in) |
-| AgentStepper micro-commits | `crates/uc-engine/src/micro_commit.rs`, `dashboard/src/lib/agentStepper.ts` | n/a (library) | dashboard event inspection; no UI panel yet | library only |
+| AgentStepper micro-commits | `crates/uc-engine/src/micro_commit.rs`, `dashboard/src/lib/agentStepper.ts` | n/a (library) | dashboard TaskDetail shadow-commit panel from task events | wired (dashboard panel) |
 | SWE-CI continuous integration | `python/ultimate_coders/acceptance/swe_ci_loop.py` | `UC_SWE_CI_LOOP` | acceptance loop; no runner caller yet | archived |
 
 ## ChainSWE chain isolation (#67)
@@ -109,10 +109,11 @@ sequence, parent, summary, and diff. The module never writes to the target
 repository; callers own the shadow `git commit-tree` backend.
 
 `dashboard/src/lib/agentStepper.ts` mirrors the state machine and shadow
-commit bookkeeping for the React dashboard. The optional AgentStepperPanel UI
-is intentionally deferred: the current delivery is the deterministic state
-library and its test harness, so the dashboard can consume it without a new
-route.
+commit bookkeeping for the React dashboard. `TaskDetail` now derives
+`agentEventsFromTaskEvents` from its task event stream and renders the
+`AgentShadowPanel` with the bounded shadow commit list; events without a
+tool/LLM kind are ignored, and the panel only appears when at least one
+shadow commit exists.
 
 ## SWE-CI continuous integration (#72)
 
