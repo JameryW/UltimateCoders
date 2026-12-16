@@ -128,6 +128,15 @@ import {
 	formatSelfHarnessReport,
 	type InteractionSample,
 } from "./rl/agent_lightning";
+import {
+	combineTokenAdvantages,
+	communicationTokenCredit,
+	filterCommunicationFacts,
+	formatTokenCreditReport,
+	rubricAdvantage,
+	type CommunicationFact,
+	type RubricItem,
+} from "./rl/token_credit_opsd";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -510,7 +519,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1323,6 +1332,49 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "tokencredit": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc tokencredit <facts.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							facts?: unknown;
+							totalTokens?: unknown;
+							rubrics?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.facts)) {
+							throw new Error("expected an object with a facts array");
+						}
+						const filtered = filterCommunicationFacts(
+							parsed.facts as CommunicationFact[],
+						);
+						const totalTokens = Number(parsed.totalTokens ?? 0);
+						const credit = communicationTokenCredit(filtered, totalTokens);
+						let final = credit;
+						let activeRubricItems = 0;
+						if (Array.isArray(parsed.rubrics) && parsed.rubrics.length > 0) {
+							const rubric = rubricAdvantage(parsed.rubrics as RubricItem[]);
+							activeRubricItems = rubric.activeItems;
+							final = combineTokenAdvantages({
+								outcomeAdvantage: 0,
+								tokenCredit: credit,
+								rubricAdvantage: rubric.advantage,
+							});
+						}
+						ctx.ui.notify(
+							formatTokenCreditReport(filtered, credit, final, activeRubricItems),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`TokenCredit failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1353,6 +1405,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc rst <seed.json>            RST recursive task synthesis report",
 							"  /uc didpo <samples.json>       DiDPO sub-diff credit and A2 credit",
 							"  /uc lightning <samples.json>   Self-Harness weaknesses and proposals",
+							"  /uc tokencredit <facts.json>   OPSD communication/rubric token credit",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

@@ -13,7 +13,7 @@ container runtime, or live route. Every feature flag defaults off.
 | System-1 pointer routing | `python/ultimate_coders/architecture/anys1_router.py` | `UC_ANYS1_ROUTER` | behavior router; no caller yet | archived |
 | Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs`, `crates/uc-python/src/compaction_rules.rs`, `python/ultimate_coders/agent/compaction_rules.py` | `UC_COMPACTION_RULE_GUARD` | harness AutoCompact re-anchor + tool gate | wired (opt-in) |
 | Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read/list/search) + run_python; write/command intentionally excluded | wired (opt-in) |
-| Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | RL export; no caller yet | library only |
+| Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | explicit `/uc tokencredit <facts.json>` command | wired (command) |
 | Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs` | n/a (library) | runtime metrics; no engine caller yet | library only |
 | Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec checks + declared `clarification_parameters` inventory | wired (opt-in) |
 
@@ -57,7 +57,9 @@ produced. `communicationGain` computes the improvement from keeping a fact,
 and `filterCommunicationFacts` keeps positive-gain facts. `rubricAdvantage`
 turns weighted dynamic rubric items into a uniform token advantage, and
 `combineTokenAdvantages` adds outcome, dense, and rubric credit. The module
-does not train a policy or call a sampler.
+does not train a policy or call a sampler. The explicit
+`/uc tokencredit <facts.json>` command loads communication facts, optional
+rubric items, and total token count, then prints the bounded credit summary.
 
 ## Token heat telemetry (#125)
 

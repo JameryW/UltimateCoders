@@ -389,13 +389,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v27-upgrade",
-        "#124",
-        "Token-level communication and rubric credit",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v27-upgrade",
         "#125",
         "Token heat telemetry",
         "library-only",

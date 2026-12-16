@@ -12,6 +12,7 @@ import {
 	communicationGain,
 	communicationTokenCredit,
 	filterCommunicationFacts,
+	formatTokenCreditReport,
 	rubricAdvantage,
 } from "./token_credit_opsd";
 import type { CommunicationFact, RubricItem } from "./token_credit_opsd";
@@ -127,5 +128,27 @@ describe("ORSD dynamic process rubric", () => {
 			() => addRubricAdvantage([0], Number.POSITIVE_INFINITY),
 			TokenCreditError,
 		);
+	});
+
+	it("formats a bounded token credit report", () => {
+		const filtered = filterCommunicationFacts([fact({ id: "useful" })]);
+		const credit = communicationTokenCredit(filtered, 3);
+		const rubric = rubricAdvantage([
+			{ id: "r1", weight: 1, withRubricLogprob: 0, withoutRubricLogprob: -0.2 },
+		]);
+		const final = combineTokenAdvantages({
+			outcomeAdvantage: 0,
+			tokenCredit: credit,
+			rubricAdvantage: rubric.advantage,
+		});
+		const text = formatTokenCreditReport(
+			filtered,
+			credit,
+			final,
+			rubric.activeItems,
+		);
+		assert.match(text, /^TokenCredit: 1 kept fact\(s\), 3 token\(s\)/);
+		assert.match(text, /useful: gain=0\.300 tokens=2/);
+		assert.match(text, /activeRubricItems=1/);
 	});
 });

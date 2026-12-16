@@ -31,6 +31,27 @@ export interface RubricAdvantage {
 	readonly activeItems: number;
 }
 
+/** Bounded summary for the explicit `/uc tokencredit` command. */
+export function formatTokenCreditReport(
+	filtered: readonly FilteredFact[],
+	credit: readonly number[],
+	finalAdvantages: readonly number[],
+	activeRubricItems = 0,
+): string {
+	const total = credit.reduce((sum, value) => sum + value, 0);
+	const lines = [
+		`TokenCredit: ${filtered.length} kept fact(s), ${credit.length} token(s), totalDense=${total.toFixed(3)}, activeRubricItems=${activeRubricItems}`,
+	];
+	for (const fact of filtered.slice(0, 5)) {
+		lines.push(`  ${fact.id}: gain=${fact.gain.toFixed(3)} tokens=${fact.tokenIds.length}`);
+	}
+	if (finalAdvantages.length > 0) {
+		const preview = finalAdvantages.slice(0, 5).map((value) => value.toFixed(3)).join(", ");
+		lines.push(`  combinedAdvantage[0:${Math.min(5, finalAdvantages.length)}]=${preview}`);
+	}
+	return lines.join("\n");
+}
+
 export class TokenCreditError extends Error {
 	constructor(message: string) {
 		super(message);
