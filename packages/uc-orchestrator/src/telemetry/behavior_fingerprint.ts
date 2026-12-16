@@ -50,6 +50,38 @@ export function compareProfiles(a: BehaviorProfile, b: BehaviorProfile): number 
 	return same / maxLen;
 }
 
+const TOOL_PHASES: Readonly<Record<string, BehavioralPhase>> = {
+	read_file: "search",
+	list_dir: "search",
+	search_code: "search",
+	grep: "search",
+	glob: "search",
+	write_file: "edit",
+	edit_file: "edit",
+	apply_patch: "edit",
+	replace: "edit",
+	run_command: "test",
+	bash: "test",
+	shell: "test",
+};
+
+/** Map observed tool-call names in order to behavioral phases. */
+export function behaviorEventsFromToolCalls(
+	toolCalls: readonly string[],
+): BehaviorEvent[] {
+	const events: BehaviorEvent[] = [];
+	for (const tool of toolCalls) {
+		const phase = TOOL_PHASES[tool.trim().toLowerCase()];
+		if (phase) events.push({ phase });
+	}
+	return events;
+}
+
+/** One-line summary for the `/uc behavior` command. */
+export function formatBehaviorProfile(profile: BehaviorProfile): string {
+	return `Behavior fingerprint ${profile.fingerprint}: search=${profile.searches}, edit=${profile.edits}, test=${profile.tests}, transitions=${profile.transitions || "(none)"}`;
+}
+
 export function fnv1a(value: string): string {
 	let hash = 0x811c9dc5;
 	for (let index = 0; index < value.length; index += 1) {

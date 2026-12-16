@@ -15,7 +15,7 @@ scheduler, or live route is introduced, and every feature flag defaults off.
 | MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs` | n/a (library) | memory retrieval scheduling; no engine caller yet | library only |
 | EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
 | SWE-WhatIf replay | `python/ultimate_coders/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | archived |
-| Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | telemetry analysis; no live caller yet | library only |
+| Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | explicit `/uc behavior [task-id]` telemetry command | wired (command) |
 
 ## Harness awareness telemetry routing (#79)
 
@@ -104,7 +104,10 @@ module is deterministic and does not record or replay live user data.
 tool names. `behaviorProfile` counts search/edit/test phases and builds a
 deterministic transition string plus an FNV-1a fingerprint.
 `compareProfiles` returns a positional similarity, and `CodeNibContext`
-stores and renders multi-view repository snapshots.
+stores and renders multi-view repository snapshots. The `/uc behavior [task-id]`
+command is the live telemetry caller: it maps the task's observed
+`recentToolCalls` to search/edit/test phases and prints the fingerprint when
+any recordable phase exists.
 
 `SkillBuffBench` models the three-level skill axis (none / curated /
 auto-library) against memory mode and runs a deterministic paired

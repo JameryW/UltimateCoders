@@ -3,9 +3,11 @@ import { describe, expect, test } from "bun:test";
 import {
 	CodeNibContext,
 	SkillBuffBench,
+	behaviorEventsFromToolCalls,
 	behaviorProfile,
 	compareProfiles,
 	fnv1a,
+	formatBehaviorProfile,
 } from "./behavior_fingerprint";
 
 describe("behavioral trajectory fingerprints", () => {
@@ -38,6 +40,33 @@ describe("behavioral trajectory fingerprints", () => {
 	test("fnv1a is deterministic and eight hex digits", () => {
 		expect(fnv1a("hello")).toBe(fnv1a("hello"));
 		expect(fnv1a("hello")).toMatch(/^[0-9a-f]{8}$/);
+	});
+
+	test("maps observed tool calls to phases and ignores unrelated tools", () => {
+		const events = behaviorEventsFromToolCalls([
+			"read_file",
+			"list_dir",
+			"write_file",
+			"run_command",
+			"unknown_tool",
+			"search_code",
+		]);
+		expect(events.map((event) => event.phase)).toEqual([
+			"search",
+			"search",
+			"edit",
+			"test",
+			"search",
+		]);
+	});
+
+	test("formats the command summary with counts and transitions", () => {
+		const line = formatBehaviorProfile(
+			behaviorProfile([{ phase: "search" }, { phase: "edit" }, { phase: "test" }]),
+		);
+		expect(line).toContain("Behavior fingerprint ");
+		expect(line).toContain("search=1, edit=1, test=1");
+		expect(line).toContain("transitions=SET");
 	});
 });
 

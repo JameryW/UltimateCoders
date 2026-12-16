@@ -62,6 +62,11 @@ import {
 	type ExecutorTier,
 	metaSkillAdapterEnabled,
 } from "./skills/meta_skill_adapter";
+import {
+	behaviorEventsFromToolCalls,
+	behaviorProfile,
+	formatBehaviorProfile,
+} from "./telemetry/behavior_fingerprint";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -444,7 +449,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -854,6 +859,30 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					ctx.ui.notify(formatHarnessPlan(plan), "info");
 					return;
 				}
+				case "behavior": {
+					const tid = rest.trim() || lastWorkingTaskId;
+					if (!tid) {
+						ctx.ui.notify("Usage: /uc behavior <task-id>", "error");
+						return;
+					}
+					const resolved = orchestrator.resolveTask(tid);
+					if ("ok" in resolved) {
+						ctx.ui.notify(controlFailureMessage("Behavior", tid, resolved), "error");
+						return;
+					}
+					const events = behaviorEventsFromToolCalls(
+						resolved.subtasks.flatMap((subtask) => subtask.recentToolCalls ?? []),
+					);
+					if (events.length === 0) {
+						ctx.ui.notify(
+							`Task ${resolved.id.slice(0, 8)} has no observed search/edit/test tool calls yet`,
+							"info",
+						);
+						return;
+					}
+					ctx.ui.notify(formatBehaviorProfile(behaviorProfile(events)), "info");
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -874,6 +903,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc search <query>             Search across indexed repos",
 							"  /uc schedule [trigger|add|remove] Scheduler status / actions",
 							"  /uc harness <tier> <task>      NanoHarness component plan",
+							"  /uc behavior [task-id]         Behavioral phase fingerprint",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

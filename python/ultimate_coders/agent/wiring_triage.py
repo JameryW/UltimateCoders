@@ -318,13 +318,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "needs recorded developer sessions to replay",
     ),
     (
-        "v20-upgrade",
-        "#84",
-        "Behavioral fingerprint",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
         "v21-upgrade",
         "#85",
         "Vulnerability propagation guard",
