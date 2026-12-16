@@ -312,13 +312,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v26-upgrade",
-        "#115",
-        "Harness refinement search",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v26-upgrade",
         "#116",
         "Latent tool-observation compression",
         "archive",

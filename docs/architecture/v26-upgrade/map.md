@@ -10,7 +10,7 @@ runtime, or live route. Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Harness refinement search | `packages/uc-orchestrator/src/rl/harness_flow_mcts.ts` | n/a (library) | harness evolution; no caller yet | library only |
+| Harness refinement search | `packages/uc-orchestrator/src/rl/harness_flow_mcts.ts` | n/a (library) | explicit `/uc harness-search <search.json>` command | wired (command) |
 | Latent tool-observation compression | `python/ultimate_coders/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | archived |
 | Active-window note compactor | `python/ultimate_coders/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | superseded by #31 |
 | Three-group tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree.ts` | n/a (library) | explicit `/uc trigrpo <nodes.json>` command | wired (command) |
@@ -24,7 +24,9 @@ executable harnesses. A `HarnessFlowMcts` search evaluates the root, selects
 an expandable node by the UCT score, asks the caller's `branch` function for
 one new harness per iteration, and backpropagates the average evaluation.
 Score ties are broken by lexicographic harness name. The module does not
-execute harnesses or invoke a model.
+execute harnesses or invoke a model. The explicit
+`/uc harness-search <search.json>` command supplies caller branch/scores maps
+and runs the deterministic search, printing a bounded node summary.
 
 ## Latent tool-observation compression (#116)
 

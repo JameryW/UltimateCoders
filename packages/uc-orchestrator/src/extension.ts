@@ -171,6 +171,10 @@ import {
 	type PtaResponse,
 	type RolePreference,
 } from "./rl/sinkflex_magpie_rl";
+import {
+	HarnessFlowMcts,
+	formatHarnessFlowReport,
+} from "./rl/harness_flow_mcts";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -553,7 +557,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "trigrpo-sibling", "sinkflex", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "trigrpo-sibling", "sinkflex", "harness-search", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1750,6 +1754,54 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "harness-search": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc harness-search <search.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							root?: unknown;
+							branches?: unknown;
+							scores?: unknown;
+							iterations?: unknown;
+							exploration?: unknown;
+							maxNodes?: unknown;
+						};
+						if (
+							!parsed ||
+							typeof parsed.root !== "string" ||
+							!parsed.root.trim() ||
+							!parsed.branches ||
+							typeof parsed.branches !== "object" ||
+							!parsed.scores ||
+							typeof parsed.scores !== "object"
+						) {
+							throw new Error("expected root, branches, and scores");
+						}
+						const branches = parsed.branches as Record<string, string[]>;
+						const scores = parsed.scores as Record<string, number>;
+						const search = new HarnessFlowMcts(
+							(harness) =>
+								Array.isArray(branches[harness]) ? branches[harness].map(String) : [],
+							(harness) => Number(scores[harness] ?? 0),
+							typeof parsed.exploration === "number" ? parsed.exploration : undefined,
+							typeof parsed.maxNodes === "number" ? parsed.maxNodes : undefined,
+						);
+						const report = search.search(
+							parsed.root,
+							typeof parsed.iterations === "number" ? parsed.iterations : undefined,
+						);
+						ctx.ui.notify(formatHarnessFlowReport(report), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`HarnessFlow failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1787,6 +1839,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc trigrpo <nodes.json>       Three-group tree credit advantages",
 							"  /uc trigrpo-sibling <json>     Sibling-expanded TriGRPO token credit",
 							"  /uc sinkflex <input.json>       SINKFLEX attention, MAGPIE, PTA-IRT",
+							"  /uc harness-search <json>       HarnessFlow MCTS refinement search",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

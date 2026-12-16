@@ -5,7 +5,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { HarnessFlowError, HarnessFlowMcts } from "./harness_flow_mcts";
+import {
+	HarnessFlowError,
+	HarnessFlowMcts,
+	formatHarnessFlowReport,
+} from "./harness_flow_mcts";
 
 const SCORES: Record<string, number> = {
 	root: 0.1,
@@ -96,5 +100,13 @@ describe("HarnessFlow MCTS", () => {
 		const report = search.search("root", 5);
 		assert.equal(report.best, "a");
 		assert.equal(report.nodes.length, 2);
+	});
+
+	it("formats a bounded HarnessFlow report", () => {
+		const report = new HarnessFlowMcts(branch, evaluate).search("root", 8);
+		const text = formatHarnessFlowReport(report);
+		assert.match(text, /^HarnessFlow: best=a2 score=0\.900/);
+		assert.match(text, /node-0: parent=- visits=/);
+		assert.match(text, /evaluations=\d+/);
 	});
 });

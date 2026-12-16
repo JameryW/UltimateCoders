@@ -33,6 +33,22 @@ export interface HarnessFlowReport {
 export type HarnessBranch = (harness: string) => readonly string[];
 export type HarnessEvaluator = (harness: string) => number;
 
+/** Bounded summary for the explicit `/uc harness-search` command. */
+export function formatHarnessFlowReport(report: HarnessFlowReport): string {
+	const lines = [
+		`HarnessFlow: best=${report.best} score=${report.bestScore.toFixed(3)}, evaluations=${report.evaluations}, nodes=${report.nodes.length}`,
+	];
+	for (const node of report.nodes.slice(0, 5)) {
+		lines.push(
+			`  ${node.id}: parent=${node.parentId ?? "-"} visits=${node.visits} value=${node.value.toFixed(3)} score=${node.score === null ? "n/a" : node.score.toFixed(3)}`,
+		);
+	}
+	if (report.nodes.length > 5) {
+		lines.push(`  … ${report.nodes.length - 5} more node(s)`);
+	}
+	return lines.join("\n");
+}
+
 export class HarnessFlowError extends Error {}
 
 const DEFAULT_EXPLORATION = 1.414;
