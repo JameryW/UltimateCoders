@@ -52,6 +52,23 @@ export interface SynthesizerOptions {
 	costPerTaskUsd?: number;
 }
 
+/** Bounded summary for the explicit `/uc rst` command. */
+export function formatSynthesisReport(report: SynthesisReport): string {
+	const lines = [
+		`RST: ${report.accepted}/${report.total} accepted, solutionGrowth=${report.solutionGrowth.toFixed(2)}, commandGrowth=${report.commandGrowth.toFixed(2)}, cost=$${report.estimatedCostUsd.toFixed(3)}`,
+	];
+	for (const step of report.steps.slice(-5)) {
+		const instruction = step.task.instruction.split("\n")[0] ?? "";
+		lines.push(
+			`  round ${step.round}: accepted=${step.proof.accepted} instruction=${instruction.slice(0, 90)}`,
+		);
+	}
+	if (report.steps.length > 5) {
+		lines.push(`  … ${report.steps.length - 5} earlier round(s)`);
+	}
+	return lines.join("\n");
+}
+
 export class RstSynthesisError extends Error {}
 
 export function proveQuadruple(task: Quadruple): Proof {

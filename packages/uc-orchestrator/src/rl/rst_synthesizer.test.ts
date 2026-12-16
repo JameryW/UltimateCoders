@@ -9,6 +9,7 @@ import {
 	RSTQuadrupleSynthesizer,
 	RstSynthesisError,
 	advanceQuadruple,
+	formatSynthesisReport,
 	proveQuadruple,
 	type Quadruple,
 } from "./rst_synthesizer";
@@ -91,5 +92,13 @@ describe("RST quadruple synthesis", () => {
 		synthesizer.generate(3);
 		synthesizer.reset();
 		assert.equal(synthesizer.generate(3).total, 3);
+	});
+
+	it("formats a bounded synthesis report", () => {
+		const report = new RSTQuadrupleSynthesizer(seed()).generate(2);
+		const text = formatSynthesisReport(report);
+		assert.match(text, /^RST: 2\/2 accepted/);
+		assert.match(text, /solutionGrowth=/);
+		assert.match(text, /round 2: accepted=true/);
 	});
 });

@@ -12,7 +12,7 @@ introduced.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | ChainSWE chain isolation | `crates/uc-engine/src/chain_isolation.rs`, `python/ultimate_coders/agent/chain_editor.py` | `UC_CHAIN_EDITOR` (Python) | worker post-patch boundary audit | wired (opt-in) |
-| RST recursive synthesis | `packages/uc-orchestrator/src/rl/rst_synthesizer.ts` | n/a (library) | offline RL task synthesis; no live caller yet | library only |
+| RST recursive synthesis | `packages/uc-orchestrator/src/rl/rst_synthesizer.ts` | n/a (library) | explicit `/uc rst <seed.json>` command | wired (command) |
 | SetupX LIFO setup | `crates/uc-engine/src/setupx_lifo.rs`, `python/ultimate_coders/search/xpu_store.py` | `UC_XPU_STORE` (Python) | environment setup; no live caller yet | archived |
 | PROBE failure recovery | `python/ultimate_coders/agent/probe_recovery.py`, `python/ultimate_coders/agent/probe_brief.py` | `UC_PROBE_RECOVERY`, `UC_PROBE_BRIEF` | worker step bridge (`failure_diagnosis` in `{{prev_outputs_json}}`) | wired (opt-in) |
 | AgentStepper micro-commits | `crates/uc-engine/src/micro_commit.rs`, `dashboard/src/lib/agentStepper.ts` | n/a (library) | dashboard TaskDetail shadow-commit panel from task events | wired (dashboard panel) |
@@ -52,7 +52,9 @@ the next instruction. `RSTQuadrupleSynthesizer.step` returns a numbered
 accepted task; `generate` produces the configured number of rounds with
 growth in solution length and command count. `estimatedCost` uses the
 published `$0.05` per-task unit. The module is a deterministic task builder;
-it does not execute a verifier.
+it does not execute a verifier. The explicit `/uc rst <seed.json>` command
+loads a seed quadruple, options, and optional round count, then prints the
+bounded synthesis report without executing the verifier.
 
 ## SetupX LIFO setup (#69)
 

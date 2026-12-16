@@ -203,13 +203,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "archive",
         "domain-specific to scientific repositories",
     ),
-    (
-        "v18-upgrade",
-        "#68",
-        "RST recursive synthesis",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
     ("v18-upgrade", "#69", "SetupX LIFO setup", "archive", "needs an environment-setup driver"),
     (
         "v18-upgrade",

@@ -112,6 +112,12 @@ import {
 	type ClipRange,
 	type SampledToken,
 } from "./rl/t1_sat_async_rl";
+import {
+	RSTQuadrupleSynthesizer,
+	formatSynthesisReport,
+	type Quadruple,
+	type SynthesizerOptions,
+} from "./rl/rst_synthesizer";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -494,7 +500,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1196,6 +1202,38 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "rst": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc rst <seed.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							seed?: unknown;
+							options?: unknown;
+							rounds?: unknown;
+						};
+						if (!parsed || !parsed.seed || typeof parsed.seed !== "object") {
+							throw new Error("expected a seed object");
+						}
+						const synthesizer = new RSTQuadrupleSynthesizer(
+							parsed.seed as Quadruple,
+							(parsed.options ?? {}) as SynthesizerOptions,
+						);
+						const report =
+							typeof parsed.rounds === "number"
+								? synthesizer.generate(parsed.rounds)
+								: synthesizer.generate();
+						ctx.ui.notify(formatSynthesisReport(report), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`RST failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1223,6 +1261,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc xreposkill <traces.json>   Cross-repo skill candidates and profile",
 							"  /uc exlabel <candidates.json>  ExLabel task/test curation verdicts",
 							"  /uc t1 <tokens.json>           T1 token-exact batch and SAT clip",
+							"  /uc rst <seed.json>            RST recursive task synthesis report",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",
