@@ -368,13 +368,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v28-upgrade",
-        "#130",
-        "Hard/soft rule audit and propagation",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v28-upgrade",
         "#131",
         "Serving and compression benchmark",
         "archive",

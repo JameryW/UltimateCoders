@@ -1071,7 +1071,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1703 -> 1704); resolved, unclassified 0.
     # The V21 #85 vulnerability guard map row names crates/uc-python/src/vuln_guard.rs
     # (1704 -> 1705); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1705
+    # The V28 #130 dual-rule map row names crates/uc-python/src/dual_rule.rs
+    # (1705 -> 1706); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1706
 
 
 def test_real_corpus_has_no_false_content_mismatch():

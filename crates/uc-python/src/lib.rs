@@ -5,6 +5,7 @@
 
 mod async_support;
 mod compaction_rules;
+mod dual_rule;
 mod engine;
 mod kv;
 mod planter;
@@ -59,5 +60,7 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<vuln_guard::PyVulnGuard>()?;
     m.add_class::<vuln_guard::PyMemoryAuditReport>()?;
     m.add_class::<vuln_guard::PyPatchReview>()?;
+    // Dual hard/soft rule auditor
+    m.add_class::<dual_rule::PyDualRuleAuditor>()?;
     Ok(())
 }

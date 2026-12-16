@@ -13,7 +13,7 @@ Every feature flag defaults off.
 | Instruction-level skill evolution | `python/ultimate_coders/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | archived |
 | Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs` | n/a (library) | scheduler admission; no engine caller yet | library only |
 | Scoped memory and risk fence | `python/ultimate_coders/memory/mixua_scope_guard.py`, `crates/uc-engine/src/memory/mod.rs` | `UC_MIXUA_SCOPE_GUARD` | MCP read shadow + enforce flag; OMP search tag filter; Rust engine recall filter | wired (opt-in) |
-| Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs` | n/a (library) | governance audit; no engine caller yet | library only |
+| Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs`, `crates/uc-python/src/dual_rule.rs` | `UC_DUAL_RULE_AUDIT`, `UC_DUAL_RULE_RULES_JSON` | MCP dispatch hard/soft rule audit gate | wired (opt-in) |
 | Serving and compression benchmark | `python/ultimate_coders/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | archived |
 | Certificate and formal-proof audit | `python/ultimate_coders/acceptance/certclaim_audit.py` | `UC_CERTCLAIM_AUDIT` | acceptance review; no caller yet | archived |
 
@@ -65,7 +65,11 @@ hash-linked hop chain; `sign_hop` and `verify` use a keyed BLAKE3 MAC rather
 than Ed25519 because the engine dependency set has no signing key
 infrastructure. The audit trail is a bounded, hash-linked sequence and
 `verify_chain` detects tampering. This is a deterministic policy audit, not a
-cryptographic identity system.
+cryptographic identity system. The Python MCP server consumes
+`PyDualRuleAuditor` when `UC_DUAL_RULE_AUDIT` is set: `UC_DUAL_RULE_RULES_JSON`
+supplies hard action/target rules and soft terms, each dispatch is authorized
+before the tool runs, and malformed or missing configuration fails closed.
+Propagation-token issuance remains a Rust-side library capability.
 
 ## Serving and compression benchmark (#131)
 

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import logging
 import os
 import sys
@@ -113,6 +114,91 @@ def _sanitize_tool_result(result: list) -> list:
             TextContent(type="text", text=clean) if TextContent is not None else item
         )
     return sanitized
+
+#: V28 #130: optional hard/soft rule audit for MCP tool dispatch.
+DUAL_RULE_AUDIT_ENV = "UC_DUAL_RULE_AUDIT"
+DUAL_RULE_RULES_ENV = "UC_DUAL_RULE_RULES_JSON"
+DUAL_RULE_ACTOR_ENV = "UC_DUAL_RULE_ACTOR"
+
+
+def dual_rule_audit_enabled() -> bool:
+    """Whether MCP dispatch is audited by the dual hard/soft rule auditor."""
+
+    return os.environ.get(DUAL_RULE_AUDIT_ENV, "").strip().lower() in _TRUTHY
+
+
+def _dual_rule_target(arguments: dict) -> str:
+    """Pick a bounded auditable target from MCP arguments."""
+
+    for key in ("target", "path", "file_path", "key", "query", "repo_id", "url"):
+        value = arguments.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:512]
+    return ""
+
+
+def _dual_rule_authorize(name: str, arguments: dict) -> str | None:
+    """Return a block message when the configured rule audit denies the call."""
+
+    if not dual_rule_audit_enabled():
+        return None
+    raw = os.environ.get(DUAL_RULE_RULES_ENV, "").strip()
+    if not raw:
+        return "Blocked by dual-rule audit: rules are not configured"
+    try:
+        from ultimate_coders._uc_core import PyDualRuleAuditor
+    except (ImportError, AttributeError):
+        return "Blocked by dual-rule audit: PyDualRuleAuditor is unavailable"
+    try:
+        config = json.loads(raw)
+        if not isinstance(config, dict):
+            raise ValueError("rules must be a JSON object")
+        threshold = config.get("soft_threshold")
+        auditor = PyDualRuleAuditor(
+            threshold if isinstance(threshold, (int, float)) else None
+        )
+        for rule in config.get("hard", []):
+            if not isinstance(rule, dict) or not str(rule.get("id", "")).strip():
+                raise ValueError("each hard rule needs an id")
+            action_prefix = rule.get("action_prefix")
+            target_prefix = rule.get("target_prefix")
+            if bool(action_prefix) == bool(target_prefix):
+                raise ValueError("hard rule needs exactly one prefix")
+            if action_prefix:
+                auditor.add_hard_action_rule(str(rule["id"]), str(action_prefix))
+            else:
+                auditor.add_hard_target_rule(str(rule["id"]), str(target_prefix))
+        for rule in config.get("soft", []):
+            if not isinstance(rule, dict) or not str(rule.get("id", "")).strip():
+                raise ValueError("each soft rule needs an id")
+            terms = rule.get("terms")
+            if not isinstance(terms, list) or not terms:
+                raise ValueError("soft rule needs terms")
+            auditor.add_soft_rule(
+                str(rule["id"]),
+                [str(term) for term in terms],
+                float(rule.get("weight", 0.5)),
+            )
+        proposal_id = (
+            f"mcp:{name}:"
+            + hashlib.sha256(
+                json.dumps(arguments, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()[:12]
+        )
+        allowed, reasons, _seq = auditor.authorize(
+            proposal_id,
+            os.environ.get(DUAL_RULE_ACTOR_ENV, "mcp").strip() or "mcp",
+            name,
+            _dual_rule_target(arguments),
+            "MCP tool dispatch",
+        )
+    except Exception as exc:  # malformed configuration must fail closed
+        logger.warning("dual-rule audit configuration rejected: %s", exc)
+        return f"Blocked by dual-rule audit: {exc}"[:1000]
+    if allowed:
+        return None
+    detail = "; ".join(str(reason) for reason in reasons[:5]) or "denied"
+    return f"Blocked by dual-rule audit: {detail}"[:1000]
 
 #: Read-only ontology MCP tool names (T20 / D9). Never advertise write tools.
 TOOL_LIST_ONTOLOGY = "list_ontology_terms"
@@ -494,6 +580,9 @@ def _create_server(engine: Engine) -> object:
                         text=f"Blocked by PlanTERS fence: {decision.reason}.{hint}",
                     )
                 ]
+        audit_block = _dual_rule_authorize(name, arguments)
+        if audit_block is not None:
+            return [TextContent(type="text", text=audit_block)]
         result = await _dispatch_tool(engine, name, arguments)
         result = _sanitize_tool_result(result)
         _record_tool_outcome(name, result)
