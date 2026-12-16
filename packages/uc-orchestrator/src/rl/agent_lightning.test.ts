@@ -12,6 +12,7 @@ import {
 	QWEN_WITH_RL,
 	SELF_HARNESS_RELATIVE_GAIN,
 	SelfHarnessEvolver,
+	formatSelfHarnessReport,
 	mineWeaknesses,
 	proposeMinimalPatch,
 	selectTrajectoryCentroid,
@@ -143,5 +144,16 @@ describe("SelfHarnessEvolver", () => {
 		assert.equal(report.proposals.length, 1);
 		assert.deepEqual(report.accepted, ["patch:missing_test"]);
 		assert.equal(report.subset.selected.length, 1);
+	});
+
+	it("formats a bounded Self-Harness report", () => {
+		const report = new SelfHarnessEvolver().evolve(
+			[sample("a", "fail", ["missing_test"]), sample("b", "pass", ["missing_test"])],
+			new Map([["patch:missing_test", { baseline: 0.5, candidate: 0.52 }]]),
+		);
+		const text = formatSelfHarnessReport(report);
+		assert.match(text, /^Self-Harness: 1 weakness\(es\), 1 proposal\(s\), 1 accepted/);
+		assert.match(text, /missing_test: 1\/2 failed/);
+		assert.match(text, /accepted: patch:missing_test/);
 	});
 });

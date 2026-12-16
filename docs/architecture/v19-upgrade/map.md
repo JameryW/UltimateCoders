@@ -15,7 +15,7 @@ live route is introduced, and every feature flag defaults off.
 | CodeGrep retrieval | `python/ultimate_coders/search/codegrep_retriever.py` | `UC_CODEGREP_RETRIEVER` | harness `search_code` tool | wired (opt-in) |
 | PerfAgent optimization | `python/ultimate_coders/acceptance/perf_agent.py` | `UC_PERF_AGENT` | acceptance/optimization; no runner caller yet | archived |
 | Argus + PMG runtime | `crates/uc-engine/src/argus_pmg.rs` | n/a (library) | runtime strategy state; no engine caller yet | library only |
-| Agent Lightning / Self-Harness | `packages/uc-orchestrator/src/rl/agent_lightning.ts` | n/a (library) | offline RL/sample curation; no live caller yet | library only |
+| Agent Lightning / Self-Harness | `packages/uc-orchestrator/src/rl/agent_lightning.ts` | n/a (library) | explicit `/uc lightning <samples.json>` command | wired (command) |
 
 ## CodeSpec dual executable specifications (#73)
 
@@ -118,6 +118,9 @@ trajectories closest to the feature centroid and reports the median distance.
 scores, and the centroid subset in one deterministic pass. Published constants
 record the 6K-sample / Qwen3.5-9B 41.8→56.4% result and the 132% relative
 Self-Harness gain. The module does not call a model, a harness, or a filesystem.
+The explicit `/uc lightning <samples.json>` command records caller samples,
+runs `SelfHarnessEvolver.evolve` with optional regression scores, and prints
+the bounded weakness/proposal/subset report.
 
 ## Verification
 

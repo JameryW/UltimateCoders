@@ -123,6 +123,11 @@ import {
 	formatDiDPOReport,
 	type TrajectorySample,
 } from "./rl/didpo_trainer";
+import {
+	SelfHarnessEvolver,
+	formatSelfHarnessReport,
+	type InteractionSample,
+} from "./rl/agent_lightning";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -505,7 +510,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1281,6 +1286,43 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "lightning": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc lightning <samples.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							samples?: unknown;
+							regressionScores?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.samples)) {
+							throw new Error("expected an object with a samples array");
+						}
+						const rawScores =
+							parsed.regressionScores && typeof parsed.regressionScores === "object"
+								? (parsed.regressionScores as Record<string, { baseline: number; candidate: number }>)
+								: {};
+						const regressionScores = new Map(
+							Object.entries(rawScores).map(([id, score]) => [
+								id,
+								{ baseline: Number(score.baseline), candidate: Number(score.candidate) },
+							]),
+						);
+						const report = new SelfHarnessEvolver().evolve(
+							parsed.samples as InteractionSample[],
+							regressionScores,
+						);
+						ctx.ui.notify(formatSelfHarnessReport(report), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`Self-Harness failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1310,6 +1352,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc t1 <tokens.json>           T1 token-exact batch and SAT clip",
 							"  /uc rst <seed.json>            RST recursive task synthesis report",
 							"  /uc didpo <samples.json>       DiDPO sub-diff credit and A2 credit",
+							"  /uc lightning <samples.json>   Self-Harness weaknesses and proposals",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

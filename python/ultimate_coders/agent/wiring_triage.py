@@ -213,13 +213,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "uc-engine library; awaits an engine consumer milestone",
     ),
     (
-        "v19-upgrade",
-        "#78",
-        "Agent Lightning / Self-Harness",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
         "v20-upgrade",
         "#79",
         "Harness awareness routing",

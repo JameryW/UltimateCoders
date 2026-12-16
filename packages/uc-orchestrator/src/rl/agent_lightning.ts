@@ -254,6 +254,23 @@ export interface EvolutionReport {
 	readonly subset: CentroidSubset;
 }
 
+/** Bounded summary for the explicit `/uc lightning` command. */
+export function formatSelfHarnessReport(report: EvolutionReport): string {
+	const lines = [
+		`Self-Harness: ${report.weaknesses.length} weakness(es), ${report.proposals.length} proposal(s), ${report.accepted.length} accepted, subset=${report.subset.selected.length}`,
+	];
+	for (const weakness of report.weaknesses.slice(0, 5)) {
+		lines.push(`  ${weakness.tag}: ${weakness.failures}/${weakness.total} failed (${weakness.failureRate.toFixed(2)})`);
+	}
+	if (report.weaknesses.length > 5) {
+		lines.push(`  … ${report.weaknesses.length - 5} more weakness(es)`);
+	}
+	if (report.accepted.length > 0) {
+		lines.push(`  accepted: ${report.accepted.slice(0, 5).join(", ")}`);
+	}
+	return lines.join("\n");
+}
+
 /** One deterministic Self-Harness evolution pass. */
 export class SelfHarnessEvolver {
 	evolve(
