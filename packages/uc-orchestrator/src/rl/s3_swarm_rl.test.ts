@@ -6,6 +6,7 @@ import {
   SwarmError,
   chooseAction,
   dedupeMetrics,
+  formatSwarmReport,
 } from "./s3_swarm_rl";
 
 describe("s3 swarm", () => {
@@ -79,5 +80,14 @@ describe("s3 swarm", () => {
     const swarm = new S3Swarm(["a"]);
     swarm.step("a");
     expect(swarm.snapshot("a").soloSteps).toBe(1);
+  });
+
+  test("formats a bounded swarm report", () => {
+    const swarm = new S3Swarm(["a", "b"]);
+    const metrics = swarm.runRound({ a: ["x"], b: ["x", "y"] });
+    const text = formatSwarmReport(metrics, 2, 1);
+    expect(text).toContain("S3 swarm: 2 agent(s), 1 round(s)");
+    expect(text).toContain("unique=2/2");
+    expect(text).toContain("reward=");
   });
 });

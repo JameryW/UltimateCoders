@@ -153,6 +153,7 @@ import {
 	type CompilerFingerprint,
 	type MemoryTrial,
 } from "./rl/infra_rsi";
+import { S3Swarm, formatSwarmReport } from "./rl/s3_swarm_rl";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -535,7 +536,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1508,6 +1509,56 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "swarm": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc swarm <swarm.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							agents?: unknown;
+							rounds?: unknown;
+							discoveries?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.agents)) {
+							throw new Error("expected an object with an agents array");
+						}
+						const agents = parsed.agents.map(String);
+						const swarm = new S3Swarm(agents);
+						const rounds = Array.isArray(parsed.rounds) ? parsed.rounds : [];
+						for (const raw of rounds) {
+							const discoveries =
+								raw && typeof raw === "object"
+									? ((raw as { discoveries?: unknown }).discoveries as
+											| Record<string, string[]>
+											| undefined)
+									: undefined;
+							if (!discoveries || typeof discoveries !== "object") {
+								throw new Error("each round requires a discoveries object");
+							}
+							swarm.runRound(discoveries);
+						}
+						let metrics = swarm.metrics();
+						if (rounds.length === 0) {
+							const discoveries =
+								parsed.discoveries && typeof parsed.discoveries === "object"
+									? (parsed.discoveries as Record<string, string[]>)
+									: {};
+							metrics = swarm.runRound(discoveries);
+						}
+						ctx.ui.notify(
+							formatSwarmReport(metrics, agents.length, Math.max(1, rounds.length)),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`Swarm failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1541,6 +1592,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc tokencredit <facts.json>   OPSD communication/rubric token credit",
 							"  /uc pnp <artifacts.json>       PnP process reward and release gates",
 							"  /uc infrar <input.json>        Memory model, compiler TCB, and MFU RSI",
+							"  /uc swarm <swarm.json>         Cooperative agent discovery metrics",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

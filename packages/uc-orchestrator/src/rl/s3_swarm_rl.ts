@@ -35,6 +35,20 @@ export interface SwarmMetrics {
 	readonly reward: number;
 }
 
+/** Bounded summary for the explicit `/uc swarm` command. */
+export function formatSwarmReport(
+	metrics: SwarmMetrics,
+	agentCount: number,
+	rounds: number,
+): string {
+	return (
+		`S3 swarm: ${agentCount} agent(s), ${rounds} round(s), ` +
+		`unique=${metrics.uniqueFindings}/${metrics.totalFindings}, ` +
+		`duplicateRate=${metrics.duplicateRate.toFixed(3)}, ` +
+		`coverage=${metrics.coverage.toFixed(3)}, reward=${metrics.reward.toFixed(3)}`
+	);
+}
+
 export interface SwarmAgentSnapshot {
 	readonly id: string;
 	readonly inbox: readonly string[];

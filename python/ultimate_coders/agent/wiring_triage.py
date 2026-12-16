@@ -263,13 +263,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v22-upgrade",
-        "#92",
-        "Cooperative swarm RL",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v22-upgrade",
         "#95",
         "Monitor firewall",
         "library-only",
