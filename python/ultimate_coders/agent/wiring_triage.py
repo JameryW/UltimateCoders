@@ -153,13 +153,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "library-only",
         "orchestrator RL/harness library; awaits a trainer hook",
     ),
-    (
-        "v15-upgrade",
-        "#49",
-        "SessionFarmer work episodes",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
     ("v15-upgrade", "#51", "AttnCompress middleware", "archive", "needs provider attention maps"),
     (
         "v15-upgrade",

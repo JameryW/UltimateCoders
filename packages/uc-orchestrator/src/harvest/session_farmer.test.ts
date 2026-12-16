@@ -10,6 +10,7 @@ import {
 	SessionFarmer,
 	balancedAccuracy,
 	clusterTurns,
+	formatHarvestReport,
 	sealEpisode,
 	type RequirementMutant,
 	type WorkTurn,
@@ -208,5 +209,17 @@ describe("CropChat mutual-refinement closure", () => {
 				),
 			/duplicate mutant id/,
 		);
+	});
+});
+
+describe("harvest command summary", () => {
+	it("formats the bounded episode report", () => {
+		const farmer = new SessionFarmer();
+		farmer.record(turn("t1", "s1", "src/a.ts", "c1", ["test-a"]));
+		farmer.record(turn("t2", "s2", "src/a.ts", "c2"));
+		const text = formatHarvestReport(farmer.harvest());
+		assert.match(text, /^Harvest: 1 episode\(s\), 2 session\(s\)/);
+		assert.match(text, /tested commit\(s\)/);
+		assert.match(text, /episode-0: turns=2, files=src\/a\.ts, tests=true/);
 	});
 });

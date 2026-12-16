@@ -67,6 +67,12 @@ import {
 	behaviorProfile,
 	formatBehaviorProfile,
 } from "./telemetry/behavior_fingerprint";
+import { readFileSync } from "node:fs";
+import {
+	formatHarvestReport,
+	SessionFarmer,
+	type WorkTurn,
+} from "./harvest/session_farmer";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -449,7 +455,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -883,6 +889,47 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					ctx.ui.notify(formatBehaviorProfile(behaviorProfile(events)), "info");
 					return;
 				}
+				case "harvest": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc harvest <turns.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as unknown;
+						const rawTurns = Array.isArray(parsed)
+							? parsed
+							: (parsed as { turns?: unknown } | null)?.turns;
+						if (!Array.isArray(rawTurns)) {
+							throw new Error("expected an array of turns or { turns: [...] }");
+						}
+						const farmer = new SessionFarmer();
+						for (const raw of rawTurns) {
+							if (!raw || typeof raw !== "object") {
+								throw new Error("each turn must be an object");
+							}
+							const turn = raw as Record<string, unknown>;
+							const record: WorkTurn = {
+								id: String(turn.id ?? ""),
+								sessionId: String(turn.sessionId ?? ""),
+								turn: Number(turn.turn ?? 0),
+								request: String(turn.request ?? ""),
+								files: Array.isArray(turn.files) ? turn.files.map(String) : [],
+								commit: typeof turn.commit === "string" ? turn.commit : undefined,
+								tests: Array.isArray(turn.tests) ? turn.tests.map(String) : undefined,
+							};
+							farmer.record(record);
+						}
+						const report = farmer.harvest();
+						ctx.ui.notify(formatHarvestReport(report), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`Harvest failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -904,6 +951,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc schedule [trigger|add|remove] Scheduler status / actions",
 							"  /uc harness <tier> <task>      NanoHarness component plan",
 							"  /uc behavior [task-id]         Behavioral phase fingerprint",
+							"  /uc harvest <turns.json>       Cluster recorded turns into episodes",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

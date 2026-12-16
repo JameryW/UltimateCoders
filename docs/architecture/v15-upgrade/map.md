@@ -12,7 +12,7 @@ authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | orchestrator harvest planning; no live caller yet | library only |
+| SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | explicit `/uc harvest <turns.json>` command | wired (command) |
 | NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | explicit `/uc harness <tier> <task>` plan command | wired (command) |
 | AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
 | SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | library only |
@@ -26,7 +26,9 @@ authority.
 normalized, and episodes expose their sessions, files, commits, and whether any
 turn carried tests. `SessionFarmer.harvest` reports tested and untested commits
 per turn, so a test-bearing turn cannot make every commit in its episode look
-tested.
+tested. The explicit `/uc harvest <turns.json>` command reads a JSON array (or
+`{ turns: [...] }`), records those turns, and prints the bounded
+`formatHarvestReport` summary; no background harvest or file write is started.
 
 `sealEpisode` refuses an episode without a commit and returns the minimum input a
 blind solver may see. `CropRefiner.refine` runs the ledger's 2-round ×

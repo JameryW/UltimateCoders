@@ -238,6 +238,23 @@ export interface HarvestReport {
 	readonly sessions: number;
 }
 
+/** Bounded one-command summary for `/uc harvest`. */
+export function formatHarvestReport(report: HarvestReport): string {
+	const lines = [
+		`Harvest: ${report.episodes.length} episode(s), ${report.sessions} session(s), ` +
+			`${report.testedCommits} tested commit(s), ${report.untestedCommits} untested commit(s)`,
+		...report.episodes.slice(0, 10).map((episode) => {
+			const files = episode.files.slice(0, 4).join(", ") || "(none)";
+			const more = episode.files.length > 4 ? ` +${episode.files.length - 4}` : "";
+			return `  ${episode.id}: turns=${episode.turns.length}, files=${files}${more}, tests=${episode.hasTests}`;
+		}),
+	];
+	if (report.episodes.length > 10) {
+		lines.push(`  … ${report.episodes.length - 10} more episode(s)`);
+	}
+	return lines.join("\n");
+}
+
 /** SessionFarmer's deterministic harvester. */
 export class SessionFarmer {
 	private readonly turns: WorkTurn[] = [];
