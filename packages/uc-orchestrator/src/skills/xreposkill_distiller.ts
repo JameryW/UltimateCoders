@@ -210,6 +210,34 @@ export interface SkillEvaluation {
 	readonly keep: boolean;
 }
 
+/** Bounded summary for the explicit `/uc xreposkill` command. */
+export function formatXRepoSkillReport(
+	candidates: readonly SkillCandidate[],
+	evaluations: readonly SkillEvaluation[],
+	profile?: HarnessProfile,
+): string {
+	const lines = [
+		`XRepoSkill: ${candidates.length} candidate(s), ${evaluations.filter((evaluation) => evaluation.keep).length} kept`,
+	];
+	if (profile) {
+		lines.push(
+			`  family=${profile.family} verification=${profile.verification} budget=${profile.budget} workflow=${profile.workflow.join(" → ")}`,
+		);
+	}
+	for (const candidate of candidates.slice(0, 10)) {
+		lines.push(`  ${candidate.id}: ${candidate.statement}`);
+	}
+	if (candidates.length > 10) {
+		lines.push(`  … ${candidates.length - 10} more candidate(s)`);
+	}
+	for (const evaluation of evaluations) {
+		lines.push(
+			`  ${evaluation.candidateId}: keep=${evaluation.keep} repos=${evaluation.repos.length} meanGain=${evaluation.meanGain.toFixed(3)} z=${evaluation.zScore.toFixed(2)}`,
+		);
+	}
+	return lines.join("\n");
+}
+
 function evidencePredicate(family: TaskFamily): ExecutablePredicate {
 	switch (family) {
 		case "repair":

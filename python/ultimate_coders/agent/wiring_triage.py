@@ -141,13 +141,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v14-upgrade",
-        "#47",
-        "XRepoSkill evolution",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v14-upgrade",
         "#48",
         "DiDPO / A2Agent credit",
         "library-only",

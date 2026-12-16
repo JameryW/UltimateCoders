@@ -88,6 +88,15 @@ import {
 	type GateOptions,
 	type HarnessProposal,
 } from "./harness/governed_evolver_gate";
+import {
+	TaskFamilyHarnessRouter,
+	XRepoSkillDistiller,
+	formatXRepoSkillReport,
+	type HarnessProfile,
+	type SkillOutcome,
+	type SkillTrace,
+	type TaskFamily,
+} from "./skills/xreposkill_distiller";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -470,7 +479,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1044,6 +1053,55 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "xreposkill": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc xreposkill <traces.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							family?: unknown;
+							profiles?: unknown;
+							traces?: unknown;
+							outcomes?: unknown;
+						};
+						if (!parsed || !Array.isArray(parsed.traces)) {
+							throw new Error("expected an object with a traces array");
+						}
+						const router = new TaskFamilyHarnessRouter();
+						if (Array.isArray(parsed.profiles)) {
+							for (const raw of parsed.profiles) {
+								router.register(raw as HarnessProfile);
+							}
+						}
+						const profile =
+							typeof parsed.family === "string"
+								? router.resolve(parsed.family as TaskFamily)
+								: undefined;
+						const distiller = new XRepoSkillDistiller();
+						for (const raw of parsed.traces) {
+							distiller.record(raw as SkillTrace);
+						}
+						const candidates = distiller.candidates();
+						const outcomes = Array.isArray(parsed.outcomes)
+							? (parsed.outcomes as SkillOutcome[])
+							: [];
+						const evaluations = outcomes.length
+							? distiller.evaluate(candidates, outcomes)
+							: [];
+						ctx.ui.notify(
+							formatXRepoSkillReport(candidates, evaluations, profile),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`XRepoSkill failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1068,6 +1126,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc harvest <turns.json>       Cluster recorded turns into episodes",
 							"  /uc rise <diagnostics.json>    RiseHarness flipping-task diagnosis",
 							"  /uc evolve <proposal.json>     Governed self-evolution gate check",
+							"  /uc xreposkill <traces.json>   Cross-repo skill candidates and profile",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

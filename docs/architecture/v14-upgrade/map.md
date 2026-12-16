@@ -17,7 +17,7 @@ second scheduler, a model service, or a second knowledge authority.
 | Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | library only |
 | RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude + worker patch audit (authored rules) | wired (opt-in) |
-| XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | orchestrator skill planning; no export caller yet | library only |
+| XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | explicit `/uc xreposkill <traces.json>` command | wired (command) |
 | DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | orchestrator RL data planning; no export caller yet | library only |
 
 ## HerAgent setup blocks (#43)
@@ -106,7 +106,10 @@ deduplicated candidate with a deterministic statement.
 Candidates are evaluated only after independent validation in several
 repositories. `evaluate` keeps a skill only when it has at least two
 repository validations, a positive mean gain, and a significant z-score, so a
-single-repository or noisy win is rejected.
+single-repository or noisy win is rejected. The explicit
+`/uc xreposkill <traces.json>` command loads optional profiles, traces, and
+outcomes, reports the selected task-family profile, lists distilled
+candidates, and prints evaluation verdicts.
 
 ## DiDPO sub-diff credit (#48)
 

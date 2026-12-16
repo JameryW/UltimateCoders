@@ -11,6 +11,7 @@ import {
 	XRepoSkillDistiller,
 	evaluatePredicate,
 	firstDivergence,
+	formatXRepoSkillReport,
 	type SkillTrace,
 } from "./xreposkill_distiller";
 
@@ -169,5 +170,22 @@ describe("cross-repository skill validation", () => {
 			],
 		);
 		assert.equal(noisy.keep, false);
+	});
+
+	it("formats candidates, evaluations, and the selected family profile", () => {
+		const value = candidate();
+		const evaluation = new XRepoSkillDistiller().evaluate(
+			[value],
+			[
+				{ candidateId: value.id, repo: "repo-a", gain: 1 },
+				{ candidateId: value.id, repo: "repo-b", gain: 1 },
+			],
+		)[0]!;
+		const profile = DEFAULT_HARNESS_PROFILES.repair;
+		const text = formatXRepoSkillReport([value], [evaluation], profile);
+		assert.match(text, /^XRepoSkill: 1 candidate\(s\), 1 kept/);
+		assert.match(text, /family=repair/);
+		assert.match(text, /prefer/);
+		assert.match(text, /keep=true/);
 	});
 });
