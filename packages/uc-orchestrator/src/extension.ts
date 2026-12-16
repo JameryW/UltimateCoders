@@ -145,6 +145,14 @@ import {
 	type PolicyPackage,
 	type ProcessArtifact,
 } from "./rl/pnp_process_verifier";
+import {
+	CensoredMemoryModel,
+	CompilerTcb,
+	InfraRsi,
+	formatInfraRsiReport,
+	type CompilerFingerprint,
+	type MemoryTrial,
+} from "./rl/infra_rsi";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -527,7 +535,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -1436,6 +1444,70 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "infrar": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc infrar <input.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							memoryTrials?: unknown;
+							oomLimitGb?: unknown;
+							compiler?: {
+								version?: unknown;
+								patch?: unknown;
+								fingerprints?: unknown;
+							};
+							rsi?: {
+								baselineMfu?: unknown;
+								trialGains?: unknown;
+								targetMfu?: unknown;
+							};
+						};
+						if (!parsed || typeof parsed !== "object") {
+							throw new Error("expected an object");
+						}
+						const memory =
+							Array.isArray(parsed.memoryTrials) && parsed.memoryTrials.length > 0
+								? new CensoredMemoryModel(
+										typeof parsed.oomLimitGb === "number" ? parsed.oomLimitGb : undefined,
+									).fit(parsed.memoryTrials as MemoryTrial[])
+								: undefined;
+						let tcb: ReturnType<CompilerTcb["check"]> | undefined;
+						if (parsed.compiler && typeof parsed.compiler === "object") {
+							const fingerprints = Array.isArray(parsed.compiler.fingerprints)
+								? (parsed.compiler.fingerprints as CompilerFingerprint[])
+								: undefined;
+							tcb = new CompilerTcb(fingerprints).check(
+								String(parsed.compiler.version ?? ""),
+								String(parsed.compiler.patch ?? ""),
+							);
+						}
+						let optimization: ReturnType<InfraRsi["optimize"]> | undefined;
+						if (parsed.rsi && typeof parsed.rsi === "object") {
+							if (!Array.isArray(parsed.rsi.trialGains)) {
+								throw new Error("rsi.trialGains must be an array");
+							}
+							optimization = new InfraRsi(
+								typeof parsed.rsi.targetMfu === "number" ? parsed.rsi.targetMfu : undefined,
+							).optimize(
+								Number(parsed.rsi.baselineMfu),
+								parsed.rsi.trialGains.map(Number),
+							);
+						}
+						if (!memory && !tcb && !optimization) {
+							throw new Error("nothing to evaluate: supply memoryTrials, compiler, or rsi");
+						}
+						ctx.ui.notify(formatInfraRsiReport(memory, tcb, optimization), "info");
+					} catch (err) {
+						ctx.ui.notify(
+							`Infra RSI failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1468,6 +1540,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc lightning <samples.json>   Self-Harness weaknesses and proposals",
 							"  /uc tokencredit <facts.json>   OPSD communication/rubric token credit",
 							"  /uc pnp <artifacts.json>       PnP process reward and release gates",
+							"  /uc infrar <input.json>        Memory model, compiler TCB, and MFU RSI",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

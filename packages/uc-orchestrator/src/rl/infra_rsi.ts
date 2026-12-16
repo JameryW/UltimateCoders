@@ -138,3 +138,28 @@ export const DEFAULT_TCB_FINGERPRINTS: CompilerFingerprint[] = [
 ];
 
 export const INFRA_RSI_TARGET_MFU = 30;
+
+/** Bounded summary for the explicit `/uc infrar` command. */
+export function formatInfraRsiReport(
+	memory?: MemoryFit,
+	tcb?: TcbCheck,
+	optimization?: InfraOptimization,
+): string {
+	const lines: string[] = [];
+	if (memory) {
+		lines.push(
+			`Memory fit: peak=${memory.estimatedPeakGb.toFixed(2)}GB observed=${memory.observedCount} censored=${memory.censoredCount} limit=${memory.limitGb}GB`,
+		);
+	}
+	if (tcb) {
+		lines.push(
+			`Compiler TCB ${tcb.compilerVersion}: safe=${tcb.safe} matches=${tcb.matches.length > 0 ? tcb.matches.join(", ") : "(none)"}`,
+		);
+	}
+	if (optimization) {
+		lines.push(
+			`Infra RSI: ${optimization.baselineMfu} -> ${optimization.optimizedMfu} MFU (speedup=${optimization.speedup.toFixed(3)}, target=${optimization.targetMfu})`,
+		);
+	}
+	return lines.join("\n");
+}

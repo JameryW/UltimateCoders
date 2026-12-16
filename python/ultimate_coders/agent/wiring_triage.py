@@ -325,13 +325,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "uc-engine library; awaits an engine consumer milestone",
     ),
     (
-        "v25-upgrade",
-        "#114",
-        "Infra RSI and compiler TCB",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
         "v26-upgrade",
         "#115",
         "Harness refinement search",

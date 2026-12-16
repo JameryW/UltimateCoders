@@ -15,7 +15,7 @@ runtime, or live route. Every feature flag defaults off.
 | Verified-trace skill compiler | `python/ultimate_coders/search/zep_skill_compiler.py` | `UC_ZEP_SKILL_COMPILER` | skill library; no caller yet | archived |
 | Safe Rust binding wavefront | `crates/uc-engine/src/crustify_wavefront.rs` | n/a (library) | Rust/FFI binding generation; no engine caller yet | library only |
 | Process reward and release gate | `packages/uc-orchestrator/src/rl/pnp_process_verifier.ts` | n/a (library) | explicit `/uc pnp <artifacts.json>` command | wired (command) |
-| Infra RSI and compiler TCB | `packages/uc-orchestrator/src/rl/infra_rsi.ts` | n/a (library) | training infrastructure; no caller yet | library only |
+| Infra RSI and compiler TCB | `packages/uc-orchestrator/src/rl/infra_rsi.ts` | n/a (library) | explicit `/uc infrar <input.json>` command | wired (command) |
 
 ## Agent workflow IR compiler (#109)
 
@@ -77,7 +77,9 @@ lower-bound estimate at 1.1x the configured limit while observed trials
 contribute their maximum. `CompilerTcb` checks a patch against known
 miscompile tokens for the exact compiler version. `InfraRsi.optimize`
 reports the best trial MFU gain capped by the target. The module does not
-train, allocate memory, or invoke a compiler.
+train, allocate memory, or invoke a compiler. The explicit
+`/uc infrar <input.json>` command fits memory trials, checks an optional
+compiler patch against fingerprints, and reports an optional MFU optimization.
 
 ## Verification
 

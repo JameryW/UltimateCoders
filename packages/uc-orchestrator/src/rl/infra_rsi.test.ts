@@ -3,7 +3,9 @@ import { describe, expect, test } from "bun:test";
 import {
   CompilerTcb,
   CensoredMemoryModel,
+  DEFAULT_TCB_FINGERPRINTS,
   InfraRsi,
+  formatInfraRsiReport,
   type MemoryTrial,
 } from "./infra_rsi";
 
@@ -77,5 +79,15 @@ describe("InfraRSI optimiser", () => {
 
   test("rejects a negative gain", () => {
     expect(() => new InfraRsi().optimize(20, [-1])).toThrow("gains");
+  });
+
+  test("formats the three infra RSI checks", () => {
+    const memory = new CensoredMemoryModel(80).fit([trial("a", 80, true)]);
+    const tcb = new CompilerTcb(DEFAULT_TCB_FINGERPRINTS).check("rustc-1.80.0", "miscompile-a");
+    const optimization = new InfraRsi(30).optimize(20, [2]);
+    const text = formatInfraRsiReport(memory, tcb, optimization);
+    expect(text).toContain("Memory fit: peak=88.00GB");
+    expect(text).toContain("Compiler TCB rustc-1.80.0: safe=false");
+    expect(text).toContain("Infra RSI: 20 -> 30 MFU");
   });
 });
