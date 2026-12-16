@@ -198,13 +198,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v16-upgrade",
-        "#58",
-        "Meta-skill adapter",
-        "library-only",
-        "orchestrator RL/harness library; awaits a trainer hook",
-    ),
-    (
-        "v16-upgrade",
         "#59",
         "SchrodingerRepo / ProMax",
         "archive",

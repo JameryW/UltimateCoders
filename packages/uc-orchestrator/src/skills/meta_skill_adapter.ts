@@ -8,6 +8,14 @@
  * execution contract only where the target tier needs it.
  */
 
+export const META_SKILL_ADAPTER_ENV = "UC_META_SKILL_ADAPTER";
+
+export function metaSkillAdapterEnabled(): boolean {
+	return ["1", "true", "yes", "on"].includes(
+		(process.env[META_SKILL_ADAPTER_ENV] ?? "").trim().toLowerCase(),
+	);
+}
+
 export type ExecutorTier = "flagship" | "mid" | "small";
 
 export type SkillObstacle =

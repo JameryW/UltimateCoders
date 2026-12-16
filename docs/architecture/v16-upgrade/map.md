@@ -13,7 +13,7 @@ No new service, database migration, or scheduler is introduced.
 | DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AigTaintGuard` exported from `uc-engine` | library only |
 | Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
 | TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | library only |
-| Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | n/a (library) | orchestrator skill loading; no live caller yet | library only |
+| Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | `UC_META_SKILL_ADAPTER` | explicit `uc_skill_adapt` OMP tool | wired (opt-in) |
 | SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
 | Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `ExpertRubricCalibrator` exported from `uc-engine` | library only |
 
@@ -85,7 +85,10 @@ evidence requirements.
 The adapter is idempotent: an existing `## Executor-specific execution
 contract` block is replaced, never duplicated. `adaptMany` preserves input
 order. It deliberately does not rewrite the skill's domain knowledge; it only
-makes the execution obligations explicit.
+makes the execution obligations explicit. When `UC_META_SKILL_ADAPTER` is on,
+the OMP extension registers the explicit `uc_skill_adapt` tool (tier, name,
+body) so callers can apply this rewrite to one skill document; the tool is not
+registered by default.
 
 ## SchrodingerRepo / ProMax (#59)
 

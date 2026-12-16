@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	META_SKILL_ADAPTER_ENV,
 	MetaSkillAdapter,
+	metaSkillAdapterEnabled,
 	obstaclesForTier,
 	type SkillDocument,
 } from "./meta_skill_adapter";
@@ -104,5 +106,20 @@ describe("MetaSkillAdapter", () => {
 			"instruction_following",
 			"verification",
 		]);
+	});
+});
+
+describe("uc_skill_adapt tool flag", () => {
+	test("is off unless explicitly enabled", () => {
+		const previous = process.env[META_SKILL_ADAPTER_ENV];
+		delete process.env[META_SKILL_ADAPTER_ENV];
+		try {
+			expect(metaSkillAdapterEnabled()).toBe(false);
+			process.env[META_SKILL_ADAPTER_ENV] = "true";
+			expect(metaSkillAdapterEnabled()).toBe(true);
+		} finally {
+			if (previous === undefined) delete process.env[META_SKILL_ADAPTER_ENV];
+			else process.env[META_SKILL_ADAPTER_ENV] = previous;
+		}
 	});
 });

@@ -57,6 +57,11 @@ import {
 	NanoHarnessRouter,
 	parseHarnessCommand,
 } from "./harness/nano_harness_router";
+import {
+	MetaSkillAdapter,
+	type ExecutorTier,
+	metaSkillAdapterEnabled,
+} from "./skills/meta_skill_adapter";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -897,4 +902,36 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	registerWorkerTools(pi, bridge);
 	registerSchedulerTools(pi, bridge);
 	registerDeepSeekWebTools(pi);
+	if (metaSkillAdapterEnabled()) {
+		pi.registerTool({
+			name: "uc_skill_adapt",
+			label: "UC Skill Adapt",
+			description:
+				"Rewrite a skill document with the execution contract needed by the target executor tier. " +
+				"Flagship keeps the body, mid adds three execution sections, small adds all four.",
+			parameters: pi.zod.object({
+				tier: pi.zod.enum(["flagship", "mid", "small"]).describe("Target executor tier"),
+				name: pi.zod.string().describe("Skill name"),
+				body: pi.zod.string().describe("Skill markdown body"),
+			}) as never,
+			async execute(_id, params: unknown) {
+				const p = params as { tier: ExecutorTier; name: string; body: string };
+				try {
+					const adapted = new MetaSkillAdapter().rewrite(
+						{ name: p.name, body: p.body },
+						p.tier,
+					);
+					return { content: [{ type: "text" as const, text: adapted.body }] };
+				} catch (err) {
+					return {
+						content: [{
+							type: "text" as const,
+							text: `Skill adapt error: ${err instanceof Error ? err.message : String(err)}`,
+						}],
+						isError: true,
+					};
+				}
+			},
+		});
+	}
 }
