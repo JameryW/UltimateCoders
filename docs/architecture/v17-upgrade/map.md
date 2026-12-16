@@ -11,7 +11,7 @@ migration, or scheduler is introduced.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | explicit `/uc rise <diagnostics.json>` command | wired (command) |
-| Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | proposal promotion; no live caller yet | library only |
+| Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | explicit `/uc evolve <proposal.json>` gate check | wired (command) |
 | SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
 | T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | offline RL pipeline; no live caller yet | library only |
 | PAIChecker / SWE-DIVE | `python/ultimate_coders/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | archived |
@@ -47,7 +47,10 @@ no poison trigger term in the patch, new tasks, or declared trigger terms.
 `evaluate` counts regression and new-task evidence and reports the matched
 poison terms; `promote` is the only method that changes the snapshot. An
 accepted proposal advances the snapshot, so the next proposal must branch from
-the accepted child rather than from the original parent.
+the accepted child rather than from the original parent. The explicit
+`/uc evolve <proposal.json>` command loads the parent snapshot, options,
+proposal, and evaluation cases from a caller file, then reports the gate
+decision without persisting a new snapshot.
 
 ## SkillForge cold start (#63)
 

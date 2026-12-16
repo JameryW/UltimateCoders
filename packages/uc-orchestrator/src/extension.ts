@@ -81,6 +81,13 @@ import {
 	type HarnessHandbookEntry,
 	type HarnessResponsibility,
 } from "./harness/rise_harness_evolver";
+import {
+	GovernedEvolverGate,
+	formatGateDecision,
+	type EvaluationCase,
+	type GateOptions,
+	type HarnessProposal,
+} from "./harness/governed_evolver_gate";
 
 export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	pi.setLabel("UC Orchestrator");
@@ -463,7 +470,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 
 	// ── /uc command ─────────────────────────────────────────────
 
-	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "help"];
+	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "help"];
 
 	pi.registerCommand("uc", {
 		description: "UltimateCoders task orchestration",
@@ -990,6 +997,53 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 					}
 					return;
 				}
+				case "evolve": {
+					const path = rest.trim();
+					if (!path) {
+						ctx.ui.notify("Usage: /uc evolve <proposal.json>", "error");
+						return;
+					}
+					try {
+						const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+							parentSnapshot?: unknown;
+							options?: unknown;
+							proposal?: unknown;
+							regressionCases?: unknown;
+							newTaskCases?: unknown;
+						};
+						if (
+							typeof parsed.parentSnapshot !== "string" ||
+							!parsed.proposal ||
+							typeof parsed.proposal !== "object" ||
+							!Array.isArray(parsed.regressionCases) ||
+							!Array.isArray(parsed.newTaskCases)
+						) {
+							throw new Error(
+								"expected parentSnapshot, proposal, regressionCases and newTaskCases",
+							);
+						}
+						const gate = new GovernedEvolverGate(
+							parsed.parentSnapshot,
+							(parsed.options ?? {}) as GateOptions,
+						);
+						const candidate = parsed.proposal as HarnessProposal;
+						const evaluation = gate.evaluate(
+							candidate,
+							parsed.regressionCases as EvaluationCase[],
+							parsed.newTaskCases as EvaluationCase[],
+						);
+						ctx.ui.notify(
+							formatGateDecision(gate.promote(candidate, evaluation)),
+							"info",
+						);
+					} catch (err) {
+						ctx.ui.notify(
+							`Governed evolution failed: ${err instanceof Error ? err.message : String(err)}`,
+							"error",
+						);
+					}
+					return;
+				}
 					default:
 					// ponytail: F28 — "/uc submti" used to dump help identically to
 					// "/uc help", so typos looked like success. Flag unknown input.
@@ -1013,6 +1067,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 							"  /uc behavior [task-id]         Behavioral phase fingerprint",
 							"  /uc harvest <turns.json>       Cluster recorded turns into episodes",
 							"  /uc rise <diagnostics.json>    RiseHarness flipping-task diagnosis",
+							"  /uc evolve <proposal.json>     Governed self-evolution gate check",
 							"  /uc help                       Show this help",
 							"",
 							"Shortcuts:",

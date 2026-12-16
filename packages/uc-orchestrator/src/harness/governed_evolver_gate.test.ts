@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 
 import {
 	GovernedEvolverGate,
+	formatGateDecision,
 	type EvaluationCase,
 	type HarnessProposal,
 } from "./governed_evolver_gate";
@@ -113,5 +114,18 @@ describe("GovernedEvolverGate", () => {
 		const decision = gate.promote(second, evaluation);
 		assert.equal(decision.accepted, false);
 		assert.ok(decision.reasons.some((reason) => reason.includes("does not belong")));
+	});
+
+	it("formatGateDecision reports acceptance or the bounded reasons", () => {
+		const gate = new GovernedEvolverGate(parent);
+		const candidate = proposal();
+		const evaluation = gate.evaluate(candidate, cases(true), cases(true));
+		assert.equal(formatGateDecision({ accepted: true, reasons: [] }), "Governed evolution: accepted");
+		const stale = proposal({ parentHash: "stale" });
+		const staleEvaluation = gate.evaluate(stale, cases(true), cases(true));
+		assert.equal(
+			formatGateDecision(gate.promote(stale, staleEvaluation)),
+			"Governed evolution: rejected — proposal does not branch from the current parent snapshot",
+		);
 	});
 });

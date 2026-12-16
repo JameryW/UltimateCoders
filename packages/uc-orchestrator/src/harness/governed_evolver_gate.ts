@@ -41,6 +41,12 @@ export interface GateDecision {
 	readonly reasons: readonly string[];
 }
 
+/** One-line decision summary for the explicit `/uc evolve` command. */
+export function formatGateDecision(decision: GateDecision): string {
+	if (decision.accepted) return "Governed evolution: accepted";
+	return `Governed evolution: rejected — ${decision.reasons.join("; ")}`;
+}
+
 export interface GateOptions {
 	readonly minRegressionPassRate?: number;
 	readonly minNewTaskPassRate?: number;
