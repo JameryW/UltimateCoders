@@ -10,7 +10,7 @@ flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs` | n/a (library) | patch review and memory audit; no engine caller yet | library only |
+| Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs`, `crates/uc-python/src/vuln_guard.rs` | `UC_VULN_GUARD`, `UC_VULN_GUARD_ENFORCE` | worker changed-file/patch audit via PyO3 binding | wired (opt-in) |
 | LARK Lean 4 verifier | `python/ultimate_coders/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | archived |
 | Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | archived |
 | Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
@@ -27,7 +27,12 @@ imitates a registered vulnerable pattern after whitespace/substring
 normalisation; a matching memory rule can also block a patch. The
 `final_disclosure` result reports the number of blocked snippets, memory
 findings, and patch findings so the caller can disclose the audit outcome.
-The module never edits a repository or calls an LLM.
+The module never edits a repository or calls an LLM. The Python worker now
+consumes `PyVulnGuard` when `UC_VULN_GUARD` is set: changed files are audited
+with `audit_memory`, added unified-diff lines are reviewed with `review_patch`,
+and a bounded `vulnerability audit` progress event reports both result sets.
+`UC_VULN_GUARD_ENFORCE` turns findings into a non-retryable attempt failure;
+flag-off runs perform no audit.
 
 ## LARK Lean 4 segmented verification (#86)
 

@@ -11,6 +11,7 @@ mod planter;
 mod scheduler;
 mod taint_guard;
 mod types;
+mod vuln_guard;
 
 use pyo3::prelude::*;
 
@@ -54,5 +55,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // A.I.G taint guard wrappers
     m.add_class::<taint_guard::PyAigTaintGuard>()?;
     m.add_class::<taint_guard::PyTaintReport>()?;
+    // Vulnerability propagation guard wrappers
+    m.add_class::<vuln_guard::PyVulnGuard>()?;
+    m.add_class::<vuln_guard::PyMemoryAuditReport>()?;
+    m.add_class::<vuln_guard::PyPatchReview>()?;
     Ok(())
 }

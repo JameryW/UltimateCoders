@@ -124,6 +124,33 @@ _DIFF_CHANGE_TYPES = {
 
 
 logger = logging.getLogger(__name__)
+_VULN_GUARD_TRUTHY = frozenset({"1", "true", "yes", "on"})
+VULN_GUARD_ENV = "UC_VULN_GUARD"
+VULN_GUARD_ENFORCE_ENV = "UC_VULN_GUARD_ENFORCE"
+
+
+def vuln_guard_enabled() -> bool:
+    """Whether the worker audits changed files with the vulnerability guard."""
+
+    return os.environ.get(VULN_GUARD_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+
+
+def vuln_guard_enforce_enabled() -> bool:
+    """Whether vulnerability findings fail the attempt."""
+
+    return os.environ.get(VULN_GUARD_ENFORCE_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+
+
+def _vuln_added_lines(diff: str) -> list[str]:
+    """Return added unified-diff lines without the leading plus marker."""
+
+    return [
+        line[1:]
+        for line in str(diff or "").splitlines()
+        if line.startswith("+") and not line.startswith("+++")
+    ]
+
+
 _MANDATE_CHECKED_SUBTASK: contextvars.ContextVar[int | None] = contextvars.ContextVar(
     "_uc_mandate_checked_subtask", default=None
 )
@@ -3305,6 +3332,12 @@ class Worker:
                     )
                     success = False
                     error = f"Anti-pattern gate rejected: {details}"[:2000]
+            vuln_event, vuln_error = self._vuln_guard_audit(effective_wd, output)
+            if vuln_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **vuln_event)
+            if success and vuln_error:
+                success = False
+                error = vuln_error
             dockerless = await self._verify_output_dockerless(effective_wd, output)
             if dockerless is not None:
                 await self._emit_step_event(
@@ -4090,6 +4123,62 @@ class Worker:
         if len(lines) == 1:
             return None
         return "\n".join(lines)[:2000]
+
+    def _vuln_guard_audit(
+        self, working_dir: str | None, output: AgentOutput
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Audit changed files and added diff lines with the opt-in vulnerability guard."""
+
+        if not vuln_guard_enabled() or not working_dir:
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PyVulnGuard
+        except (ImportError, AttributeError):
+            logger.warning("UC_VULN_GUARD is set but PyVulnGuard is unavailable")
+            return None, None
+        root = Path(working_dir).resolve()
+        files: list[tuple[str, str]] = []
+        hunks: list[tuple[str, str, list[str]]] = []
+        for change in output.file_changes:
+            path = str(change.file_path or "").replace("\\", "/")
+            if not path:
+                continue
+            added = _vuln_added_lines(change.diff)
+            if added:
+                hunks.append((path, "", added))
+            candidate = (root / path).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError:
+                continue
+            if not candidate.is_file():
+                continue
+            try:
+                text = candidate.read_text(encoding="utf-8", errors="replace")[:262_144]
+            except OSError:
+                continue
+            files.append((path, text))
+        if not files and not hunks:
+            return None, None
+        guard = PyVulnGuard()
+        memory_report = guard.audit_memory(files)
+        patch_report = guard.review_patch(hunks)
+        memory_findings = list(memory_report.findings)
+        patch_findings = list(patch_report.findings)
+        clean = bool(memory_report.clean) and not bool(patch_report.blocked)
+        payload = {
+            "phase": "vulnerability audit",
+            "percent": 0,
+            "files_scanned": int(memory_report.files_scanned),
+            "vulnerable_snippets": int(patch_report.snippets_considered),
+            "memory_findings": memory_findings[:10],
+            "patch_findings": patch_findings[:10],
+            "clean": clean,
+        }
+        if not clean and vuln_guard_enforce_enabled():
+            details = "; ".join((memory_findings + patch_findings)[:5])
+            return payload, f"Vulnerability guard rejected: {details}"[:2000]
+        return payload, None
 
     async def _verify_output_anti_patterns(
         self,

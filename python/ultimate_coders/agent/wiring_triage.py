@@ -270,13 +270,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v21-upgrade",
-        "#85",
-        "Vulnerability propagation guard",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v21-upgrade",
         "#86",
         "LARK Lean 4 verifier",
         "archive",
