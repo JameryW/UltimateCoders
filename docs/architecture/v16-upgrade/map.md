@@ -10,7 +10,7 @@ No new service, database migration, or scheduler is introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AigTaintGuard` exported from `uc-engine` | library only |
+| DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-python/src/taint_guard.rs` | `UC_AIG_TAINT_GUARD` | Python MCP tool-result sanitization via PyO3 binding | wired (opt-in) |
 | Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
 | TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | library only |
 | Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | `UC_META_SKILL_ADAPTER` | explicit `uc_skill_adapt` OMP tool | wired (opt-in) |
@@ -32,7 +32,12 @@ The optional `LlmJudge` trait adds a semantic risk score; a score of `0.8` or
 higher blocks the payload even when the deterministic rules are clean. The
 guard never calls a model itself. `AigTaintGuard::envelope` wraps a sanitized
 tool result in a fresh 32-character nonce envelope so the model can distinguish
-harness-owned output from text that merely imitates the envelope.
+harness-owned output from text that merely imitates the envelope. The Python
+MCP server now consumes `PyAigTaintGuard` through the opt-in
+`UC_AIG_TAINT_GUARD` flag: each tool result is sanitized as `tool_result`,
+hidden Unicode is stripped, blocked payloads become an explicit blocked marker,
+and a missing binding fails open with a warning without changing flag-off
+behavior.
 
 ## Decomposition-tax controller (#56)
 

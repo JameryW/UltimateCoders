@@ -74,6 +74,46 @@ from ultimate_coders.engine import Engine
 
 logger = logging.getLogger(__name__)
 
+#: V16 #55: sanitize untrusted MCP tool results before returning them.
+AIG_TAINT_GUARD_ENV = "UC_AIG_TAINT_GUARD"
+_TRUTHY = frozenset({"1", "true", "yes", "on"})
+
+
+def aig_taint_guard_enabled() -> bool:
+    """Whether MCP tool results pass through the Rust A.I.G taint guard."""
+
+    return os.environ.get(AIG_TAINT_GUARD_ENV, "").strip().lower() in _TRUTHY
+
+
+def _sanitize_tool_result(result: list) -> list:
+    """Sanitize one tool result list through the opt-in A.I.G guard."""
+
+    if not aig_taint_guard_enabled() or not result:
+        return result
+    try:
+        from ultimate_coders._uc_core import PyAigTaintGuard
+    except (ImportError, AttributeError):
+        logger.warning("UC_AIG_TAINT_GUARD is set but PyAigTaintGuard is unavailable")
+        return result
+    guard = PyAigTaintGuard()
+    sanitized = []
+    for item in result:
+        text = getattr(item, "text", None)
+        if not isinstance(text, str):
+            sanitized.append(item)
+            continue
+        report = guard.sanitize("tool_result", text)
+        if report.blocked:
+            findings = "; ".join(report.findings)[:300]
+            logger.warning("AIG taint guard blocked MCP tool result: %s", findings)
+            clean = f"[blocked by AIG taint guard: {findings}]"
+        else:
+            clean = report.sanitized
+        sanitized.append(
+            TextContent(type="text", text=clean) if TextContent is not None else item
+        )
+    return sanitized
+
 #: Read-only ontology MCP tool names (T20 / D9). Never advertise write tools.
 TOOL_LIST_ONTOLOGY = "list_ontology_terms"
 TOOL_LOOKUP_ONTOLOGY = "lookup_ontology_term"
@@ -455,6 +495,7 @@ def _create_server(engine: Engine) -> object:
                     )
                 ]
         result = await _dispatch_tool(engine, name, arguments)
+        result = _sanitize_tool_result(result)
         _record_tool_outcome(name, result)
         if gate is not None and gate.note_call(name):
             logger.info(

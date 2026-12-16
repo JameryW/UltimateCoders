@@ -9,6 +9,7 @@ mod engine;
 mod kv;
 mod planter;
 mod scheduler;
+mod taint_guard;
 mod types;
 
 use pyo3::prelude::*;
@@ -50,5 +51,8 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<scheduler::PySchedulerService>()?;
     m.add_class::<scheduler::PyScheduledTask>()?;
     m.add_class::<scheduler::PyExecutionHistory>()?;
+    // A.I.G taint guard wrappers
+    m.add_class::<taint_guard::PyAigTaintGuard>()?;
+    m.add_class::<taint_guard::PyTaintReport>()?;
     Ok(())
 }
