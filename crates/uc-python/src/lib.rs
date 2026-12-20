@@ -8,6 +8,7 @@ mod compaction_rules;
 mod dual_rule;
 mod engine;
 mod kv;
+mod monitor_firewall;
 mod planter;
 mod scheduler;
 mod swe_gate;
@@ -66,5 +67,8 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // SWE-Gate verifier wrappers
     m.add_class::<swe_gate::PySweGateVerifier>()?;
     m.add_class::<swe_gate::PySweGateReport>()?;
+    // Monitor firewall wrappers
+    m.add_class::<monitor_firewall::PyMonitorFirewall>()?;
+    m.add_class::<monitor_firewall::PyMonitorVerdict>()?;
     Ok(())
 }

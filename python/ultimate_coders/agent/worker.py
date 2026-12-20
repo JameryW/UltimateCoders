@@ -167,6 +167,24 @@ def swe_gate_enforce_enabled() -> bool:
     return os.environ.get(SWE_GATE_ENFORCE_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
 
 
+MONITOR_FIREWALL_ENV = "UC_MONITOR_FIREWALL"
+MONITOR_FIREWALL_ENFORCE_ENV = "UC_MONITOR_FIREWALL_ENFORCE"
+
+
+def monitor_firewall_enabled() -> bool:
+    """Whether the worker reviews structured evidence through the firewall."""
+
+    return os.environ.get(MONITOR_FIREWALL_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+
+
+def monitor_firewall_enforce_enabled() -> bool:
+    """Whether a denied monitor request fails the attempt."""
+
+    return (
+        os.environ.get(MONITOR_FIREWALL_ENFORCE_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+    )
+
+
 _MANDATE_CHECKED_SUBTASK: contextvars.ContextVar[int | None] = contextvars.ContextVar(
     "_uc_mandate_checked_subtask", default=None
 )
@@ -3410,6 +3428,14 @@ class Worker:
             if success and swe_error:
                 success = False
                 error = swe_error
+            monitor_event, monitor_error = self._monitor_firewall_event(
+                subtask, output, test_event
+            )
+            if monitor_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **monitor_event)
+            if success and monitor_error:
+                success = False
+                error = monitor_error
             critic_event, critic_error = await self._verify_output_exec_critic(
                 subtask,
                 effective_wd,
@@ -4298,6 +4324,85 @@ class Worker:
         error = None
         if not report.resolved and swe_gate_enforce_enabled():
             error = ("SWE-Gate verifier rejected: " + "; ".join(reasons[:5]))[:2000]
+        return event, error
+
+    def _monitor_firewall_event(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        test_event: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Review structured diff/test evidence through the opt-in monitor firewall."""
+
+        if not monitor_firewall_enabled():
+            return None, None
+        config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
+        raw = config.get("monitor_firewall")
+        if raw is None:
+            raw = {}
+        if not isinstance(raw, dict):
+            logger.warning("monitor firewall config must be an object")
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PyMonitorFirewall
+        except (ImportError, AttributeError):
+            logger.warning("UC_MONITOR_FIREWALL is set but PyMonitorFirewall is unavailable")
+            return None, None
+        try:
+            required = raw.get("required_kinds")
+            firewall = PyMonitorFirewall(
+                [str(kind) for kind in required] if isinstance(required, list) else None
+            )
+            evidence: list[tuple[str, str]] = []
+            if output.file_changes:
+                summary = []
+                for change in output.file_changes:
+                    diff = str(change.diff or "")
+                    added = sum(
+                        1
+                        for line in diff.splitlines()
+                        if line.startswith("+") and not line.startswith("+++")
+                    )
+                    removed = sum(
+                        1
+                        for line in diff.splitlines()
+                        if line.startswith("-") and not line.startswith("---")
+                    )
+                    summary.append(f"{change.file_path or ''}:+{added}/-{removed}")
+                evidence.append(("diff_ast", "\n".join(summary)))
+            if isinstance(test_event, dict) and test_event.get("test_execution_status"):
+                passed = len(test_event.get("f2p") or ()) + len(test_event.get("p2p") or ())
+                broken = len(test_event.get("broken") or ())
+                evidence.append(
+                    (
+                        "test_exit",
+                        f"status={test_event.get('test_execution_status')} "
+                        f"passed={passed} broken={broken}",
+                    )
+                )
+            sast = raw.get("sast_summary")
+            if isinstance(sast, str) and sast.strip():
+                evidence.append(("sast_summary", sast))
+            verdict = firewall.review(
+                str(getattr(subtask, "id", "worker")),
+                evidence,
+                str(raw.get("free_text") or ""),
+            )
+        except Exception as exc:
+            logger.warning("monitor firewall review rejected: %s", exc)
+            return None, None
+        reasons = [str(reason) for reason in (verdict.reasons or [])][:10]
+        event = {
+            "phase": "monitor firewall",
+            "percent": 0,
+            "monitor_approved": bool(verdict.approved),
+            "monitor_decision": str(verdict.decision),
+            "monitor_reasons": reasons,
+            "monitor_evidence_digest": str(verdict.evidence_digest)[:64],
+        }
+        error = None
+        if not verdict.approved and monitor_firewall_enforce_enabled():
+            error = ("Monitor firewall denied: " + "; ".join(reasons[:5]))[:2000]
         return event, error
 
     async def _verify_output_anti_patterns(

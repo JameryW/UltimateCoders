@@ -20,7 +20,6 @@ unfinished adapter to an existing in-repo feed.
 | V20 | Harness awareness routing | Verified multi-endpoint tool-health telemetry must exist; the local MCP surface has no endpoint pool to route over. |
 | V20 | MemSidecar scheduling | A memory retrieval sidecar must supply hook events, verified weight records, and prefetch predictions. |
 | V21 | Continuous benchmark calibration | A benchmark runner must supply sequential calibration samples; no runner is present. |
-| V22 | Monitor firewall | A supervision/escalation channel must supply the monitored events. |
 | V23 | Sandbox residency virtualisation | A node scheduler must supply residency limits, eviction pressure, and tenants. |
 | V23 | MCP germline isolation | An OS/process-isolated MCP execution broker must execute the returned fork plans; the Python MCP server calls in-process handlers. |
 | V23 | Causal privilege minimisation | An authorisation server or capability-token store must issue and verify tokens; none is wired into the gateway or MCP path. |

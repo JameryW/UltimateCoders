@@ -14,7 +14,7 @@ Every feature flag defaults off.
 | Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | explicit `/uc swarm <swarm.json>` command | wired (command) |
 | Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
 | Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | worker retrieval context (guard prelude) | wired (opt-in) |
-| Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs` | n/a (library) | supervision boundary; no engine caller yet | library only |
+| Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs`, `crates/uc-python/src/monitor_firewall.rs` | `UC_MONITOR_FIREWALL`, `UC_MONITOR_FIREWALL_ENFORCE` | worker structured-evidence monitor gate | wired (opt-in) |
 | Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | superseded by #138 |
 
 ## Parallel conflict mesh (#91)
@@ -66,7 +66,11 @@ a test exit result, and an optional SAST summary. `MonitorFirewall::review`
 denies free text, missing required evidence, and over-capacity batches,
 then returns a stable evidence digest. `admit_message` refuses every
 non-empty free-text message. The default required evidence is DiffAst plus
-TestExit; callers can replace it. The module does not run a monitor model.
+TestExit; callers can replace it. The module does not run a monitor model. The
+Python worker consumes `PyMonitorFirewall` when `UC_MONITOR_FIREWALL` is set:
+it builds a deterministic structural diff summary and observed test-status
+payload, optionally accepts a caller SAST summary, and emits a bounded
+monitor approval event; `UC_MONITOR_FIREWALL_ENFORCE` fails denied attempts.
 
 ## Loop planner and repository rubric (#96)
 

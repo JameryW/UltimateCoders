@@ -249,13 +249,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v22-upgrade",
-        "#95",
-        "Monitor firewall",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v22-upgrade",
         "#96",
         "Loop planner and repository rubric",
         "superseded",

@@ -1073,7 +1073,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1704 -> 1705); resolved, unclassified 0.
     # The V28 #130 dual-rule map row names crates/uc-python/src/dual_rule.rs
     # (1705 -> 1706); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1706
+    # The V22 #95 monitor firewall map row names crates/uc-python/src/monitor_firewall.rs
+    # (1706 -> 1707); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1707
 
 
 def test_real_corpus_has_no_false_content_mismatch():
@@ -1170,7 +1172,9 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
     guard helper moved it 2877 -> 2904 (the guard constants and methods landed
     above the checkpoint helpers); the citation and pin were re-measured to
     2904-2964. The V15 #52 SWE-Gate worker helper moved it 2904 -> 2920; the
-    citation and pin were re-measured to 2920-2980.
+    citation and pin were re-measured to 2920-2980. The V22 #95 monitor firewall
+    worker helper moved it 2920 -> 2938; the citation and pin were re-measured
+    to 2938-2998.
     """
     guard = _load_guard()
     want = {
@@ -1192,7 +1196,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
             "python/ultimate_coders/agent/worker.py",
             "_save_checkpoint",
-            2920,
+            2938,
         ),
     }
     rows = [
