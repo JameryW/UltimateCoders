@@ -13,7 +13,6 @@ unfinished adapter to an existing in-repo feed.
 | V13 | AsynCodeBench dependency checker | An async-API benchmark harness must supply symbol probes and expected dependency signatures. |
 | V14 | HerAgent setup blocks | A setup-block driver must supply observed block execution results; no environment setup loop exists. |
 | V14 | CrossSWE contract propagation | The orchestrator has no cross-repository change-contract graph to propagate. |
-| V15 | SWE-Gate verifier | An independent reviewer or sandbox must supply constraint observations and reward-hack flags; the verifier never runs tests itself. |
 | V15 | OS-Bench migration gate | A cross-OS benchmark runner must supply migration evidence. |
 | V16 | TokenCast budgeter | An execution planner must supply future segment reread forecasts; the worker only has realized token usage. |
 | V16 | Expert rubric calibrator | An expert-authored rubric control suite (reference, unmodified, inert, alternative, adversarial) must be supplied externally. |

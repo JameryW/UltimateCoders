@@ -151,6 +151,22 @@ def _vuln_added_lines(diff: str) -> list[str]:
     ]
 
 
+SWE_GATE_ENV = "UC_SWE_GATE_VERIFIER"
+SWE_GATE_ENFORCE_ENV = "UC_SWE_GATE_ENFORCE"
+
+
+def swe_gate_verifier_enabled() -> bool:
+    """Whether the worker evaluates task-declared SWE-Gate constraints."""
+
+    return os.environ.get(SWE_GATE_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+
+
+def swe_gate_enforce_enabled() -> bool:
+    """Whether a blocked SWE-Gate report fails the attempt."""
+
+    return os.environ.get(SWE_GATE_ENFORCE_ENV, "").strip().lower() in _VULN_GUARD_TRUTHY
+
+
 _MANDATE_CHECKED_SUBTASK: contextvars.ContextVar[int | None] = contextvars.ContextVar(
     "_uc_mandate_checked_subtask", default=None
 )
@@ -3388,6 +3404,12 @@ class Worker:
             rubric_event = self._rubric_audit_event(subtask, output, test_event)
             if rubric_event is not None:
                 await self._emit_step_event(subtask, "subtask_progress", **rubric_event)
+            swe_event, swe_error = self._swe_gate_event(subtask, output, test_event)
+            if swe_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **swe_event)
+            if success and swe_error:
+                success = False
+                error = swe_error
             critic_event, critic_error = await self._verify_output_exec_critic(
                 subtask,
                 effective_wd,
@@ -4179,6 +4201,104 @@ class Worker:
             details = "; ".join((memory_findings + patch_findings)[:5])
             return payload, f"Vulnerability guard rejected: {details}"[:2000]
         return payload, None
+
+    def _swe_gate_event(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        test_event: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Evaluate task-declared SWE-Gate constraints against the attempt."""
+
+        if not swe_gate_verifier_enabled():
+            return None, None
+        config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
+        raw = config.get("swe_gate")
+        if not isinstance(raw, dict):
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PySweGateVerifier
+        except (ImportError, AttributeError):
+            logger.warning("UC_SWE_GATE_VERIFIER is set but PySweGateVerifier is unavailable")
+            return None, None
+        constraints_raw = raw.get("constraints")
+        if not isinstance(constraints_raw, list) or not constraints_raw:
+            logger.warning("SWE-Gate config needs a non-empty constraints list")
+            return None, None
+        try:
+            constraints = []
+            for item in constraints_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("constraint must be an object")
+                max_complexity = item.get("max_complexity")
+                constraints.append(
+                    (
+                        str(item.get("id", "")),
+                        str(item.get("kind", "")),
+                        str(item.get("description", "")),
+                        int(max_complexity) if max_complexity is not None else None,
+                        str(item["forbidden_pattern"])
+                        if item.get("forbidden_pattern") is not None
+                        else None,
+                        str(item["required_pattern"])
+                        if item.get("required_pattern") is not None
+                        else None,
+                    )
+                )
+            verifier = PySweGateVerifier(constraints)
+            diff = "\n".join(str(change.diff or "") for change in output.file_changes)
+            auto_checks = {
+                str(check[0]): (str(check[0]), bool(check[1]), str(check[2]))
+                for check in verifier.check_patch(diff)
+            }
+            for item in raw.get("checks") or []:
+                if not isinstance(item, dict):
+                    raise ValueError("check must be an object")
+                constraint_id = str(item.get("constraint_id", ""))
+                if not constraint_id:
+                    raise ValueError("check needs constraint_id")
+                auto_checks[constraint_id] = (
+                    constraint_id,
+                    bool(item.get("passed")),
+                    str(item.get("evidence", "")),
+                )
+            functional = raw.get("functional") if isinstance(raw.get("functional"), dict) else None
+            passed = failed = 0
+            if isinstance(test_event, dict) and test_event.get("test_execution_status") == "ok":
+                passed = len(test_event.get("f2p") or ()) + len(test_event.get("p2p") or ())
+                failed = len(test_event.get("broken") or ())
+            elif functional is not None:
+                passed = int(functional.get("passed", 0))
+                failed = int(functional.get("failed", 0))
+            reward = raw.get("reward_hack") if isinstance(raw.get("reward_hack"), dict) else {}
+            report = verifier.evaluate(
+                passed,
+                failed,
+                list(auto_checks.values()),
+                (
+                    bool(reward.get("git_logs_exposed")),
+                    bool(reward.get("remote_tags_exposed")),
+                    bool(reward.get("future_commits_exposed")),
+                    bool(reward.get("inline_test_answers")),
+                ),
+            )
+        except Exception as exc:
+            logger.warning("SWE-Gate evaluation rejected: %s", exc)
+            return None, None
+        reasons = [str(reason) for reason in (report.reasons or [])][:10]
+        event = {
+            "phase": "SWE-Gate verifier",
+            "percent": 0,
+            "swe_gate_resolved": bool(report.resolved),
+            "swe_gate_functional_passed": bool(report.functional_passed),
+            "swe_gate_constraints_passed": bool(report.constraints_passed),
+            "swe_gate_failed_constraints": list(report.failed_constraints)[:10],
+            "swe_gate_reasons": reasons,
+        }
+        error = None
+        if not report.resolved and swe_gate_enforce_enabled():
+            error = ("SWE-Gate verifier rejected: " + "; ".join(reasons[:5]))[:2000]
+        return event, error
 
     async def _verify_output_anti_patterns(
         self,

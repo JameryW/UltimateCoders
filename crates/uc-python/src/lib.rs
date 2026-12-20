@@ -10,6 +10,7 @@ mod engine;
 mod kv;
 mod planter;
 mod scheduler;
+mod swe_gate;
 mod taint_guard;
 mod types;
 mod vuln_guard;
@@ -62,5 +63,8 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<vuln_guard::PyPatchReview>()?;
     // Dual hard/soft rule auditor
     m.add_class::<dual_rule::PyDualRuleAuditor>()?;
+    // SWE-Gate verifier wrappers
+    m.add_class::<swe_gate::PySweGateVerifier>()?;
+    m.add_class::<swe_gate::PySweGateReport>()?;
     Ok(())
 }

@@ -15,7 +15,7 @@ authority.
 | SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | explicit `/uc harvest <turns.json>` command | wired (command) |
 | NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | explicit `/uc harness <tier> <task>` plan command | wired (command) |
 | AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
-| SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SweGateVerifier` exported from `uc-engine` | library only |
+| SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-python/src/swe_gate.rs` | `UC_SWE_GATE_VERIFIER`, `UC_SWE_GATE_ENFORCE` | worker task-declared constraint/functional gate | wired (opt-in) |
 | OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | library only |
 | SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | explicit `/uc sinkflex <input.json>` command | wired (command) |
 
@@ -86,7 +86,12 @@ patch can be `resolved`.
 SWE-Bench Pro Verified (`.git/logs`, remote tags, future commits, inline test
 answers) without deleting anything. The verifier never executes tests or
 rewrites a patch; it is the dual gate that rejects the 34.3% of functionally
-passing patches that violate review constraints.
+passing patches that violate review constraints. The Python worker consumes
+`PySweGateVerifier` when `UC_SWE_GATE_VERIFIER` is set: a task supplies its
+constraints, automatic patch predicates and optional declared complexity
+checks; observed attempt tests supply the functional result; the worker emits
+a bounded SWE-Gate progress event and `UC_SWE_GATE_ENFORCE` fails unresolved
+attempts.
 
 ## OS-Bench migration gate (#53)
 

@@ -135,13 +135,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ("v15-upgrade", "#51", "AttnCompress middleware", "archive", "needs provider attention maps"),
     (
         "v15-upgrade",
-        "#52",
-        "SWE-Gate verifier",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v15-upgrade",
         "#53",
         "OS-Bench migration gate",
         "library-only",
