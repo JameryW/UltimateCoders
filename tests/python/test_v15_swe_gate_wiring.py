@@ -14,7 +14,9 @@ ENFORCE = "UC_SWE_GATE_ENFORCE"
 
 
 class _Report:
-    def __init__(self, constraints: list, passed: int, failed: int, checks: list, signals: tuple) -> None:
+    def __init__(
+        self, constraints: list, passed: int, failed: int, checks: list, signals: tuple
+    ) -> None:
         self.functional_passed = passed > 0 and failed == 0
         self.failed_constraints = []
         reasons = []
@@ -58,7 +60,8 @@ class _FakeVerifier:
                 evidence = f"forbidden pattern `{forbidden}` present"
             if required and required not in patch:
                 passed = False
-                evidence = (evidence + "; " if evidence else "") + f"required pattern `{required}` missing"
+                message = f"required pattern `{required}` missing"
+                evidence = (evidence + "; " if evidence else "") + message
             checks.append((cid, passed, evidence))
         return checks
 

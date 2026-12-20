@@ -65,6 +65,7 @@ impl PySweGateVerifier {
     /// `(id, kind, description, max_complexity?, forbidden_pattern?, required_pattern?)`.
     #[new]
     #[pyo3(signature = (constraints, max_constraints = None))]
+    #[allow(clippy::type_complexity)]
     fn new(
         constraints: Vec<(
             String,

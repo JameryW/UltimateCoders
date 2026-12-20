@@ -1169,7 +1169,8 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
     the citation and pin were re-measured to 2877-2937. The V21 #85 vulnerability
     guard helper moved it 2877 -> 2904 (the guard constants and methods landed
     above the checkpoint helpers); the citation and pin were re-measured to
-    2904-2964.
+    2904-2964. The V15 #52 SWE-Gate worker helper moved it 2904 -> 2920; the
+    citation and pin were re-measured to 2920-2980.
     """
     guard = _load_guard()
     want = {
@@ -1191,7 +1192,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
             "python/ultimate_coders/agent/worker.py",
             "_save_checkpoint",
-            2904,
+            2920,
         ),
     }
     rows = [
