@@ -7,6 +7,7 @@ mod async_support;
 mod compaction_rules;
 mod dual_rule;
 mod engine;
+mod expert_rubric;
 mod kv;
 mod monitor_firewall;
 mod planter;
@@ -75,5 +76,7 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<token_cast::PyTokenCastBudgeter>()?;
     m.add_class::<token_cast::PyTokenForecast>()?;
     m.add_class::<token_cast::PyBudgetDecision>()?;
+    // Expert rubric calibrator wrapper
+    m.add_class::<expert_rubric::PyExpertRubricCalibrator>()?;
     Ok(())
 }

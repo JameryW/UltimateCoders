@@ -15,7 +15,7 @@ No new service, database migration, or scheduler is introduced.
 | TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-python/src/token_cast.rs` | `UC_TOKENCAST_BUDGETER`, `UC_TOKENCAST_BUDGET_TOKENS` | local harness per-turn token forecast/action events | wired (opt-in) |
 | Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | `UC_META_SKILL_ADAPTER` | explicit `uc_skill_adapt` OMP tool | wired (opt-in) |
 | SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
-| Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `ExpertRubricCalibrator` exported from `uc-engine` | library only |
+| Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-python/src/expert_rubric.rs` | `UC_EXPERT_RUBRIC`, `UC_EXPERT_RUBRIC_ENFORCE` | worker task-declared rubric calibration/score | wired (opt-in) |
 
 ## DSH A.I.G three-channel taint guard (#55)
 
@@ -126,7 +126,11 @@ satisfied.
 `ExpertRubricCalibrator::calibrate` runs the five control classes:
 reference `1.0`, unmodified `0.0`, inert `0.0`, alternative `1.0`, and
 adversarial `0.0`. A control case outside its expected score fails the report;
-the calibrator never executes a patch.
+the calibrator never executes a patch. The Python worker consumes
+`PyExpertRubricCalibrator` when `UC_EXPERT_RUBRIC` is set: a task supplies
+criteria, control patches, and optional attempt evidence; the worker emits a
+bounded calibration/score event and `UC_EXPERT_RUBRIC_ENFORCE` fails bad
+control sets or rejected attempt scores.
 
 ## Verification
 

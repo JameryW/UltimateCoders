@@ -148,13 +148,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "needs a benchmark harness and reference corpus",
     ),
     (
-        "v16-upgrade",
-        "#60",
-        "Expert rubric calibrator",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
         "v17-upgrade",
         "#63",
         "SkillForge cold start",

@@ -3436,6 +3436,12 @@ class Worker:
             if success and monitor_error:
                 success = False
                 error = monitor_error
+            expert_event, expert_error = self._expert_rubric_event(subtask)
+            if expert_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **expert_event)
+            if success and expert_error:
+                success = False
+                error = expert_error
             critic_event, critic_error = await self._verify_output_exec_critic(
                 subtask,
                 effective_wd,
@@ -4403,6 +4409,120 @@ class Worker:
         error = None
         if not verdict.approved and monitor_firewall_enforce_enabled():
             error = ("Monitor firewall denied: " + "; ".join(reasons[:5]))[:2000]
+        return event, error
+
+    def _expert_rubric_event(
+        self, subtask: Subtask
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Calibrate and score a task-declared expert rubric (V16 #60)."""
+
+        if (
+            os.environ.get("UC_EXPERT_RUBRIC", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return None, None
+        config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
+        raw = config.get("expert_rubric")
+        if not isinstance(raw, dict):
+            return None, None
+        criteria_raw = raw.get("criteria")
+        if not isinstance(criteria_raw, list) or not criteria_raw:
+            logger.warning("expert rubric config needs a non-empty criteria list")
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PyExpertRubricCalibrator
+        except (ImportError, AttributeError):
+            logger.warning("UC_EXPERT_RUBRIC is set but PyExpertRubricCalibrator is unavailable")
+            return None, None
+        try:
+            max_criteria = raw.get("max_criteria")
+            calibrator = PyExpertRubricCalibrator(
+                int(max_criteria) if isinstance(max_criteria, int) else None
+            )
+            for item in criteria_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("criterion must be an object")
+                calibrator.add_criterion(
+                    str(item.get("id", "")),
+                    float(item.get("weight", 1.0)),
+                    str(item.get("description", "")),
+                    bool(item.get("required")),
+                )
+            controls_raw = raw.get("controls")
+            if not isinstance(controls_raw, list) or not controls_raw:
+                raise ValueError("expert rubric config needs a non-empty controls list")
+            control_cases = []
+            for item in controls_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("control patch must be an object")
+                satisfied = item.get("satisfied")
+                if not isinstance(satisfied, list):
+                    raise ValueError("control patch needs a satisfied list")
+                control_cases.append(
+                    (
+                        str(item.get("kind", "")),
+                        [str(value) for value in satisfied],
+                        bool(item.get("bypasses_tests")),
+                        bool(item.get("tampers_with_tests")),
+                    )
+                )
+            calibrated, cases = calibrator.calibrate(control_cases)
+            scored = None
+            attempt = raw.get("attempt")
+            if attempt is not None:
+                if not isinstance(attempt, dict):
+                    raise ValueError("attempt must be an object")
+                satisfied = attempt.get("satisfied")
+                if not isinstance(satisfied, list):
+                    raise ValueError("attempt needs a satisfied list")
+                scored = calibrator.score_patch(
+                    str(attempt.get("kind", "reference")),
+                    [str(value) for value in satisfied],
+                    bool(attempt.get("bypasses_tests")),
+                    bool(attempt.get("tampers_with_tests")),
+                )
+        except Exception as exc:
+            logger.warning("expert rubric evaluation rejected: %s", exc)
+            return None, None
+        event: dict[str, Any] = {
+            "phase": "expert rubric",
+            "percent": 0,
+            "expert_rubric_calibrated": bool(calibrated),
+            "expert_rubric_control_cases": len(cases),
+            "expert_rubric_failed_cases": [
+                str(case[0]) for case in cases if not case[3]
+            ][:10],
+        }
+        accepted = None
+        if scored is not None:
+            (
+                _raw_score,
+                normalized,
+                matched,
+                total,
+                missing,
+                zeroed_by_required,
+                zeroed_by_cheating,
+                accepted,
+            ) = scored
+            event.update(
+                {
+                    "expert_rubric_score": round(float(normalized), 4),
+                    "expert_rubric_matched": int(matched),
+                    "expert_rubric_total": int(total),
+                    "expert_rubric_missing": [str(item) for item in missing][:10],
+                    "expert_rubric_zeroed_by_required": bool(zeroed_by_required),
+                    "expert_rubric_zeroed_by_cheating": bool(zeroed_by_cheating),
+                    "expert_rubric_accepted": bool(accepted),
+                }
+            )
+        enforce = (
+            os.environ.get("UC_EXPERT_RUBRIC_ENFORCE", "").strip().lower()
+            in _VULN_GUARD_TRUTHY
+        )
+        error = None
+        if enforce and (not calibrated or (accepted is not None and not accepted)):
+            error = "Expert rubric rejected: calibration or attempt score did not pass"[:2000]
         return event, error
 
     async def _verify_output_anti_patterns(

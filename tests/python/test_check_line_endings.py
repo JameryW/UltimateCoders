@@ -401,6 +401,7 @@ def test_real_repo_is_reconciled() -> None:
     (3044, 3035),  # V15 #52 SWE-Gate PyO3 binding and wiring test.
     (3046, 3037),  # V22 #95 monitor firewall PyO3 binding and wiring test.
     (3049, 3040),  # V16 #57 TokenCast PyO3 binding, adapter, and wiring test.
+    (3051, 3042),  # V16 #60 expert rubric PyO3 binding and wiring test.
     (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out
