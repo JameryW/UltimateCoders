@@ -15,6 +15,7 @@ mod scheduler;
 mod swe_gate;
 mod taint_guard;
 mod token_cast;
+mod token_heat;
 mod types;
 mod vuln_guard;
 
@@ -78,5 +79,8 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<token_cast::PyBudgetDecision>()?;
     // Expert rubric calibrator wrapper
     m.add_class::<expert_rubric::PyExpertRubricCalibrator>()?;
+    // Token heat telemetry wrappers
+    m.add_class::<token_heat::PyTokenHeatTelemetry>()?;
+    m.add_class::<token_heat::PyTokenHeatReport>()?;
     Ok(())
 }

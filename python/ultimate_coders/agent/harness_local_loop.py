@@ -129,6 +129,10 @@ from ultimate_coders.agent.token_cast import (
     build_token_cast_tracker,
     observe_turn_usage,
 )
+from ultimate_coders.agent.token_heat import (
+    build_token_heat_tracker,
+    record_heat_turn,
+)
 from ultimate_coders.architecture.context_folding import (
     ACPFolder,
     ReadLedger,
@@ -2213,6 +2217,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     )
     kv_projector = build_kv_projector()
     tokencast = build_token_cast_tracker()
+    token_heat = build_token_heat_tracker()
     sentinel = HiSentinel() if hi_sentinel_enabled() else None
     compactor = (
         AutoCompactPolicy(budget_tokens=_auto_compact_budget())
@@ -2398,6 +2403,11 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             )
 
             finished = False
+            heat_before = ""
+            if token_heat is not None:
+                heat_snapshot = snapshot_workspace(root)
+                if heat_snapshot is not None:
+                    heat_before = heat_snapshot.epoch.git_head
             for tc in tool_calls:
                 name = tc.function.name
                 stats.tool_calls += 1
@@ -2764,6 +2774,19 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 if drift is not None and name == "write_file":
                     drift.observe_edit(not _result_is_error(result))
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
+            if token_heat is not None and heat_before:
+                heat_after = snapshot_workspace(root)
+                if heat_after is not None:
+                    heat_event = record_heat_turn(
+                        token_heat,
+                        [tc.function.name for tc in tool_calls],
+                        heat_before,
+                        heat_after.epoch.git_head,
+                        usage,
+                        stats.turns,
+                    )
+                    if heat_event is not None:
+                        _emit(heat_event)
             _drain_radio_updates(messages, radio_watcher)
             if folder is not None:
                 folded = folder.maybe_fold(
@@ -2855,6 +2878,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             failure["kv_residency"] = stats.kv_residency
         if tokencast is not None:
             failure["tokencast"] = tokencast.summary()
+        if token_heat is not None:
+            failure["token_heat"] = token_heat.summary()
         _emit(failure)
         return 1
 
@@ -2944,6 +2969,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["kv_residency"] = stats.kv_residency
     if tokencast is not None:
         envelope["tokencast"] = tokencast.summary()
+    if token_heat is not None:
+        envelope["token_heat"] = token_heat.summary()
     if stats.last_failed_output:
         envelope["test_output"] = stats.last_failed_output
     _emit(envelope)

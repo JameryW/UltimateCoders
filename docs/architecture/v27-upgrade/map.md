@@ -14,7 +14,7 @@ container runtime, or live route. Every feature flag defaults off.
 | Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs`, `crates/uc-python/src/compaction_rules.rs`, `python/ultimate_coders/agent/compaction_rules.py` | `UC_COMPACTION_RULE_GUARD` | harness AutoCompact re-anchor + tool gate | wired (opt-in) |
 | Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read/list/search) + run_python; write/command intentionally excluded | wired (opt-in) |
 | Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | explicit `/uc tokencredit <facts.json>` command | wired (command) |
-| Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs` | n/a (library) | runtime metrics; no engine caller yet | library only |
+| Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs`, `crates/uc-python/src/token_heat.rs` | `UC_TOKEN_HEAT`, `UC_TOKEN_HEAT_THRESHOLD` | local harness per-turn token heat events from workspace epochs | wired (opt-in) |
 | Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec checks + declared `clarification_parameters` inventory | wired (opt-in) |
 
 ## System-1 pointer routing (#121)
@@ -68,7 +68,12 @@ count that did and did not change the Git tree around a tool call. A
 `TokenHeatReport` reports the heat fraction and the free-energy fraction and
 flags a breach when the heat ratio exceeds `DEFAULT_HEAT_THRESHOLD` (0.8).
 `record` is bounded and `reset` clears the samples. The module does not
-inspect prompts or call a model.
+inspect prompts or call a model. The Python local harness consumes
+`PyTokenHeatTelemetry` when `UC_TOKEN_HEAT` is set: for each tool-bearing turn
+it compares git-derived workspace epochs before and after the tools, uses
+provider-reported completion tokens as the turn's text-token count, and emits a
+bounded `token_heat` event plus final summary;
+`UC_TOKEN_HEAT_THRESHOLD` and `UC_TOKEN_HEAT_MAX_SAMPLES` tune the bound.
 
 ## Decision-impact clarification (#126)
 

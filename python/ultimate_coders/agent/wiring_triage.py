@@ -318,13 +318,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "needs pointer logits from a System-1 model",
     ),
     (
-        "v27-upgrade",
-        "#125",
-        "Token heat telemetry",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
         "v28-upgrade",
         "#127",
         "Instruction-level skill evolution",

@@ -1075,7 +1075,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1705 -> 1706); resolved, unclassified 0.
     # The V22 #95 monitor firewall map row names crates/uc-python/src/monitor_firewall.rs
     # (1706 -> 1707); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1707
+    # The V27 #125 token heat map row names crates/uc-python/src/token_heat.rs
+    # (1707 -> 1708); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1708
 
 
 def test_real_corpus_has_no_false_content_mismatch():
