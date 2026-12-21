@@ -142,13 +142,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v16-upgrade",
-        "#57",
-        "TokenCast budgeter",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v16-upgrade",
         "#59",
         "SchrodingerRepo / ProMax",
         "archive",

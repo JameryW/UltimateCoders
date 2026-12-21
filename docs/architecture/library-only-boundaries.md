@@ -14,7 +14,6 @@ unfinished adapter to an existing in-repo feed.
 | V14 | HerAgent setup blocks | A setup-block driver must supply observed block execution results; no environment setup loop exists. |
 | V14 | CrossSWE contract propagation | The orchestrator has no cross-repository change-contract graph to propagate. |
 | V15 | OS-Bench migration gate | A cross-OS benchmark runner must supply migration evidence. |
-| V16 | TokenCast budgeter | An execution planner must supply future segment reread forecasts; the worker only has realized token usage. |
 | V16 | Expert rubric calibrator | An expert-authored rubric control suite (reference, unmodified, inert, alternative, adversarial) must be supplied externally. |
 | V19 | Argus + PMG runtime | An RL/engine loop must supply runtime strategy state and physical constraints. |
 | V20 | Harness awareness routing | Verified multi-endpoint tool-health telemetry must exist; the local MCP surface has no endpoint pool to route over. |

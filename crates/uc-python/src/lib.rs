@@ -13,6 +13,7 @@ mod planter;
 mod scheduler;
 mod swe_gate;
 mod taint_guard;
+mod token_cast;
 mod types;
 mod vuln_guard;
 
@@ -70,5 +71,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Monitor firewall wrappers
     m.add_class::<monitor_firewall::PyMonitorFirewall>()?;
     m.add_class::<monitor_firewall::PyMonitorVerdict>()?;
+    // TokenCast budgeter wrappers
+    m.add_class::<token_cast::PyTokenCastBudgeter>()?;
+    m.add_class::<token_cast::PyTokenForecast>()?;
+    m.add_class::<token_cast::PyBudgetDecision>()?;
     Ok(())
 }

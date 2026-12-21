@@ -12,7 +12,7 @@ No new service, database migration, or scheduler is introduced.
 | --- | --- | --- | --- | --- |
 | DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-python/src/taint_guard.rs` | `UC_AIG_TAINT_GUARD` | Python MCP tool-result sanitization via PyO3 binding | wired (opt-in) |
 | Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
-| TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `TokenCastBudgeter` exported from `uc-engine` | library only |
+| TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-python/src/token_cast.rs` | `UC_TOKENCAST_BUDGETER`, `UC_TOKENCAST_BUDGET_TOKENS` | local harness per-turn token forecast/action events | wired (opt-in) |
 | Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | `UC_META_SKILL_ADAPTER` | explicit `uc_skill_adapt` OMP tool | wired (opt-in) |
 | SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
 | Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `ExpertRubricCalibrator` exported from `uc-engine` | library only |
@@ -77,7 +77,12 @@ the predicted remainder can be combined without recomputing the prefix.
 `TokenCastBudgeter::decide` returns `WithinBudget`, `Relax`, `Compact`, or
 `Prune` from the forecast, budget, and caller-supplied progress. A task at
 `>= 0.8` progress may spend past the budget; an early high-growth task
-compacts; a mid-progress overrun prunes. The module makes no LLM call.
+compacts; a mid-progress overrun prunes. The module makes no LLM call. The
+Python local harness consumes `PyTokenCastBudgeter` when
+`UC_TOKENCAST_BUDGETER` is set: provider-reported prompt/completion usage is
+observed per turn, remaining turns are projected from the observed turn
+average, and a bounded `tokencast` event reports the forecast and advisory
+action; `UC_TOKENCAST_BUDGET_TOKENS` overrides the 128,000-token budget.
 
 ## Meta-skill adapter (#58)
 

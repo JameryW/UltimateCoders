@@ -125,6 +125,10 @@ from ultimate_coders.agent.shift_guard import (
 )
 from ultimate_coders.agent.state_ledger import StateLedger, state_ledger_enabled
 from ultimate_coders.agent.stateful_ptc import stateful_ptc_enabled
+from ultimate_coders.agent.token_cast import (
+    build_token_cast_tracker,
+    observe_turn_usage,
+)
 from ultimate_coders.architecture.context_folding import (
     ACPFolder,
     ReadLedger,
@@ -2208,6 +2212,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         trace_logprobs_enabled() or trajectory_export_enabled() or adv_spec
     )
     kv_projector = build_kv_projector()
+    tokencast = build_token_cast_tracker()
     sentinel = HiSentinel() if hi_sentinel_enabled() else None
     compactor = (
         AutoCompactPolicy(budget_tokens=_auto_compact_budget())
@@ -2330,6 +2335,18 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         "completion_tokens": getattr(usage, "completion_tokens", 0),
                     }
                 )
+            if tokencast is not None:
+                tokencast_decision = observe_turn_usage(
+                    tokencast, usage, max_turns, stats.turns
+                )
+                if tokencast_decision is not None:
+                    _emit(
+                        {
+                            "event": "tokencast",
+                            "turn": stats.turns,
+                            **tokencast_decision,
+                        }
+                    )
             cache = _prefix_cache_usage(response)
             if cache is not None and len(stats.prefix_cache) < MAX_PREFIX_CACHE_SAMPLES:
                 stats.prefix_cache.append(cache)
@@ -2836,6 +2853,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             failure["codegrep"] = {"searches": stats.codegrep_searches}
         if stats.kv_residency:
             failure["kv_residency"] = stats.kv_residency
+        if tokencast is not None:
+            failure["tokencast"] = tokencast.summary()
         _emit(failure)
         return 1
 
@@ -2923,6 +2942,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["prefix_cache"] = stats.prefix_cache
     if stats.kv_residency:
         envelope["kv_residency"] = stats.kv_residency
+    if tokencast is not None:
+        envelope["tokencast"] = tokencast.summary()
     if stats.last_failed_output:
         envelope["test_output"] = stats.last_failed_output
     _emit(envelope)
