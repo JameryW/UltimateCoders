@@ -3442,6 +3442,14 @@ class Worker:
             if success and expert_error:
                 success = False
                 error = expert_error
+            seam_event, seam_error = self._seam_guard_event(
+                subtask, output, effective_wd
+            )
+            if seam_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **seam_event)
+            if success and seam_error:
+                success = False
+                error = seam_error
             critic_event, critic_error = await self._verify_output_exec_critic(
                 subtask,
                 effective_wd,
@@ -4523,6 +4531,157 @@ class Worker:
         error = None
         if enforce and (not calibrated or (accepted is not None and not accepted)):
             error = "Expert rubric rejected: calibration or attempt score did not pass"[:2000]
+        return event, error
+
+    def _seam_guard_event(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        working_dir: str | None,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Evaluate configured cross-channel hazard patterns over the attempt."""
+
+        if (
+            os.environ.get("UC_SEAM_GUARD", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return None, None
+        config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
+        raw = config.get("seam_guard")
+        if not isinstance(raw, dict):
+            return None, None
+        patterns_raw = raw.get("patterns")
+        if not isinstance(patterns_raw, list) or not patterns_raw:
+            logger.warning("seam guard config needs a non-empty patterns list")
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PySeamGuard
+        except (ImportError, AttributeError):
+            logger.warning("UC_SEAM_GUARD is set but PySeamGuard is unavailable")
+            return None, None
+        try:
+            guard = PySeamGuard()
+            entities: list[str] = []
+            for item in patterns_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("pattern must be an object")
+                pattern_id = str(item.get("id", ""))
+                entity = str(item.get("entity", ""))
+                channels = item.get("channels")
+                if (
+                    not pattern_id
+                    or not entity
+                    or not isinstance(channels, list)
+                    or len(channels) < 2
+                ):
+                    raise ValueError(
+                        "pattern needs id, entity, and at least two channels"
+                    )
+                guard.add_pattern(
+                    pattern_id,
+                    entity,
+                    [str(channel) for channel in channels],
+                    str(item.get("rationale", "")),
+                )
+                if entity not in entities:
+                    entities.append(entity)
+            observations = 0
+
+            def add_observation(
+                obs_id: str,
+                source: str,
+                source_id: str,
+                text: str,
+            ) -> None:
+                nonlocal observations
+                found = [entity for entity in entities if entity in text]
+                if not found:
+                    return
+                guard.observe(obs_id, source, source_id, found)
+                observations += 1
+
+            subtask_id = str(getattr(subtask, "id", "subtask"))
+            description = str(getattr(subtask, "description", "") or "")
+            if description:
+                add_observation(
+                    f"instruction:{subtask_id}",
+                    "user_instruction",
+                    f"task:{subtask_id}",
+                    description,
+                )
+            if working_dir:
+                root = Path(working_dir).resolve()
+                for index, change in enumerate(output.file_changes):
+                    path = str(change.file_path or "").replace("\\", "/")
+                    if not path:
+                        continue
+                    texts = [str(getattr(change, "diff", "") or "")]
+                    candidate = (root / path).resolve()
+                    try:
+                        candidate.relative_to(root)
+                    except ValueError:
+                        candidate = None
+                    if candidate is not None and candidate.is_file():
+                        try:
+                            texts.append(
+                                candidate.read_text(
+                                    encoding="utf-8", errors="replace"
+                                )[:262_144]
+                            )
+                        except OSError:
+                            pass
+                    add_observation(
+                        f"file:{index}:{path}",
+                        "file_content",
+                        f"file:{path}",
+                        "\n".join(texts),
+                    )
+            tool_text = "\n".join(
+                str(text)
+                for text in (
+                    getattr(output, "test_output", "") or "",
+                    getattr(output, "stderr_tail", "") or "",
+                )
+                if text
+            )
+            if tool_text:
+                add_observation(
+                    f"tool:{subtask_id}:output",
+                    "tool_output",
+                    f"tool:{subtask_id}",
+                    tool_text,
+                )
+            report = guard.evaluate()
+            matches = [
+                {
+                    "pattern_id": str(item.pattern_id),
+                    "entity": str(item.entity),
+                    "channels": [str(channel) for channel in item.channels],
+                    "source_ids": [str(source) for source in item.source_ids],
+                }
+                for item in (report.matches or [])
+            ]
+        except Exception as exc:
+            logger.warning("seam guard evaluation rejected: %s", exc)
+            return None, None
+        event = {
+            "phase": "seam compositional guard",
+            "percent": 0,
+            "seam_guard_blocked": bool(report.blocked),
+            "seam_guard_observations": observations,
+            "seam_guard_matches": matches[:10],
+            "seam_guard_escalation": str(report.escalation_reason or "")[:300],
+        }
+        error = None
+        enforce = (
+            os.environ.get("UC_SEAM_GUARD_ENFORCE", "").strip().lower()
+            in _VULN_GUARD_TRUTHY
+        )
+        if report.blocked and enforce:
+            error = (
+                "Seam guard blocked: "
+                + "; ".join(match["pattern_id"] for match in matches[:5])
+            )[:2000]
         return event, error
 
     async def _verify_output_anti_patterns(

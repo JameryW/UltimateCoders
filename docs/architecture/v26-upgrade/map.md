@@ -14,7 +14,7 @@ runtime, or live route. Every feature flag defaults off.
 | Latent tool-observation compression | `python/ultimate_coders/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | archived |
 | Active-window note compactor | `python/ultimate_coders/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | superseded by #31 |
 | Three-group tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree.ts` | n/a (library) | explicit `/uc trigrpo <nodes.json>` command | wired (command) |
-| Cross-source compositional-harm guard | `crates/uc-engine/src/seam_compositional_guard.rs` | n/a (library) | tool dispatch authorization; no engine caller yet | library only |
+| Cross-source compositional-harm guard | `crates/uc-engine/src/seam_compositional_guard.rs`, `crates/uc-python/src/seam_guard.rs` | `UC_SEAM_GUARD`, `UC_SEAM_GUARD_ENFORCE` | worker instruction/file/tool-output channel hazard gate | wired (opt-in) |
 | Pooled prover and curiosity | `crates/uc-engine/src/prover_pool.rs` | n/a (library) | verification and investigation scheduling; no engine caller yet | library only |
 
 ## Harness refinement search (#115)
@@ -67,7 +67,12 @@ least two channels; it matches only when its entity appears in every required
 channel and at least two distinct source instances are involved. Any match
 produces a `PrivilegedInstruction` escalation and `authorize` returns
 `CompositeHarmBlocked`, including attempts to waive the hazard through the
-instruction channel. The module does not call an LLM judge.
+instruction channel. The module does not call an LLM judge. The Python worker
+consumes `PySeamGuard` when `UC_SEAM_GUARD` is set: task-declared patterns name
+entities and required channels; the worker derives observations from the task
+instruction, changed workspace files/diffs, and observed test/stderr output,
+emits a bounded seam-guard event, and `UC_SEAM_GUARD_ENFORCE` fails blocked
+attempts. The screen channel has no worker producer and is omitted.
 
 ## Pooled prover and curiosity (#120)
 

@@ -12,6 +12,7 @@ mod kv;
 mod monitor_firewall;
 mod planter;
 mod scheduler;
+mod seam_guard;
 mod swe_gate;
 mod taint_guard;
 mod token_cast;
@@ -82,5 +83,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Token heat telemetry wrappers
     m.add_class::<token_heat::PyTokenHeatTelemetry>()?;
     m.add_class::<token_heat::PyTokenHeatReport>()?;
+    // SEAM compositional-harm guard wrappers
+    m.add_class::<seam_guard::PySeamGuard>()?;
+    m.add_class::<seam_guard::PySeamMatch>()?;
+    m.add_class::<seam_guard::PySeamReport>()?;
     Ok(())
 }

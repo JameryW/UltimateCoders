@@ -23,7 +23,6 @@ unfinished adapter to an existing in-repo feed.
 | V23 | Causal privilege minimisation | An authorisation server or capability-token store must issue and verify tokens; none is wired into the gateway or MCP path. |
 | V23 | Metal command scheduling | An Apple Silicon node registry and cross-node execution transport are absent. |
 | V25 | Safe Rust binding wavefront | A bindgen/rustc/Miri binding-generation pipeline must supply the wave plan inputs. |
-| V26 | Cross-source compositional-harm guard | A broker must collect screen, tool-output, file, and instruction observations plus an external harm-pattern policy; the MCP call sees only one tool invocation. |
 | V26 | Pooled prover and curiosity | Installed external provers (for example Isabelle, Lean, Miri) and verification jobs must supply scores and outcomes. |
 | V28 | Prefix-cache metastability budget | A live inference-server session feed must supply resident KV demand, priorities, and shared-prefix sizes. |
 | V29 | Weakest-subagent safety barrier | A subagent delegation runtime must supply model family, risk tier, and raw evidence payloads; the Python worker does not delegate. |

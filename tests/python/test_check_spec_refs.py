@@ -1077,7 +1077,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1706 -> 1707); resolved, unclassified 0.
     # The V27 #125 token heat map row names crates/uc-python/src/token_heat.rs
     # (1707 -> 1708); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1708
+    # The V26 #119 seam guard map row names crates/uc-python/src/seam_guard.rs
+    # (1708 -> 1709); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1709
 
 
 def test_real_corpus_has_no_false_content_mismatch():
