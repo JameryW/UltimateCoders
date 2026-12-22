@@ -12,7 +12,7 @@ Every feature flag defaults off.
 | --- | --- | --- | --- | --- |
 | Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs` | n/a (library) | sandbox scheduling; no engine caller yet | library only |
 | MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs` | n/a (library) | MCP execution boundary; no caller yet | library only |
-| Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs` | n/a (library) | tool authorisation; no caller yet | library only |
+| Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs`, `crates/uc-python/src/prism_agentcap.rs` | `UC_PRISM_AGENTCAP`, `UC_PRISM_AGENTCAP_POLICY_JSON` | local harness pre-dispatch minimized-role tool gate | wired (opt-in) |
 | Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + SODS gate with outcome feedback (shadow/enforce) | wired (opt-in) |
 | Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
 | Metal command scheduling | `crates/uc-engine/src/metal_scheduler.rs` | n/a (library) | cross-node execution; no engine caller yet | library only |
@@ -44,7 +44,12 @@ compression ratio and the maximum blast radius of the retained set, and
 drops the rest. `CapabilityIssuer` creates child tokens whose budget and TTL
 can only shrink relative to the parent, while `AgentCapVerifier` checks
 revocation, expiry, session, tool, and requested budget before use. The
-module is a policy model, not an authorisation server.
+module is a policy model, not an authorisation server. The Python local
+harness consumes `PyPrismMinimizer` when `UC_PRISM_AGENTCAP` is set: a
+caller-supplied role policy is minimized once, each real tool call is checked
+against the kept set, removed/unlisted tools are emitted as flagged events,
+and `UC_PRISM_AGENTCAP_ENFORCE` blocks them before dispatch. Capability-token
+issuance/verification remains a Rust-side library capability.
 
 ## Shadow MCP routing (#100)
 

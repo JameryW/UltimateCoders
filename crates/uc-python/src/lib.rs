@@ -11,6 +11,7 @@ mod expert_rubric;
 mod kv;
 mod monitor_firewall;
 mod planter;
+mod prism_agentcap;
 mod scheduler;
 mod seam_guard;
 mod swe_gate;
@@ -87,5 +88,8 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<seam_guard::PySeamGuard>()?;
     m.add_class::<seam_guard::PySeamMatch>()?;
     m.add_class::<seam_guard::PySeamReport>()?;
+    // PRISM privilege minimisation wrapper
+    m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
+    m.add_class::<prism_agentcap::PyMinimizedRole>()?;
     Ok(())
 }

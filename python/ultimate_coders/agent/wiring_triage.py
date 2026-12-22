@@ -256,13 +256,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v23-upgrade",
-        "#99",
-        "Causal privilege minimisation",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v23-upgrade",
         "#102",
         "Metal command scheduling",
         "library-only",

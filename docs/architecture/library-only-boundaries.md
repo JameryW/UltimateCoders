@@ -20,7 +20,6 @@ unfinished adapter to an existing in-repo feed.
 | V21 | Continuous benchmark calibration | A benchmark runner must supply sequential calibration samples; no runner is present. |
 | V23 | Sandbox residency virtualisation | A node scheduler must supply residency limits, eviction pressure, and tenants. |
 | V23 | MCP germline isolation | An OS/process-isolated MCP execution broker must execute the returned fork plans; the Python MCP server calls in-process handlers. |
-| V23 | Causal privilege minimisation | An authorisation server or capability-token store must issue and verify tokens; none is wired into the gateway or MCP path. |
 | V23 | Metal command scheduling | An Apple Silicon node registry and cross-node execution transport are absent. |
 | V25 | Safe Rust binding wavefront | A bindgen/rustc/Miri binding-generation pipeline must supply the wave plan inputs. |
 | V26 | Pooled prover and curiosity | Installed external provers (for example Isabelle, Lean, Miri) and verification jobs must supply scores and outcomes. |

@@ -98,6 +98,7 @@ from ultimate_coders.agent.hi_sentinel import (
 from ultimate_coders.agent.history_context import build_history_block, history_context_enabled
 from ultimate_coders.agent.kv_residency import build_kv_projector
 from ultimate_coders.agent.overserve_guard import OverServeGuard, overserve_guard_enabled
+from ultimate_coders.agent.prism_agentcap import build_prism_agent_gate
 from ultimate_coders.agent.radio import (
     RADIO_INBOX_DIR_ENV,
     BackgroundMentionWatcher,
@@ -2218,6 +2219,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     kv_projector = build_kv_projector()
     tokencast = build_token_cast_tracker()
     token_heat = build_token_heat_tracker()
+    prism_gate = build_prism_agent_gate()
     sentinel = HiSentinel() if hi_sentinel_enabled() else None
     compactor = (
         AutoCompactPolicy(budget_tokens=_auto_compact_budget())
@@ -2420,10 +2422,24 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                     _agentpro_record(
                         agentpro_ops, f"op-{stats.tool_calls}", name, fn_args
                     )
-                deny = overserve.gate_tool(name, fn_args) if overserve is not None else None
+                prism_block = None
+                if prism_gate is not None:
+                    prism_block, prism_event = prism_gate.check(name)
+                    if prism_event is not None:
+                        _emit({"turn": stats.turns, **prism_event})
+                deny = (
+                    overserve.gate_tool(name, fn_args)
+                    if overserve is not None and prism_block is None
+                    else None
+                )
                 shift_block = (
                     _shift_write_gate(shift, root, str(fn_args.get("path") or ""))
-                    if (shift is not None and name == "write_file" and deny is None)
+                    if (
+                        shift is not None
+                        and name == "write_file"
+                        and deny is None
+                        and prism_block is None
+                    )
                     else None
                 )
                 mandate_hit = (
@@ -2432,6 +2448,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         mandates is not None
                         and deny is None
                         and shift_block is None
+                        and prism_block is None
                     )
                     else None
                 )
@@ -2443,6 +2460,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                         and deny is None
                         and shift_block is None
                         and mandate_block is None
+                        and prism_block is None
                     )
                     else None
                 )
@@ -2476,6 +2494,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
                 try:
                     if deny is not None:
                         result = deny
+                    elif prism_block is not None:
+                        result = prism_block
                     elif shift_block is not None:
                         result = shift_block
                     elif mandate_block is not None:
@@ -2880,6 +2900,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
             failure["tokencast"] = tokencast.summary()
         if token_heat is not None:
             failure["token_heat"] = token_heat.summary()
+        if prism_gate is not None:
+            failure["prism_agentcap"] = prism_gate.summary()
         _emit(failure)
         return 1
 
@@ -2971,6 +2993,8 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
         envelope["tokencast"] = tokencast.summary()
     if token_heat is not None:
         envelope["token_heat"] = token_heat.summary()
+    if prism_gate is not None:
+        envelope["prism_agentcap"] = prism_gate.summary()
     if stats.last_failed_output:
         envelope["test_output"] = stats.last_failed_output
     _emit(envelope)
