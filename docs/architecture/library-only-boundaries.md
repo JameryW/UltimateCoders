@@ -17,7 +17,6 @@ unfinished adapter to an existing in-repo feed.
 | V19 | Argus + PMG runtime | An RL/engine loop must supply runtime strategy state and physical constraints. |
 | V20 | Harness awareness routing | Verified multi-endpoint tool-health telemetry must exist; the local MCP surface has no endpoint pool to route over. |
 | V20 | MemSidecar scheduling | A memory retrieval sidecar must supply hook events, verified weight records, and prefetch predictions. |
-| V21 | Continuous benchmark calibration | A benchmark runner must supply sequential calibration samples; no runner is present. |
 | V23 | Sandbox residency virtualisation | A node scheduler must supply residency limits, eviction pressure, and tenants. |
 | V23 | Metal command scheduling | An Apple Silicon node registry and cross-node execution transport are absent. |
 | V25 | Safe Rust binding wavefront | A bindgen/rustc/Miri binding-generation pipeline must supply the wave plan inputs. |

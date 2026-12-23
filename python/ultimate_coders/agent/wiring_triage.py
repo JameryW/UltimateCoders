@@ -227,13 +227,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "needs enterprise DSL fixtures",
     ),
     (
-        "v21-upgrade",
-        "#90",
-        "Continuous benchmark calibration",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
         "v22-upgrade",
         "#96",
         "Loop planner and repository rubric",

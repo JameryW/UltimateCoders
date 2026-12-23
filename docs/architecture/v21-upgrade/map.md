@@ -15,7 +15,7 @@ flag defaults off.
 | Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | archived |
 | Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
 | Requirement tracker | `python/ultimate_coders/agent/requirement_tracker.py`, `python/ultimate_coders/agent/requirement_audit.py` | `UC_REQUIREMENT_TRACKER`, `UC_REQUIREMENT_AUDIT` | acceptance-bullet coverage event per attempt | wired (opt-in) |
-| Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs` | n/a (library) | benchmark reporting; no engine caller yet | library only |
+| Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs`, `crates/uc-python/src/continuous_bench.rs` | `UC_CONTINUOUS_BENCH`, `UC_CONTINUOUS_BENCH_SPEC_JSON` | inference BenchmarkRunner actual result calibration | wired (opt-in) |
 
 ## Vulnerability propagation and memory audit (#85)
 
@@ -109,7 +109,12 @@ fingerprint over name, version, wall-clock, CPU, memory, and GPU limits.
 the matching fingerprint, reports mean score and budget mismatch, and
 attributes a gap to `Model`, `Harness`, or `Budget`. `audit_trajectory`
 reports missing budget evidence and hidden-assumption findings. The module
-does not execute benchmarks.
+does not execute benchmarks. The Python `BenchmarkRunner` consumes
+`PyContinuousBench` when `UC_CONTINUOUS_BENCH` is set: a JSON budget/model/
+harness spec registers the versioned budget, each completed measurement
+records the actual measured wall time and binary compile/correctness outcome
+against the computed fingerprint, and the calibration report is attached to
+`BenchmarkResult.statistics["continuous_bench"]`.
 
 ## Verification
 

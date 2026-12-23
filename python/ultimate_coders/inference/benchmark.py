@@ -8,7 +8,9 @@ import json
 import statistics
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from time import perf_counter
 
+from .continuous_bench import build_continuous_bench_adapter
 from .hardware import capture_environment
 from .models import BenchmarkResult, EvalRole, coerce_eval_role, nonnegative_number
 from .process import spawn_command
@@ -137,6 +139,24 @@ class BenchmarkRunner:
     def __init__(self, spec: BenchmarkSpec) -> None:
         self.spec = spec
         self._fingerprints: dict[Path, str] | None = None
+        self._continuous_bench = build_continuous_bench_adapter()
+
+    def _calibrate_result(
+        self, result: BenchmarkResult, started: float
+    ) -> BenchmarkResult:
+        if self._continuous_bench is None:
+            return result
+        wall_clock_ms = max(1, int(round((perf_counter() - started) * 1000)))
+        try:
+            report = self._continuous_bench.record_benchmark(result, wall_clock_ms)
+        except Exception:
+            return result
+        if report is None:
+            return result
+        return replace(
+            result,
+            statistics={**result.statistics, "continuous_bench": report},
+        )
 
     def protect(self, root: str) -> None:
         paths = [
@@ -172,6 +192,7 @@ class BenchmarkRunner:
 
     async def measure(self, root: str, *, baseline: bool = False) -> BenchmarkResult:
         self.verify_harness()
+        started = perf_counter()
         environment = await asyncio.to_thread(capture_environment, self.spec.environment)
         if self.spec.compile_command:
             await run_command(self.spec.compile_command, root, self.spec.timeout_seconds)
@@ -191,7 +212,9 @@ class BenchmarkRunner:
                 raise ValueError("Benchmark workload_id differs from the configured workload")
             self.verify_harness()
             if not result.compile_success or not result.correctness:
-                return replace(result, eval_role=self.spec.eval_role)
+                return self._calibrate_result(
+                    replace(result, eval_role=self.spec.eval_role), started
+                )
             if index >= self.spec.warmup_runs:
                 samples.append(result)
         if any(sample.metrics.keys() != samples[0].metrics.keys() for sample in samples):
@@ -241,7 +264,7 @@ class BenchmarkRunner:
             profile = await run_command(self.spec.profile_command, root, self.spec.timeout_seconds)
             self.verify_harness()
             result = replace(result, profile=profile)
-        return result
+        return self._calibrate_result(result, started)
 
     async def independent_reeval(
         self,

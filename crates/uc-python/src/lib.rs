@@ -5,6 +5,7 @@
 
 mod async_support;
 mod compaction_rules;
+mod continuous_bench;
 mod dual_rule;
 mod engine;
 mod expert_rubric;
@@ -92,6 +93,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // MCP germline isolation wrappers
     m.add_class::<germline_mcp::PyGermlinePool>()?;
     m.add_class::<germline_mcp::PyGermlineExecution>()?;
+    // Continuous benchmark calibration wrappers
+    m.add_class::<continuous_bench::PyContinuousBench>()?;
+    m.add_class::<continuous_bench::PyBenchCalibrationReport>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;
