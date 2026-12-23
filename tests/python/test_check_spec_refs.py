@@ -1081,7 +1081,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1708 -> 1709); resolved, unclassified 0.
     # The V23 #99 PRISM map row names crates/uc-python/src/prism_agentcap.rs
     # (1709 -> 1710); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1710
+    # The V23 #98 germline MCP map row names crates/uc-python/src/germline_mcp.rs
+    # (1710 -> 1711); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1711
 
 
 def test_real_corpus_has_no_false_content_mismatch():

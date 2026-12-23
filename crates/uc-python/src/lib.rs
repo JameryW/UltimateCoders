@@ -8,6 +8,7 @@ mod compaction_rules;
 mod dual_rule;
 mod engine;
 mod expert_rubric;
+mod germline_mcp;
 mod kv;
 mod monitor_firewall;
 mod planter;
@@ -88,6 +89,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<seam_guard::PySeamGuard>()?;
     m.add_class::<seam_guard::PySeamMatch>()?;
     m.add_class::<seam_guard::PySeamReport>()?;
+    // MCP germline isolation wrappers
+    m.add_class::<germline_mcp::PyGermlinePool>()?;
+    m.add_class::<germline_mcp::PyGermlineExecution>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

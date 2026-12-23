@@ -249,13 +249,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v23-upgrade",
-        "#98",
-        "MCP germline isolation",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v23-upgrade",
         "#102",
         "Metal command scheduling",
         "library-only",

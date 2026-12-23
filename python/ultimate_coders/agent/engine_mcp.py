@@ -583,7 +583,26 @@ def _create_server(engine: Engine) -> object:
         audit_block = _dual_rule_authorize(name, arguments)
         if audit_block is not None:
             return [TextContent(type="text", text=audit_block)]
-        result = await _dispatch_tool(engine, name, arguments)
+        try:
+            from ultimate_coders.agent.germline_gate import (
+                begin_invocation,
+                release_invocation,
+            )
+
+            isolated_arguments, fork_id = begin_invocation(name, arguments)
+        except Exception as exc:
+            logger.warning("MCP germline isolation blocked %s: %s", name, exc)
+            return [
+                TextContent(
+                    type="text",
+                    text=f"Blocked by MCP germline isolation: {exc}"[:1000],
+                )
+            ]
+        try:
+            result = await _dispatch_tool(engine, name, isolated_arguments)
+        finally:
+            if fork_id is not None:
+                release_invocation(fork_id)
         result = _sanitize_tool_result(result)
         _record_tool_outcome(name, result)
         if gate is not None and gate.note_call(name):

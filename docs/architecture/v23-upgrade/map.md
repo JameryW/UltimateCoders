@@ -11,7 +11,7 @@ Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs` | n/a (library) | sandbox scheduling; no engine caller yet | library only |
-| MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs` | n/a (library) | MCP execution boundary; no caller yet | library only |
+| MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs`, `crates/uc-python/src/germline_mcp.rs` | `UC_GERMLINE_MCP`, `UC_GERMLINE_MCP_POLICY_JSON` | MCP tool-dispatch payload-label isolation with fork release | wired (opt-in) |
 | Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs`, `crates/uc-python/src/prism_agentcap.rs` | `UC_PRISM_AGENTCAP`, `UC_PRISM_AGENTCAP_POLICY_JSON` | local harness pre-dispatch minimized-role tool gate | wired (opt-in) |
 | Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + SODS gate with outcome feedback (shadow/enforce) | wired (opt-in) |
 | Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
@@ -34,7 +34,14 @@ planner; it does not create or destroy real sandboxes.
 filters the payload to the labels authorised for that invocation, records
 denied keys, and returns an isolated execution plan. `release` reclaims the
 fork. A pool at capacity returns `PoolExhausted`; a fork never reuses
-another fork's id. The module does not spawn operating-system processes.
+another fork's id. The module does not spawn operating-system processes. The
+Python engine MCP server consumes `PyGermlinePool` when `UC_GERMLINE_MCP` is
+set: `UC_GERMLINE_MCP_POLICY_JSON` maps tool names to authorized argument
+labels and sinks; each call filters the actual arguments through `execute`,
+logs denied labels, releases the fork in `finally`, and fails closed on
+missing/invalid policy or pool exhaustion. The values sent to Rust are only
+label keys (encoded placeholder payload); delivered keys filter the original
+Python arguments, preserving their types.
 
 ## Causal privilege minimisation (#99)
 

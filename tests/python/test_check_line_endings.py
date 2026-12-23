@@ -405,6 +405,7 @@ def test_real_repo_is_reconciled() -> None:
     (3054, 3045),  # V27 #125 token heat PyO3 binding, adapter, and wiring test.
     (3056, 3047),  # V26 #119 seam guard PyO3 binding and wiring test.
     (3059, 3050),  # V23 #99 PRISM AgentCap binding, adapter, and wiring test.
+    (3062, 3053),  # V23 #98 germline MCP binding, adapter, and wiring test.
     (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out
