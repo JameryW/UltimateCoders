@@ -184,6 +184,14 @@ def test_pyo3_binding_filters_labels_and_releases() -> None:
         ["url"],
     )
     assert pool.active_count() == 1
+    third = pool.execute(
+        "db.query",
+        "database",
+        [("sql", "select 1")],
+        ["sql"],
+    )
+    assert pool.active_count() == 2
     with pytest.raises(ValueError, match="exhausted"):
-        pool.execute("net.get", "network", [("url", "x")], ["url"])
+        pool.execute("fs.read", "filesystem", [("path", "/tmp/b")], ["path"])
     assert pool.release(second.fork_id) is True
+    assert pool.release(third.fork_id) is True
