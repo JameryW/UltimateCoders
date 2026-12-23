@@ -48,8 +48,12 @@ module is a policy model, not an authorisation server. The Python local
 harness consumes `PyPrismMinimizer` when `UC_PRISM_AGENTCAP` is set: a
 caller-supplied role policy is minimized once, each real tool call is checked
 against the kept set, removed/unlisted tools are emitted as flagged events,
-and `UC_PRISM_AGENTCAP_ENFORCE` blocks them before dispatch. Capability-token
-issuance/verification remains a Rust-side library capability.
+and `UC_PRISM_AGENTCAP_ENFORCE` blocks them before dispatch. When the policy
+includes `capability` (`session_id`, `budget`, `ttl_seconds`, optional
+`budget_by_tool`), the harness issues root capability tokens for kept tools,
+verifies a budgeted child token on each call through `PyCapabilityIssuer` /
+`PyAgentCapVerifier`, and applies the same audit/block mode to expiry,
+revocation, and budget exhaustion.
 
 ## Shadow MCP routing (#100)
 

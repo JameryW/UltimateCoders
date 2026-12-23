@@ -88,8 +88,11 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<seam_guard::PySeamGuard>()?;
     m.add_class::<seam_guard::PySeamMatch>()?;
     m.add_class::<seam_guard::PySeamReport>()?;
-    // PRISM privilege minimisation wrapper
+    // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;
+    m.add_class::<prism_agentcap::PyCapabilityToken>()?;
+    m.add_class::<prism_agentcap::PyCapabilityIssuer>()?;
+    m.add_class::<prism_agentcap::PyAgentCapVerifier>()?;
     Ok(())
 }
