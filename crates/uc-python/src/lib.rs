@@ -3,6 +3,7 @@
 //! Exposes a single `Engine` class that switches between
 //! LocalEngine (PyO3 FFI) and GrpcEngineClient (tonic) at construction time.
 
+mod argus_pmg;
 mod async_support;
 mod compaction_rules;
 mod continuous_bench;
@@ -96,6 +97,10 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Continuous benchmark calibration wrappers
     m.add_class::<continuous_bench::PyContinuousBench>()?;
     m.add_class::<continuous_bench::PyBenchCalibrationReport>()?;
+    // Argus runtime and PMG guard wrappers
+    m.add_class::<argus_pmg::PyArgusRuntime>()?;
+    m.add_class::<argus_pmg::PyArgusReport>()?;
+    m.add_class::<argus_pmg::PyPmgGuard>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

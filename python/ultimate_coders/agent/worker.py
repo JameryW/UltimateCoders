@@ -3213,6 +3213,7 @@ class Worker:
             # T7 #643 — cancel_key registers the spawned agent process group
             # under (task_id, node_id) so control events can kill it.
             cancel_key = (subtask.parent_id, subtask.id)
+            attempt_started = time.monotonic()
             if subtask.steps:
                 output = await self._execute_steps(
                     subtask,
@@ -3275,6 +3276,9 @@ class Worker:
                     agent=agent_config.get("agent"),
                     cancel_key=cancel_key,
                 )
+            attempt_latency_ms = int(
+                max(0.0, (time.monotonic() - attempt_started) * 1000)
+            )
             # TRACE (#20) consumes one real answer likelihood per model turn.
             # Only adapters that requested token logprobs populate this list;
             # the event is omitted entirely when the provider reported none.
@@ -3450,6 +3454,14 @@ class Worker:
             if success and seam_error:
                 success = False
                 error = seam_error
+            argus_event, argus_error = self._argus_pmg_event(
+                subtask, output, test_event, attempt_latency_ms
+            )
+            if argus_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **argus_event)
+            if success and argus_error:
+                success = False
+                error = argus_error
             critic_event, critic_error = await self._verify_output_exec_critic(
                 subtask,
                 effective_wd,
@@ -4682,6 +4694,147 @@ class Worker:
                 "Seam guard blocked: "
                 + "; ".join(match["pattern_id"] for match in matches[:5])
             )[:2000]
+        return event, error
+
+    def _argus_pmg_event(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        test_event: dict[str, Any] | None,
+        latency_ms: int,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Record one verified Argus wave and authorize via PMG (V19 #77)."""
+
+        if (
+            os.environ.get("UC_ARGUS_PMG", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return None, None
+        config = subtask.agent_config if isinstance(subtask.agent_config, dict) else {}
+        raw = config.get("argus_pmg")
+        if not isinstance(raw, dict):
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PyArgusRuntime, PyPmgGuard
+        except (ImportError, AttributeError):
+            logger.warning("UC_ARGUS_PMG is set but Argus/PMG bindings are unavailable")
+            return None, None
+        try:
+            strategies_raw = raw.get("strategies")
+            if not isinstance(strategies_raw, list) or not strategies_raw:
+                raise ValueError("argus_pmg needs a non-empty strategies list")
+            strategy_id = str(raw.get("strategy_id", ""))
+            if not strategy_id:
+                raise ValueError("argus_pmg needs a strategy_id")
+            strategy_signature = []
+            for item in strategies_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("strategy must be an object")
+                strategy_signature.append(str(item.get("id", "")))
+            allowed = raw.get("allowed_verifiers") or []
+            if not isinstance(allowed, list):
+                raise ValueError("allowed_verifiers must be a list")
+            verifier_id = str(raw.get("verifier_id", ""))
+            constraints_raw = raw.get("constraints") or []
+            if not isinstance(constraints_raw, list):
+                raise ValueError("constraints must be a list")
+            constraints = []
+            for item in constraints_raw:
+                if not isinstance(item, dict):
+                    raise ValueError("constraint must be an object")
+                constraints.append(
+                    (str(item.get("id", "")), str(item.get("description", "")))
+                )
+            observed_raw = raw.get("observed_constraints") or []
+            if not isinstance(observed_raw, list):
+                raise ValueError("observed_constraints must be a list")
+            observed = [str(item) for item in observed_raw]
+            guard = PyPmgGuard([str(item) for item in allowed])
+            decision = guard.authorize(
+                str(getattr(subtask, "id", "")),
+                verifier_id,
+                constraints,
+                observed,
+            )
+            physical_ok = decision == "allowed"
+            verified = (
+                isinstance(test_event, dict)
+                and test_event.get("test_execution_status") == "ok"
+                and not (test_event.get("broken") or [])
+            )
+            usage = getattr(output, "token_usage", None)
+            token_cost = (
+                int(getattr(usage, "input_tokens", 0) or 0)
+                + int(getattr(usage, "output_tokens", 0) or 0)
+                if usage is not None
+                else None
+            )
+            runtime_map = getattr(self, "_argus_runtimes", None)
+            if runtime_map is None:
+                runtime_map = {}
+                self._argus_runtimes = runtime_map
+            key = (
+                str(getattr(subtask, "parent_id", "")),
+                str(getattr(subtask, "id", "")),
+                strategy_id,
+                tuple(strategy_signature),
+            )
+            runtime = runtime_map.get(key)
+            if runtime is None:
+                max_strategies = raw.get("max_strategies")
+                runtime = PyArgusRuntime(
+                    int(max_strategies)
+                    if isinstance(max_strategies, int)
+                    else None
+                )
+                for item in strategies_raw:
+                    runtime.register(
+                        str(item.get("id", "")),
+                        str(item.get("description", "")),
+                    )
+                runtime_map[key] = runtime
+                while len(runtime_map) > 128:
+                    runtime_map.pop(next(iter(runtime_map)))
+            wave = None
+            if token_cost is not None:
+                wave = runtime.record(
+                    strategy_id,
+                    bool(verified),
+                    bool(physical_ok),
+                    max(0, int(token_cost)),
+                    max(0, int(latency_ms)),
+                )
+            report = runtime.report()
+        except Exception as exc:
+            logger.warning("Argus/PMG evaluation rejected: %s", exc)
+            return None, None
+        event = {
+            "phase": "argus pmg",
+            "strategy_id": strategy_id,
+            "verifier_id": verifier_id,
+            "argus_verified": bool(verified),
+            "argus_physical_ok": bool(physical_ok),
+            "argus_pmg_decision": decision,
+            "argus_recorded": wave is not None,
+            "argus_wave": wave,
+            "argus_waves": int(report.waves),
+            "argus_successes": int(report.successes),
+            "argus_failures": int(report.failures),
+            "argus_phase": str(report.phase),
+            "argus_token_savings_ratio": round(float(report.token_savings_ratio), 6),
+            "argus_latency_savings_ratio": round(
+                float(report.latency_savings_ratio), 6
+            ),
+            "argus_token_cost": token_cost,
+            "argus_latency_ms": int(latency_ms),
+        }
+        enforce = (
+            os.environ.get("UC_ARGUS_PMG_ENFORCE", "").strip().lower()
+            in _VULN_GUARD_TRUTHY
+        )
+        error = None
+        if enforce and not physical_ok:
+            error = f"Argus PMG denied: {decision}"[:2000]
         return event, error
 
     async def _verify_output_anti_patterns(

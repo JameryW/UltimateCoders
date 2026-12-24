@@ -14,7 +14,6 @@ unfinished adapter to an existing in-repo feed.
 | V14 | HerAgent setup blocks | A setup-block driver must supply observed block execution results; no environment setup loop exists. |
 | V14 | CrossSWE contract propagation | The orchestrator has no cross-repository change-contract graph to propagate. |
 | V15 | OS-Bench migration gate | A cross-OS benchmark runner must supply migration evidence. |
-| V19 | Argus + PMG runtime | An RL/engine loop must supply runtime strategy state and physical constraints. |
 | V20 | Harness awareness routing | Verified multi-endpoint tool-health telemetry must exist; the local MCP surface has no endpoint pool to route over. |
 | V20 | MemSidecar scheduling | A memory retrieval sidecar must supply hook events, verified weight records, and prefetch predictions. |
 | V23 | Sandbox residency virtualisation | A node scheduler must supply residency limits, eviction pressure, and tenants. |

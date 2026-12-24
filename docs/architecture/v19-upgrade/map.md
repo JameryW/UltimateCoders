@@ -14,7 +14,7 @@ live route is introduced, and every feature flag defaults off.
 | STAIR plan reuse | `python/ultimate_coders/search/stair_tree.py`, `python/ultimate_coders/agent/plan_reuse.py` | `UC_STAIR_TREE`, `UC_PLAN_REUSE` | retry plan item in the recovery context block | wired (opt-in) |
 | CodeGrep retrieval | `python/ultimate_coders/search/codegrep_retriever.py` | `UC_CODEGREP_RETRIEVER` | harness `search_code` tool | wired (opt-in) |
 | PerfAgent optimization | `python/ultimate_coders/acceptance/perf_agent.py` | `UC_PERF_AGENT` | acceptance/optimization; no runner caller yet | archived |
-| Argus + PMG runtime | `crates/uc-engine/src/argus_pmg.rs` | n/a (library) | runtime strategy state; no engine caller yet | library only |
+| Argus + PMG runtime | `crates/uc-engine/src/argus_pmg.rs`, `crates/uc-python/src/argus_pmg.rs` | `UC_ARGUS_PMG`, `UC_ARGUS_PMG_ENFORCE` | worker attempt-wave runtime + PMG verifier gate | wired (opt-in) |
 | Agent Lightning / Self-Harness | `packages/uc-orchestrator/src/rl/agent_lightning.ts` | n/a (library) | explicit `/uc lightning <samples.json>` command | wired (command) |
 
 ## CodeSpec dual executable specifications (#73)
@@ -101,7 +101,13 @@ one of the explicitly trusted external verifier ids and must not equal the
 agent id. `S2PMapping` validates that every declared `PhysicalConstraint` id
 was observed. `PmgDecision` distinguishes self-verification, untrusted
 verifier, missing physical constraint, and allowed outcomes. `ArgusRuntime`
-is pure state; no model weights or sandbox processes are touched.
+is pure state; no model weights or sandbox processes are touched. The Python
+worker consumes `PyArgusRuntime` and `PyPmgGuard` when `UC_ARGUS_PMG` is set:
+task-declared strategies/trusted verifiers/constraints are registered, each
+attempt records a wave only when provider token usage exists, using measured
+attempt latency, observed test-event verification, and caller-declared
+physical constraints; the bounded `argus pmg` event reports the PMG decision
+and runtime savings, and `UC_ARGUS_PMG_ENFORCE` fails non-allowed decisions.
 
 ## Agent Lightning harness-native RL and Self-Harness (#78)
 

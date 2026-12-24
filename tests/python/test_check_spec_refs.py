@@ -1085,7 +1085,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1710 -> 1711); resolved, unclassified 0.
     # The V21 #90 continuous benchmark map row names crates/uc-python/src/continuous_bench.rs
     # (1711 -> 1712); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1712
+    # The V19 #77 Argus/PMG map row names crates/uc-python/src/argus_pmg.rs
+    # (1712 -> 1713); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1713
 
 
 def test_real_corpus_has_no_false_content_mismatch():
