@@ -60,8 +60,11 @@ impl RuntimeMetrics {
             graph_id: graph_id.to_string(),
             useful_work_ratio: time_ratio(self.useful_duration_ms),
             coordination_ratio: time_ratio(self.review_duration_ms),
-            activation_inflation: (self.activated_nodes > 0)
-                .then(|| self.attempts as f64 / self.activated_nodes as f64),
+            activation_inflation: if self.activated_nodes > 0 {
+                Some(self.attempts as f64 / self.activated_nodes as f64)
+            } else {
+                None
+            },
             recommendations,
             metrics: self,
         }
