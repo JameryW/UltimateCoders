@@ -303,13 +303,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
         "archive",
         "needs formal certificates attached to deployments",
     ),
-    (
-        "v29-upgrade",
-        "#136",
-        "Weakest-subagent safety barrier",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
 )
 
 

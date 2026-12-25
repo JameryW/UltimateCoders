@@ -20,7 +20,6 @@ unfinished adapter to an existing in-repo feed.
 | V25 | Safe Rust binding wavefront | A bindgen/rustc/Miri binding-generation pipeline must supply the wave plan inputs. |
 | V26 | Pooled prover and curiosity | Installed external provers (for example Isabelle, Lean, Miri) and verification jobs must supply scores and outcomes. |
 | V28 | Prefix-cache metastability budget | A live inference-server session feed must supply resident KV demand, priorities, and shared-prefix sizes. |
-| V29 | Weakest-subagent safety barrier | A subagent delegation runtime must supply model family, risk tier, and raw evidence payloads; the Python worker does not delegate. |
 
 The adapters that do have real in-repo feeds were wired behind explicit opt-in
 flags or commands before this boundary record. These rows stay `library only`

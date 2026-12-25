@@ -14,7 +14,7 @@ defaults off.
 | GrepMem log and Memorix views | `python/ultimate_coders/memory/grepmem_memorix.py` | `UC_GREPMEM_MEMORIX` | `memory.py` write journal + lexical search fallback | wired (opt-in) |
 | TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | explicit `/uc trigrpo-sibling <branches.json>` command | wired (command) |
 | Focus resumption and behavior fingerprint | `python/ultimate_coders/architecture/focus_resumption.py`, `python/ultimate_coders/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
-| Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs` | n/a (library) | delegation gate; no engine caller yet | library only |
+| Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs`, `crates/uc-python/src/subagent_safety_barrier.rs` | `UC_SUBAGENT_SAFETY_BARRIER` | worker parallel-workflow fan-out gate | wired (opt-in) |
 | OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler manual-trigger throttle | wired (opt-in) |
 | Repository-grounded rubrics and collusion audit | `python/ultimate_coders/acceptance/repo_rubric_scorer.py`, `python/ultimate_coders/agent/rubric_audit.py` | `UC_REPO_RUBRIC_SCORER`, `UC_RUBRIC_AUDIT` | advisory per-attempt rubric event | wired (opt-in) |
 
@@ -85,6 +85,11 @@ Fan-out is allowed only when at least one compensating condition is present:
 partitioned evidence, external verification, or heterogeneous model-family
 errors. Without one, `evaluate` returns an allowed-but-folded decision so the
 caller runs one deep agent. The module does not dispatch work or call a model.
+The Python worker consumes `PySubagentSafetyBarrier` when
+`UC_SUBAGENT_SAFETY_BARRIER` is set: each parallel workgroup step's declared
+tier/sensitivity/evidence mode is evaluated before fan-out, a `subagent safety
+barrier` progress event reports the reasons, and non-straight-through decisions
+run the group members sequentially instead of concurrently.
 
 ## OverServe polling and counter-evidence guard (#137)
 

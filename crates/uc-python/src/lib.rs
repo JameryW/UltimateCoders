@@ -18,6 +18,7 @@ mod planter;
 mod prism_agentcap;
 mod scheduler;
 mod seam_guard;
+mod subagent_safety_barrier;
 mod swe_gate;
 mod taint_guard;
 mod token_cast;
@@ -107,6 +108,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<harness_awareness::PyToolHealthSnapshot>()?;
     m.add_class::<harness_awareness::PyAwarenessDecision>()?;
     m.add_class::<harness_awareness::PyAwarenessScore>()?;
+    // Weakest-subagent safety barrier wrappers
+    m.add_class::<subagent_safety_barrier::PySubagentSafetyBarrier>()?;
+    m.add_class::<subagent_safety_barrier::PyDelegationDecision>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

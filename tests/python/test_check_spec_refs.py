@@ -1089,7 +1089,10 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1712 -> 1713); resolved, unclassified 0.
     # The V20 #79 harness awareness map row names crates/uc-python/src/harness_awareness.rs
     # (1713 -> 1714); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1714
+    # The V29 #136 subagent safety barrier map row names
+    # crates/uc-python/src/subagent_safety_barrier.rs
+    # (1714 -> 1715); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1715
 
 
 def test_real_corpus_has_no_false_content_mismatch():

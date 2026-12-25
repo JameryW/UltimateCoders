@@ -5796,6 +5796,90 @@ class Worker:
             return None
         return verify_process(before, after, test_paths=tuple(after))
 
+    def _subagent_safety_gate(
+        self,
+        subtask: Subtask,
+        group_steps: list[tuple[int, Any]],
+    ) -> tuple[bool, dict[str, Any] | None]:
+        """Decide whether a parallel group may fan out under the safety barrier."""
+
+        if (
+            os.environ.get("UC_SUBAGENT_SAFETY_BARRIER", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return True, None
+        try:
+            from ultimate_coders._uc_core import PySubagentSafetyBarrier
+        except (ImportError, AttributeError):
+            logger.warning("UC_SUBAGENT_SAFETY_BARRIER is set but its binding is unavailable")
+            return True, None
+        shared_raw = (
+            (subtask.agent_config or {}).get("subagent_safety")
+            if isinstance(subtask.agent_config, dict)
+            else None
+        )
+        shared = dict(shared_raw) if isinstance(shared_raw, dict) else {}
+        max_fanout = shared.get("max_fanout")
+        try:
+            barrier = PySubagentSafetyBarrier(
+                int(max_fanout) if isinstance(max_fanout, int) else None
+            )
+            step_results: list[dict[str, Any]] = []
+            allowed_parallel = True
+            for step_index, step in group_steps:
+                step_raw = (
+                    (step.agent_config or {}).get("subagent_safety")
+                    if isinstance(step.agent_config, dict)
+                    else None
+                )
+                step_cfg = dict(step_raw) if isinstance(step_raw, dict) else {}
+                merged = {**shared, **step_cfg}
+                decision = barrier.evaluate(
+                    str(getattr(subtask, "id", "subtask")),
+                    bool(merged.get("sensitive", False)),
+                    bool(merged.get("reads_untrusted", False)),
+                    str(merged.get("child_tier", "medium")),
+                    str(merged.get("evidence_mode", "raw")),
+                    bool(merged.get("fan_out", True)),
+                    bool(merged.get("evidence_partitioned", False)),
+                    bool(merged.get("external_verified", False)),
+                    bool(merged.get("heterogeneous_error_diversity", False)),
+                )
+                straight = bool(decision.straight_through)
+                allowed_parallel = allowed_parallel and straight
+                step_results.append(
+                    {
+                        "step_index": int(step_index),
+                        "agent": str(getattr(step, "agent", "")),
+                        "tier": str(merged.get("child_tier", "medium")),
+                        "evidence_mode": str(merged.get("evidence_mode", "raw")),
+                        "allowed": bool(decision.allowed),
+                        "folded_to_single": bool(decision.folded_to_single),
+                        "raw_evidence_required": bool(
+                            decision.raw_evidence_required
+                        ),
+                        "reasons": [str(reason) for reason in decision.reasons][:8],
+                    }
+                )
+        except Exception as exc:
+            logger.warning("subagent safety barrier evaluation failed: %s", exc)
+            return True, None
+        reasons = sorted(
+            {
+                str(reason)
+                for result in step_results
+                for reason in result["reasons"]
+            }
+        )
+        event = {
+            "phase": "subagent safety barrier",
+            "parallel_allowed": bool(allowed_parallel),
+            "steps": step_results[:8],
+            "reasons": reasons[:8],
+            "folded_to_single": not bool(allowed_parallel),
+        }
+        return bool(allowed_parallel), event
+
     async def _execute_steps(
         self,
         subtask: Subtask,
@@ -6007,6 +6091,14 @@ class Worker:
                         failed_file_changes=failed_file_changes,
                     )
 
+            parallel_allowed, safety_event = self._subagent_safety_gate(
+                subtask, group_steps
+            )
+            if safety_event is not None:
+                await self._emit_step_event(
+                    subtask, "subtask_progress", **safety_event
+                )
+
             # All steps in the group share the SAME prev (last output before
             # the group). They do NOT see each other's outputs mid-group.
             prev = step_outputs[-1] if step_outputs else None
@@ -6017,26 +6109,47 @@ class Worker:
             # steps don't see each other's mid-flight mutations.
             prev_snapshot = list(step_outputs)
             group_size = len(group_steps)
-            results = await asyncio.gather(
-                *[
-                    self._run_single_step(
-                        gs,
-                        si,
-                        total,
-                        prev_snapshot,
-                        prev,
-                        context_block,
-                        file_constraints_str,
-                        subtask,
-                        working_dir,
-                        on_stdout_line,
-                        cancel_key=cancel_key,
-                        parallel_group=group,
-                        parallel_step_count=group_size,
+            if parallel_allowed:
+                results = await asyncio.gather(
+                    *[
+                        self._run_single_step(
+                            gs,
+                            si,
+                            total,
+                            prev_snapshot,
+                            prev,
+                            context_block,
+                            file_constraints_str,
+                            subtask,
+                            working_dir,
+                            on_stdout_line,
+                            cancel_key=cancel_key,
+                            parallel_group=group,
+                            parallel_step_count=group_size,
+                        )
+                        for si, gs in group_steps
+                    ]
+                )
+            else:
+                results = []
+                for si, gs in group_steps:
+                    results.append(
+                        await self._run_single_step(
+                            gs,
+                            si,
+                            total,
+                            prev_snapshot,
+                            prev,
+                            context_block,
+                            file_constraints_str,
+                            subtask,
+                            working_dir,
+                            on_stdout_line,
+                            cancel_key=cancel_key,
+                            parallel_group=group,
+                            parallel_step_count=1,
+                        )
                     )
-                    for si, gs in group_steps
-                ]
-            )
 
             # Collect outputs in order. Skipped steps (condition false)
             # return None — they don't contribute to step_outputs. A
