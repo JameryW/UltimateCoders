@@ -179,13 +179,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ("v19-upgrade", "#76", "PerfAgent optimization", "archive", "needs profiler samples per patch"),
     (
         "v20-upgrade",
-        "#79",
-        "Harness awareness routing",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v20-upgrade",
         "#81",
         "MemSidecar scheduling",
         "library-only",

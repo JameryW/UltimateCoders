@@ -11,6 +11,7 @@ mod dual_rule;
 mod engine;
 mod expert_rubric;
 mod germline_mcp;
+mod harness_awareness;
 mod kv;
 mod monitor_firewall;
 mod planter;
@@ -101,6 +102,11 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<argus_pmg::PyArgusRuntime>()?;
     m.add_class::<argus_pmg::PyArgusReport>()?;
     m.add_class::<argus_pmg::PyPmgGuard>()?;
+    // Harness-awareness routing wrappers
+    m.add_class::<harness_awareness::PyHarnessAwarenessRouter>()?;
+    m.add_class::<harness_awareness::PyToolHealthSnapshot>()?;
+    m.add_class::<harness_awareness::PyAwarenessDecision>()?;
+    m.add_class::<harness_awareness::PyAwarenessScore>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

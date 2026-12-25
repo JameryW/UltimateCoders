@@ -408,6 +408,7 @@ def test_real_repo_is_reconciled() -> None:
     (3062, 3053),  # V23 #98 germline MCP binding, adapter, and wiring test.
     (3065, 3056),  # V21 #90 continuous benchmark binding, adapter, and test.
     (3067, 3058),  # V19 #77 Argus/PMG binding and wiring test.
+    (3069, 3060),  # V20 #79 harness awareness binding and wiring test.
     (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out

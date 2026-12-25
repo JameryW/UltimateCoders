@@ -1087,7 +1087,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1711 -> 1712); resolved, unclassified 0.
     # The V19 #77 Argus/PMG map row names crates/uc-python/src/argus_pmg.rs
     # (1712 -> 1713); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1713
+    # The V20 #79 harness awareness map row names crates/uc-python/src/harness_awareness.rs
+    # (1713 -> 1714); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1714
 
 
 def test_real_corpus_has_no_false_content_mismatch():

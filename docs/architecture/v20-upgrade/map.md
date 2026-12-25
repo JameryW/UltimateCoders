@@ -10,7 +10,7 @@ scheduler, or live route is introduced, and every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs` | n/a (library) | tool dispatch; no engine caller yet | library only |
+| Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs`, `crates/uc-python/src/harness_awareness.rs` | `UC_HARNESS_AWARENESS` | worker attempt-health telemetry + retry adapter selection | wired (opt-in) |
 | Rate-limited explicit state | `python/ultimate_coders/search/state_filter.py`, `python/ultimate_coders/agent/state_ledger.py` | `UC_STATE_FILTER`, `UC_STATE_LEDGER` | run-state snapshot and thrash signal per write/command | wired (opt-in) |
 | MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs` | n/a (library) | memory retrieval scheduling; no engine caller yet | library only |
 | EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
@@ -31,7 +31,12 @@ observations are ignored.
 + fault_penalty`. A fault-injected endpoint receives the configured
 `DEFAULT_FAULT_PENALTY_MS` (10,000 ms), and ties are broken by endpoint id.
 The module is deterministic and in-memory; it does not call a network or
-an LLM.
+an LLM. The Python worker consumes `PyHarnessAwarenessRouter` when
+`UC_HARNESS_AWARENESS` is set: each real sandbox attempt records verified
+success and measured latency under its adapter endpoint, and retry selection
+routes the remaining plugin-registry adapters with profile `avg_latency_ms`
+as the base latency. Selected adapter + expected-regret reason are attached to
+the retry event; when the flag is off the existing complementary router runs.
 
 ## Rate-limited explicit state filtering (#80)
 

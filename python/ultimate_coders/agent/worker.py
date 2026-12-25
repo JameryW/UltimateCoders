@@ -1938,7 +1938,7 @@ class Worker:
                             # implementation strategy instead of repeating the
                             # same one.  The event carries the decision only —
                             # prompts and profiles stay out of the stream.
-                            adapter_choice = self._route_retry_adapter(
+                            adapter_choice = self._route_retry_adapter_dispatch(
                                 subtask,
                                 last_failure=last_failure,
                                 failure_kind=failure_action.action,
@@ -3278,6 +3278,9 @@ class Worker:
                 )
             attempt_latency_ms = int(
                 max(0.0, (time.monotonic() - attempt_started) * 1000)
+            )
+            self._record_harness_awareness_attempt(
+                subtask, output, attempt_latency_ms
             )
             # TRACE (#20) consumes one real answer likelihood per model turn.
             # Only adapters that requested token logprobs populate this list;
@@ -4695,6 +4698,149 @@ class Worker:
                 + "; ".join(match["pattern_id"] for match in matches[:5])
             )[:2000]
         return event, error
+
+    def _harness_awareness_router(self) -> Any | None:
+        """Lazily create the opt-in harness-awareness router."""
+
+        if (
+            os.environ.get("UC_HARNESS_AWARENESS", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return None
+        router = getattr(self, "_harness_awareness", None)
+        if router is not None:
+            return router
+        try:
+            from ultimate_coders._uc_core import PyHarnessAwarenessRouter
+        except (ImportError, AttributeError):
+            logger.warning("UC_HARNESS_AWARENESS is set but its binding is unavailable")
+            return None
+        router = PyHarnessAwarenessRouter()
+        self._harness_awareness = router
+        return router
+
+    def _record_harness_awareness_attempt(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        latency_ms: int,
+    ) -> None:
+        """Record one verified adapter attempt in the awareness router."""
+
+        router = self._harness_awareness_router()
+        if router is None:
+            return
+        endpoint = str(
+            getattr(subtask, "_last_agent", "")
+            or (subtask.agent_config or {}).get("agent", "")
+            or ""
+        )
+        if not endpoint:
+            return
+        try:
+            router.record(
+                endpoint,
+                bool(getattr(output, "success", False)),
+                max(0.0, float(latency_ms)),
+                False,
+                True,
+            )
+        except Exception as exc:
+            logger.warning("harness awareness record failed: %s", exc)
+
+    def _route_retry_adapter_dispatch(
+        self,
+        subtask: Subtask,
+        *,
+        last_failure: str,
+        failure_kind: str,
+    ) -> Any | None:
+        """Prefer awareness-health routing when enabled, else complementary routing."""
+
+        router = self._harness_awareness_router()
+        if router is None:
+            return self._route_retry_adapter(
+                subtask,
+                last_failure=last_failure,
+                failure_kind=failure_kind,
+            )
+        candidates = self._adapter_candidates()
+        if len(candidates) < 2:
+            return None
+        failed = str(
+            getattr(subtask, "_last_agent", "")
+            or (subtask.agent_config or {}).get("agent", "")
+            or ""
+        )
+        pool = [name for name in candidates if name != failed]
+        if not pool:
+            return None
+        profile_latency: dict[str, float] = {}
+        raw_profiles = os.environ.get("UC_ADAPTER_PROFILES_JSON", "").strip()
+        if raw_profiles:
+            try:
+                rows = json.loads(raw_profiles)
+            except ValueError:
+                rows = []
+            if isinstance(rows, dict):
+                rows = [rows]
+            if isinstance(rows, list):
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    adapter = str(row.get("adapter", "")).strip()
+                    if not adapter:
+                        continue
+                    try:
+                        profile_latency[adapter] = max(
+                            0.0, float(row.get("avg_latency_ms", 0.0) or 0.0)
+                        )
+                    except (TypeError, ValueError):
+                        continue
+        try:
+            decision = router.route(
+                [(name, profile_latency.get(name, 0.0)) for name in pool]
+            )
+            selected = str(decision.selected)
+            if not selected:
+                return None
+            from ultimate_coders.architecture.behavior_router import AdapterChoice
+
+            chosen_score = next(
+                (score for score in decision.scores if score.endpoint == selected),
+                None,
+            )
+            score = (
+                float(chosen_score.success_probability)
+                if chosen_score is not None
+                else 0.5
+            )
+            regret = (
+                float(chosen_score.expected_regret_ms)
+                if chosen_score is not None
+                else 0.0
+            )
+            updated = dict(subtask.agent_config or {})
+            updated["agent"] = selected
+            subtask.agent_config = updated
+            alternatives = tuple(name for name in pool if name != selected)
+            choice = AdapterChoice(
+                adapter=selected,
+                score=score,
+                reason=f"{decision.reason}; regret={regret:.3f}ms",
+                alternatives=alternatives,
+            )
+            logger.info(
+                "Subtask %s awareness adapter %s -> %s (%s)",
+                subtask.id[:8],
+                failed or "?",
+                selected,
+                choice.reason,
+            )
+            return choice
+        except Exception as exc:
+            logger.warning("harness awareness routing failed: %s", exc)
+            return None
 
     def _argus_pmg_event(
         self,
