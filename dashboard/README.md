@@ -78,6 +78,32 @@ real-screenshot tour directly below the hero and metrics:
   `src/styles/homeRedesign.css` (loaded with the product route), keeping the
   shared operations-shell styles isolated.
 
+## Operations dashboard polish
+
+`src/styles/dashboardPolish.css` (loaded with `TerminalDashboard`) lifts the
+operations shell out of its original 7–10px micro type while preserving the
+terminal/command-center aesthetic:
+
+- **Header**: 60px tall, a `UA` brand mark beside `ULTIMATE AGENTS`, 12.5px
+  view tabs with a clear active pill, and tab overflow that scrolls cleanly
+  instead of crushing labels on narrower laptops; redundant per-tab metadata
+  and the tagline are removed to make room.
+- **Command-center overview**: the board grows to a 1320px maximum with a
+  wider 300px advisor column, larger cards (17–18px titles, 12px metadata),
+  readable dispatch bars and swarm/empty states, a clearer session log, and
+  the whole overview fits within the 1600×1000 viewport (706px board in a
+  731px viewport).
+- **Shared chrome**: panel headings 15px, command rail 11–12.5px labels,
+  status pills and notice 11.5–12px, command bar 13.5px, keybar 11px, and a
+  consistent `UA` mark. The layer uses the existing terminal colour variables,
+  so both dark and light themes keep their own surfaces and contrast.
+- Scoped to `≥1101px`: tablet and phone keep their existing compact shell
+  rows, touch navigation and layouts; only the small `UA` mark is added there.
+
+![Optimized command center in the dark theme](../docs/screenshots/dashboard-overview.png)
+
+![Optimized command center in the light theme](../docs/screenshots/dashboard-overview-light.png)
+
 ## Realtime decision studio
 
 ![Realtime decision studio showing a tested click decision](../docs/screenshots/realtime-decision-studio.png)

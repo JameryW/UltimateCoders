@@ -223,6 +223,8 @@ Public preview: `https://agents.jameryw.dev/`; operations dashboard: `https://ag
 
 The command center shows live Gateway health, dispatch/queue state, the worker swarm, the session log, and deep-linkable views — `#/dashboard/tasks`, `#/dashboard/workers`, `#/dashboard/search`, `#/dashboard/logs`, `#/dashboard/inference` — so any surface can be bookmarked or restored on reload.
 
+The operations shell was also polished for readability: a 60px header with the `UA` mark, 12.5px view tabs (overflow scrolls on narrower desktops), larger 11.5–15px shared chrome, widened command/advisor rails, and a 1320px command-center board with 18px card titles and a wider 300px advisor column that fits a 1600×1000 viewport. Dark and light themes are both supported; compact tablet/phone layouts are preserved.
+
 ### Dashboard authentication
 
 Task mutations fail closed. With no secret configured, the dashboard API rejects submit / pause / resume / flush / reconcile / scheduler-trigger requests with `503` instead of accepting anonymous work; read endpoints stay available for monitoring.

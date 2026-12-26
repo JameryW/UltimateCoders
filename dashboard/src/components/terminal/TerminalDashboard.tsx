@@ -27,6 +27,7 @@ import {
   type TerminalView,
 } from "@/lib/terminalView";
 import { CommandPalette, type PaletteCommand } from "@/components/terminal/CommandPalette";
+import "../../styles/dashboardPolish.css";
 
 // FileBrowser pulls in highlight.js, so it loads on demand the first time the
 // search panel navigates to a file instead of riding in the dashboard bundle.
@@ -1501,7 +1502,7 @@ export function TerminalDashboard({
     <div className={`terminal-app ${view === "overview" ? "cc-mode" : ""} ${view === "realtime" ? "rt-mode" : ""}`} data-theme={theme}>
       <header className="terminal-topbar">
         <div className="terminal-window-dots" aria-hidden="true"><i className="red" /><i className="yellow" /><i className="green" /></div>
-        <div className={`terminal-brand ${connected ? "online" : "offline"}`}><span>ULTIMATE</span><strong>AGENTS</strong></div>
+        <div className={`terminal-brand ${connected ? "online" : "offline"}`}><span className="terminal-brand-mark" aria-hidden="true">UA</span><span>ULTIMATE</span><strong>AGENTS</strong></div>
         <div className="terminal-brand-tag">command center · live status</div>
         <nav className="terminal-tabs" aria-label="视图切换">
           <span className="terminal-tabs-label">视图</span>
