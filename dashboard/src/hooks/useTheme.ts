@@ -1,58 +1,30 @@
 import { useState, useEffect, useCallback } from "react";
+import {
+  applyDocumentTheme,
+  loadThemePreference,
+  saveThemePreference,
+  type Theme,
+} from "@/lib/themePreference";
 
-export type Theme = "dark" | "light";
-
-const STORAGE_KEY = "uc_dashboard_theme";
-
-/** Read persisted theme, falling back to system preference. */
-function getStoredTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch { /* ignore */ }
-  // ponytail: respect OS preference when no explicit choice stored
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
-/** Apply theme by setting the data-theme attribute on <html>. */
-function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-}
+export type { Theme } from "@/lib/themePreference";
 
 /**
- * Theme hook — manages dark/light mode with localStorage persistence.
- *
- * On mount, reads the persisted preference (default: system preference)
- * and applies it via the `data-theme` attribute on the root <html> element.
- * CSS variables in index.css switch based on this attribute.
+ * Dashboard theme hook — dark is the default for every first visit,
+ * regardless of the operating system colour scheme. The explicit
+ * `暗色 / 亮色` switch persists its choice in localStorage under
+ * `uc_dashboard_theme`; storage failures fall back to dark.
  */
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(getStoredTheme);
+  const [theme, setThemeState] = useState<Theme>(loadThemePreference);
 
-  // Apply on mount + listen for OS theme changes when no explicit choice stored
   useEffect(() => {
-    applyTheme(theme);
-
-    // ponytail: if user hasn't explicitly chosen, follow OS changes
-    const hasExplicitChoice = localStorage.getItem(STORAGE_KEY) !== null;
-    if (hasExplicitChoice) return;
-
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const onChange = (e: MediaQueryListEvent) => {
-      const newTheme: Theme = e.matches ? "light" : "dark";
-      setThemeState(newTheme);
-      applyTheme(newTheme);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    applyDocumentTheme(theme);
   }, [theme]);
 
-  const setTheme = useCallback((t: Theme) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, t);
-    } catch { /* ignore */ }
-    setThemeState(t);
-    applyTheme(t);
+  const setTheme = useCallback((next: Theme) => {
+    saveThemePreference(next);
+    setThemeState(next);
+    applyDocumentTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {

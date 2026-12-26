@@ -124,6 +124,15 @@ terminal/command-center aesthetic:
   the other views; Tailwind 10–11px micro labels are raised to 12–12.5px,
   and `text-xs` supporting copy to 13px. Restricted/offline states remain
   explicit (Offline badge, "unavailable" wording) instead of looking empty.
+- **Dark / light switch, dark by default**: the topbar carries an explicit
+  two-option `☾ 暗色 / ☀ 亮色` segmented control (`aria-pressed` state, visible
+  on desktop, tablet and phone; compact at `≤360px`). A first visit always
+  starts in dark mode regardless of the operating system's
+  `prefers-color-scheme`; only an explicit choice switches the theme and is
+  persisted under `uc_dashboard_theme`. The preference is applied before
+  React renders (no flash), survives reloads, and storage failures fall back
+  to dark. Light-mode offline branding stays amber instead of painting the
+  online gradient behind non-transparent text.
 - Scoped to `≥1101px` for the shell, overview, Tasks/Workers and remaining
   data views: tablet and phone keep their existing compact shell rows, touch
   navigation and layouts; the small `UA` mark and the realtime typography

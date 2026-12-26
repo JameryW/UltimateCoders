@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { applyDocumentTheme, loadThemePreference } from "@/lib/themePreference";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 // Route-level code splitting: the product home and the operations dashboard
@@ -11,15 +12,9 @@ const App = lazy(() => import("./App.tsx"));
 // eslint-disable-next-line react-refresh/only-export-components -- entry file with router
 const HomePage = lazy(() => import("./pages/HomePage.tsx"));
 
-// ponytail: apply stored theme synchronously before React renders, preventing FOUC.
-try {
-  const stored = localStorage.getItem("uc_dashboard_theme");
-  if (stored === "light") {
-    document.documentElement.setAttribute("data-theme", "light");
-  } else if (stored === null && window.matchMedia("(prefers-color-scheme: light)").matches) {
-    document.documentElement.setAttribute("data-theme", "light");
-  }
-} catch { /* ignore */ }
+// Apply the saved (or default dark) theme synchronously before React renders,
+// preventing a light/dark flash. The OS colour scheme is never consulted.
+applyDocumentTheme(loadThemePreference());
 
 // The product overview owns `/`; the operations dashboard remains at
 // `#/dashboard` for existing deep links.

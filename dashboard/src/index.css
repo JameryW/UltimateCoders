@@ -4598,7 +4598,7 @@ body:has(.terminal-app) {
   background: rgba(255, 255, 255, .72);
   border-color: rgba(28, 48, 54, .18);
 }
-.terminal-app[data-theme="light"] .terminal-brand strong {
+.terminal-app[data-theme="light"] .terminal-brand:not(.offline) strong {
   background-image: linear-gradient(100deg, #2f8f44 0%, #1c6f4a 38%, #2f8f44 72%);
 }
 
@@ -4761,7 +4761,7 @@ body:has(.terminal-app) {
 }
 .terminal-app[data-theme="light"] .terminal-brand > span { color: #4f6a72; }
 .terminal-app[data-theme="light"] .text-cyan-400\/70 { color: #0e7490 !important; }
-.terminal-app[data-theme="light"] .terminal-brand strong {
+.terminal-app[data-theme="light"] .terminal-brand:not(.offline) strong {
   background-image: linear-gradient(100deg, #1f7a45 0%, #145c38 38%, #1f7a45 72%);
 }
 

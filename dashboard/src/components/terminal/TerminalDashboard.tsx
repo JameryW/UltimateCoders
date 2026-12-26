@@ -1279,6 +1279,14 @@ export function TerminalDashboard({
     const opener = helpOpenerRef.current;
     if (opener?.isConnected) opener.focus();
   }, []);
+  const chooseTheme = useCallback((next: Theme) => {
+    if (onSetTheme) {
+      onSetTheme(next);
+      return;
+    }
+    // Compatibility for callers that only wire the legacy toggle prop.
+    if (theme !== next) onToggleTheme();
+  }, [onSetTheme, onToggleTheme, theme]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
@@ -1510,7 +1518,10 @@ export function TerminalDashboard({
         </nav>
         <div className="terminal-topbar-status"><i className={connected ? "online" : ""} />{connected ? "NATS" : "OFFLINE"}<small>{workers.total} workers</small><time>{formatClock(clock)}</time></div>
         <div className="terminal-topbar-connections"><ConnectionPill label="gRPC" state={grpcState} /><ConnectionPill label="Dash" state={dashGrpcState} /></div>
-        <button className="terminal-theme-toggle" onClick={onToggleTheme} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? "☼" : "◐"}</button>
+        <div className="terminal-theme-switch" role="group" aria-label="界面主题">
+          <button type="button" className={`terminal-theme-option${theme === "dark" ? " is-active" : ""}`} aria-pressed={theme === "dark"} onClick={() => chooseTheme("dark")} title="暗色主题"><span aria-hidden="true">☾</span>暗色</button>
+          <button type="button" className={`terminal-theme-option${theme === "light" ? " is-active" : ""}`} aria-pressed={theme === "light"} onClick={() => chooseTheme("light")} title="亮色主题"><span aria-hidden="true">☀</span>亮色</button>
+        </div>
         <button className="terminal-logout" onClick={onLogout} title="Logout">↪</button>
       </header>
 
