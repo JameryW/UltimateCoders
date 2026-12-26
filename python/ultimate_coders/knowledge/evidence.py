@@ -828,19 +828,30 @@ class EvidenceLedger:
         cap = _limit(limit, default=100, maximum=1_000)
         if cap <= 0:
             return []
-        rows = self.state.query(
-            NAMESPACE,
-            task_id=attempt_value.task_id or None,
-            limit=1_000,
-        )
         records = []
-        for row in rows:
-            if row.get("attempt_key") != attempt_value.key():
-                continue
-            record = EvidenceRecord.from_dict(row)
-            if kind_value is not None and record.kind is not kind_value:
-                continue
-            records.append(record)
+        after = ""
+        while True:
+            rows = self.state.query(
+                NAMESPACE,
+                task_id=attempt_value.task_id or None,
+                after=after,
+                limit=1_000,
+            )
+            if not rows:
+                break
+            for row in rows:
+                if row.get("attempt_key") != attempt_value.key():
+                    continue
+                record = EvidenceRecord.from_dict(row)
+                if kind_value is not None and record.kind is not kind_value:
+                    continue
+                records.append(record)
+            if len(rows) < 1_000:
+                break
+            next_after = str(rows[-1].get("key", ""))
+            if not next_after or next_after == after:
+                break
+            after = next_after
         records.sort(key=lambda item: (item.created_at, item.evidence_id))
         return records[:cap]
 

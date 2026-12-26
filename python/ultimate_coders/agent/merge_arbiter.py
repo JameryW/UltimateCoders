@@ -32,12 +32,15 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from contextlib import suppress
 from typing import Any
 
 from ultimate_coders.agent.conflict import ConflictResolver, ResolutionTier
 from ultimate_coders.knowledge.integration import record_integration
 
 logger = logging.getLogger(__name__)
+
+GIT_TIMEOUT_SECONDS = 120
 
 #: Substrings that mark a push failure as *transport-level*: the request may
 #: or may not have reached the remote, so the outcome is UNKNOWN, not
@@ -593,12 +596,12 @@ class MergeArbiter:
         result["status"] = "failed"
         result["error"] = f"push failed: {stderr}"
         if ledger is None:
-            result["push_status"] = "failed"
+            result["push_status"] = "unknown" if push_res.get("timed_out") else "failed"
             logger.error("MergeArbiter: %s", result["error"])
             return result
 
         result["effect_id"] = effect_id
-        if not _ambiguous_push_failure(push_res["stderr"]):
+        if not push_res.get("timed_out") and not _ambiguous_push_failure(push_res["stderr"]):
             ledger.fail(effect_id, error=stderr)
             result["push_status"] = "failed"
             logger.error("MergeArbiter: %s", result["error"])
@@ -835,9 +838,30 @@ class MergeArbiter:
             stderr=asyncio.subprocess.PIPE,
             cwd=cwd or self._project_path,
         )
-        stdout, stderr = await proc.communicate()
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                proc.communicate(), timeout=GIT_TIMEOUT_SECONDS
+            )
+        except asyncio.TimeoutError:
+            with suppress(ProcessLookupError):
+                proc.kill()
+            with suppress(Exception):
+                await asyncio.wait_for(proc.wait(), timeout=10)
+            operation = " ".join(args[:2]) or "git"
+            logger.error(
+                "MergeArbiter: git %s timed out after %ss (killed)",
+                operation,
+                GIT_TIMEOUT_SECONDS,
+            )
+            return {
+                "exit_code": -1,
+                "stdout": "",
+                "stderr": f"git {operation} timed out after {GIT_TIMEOUT_SECONDS}s",
+                "timed_out": True,
+            }
         return {
             "exit_code": proc.returncode or 0,
             "stdout": stdout.decode("utf-8", errors="replace"),
             "stderr": stderr.decode("utf-8", errors="replace"),
+            "timed_out": False,
         }

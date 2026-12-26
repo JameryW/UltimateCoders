@@ -158,10 +158,22 @@ class RuntimeState:
                 if data.get("tombstone")
                 else ("delivered" if data.get("delivered") else "pending")
             )
-        identity = data.get("identity") or {}
+        identity = data.get("identity")
+        identity = identity if isinstance(identity, dict) else {}
+        attempt = data.get("attempt")
+        attempt = attempt if isinstance(attempt, dict) else {}
+        scope = data.get("scope")
+        scope = scope if isinstance(scope, dict) else {}
+        task_id = (
+            identity.get("graph_id")
+            or data.get("task_id")
+            or attempt.get("task_id")
+            or scope.get("graph_id")
+            or ""
+        )
         return (
             str(status),
-            str(identity.get("graph_id", data.get("task_id", ""))),
+            str(task_id),
             str(data.get("workspace", data.get("handle", {}).get("worktree_path", ""))),
         )
 

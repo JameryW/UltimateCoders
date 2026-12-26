@@ -42,14 +42,52 @@ MAX_RECORDS = 5000
 UNKNOWN = "unknown"
 
 
-def _as_rows(state: RuntimeState, namespace: str) -> list[dict[str, Any]]:
-    """Read one namespace tolerantly; an unreadable namespace reads as empty."""
+def _as_rows(
+    state: RuntimeState,
+    namespace: str,
+    *,
+    limit: int = MAX_RECORDS,
+    task_id: str = "",
+) -> list[dict[str, Any]]:
+    """Read at most ``limit + 1`` rows via keyset pages.
 
+    The SQLique ``query`` form bounds work by the requested window instead of
+    materializing the whole namespace. Legacy rows written before task metadata
+    was derived from ``attempt.task_id``/``scope.graph_id`` fall back to the
+    tolerant full scan only when the indexed query finds nothing.
+    """
+
+    want = max(1, int(limit)) + 1
     try:
-        rows = state.records(namespace)
+        rows: list[dict[str, Any]] = []
+        after = ""
+        while len(rows) < want:
+            page = state.query(
+                namespace,
+                task_id=task_id or None,
+                after=after,
+                limit=min(1_000, want - len(rows)),
+            )
+            if not page:
+                break
+            rows.extend(row for row in page if isinstance(row, Mapping))
+            if len(page) < 1_000:
+                break
+            next_after = str(page[-1].get("key", ""))
+            if not next_after or next_after == after:
+                break
+            after = next_after
+        if rows or not task_id:
+            return [dict(row) for row in rows[:want]]
+        legacy = state.records(namespace)
+        return [
+            dict(row)
+            for row in legacy
+            if isinstance(row, Mapping)
+            and _matches_task(row, task_id, page=namespace == PAGES_NAMESPACE)
+        ][:want]
     except Exception:
         return []
-    return [row for row in rows if isinstance(row, Mapping)]
 
 
 def _attempt_of(row: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -205,19 +243,19 @@ def aggregate_knowledge(
     wanted = _text(task_id)
 
     evidence_rows, cut_evidence = _bounded(
-        [row for row in _as_rows(state, EVIDENCE_NAMESPACE) if _matches_task(row, wanted)],
+        _as_rows(state, EVIDENCE_NAMESPACE, limit=bound, task_id=wanted),
         bound,
     )
     claim_rows, cut_claims = _bounded(
-        [row for row in _as_rows(state, CLAIM_NAMESPACE) if _matches_task(row, wanted)],
+        _as_rows(state, CLAIM_NAMESPACE, limit=bound, task_id=wanted),
         bound,
     )
     attempt_rows, cut_attempts = _bounded(
-        [row for row in _as_rows(state, ATTEMPT_CHAIN_NAMESPACE) if _matches_task(row, wanted)],
+        _as_rows(state, ATTEMPT_CHAIN_NAMESPACE, limit=bound, task_id=wanted),
         bound,
     )
     page_rows, cut_pages = _bounded(
-        [row for row in _as_rows(state, PAGES_NAMESPACE) if _matches_task(row, wanted, page=True)],
+        _as_rows(state, PAGES_NAMESPACE, limit=bound, task_id=wanted),
         bound,
     )
 
