@@ -20,6 +20,13 @@
     #0b1117;
 }
 
+/* The editorial product overview is intentionally dark-only. Keep the
+   body/overscroll canvas dark if the dashboard's stored preference is light,
+   so the light dashboard theme never peeks around the product page. */
+html[data-theme="light"] body:has(.home-page) {
+  background: #0b1117;
+}
+
 .home-page .home-topbar {
   border-bottom-color: rgba(214, 232, 227, .085);
   background: color-mix(in srgb, #0a1015 86%, transparent);

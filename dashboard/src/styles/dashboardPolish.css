@@ -1060,3 +1060,261 @@
   .terminal-app .terminal-memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .terminal-app .terminal-memory-actions { flex-wrap: wrap; }
 }
+
+/* ══ Responsive readability: tablet and phone ══════════════════════════════
+   The desktop layer above is intentionally ≥1101px. These rules bring the
+   same type scale, rounded cards and roomier controls to the compact shell
+   without changing its grid rows, bottom navigation or touch targets. */
+
+@media (max-width: 1100px) {
+  /* Panel headings + overview board (all views share these). */
+  .terminal-app .terminal-panel-head { min-height: 50px; padding: 0 16px; }
+  .terminal-app .terminal-panel-head h1 { font-size: 15px; font-weight: 600; letter-spacing: .06em; }
+  .terminal-app .terminal-panel-head > div:first-child { gap: 9px; }
+  .terminal-app .terminal-panel-head > div:first-child > span { color: var(--terminal-muted); font-size: 11px; letter-spacing: .02em; }
+  .terminal-app .terminal-panel-meta { font-size: 11px; letter-spacing: .01em; }
+
+  .terminal-app .terminal-overview.cc-board { padding: 12px 0 10px; }
+  .terminal-app .cc-preview-banner { gap: 8px; margin-bottom: 10px; padding: 9px 11px; border-radius: 8px; font-size: 12px; }
+  .terminal-app .cc-preview-banner strong { padding: 2px 7px; border-radius: 4px; font-size: 11px; }
+  .terminal-app .cc-preview-banner span { font-size: 11.5px; }
+  .terminal-app .cc-legend-row { gap: 8px 12px; margin-bottom: 11px; }
+  .terminal-app .cc-legend { gap: 4px 12px; font-size: 11.5px; }
+  .terminal-app .cc-legend-item { gap: 6px; }
+  .terminal-app .cc-legend-item i { width: 8px; height: 8px; border-radius: 2px; }
+  .terminal-app .cc-stage-chip { height: 27px; padding: 0 10px; border-radius: 6px; font-size: 11px; letter-spacing: .03em; }
+  .terminal-app .cc-layout { gap: 12px; }
+
+  .terminal-app .cc-advisor { gap: 9px; min-height: 0; padding: 14px; border-radius: 10px; }
+  .terminal-app .cc-advisor-head { gap: 9px; font-size: 12.5px; letter-spacing: .035em; }
+  .terminal-app .cc-advisor-head b { font-size: 11px; }
+  .terminal-app .cc-advisor-phase { gap: 7px; font-size: 14px; }
+  .terminal-app .cc-advisor-section { gap: 6px; padding-top: 9px; }
+  .terminal-app .cc-advisor-label { font-size: 11px; letter-spacing: .08em; }
+  .terminal-app .cc-advisor-line,
+  .terminal-app .cc-advisor-advice,
+  .terminal-app .cc-advisor-empty { font-size: 12px; line-height: 1.6; }
+  .terminal-app .cc-advisor-advice { display: -webkit-box; padding: 1px 0; overflow: hidden; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .terminal-app .cc-advisor-metrics { gap: 7px 12px; padding-top: 9px; }
+  .terminal-app .cc-advisor-metrics div { font-size: 11.5px; }
+  .terminal-app .cc-advisor-foot { gap: 8px; font-size: 11px; }
+  .terminal-app .cc-advisor-foot button { font-size: 11px; }
+
+  .terminal-app .cc-card { gap: 9px; padding: 14px 15px; border-radius: 10px; }
+  .terminal-app .cc-card-topline { gap: 10px; }
+  .terminal-app .cc-card.lead .cc-card-topline strong,
+  .terminal-app .cc-card.review .cc-card-topline strong,
+  .terminal-app .cc-card.dispatch .cc-card-topline strong { font-size: 13px; font-weight: 600; letter-spacing: .025em; }
+  .terminal-app .cc-card-count { font-size: 11.5px; }
+  .terminal-app .cc-card-title { font-size: 17px; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; }
+  .terminal-app .cc-card-meta { gap: 6px 10px; color: var(--terminal-muted); font-size: 11.5px; }
+  .terminal-app .cc-idle-tip { margin-top: 0; color: var(--terminal-muted); font-size: 11.5px; line-height: 1.55; letter-spacing: 0; }
+  .terminal-app .cc-dispatch-bars { gap: 8px; }
+  .terminal-app .cc-dispatch-row { grid-template-columns: 96px minmax(0, 1fr) 56px; gap: 10px; font-size: 11.5px; }
+  .terminal-app .cc-dispatch-row .terminal-mini-bar { height: 6px; }
+  .terminal-app .cc-swarm-head { margin: 4px 0 8px; font-size: 12.5px; font-weight: 500; letter-spacing: .025em; }
+  .terminal-app .cc-swarm-row { gap: 10px; }
+  .terminal-app .cc-swarm-empty { padding: 12px 14px; border-radius: 8px; color: var(--terminal-muted); font-size: 12px; }
+  .terminal-app .cc-card.swarm { gap: 7px; padding: 12px 14px; border-radius: 10px; }
+  .terminal-app .cc-card.swarm strong { font-size: 13px; }
+  .terminal-app .cc-card.swarm small { font-size: 11px; }
+  .terminal-app .cc-swarm-status { font-size: 11.5px; }
+  .terminal-app .cc-flow-connector { height: 22px; }
+  .terminal-app .cc-failure-panel { margin-top: 12px; padding: 9px 11px 10px; border-radius: 7px; }
+  .terminal-app .cc-failure-panel > summary { font-size: 12px; letter-spacing: .045em; }
+  .terminal-app .cc-session-log { margin-top: 14px; padding: 12px 0 4px; }
+  .terminal-app .cc-session-log-head { margin-bottom: 8px; color: var(--terminal-muted); font-size: 12.5px; letter-spacing: .07em; }
+  .terminal-app .cc-session-log-head button { font-size: 11.5px; }
+  .terminal-app .cc-session-row { min-height: 30px; padding: 4px 0; font-size: 12px; line-height: 1.55; }
+  .terminal-app .terminal-empty-line { padding: 12px; color: var(--terminal-muted); font-size: 12.5px; }
+
+  /* Compact shell: bottom nav, live pills, command bar and notice. */
+  .terminal-app .terminal-mobile-nav button { font-size: 9px; letter-spacing: -.015em; }
+  .terminal-app .terminal-mobile-nav button span { font-size: 16px; }
+  .terminal-app .cc-status-pills { gap: 7px; padding: 0 10px; font-size: 11px; }
+  .terminal-app .cc-pill { height: 24px; padding: 0 8px; border-radius: 5px; font-size: 10.5px; }
+  .terminal-app .terminal-command-bar { gap: 8px; padding: 0 12px; font-size: 12px; }
+  .terminal-app .terminal-command-bar input { height: 32px; font-size: 12.5px; }
+  .terminal-app .terminal-command-bar button { height: 32px; padding: 0 13px; border-radius: 6px; font-size: 12px; }
+  .terminal-app .terminal-notice {
+    min-height: 30px;
+    padding: 8px 12px;
+    overflow: visible;
+    color: var(--terminal-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  /* Tasks + Workers. */
+  .terminal-app .terminal-task-layout { gap: 12px; }
+  .terminal-app .terminal-task-layout > .card-hover,
+  .terminal-app .terminal-workers-layout > .terminal-workers-card {
+    padding: 18px 16px !important;
+    border: 1px solid var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+    box-shadow: none;
+  }
+  .terminal-app .terminal-task-layout > .card-hover > div:first-child { margin-bottom: 12px; }
+  .terminal-app .terminal-task-layout h2,
+  .terminal-app .terminal-workers-card h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .terminal-app .terminal-task-layout .card-hover .rounded-full { min-width: 26px; padding: 3px 8px; font-size: 11.5px; text-align: center; }
+
+  .terminal-app .terminal-task-layout form { display: grid; grid-template-columns: 118px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 12px; }
+  .terminal-app .terminal-task-layout form select,
+  .terminal-app .terminal-task-layout form input,
+  .terminal-app .terminal-task-layout form button { height: 40px; margin: 0; border-radius: 8px; font-size: 13px !important; line-height: 1.2; }
+  .terminal-app .terminal-task-layout form select { grid-column: 1; padding: 0 9px; }
+  .terminal-app .terminal-task-layout form input[aria-label="Task description"] { grid-column: 2; min-width: 0; padding: 0 11px; font-size: 13px !important; }
+  .terminal-app .terminal-task-layout form input[aria-label="Project ID"] { grid-column: 1; width: auto; min-width: 0; padding: 0 11px; }
+  .terminal-app .terminal-task-layout form button[type="submit"] { grid-column: 2; justify-self: start; min-width: 118px; height: 36px; padding: 0 16px; font-size: 12.5px !important; font-weight: 600; }
+  .terminal-app .terminal-task-layout input[aria-label="Search task history"] { height: 38px; margin-bottom: 10px; padding: 0 11px; border-radius: 8px; font-size: 12.5px !important; }
+  .terminal-app .terminal-task-history { padding: 16px !important; border: 1px solid var(--terminal-border); border-radius: 12px; background: color-mix(in srgb, var(--terminal-surface) 84%, transparent); }
+  .terminal-app .terminal-task-history-head { gap: 8px; font-size: 12.5px; }
+  .terminal-app .terminal-task-history-title { margin-top: 9px; font-size: 13.5px; }
+  .terminal-app .terminal-task-history-meta { margin-top: 5px; font-size: 11.5px; }
+  .terminal-app .terminal-workers-card .py-8 { padding-top: 36px; padding-bottom: 36px; }
+  .terminal-app .terminal-workers-card svg.w-10 { width: 44px; height: 44px; color: var(--terminal-muted); }
+  .terminal-app .terminal-workers-card p.font-medium { margin-top: 14px; color: var(--terminal-text); font-size: 16px; font-weight: 600; }
+  .terminal-app .terminal-workers-card p.text-xs { margin-top: 5px; color: var(--terminal-muted); font-size: 12.5px; line-height: 1.6; }
+
+  /* Stale pills stay clear of titles on narrow cards too. */
+  .terminal-app .terminal-data-view .stale-badge { top: 12px; left: 15px; padding: 3px 7px; border-radius: 4px; font-size: 10.5px; letter-spacing: .03em; }
+  .terminal-app .terminal-task-layout > .card-hover:has(.stale-badge),
+  .terminal-app .terminal-workers-card:has(.stale-badge) { padding-top: 40px !important; }
+
+  /* Logs, Search, Memory, Inference. */
+  .terminal-app .terminal-logs-layout > .terminal-logs-panel,
+  .terminal-app .terminal-search-layout > .terminal-search-panel,
+  .terminal-app .terminal-inference-layout > .terminal-inference-panel {
+    padding: 18px 16px 14px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+  }
+  .terminal-app .terminal-logs-head,
+  .terminal-app .terminal-search-head,
+  .terminal-app .terminal-inference-head { align-items: baseline; flex-wrap: wrap; gap: 3px 10px; margin-bottom: 12px; letter-spacing: -.01em; }
+  .terminal-app .terminal-logs-head > span,
+  .terminal-app .terminal-search-head > span,
+  .terminal-app .terminal-inference-head > span { color: var(--terminal-text); font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-transform: none; }
+  .terminal-app .terminal-logs-head b,
+  .terminal-app .terminal-search-head b,
+  .terminal-app .terminal-inference-head b { font-size: 11.5px; font-weight: 500; letter-spacing: .015em; }
+  .terminal-app .terminal-logs-head b { color: var(--cc-swarm); }
+  .terminal-app .terminal-search-head b { color: var(--cc-dispatch); }
+  .terminal-app .terminal-inference-head b { color: var(--terminal-blue); }
+
+  .terminal-app .terminal-log-chip,
+  .terminal-app .terminal-search-chip { height: 30px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; }
+  .terminal-app .terminal-search-chip.match-tag { height: 24px; padding: 0 8px; font-size: 10.5px; }
+  .terminal-app .terminal-logs-search,
+  .terminal-app .terminal-search-query { height: 38px; padding: 0 11px; border-radius: 8px; font-size: 13px; }
+  .terminal-app .terminal-logs-filters,
+  .terminal-app .terminal-search-controls { gap: 8px; margin-bottom: 10px; }
+  .terminal-app .terminal-search-filters { gap: 7px; margin-bottom: 10px; padding: 9px 10px; border-radius: 8px; }
+  .terminal-app .terminal-search-filter-label { color: var(--terminal-muted); font-size: 11px; letter-spacing: .05em; }
+  .terminal-app .terminal-search-lang { width: 9.5rem; height: 32px; padding: 0 9px; border-radius: 6px; font-size: 12px; }
+  .terminal-app .terminal-logs-stale,
+  .terminal-app .terminal-search-stale,
+  .terminal-app .terminal-inference-stale { padding: 8px 10px; border-radius: 0 6px 6px 0; font-size: 11.5px; }
+  .terminal-app .terminal-logs-panel .cc-session-row { padding: 5px 0; font-size: 12px; line-height: 1.55; }
+  .terminal-app .terminal-logs-panel > .terminal-empty-line { display: grid; min-height: 220px; margin-top: 4px; place-items: center; padding: 20px; border: 1px dashed color-mix(in srgb, var(--terminal-border) 90%, transparent); border-radius: 10px; color: var(--terminal-muted); font-size: 13px; text-align: center; }
+  .terminal-app .terminal-search-results { gap: 8px; padding-top: 8px; }
+  .terminal-app .terminal-search-row { gap: 7px; padding: 11px 12px; border-radius: 8px; }
+  .terminal-app .terminal-search-jump { font-size: 12.5px; }
+  .terminal-app .terminal-search-row-meta { gap: 7px; font-size: 11px; }
+  .terminal-app .terminal-search-snippet { max-height: 96px; padding: 9px 10px; border-radius: 6px; font-size: 11.5px; line-height: 1.55; }
+
+  .terminal-app .terminal-memory-panel { gap: 12px; padding: 18px 16px; border-color: var(--terminal-border); border-radius: 12px; background: color-mix(in srgb, var(--terminal-surface) 88%, transparent); }
+  .terminal-app .terminal-memory-head { flex-wrap: wrap; gap: 4px 10px; }
+  .terminal-app .terminal-memory-head strong { color: var(--terminal-text); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .terminal-app .terminal-memory-head small { color: var(--terminal-muted); font-size: 11px; letter-spacing: .015em; }
+  .terminal-app .terminal-memory-chips { gap: 7px; }
+  .terminal-app .terminal-memory-chips button { min-height: 32px; padding: 0 12px; border-radius: 6px; font-size: 11.5px; }
+  .terminal-app .terminal-memory-grid { gap: 10px; }
+  .terminal-app .terminal-memory-grid label,
+  .terminal-app .terminal-memory-content,
+  .terminal-app .terminal-memory-actions label { gap: 6px; color: var(--terminal-muted); font-size: 11.5px; letter-spacing: .025em; }
+  .terminal-app .terminal-memory-grid input,
+  .terminal-app .terminal-memory-grid select,
+  .terminal-app .terminal-memory-actions input { min-height: 40px; padding: 0 11px; border-radius: 8px; font-size: 13px; }
+  .terminal-app .terminal-memory-content textarea { min-height: 88px; padding: 10px 11px; border-radius: 8px; font-size: 13px; line-height: 1.6; }
+  .terminal-app .terminal-memory-actions { flex-wrap: wrap; gap: 8px; }
+  .terminal-app .terminal-memory-actions button { min-height: 36px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .terminal-app .terminal-memory-notice { padding: 9px 11px; border-radius: 0 6px 6px 0; font-size: 12px; }
+  .terminal-app .terminal-memory-entry,
+  .terminal-app .terminal-memory-results li { gap: 8px; padding: 12px; border-radius: 8px; }
+  .terminal-app .terminal-memory-entry header,
+  .terminal-app .terminal-memory-results header { font-size: 11.5px; }
+  .terminal-app .terminal-memory-entry pre { font-size: 12.5px; line-height: 1.6; }
+  .terminal-app .terminal-memory-entry small { font-size: 11px; }
+  .terminal-app .terminal-memory-entry-actions button { min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 11px; }
+  .terminal-app .terminal-memory-entry-actions small { font-size: 11px; }
+
+  .terminal-app .terminal-inference-ops { gap: 7px; margin-bottom: 10px; }
+  .terminal-app .terminal-inference-stat { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 11px; }
+  .terminal-app .terminal-inference-chip { height: 30px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; }
+  .terminal-app .terminal-inference-pager { gap: 8px; margin: 9px 0 11px; }
+  .terminal-app .terminal-inference-input { height: 34px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; }
+  .terminal-app .terminal-inference-table { gap: 8px; }
+  .terminal-app .terminal-inference-table-head { padding: 0 11px; color: var(--terminal-muted); font-size: 11px; letter-spacing: .05em; }
+  .terminal-app .terminal-inference-row { gap: 8px; padding: 10px 11px; border-radius: 7px; font-size: 12px; line-height: 1.55; }
+  .terminal-app .terminal-inference-id strong { font-size: 13px; }
+  .terminal-app .terminal-inference-id small,
+  .terminal-app .terminal-inference-verdict small { font-size: 11px; }
+  .terminal-app .terminal-inference-panel > .terminal-empty-line { margin-bottom: 8px; padding: 18px 12px; border: 1px dashed color-mix(in srgb, var(--terminal-border) 90%, transparent); border-radius: 10px; color: var(--terminal-muted); font-size: 12.5px; text-align: center; }
+
+  /* Governance / effect receipt cards (Tailwind-based panels). */
+  .terminal-app .terminal-data-view > .card-hover,
+  .terminal-app .terminal-data-view > div.mb-2 { margin-top: 12px; padding: 18px 16px !important; border: 1px solid var(--terminal-border); border-radius: 12px; background: color-mix(in srgb, var(--terminal-surface) 88%, transparent); box-shadow: none; }
+  .terminal-app .terminal-data-view > .card-hover > div:first-child { margin-bottom: 12px; }
+  .terminal-app .terminal-data-view > .card-hover h2 { color: var(--terminal-text); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .terminal-app .terminal-data-view .text-xs { font-size: 12.5px; }
+  .terminal-app .terminal-data-view [class*="text-[10px]"] { font-size: 11.5px; }
+  .terminal-app .terminal-data-view [class*="text-[11px]"] { font-size: 12px; }
+}
+
+@media (max-width: 620px) {
+  .terminal-app .terminal-panel-head { padding: 0 14px; }
+  .terminal-app .terminal-mobile-actions { gap: 6px; padding: 8px 10px 6px; }
+  .terminal-app .terminal-mobile-actions button { min-height: 28px; padding: 5px 9px; border-radius: 6px; font-size: 11px; }
+  .terminal-app .terminal-mobile-nav button { font-size: 8.5px; letter-spacing: -.02em; }
+  .terminal-app .terminal-mobile-nav button span { font-size: 15px; }
+  .terminal-app .terminal-task-layout input[aria-label="Task description"] { font-size: 12.5px !important; }
+  .terminal-app .terminal-memory-actions label { flex-basis: 100%; }
+  .terminal-app .terminal-command-bar { padding: 0 10px; }
+}
+
+@media (min-width: 361px) and (max-width: 620px) {
+  .terminal-app .terminal-topbar-status { font-size: 10px; }
+  .terminal-app .terminal-brand { font-size: 12px; }
+}
+
+/* Tablet-only polish: the topbar has room for readable connection labels and
+   the persistent command rail stays visible beside the main panel. */
+@media (min-width: 621px) and (max-width: 1100px) {
+  .terminal-app .terminal-topbar-status { gap: 7px; font-size: 11.5px; }
+  .terminal-app .terminal-topbar-connections { gap: 8px; }
+  .terminal-app .terminal-topbar-connections .terminal-connection { gap: 5px; font-size: 10.5px; }
+
+  .terminal-app .terminal-command-rail { padding: 14px 12px; }
+  .terminal-app .terminal-command-rail-title { font-size: 12px; letter-spacing: .05em; }
+  .terminal-app .terminal-command-rail-title b { font-size: 10.5px; }
+  .terminal-app .terminal-command-rail-hint { margin: 8px 0 13px; font-size: 10.5px; line-height: 1.65; }
+  .terminal-app .terminal-command-group-label { margin-bottom: 7px; font-size: 10px; letter-spacing: .08em; }
+  .terminal-app .terminal-command-rail > button { gap: 2px 6px; margin: 2px 0; padding: 9px 8px; border-radius: 6px; }
+  .terminal-app .terminal-command-rail > button strong { font-size: 12px; font-weight: 500; }
+  .terminal-app .terminal-command-rail > button small { font-size: 10.5px; }
+  .terminal-app .terminal-command-more,
+  .terminal-app .terminal-last-command { gap: 5px; margin-top: 14px; padding-top: 11px; font-size: 10.5px; }
+  .terminal-app .terminal-last-command b { font-size: 11.5px; }
+  .terminal-app .terminal-rail-spacer { min-height: 14px; }
+  .terminal-app .terminal-rail-stat { padding: 7px 0; }
+  .terminal-app .terminal-rail-stat b { font-size: 18px; }
+  .terminal-app .terminal-rail-stat span { font-size: 11px; }
+  .terminal-app .terminal-rail-stat.wide b { font-size: 12px; }
+  .terminal-app .terminal-command-rail kbd { padding: 2px 5px; border-radius: 4px; font-size: 10px; }
+}

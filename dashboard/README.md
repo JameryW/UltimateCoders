@@ -133,10 +133,21 @@ terminal/command-center aesthetic:
   React renders (no flash), survives reloads, and storage failures fall back
   to dark. Light-mode offline branding stays amber instead of painting the
   online gradient behind non-transparent text.
-- Scoped to `≥1101px` for the shell, overview, Tasks/Workers and remaining
-  data views: tablet and phone keep their existing compact shell rows, touch
-  navigation and layouts; the small `UA` mark and the realtime typography
-  improvements apply at all widths.
+- **Tablet + phone readability**: a dedicated `≤1100px` layer brings the same
+  rounded cards and readable type to compact layouts without changing their
+  grid rows or bottom navigation: overview cards get 17px titles and
+  `12px` advisor text, panel headers 15px, Tasks a two-track 40px-control form
+  (stale pills stay clear of titles), Workers a larger empty state, Logs a
+  centred dashed empty stream, Search 38px query / 30px chips, Memory 40px
+  inputs with wrapped actions, Inference 26px stat pills and dashed empty
+  panels, and governance/effect cards 12–12.5px text. The shell gains larger
+  mobile action buttons (`11px`, 28px high), 9px/8.5px bottom-nav labels with
+  15–16px icons, 32px command input, readable live pills and a wrapping
+  notice. Tablet-only rules also raise connection labels to 10.5px and the
+  persistent command rail to 10.5–12px. `≤360px` keeps the compact theme
+  switch and brand sizes.
+- The desktop visuals remain scoped to `≥1101px`; tablet and phone keep their
+  existing compact grid rows, touch navigation and bottom-bar layout.
 
 ![Optimized command center in the dark theme](../docs/screenshots/dashboard-overview.png)
 
@@ -155,6 +166,10 @@ terminal/command-center aesthetic:
 ![Logs view with a centred empty state and readable stream header](../docs/screenshots/dashboard-logs.png)
 
 ![Inference experiments view with stat pills and dashed empty panels](../docs/screenshots/dashboard-inference.png)
+
+![Optimized phone-sized command center in the dark theme](../docs/screenshots/dashboard-mobile.png)
+
+![Optimized phone-sized command center in the light theme](../docs/screenshots/dashboard-mobile-light.png)
 
 ## Realtime decision studio
 
