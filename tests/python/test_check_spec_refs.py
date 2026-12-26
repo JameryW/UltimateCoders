@@ -1094,7 +1094,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1714 -> 1715); resolved, unclassified 0.
     # The V20 #81 MemSidecar map row names crates/uc-python/src/mem_sidecar.rs
     # (1715 -> 1716); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1716
+    # The V23 #97 Tenon residency map row names crates/uc-python/src/tenon_residency.rs
+    # (1716 -> 1717); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1717
 
 
 def test_real_corpus_has_no_false_content_mismatch():

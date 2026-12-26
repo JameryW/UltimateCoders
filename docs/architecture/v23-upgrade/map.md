@@ -10,7 +10,7 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs` | n/a (library) | sandbox scheduling; no engine caller yet | library only |
+| Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs`, `crates/uc-python/src/tenon_residency.rs` | `UC_TENON_RESIDENCY`, `UC_TENON_BUDGET_MB`, `UC_TENON_MAX_OVERSUBSCRIPTION` | parallel workflow residency admission | wired (opt-in) |
 | MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs`, `crates/uc-python/src/germline_mcp.rs` | `UC_GERMLINE_MCP`, `UC_GERMLINE_MCP_POLICY_JSON` | MCP tool-dispatch payload-label isolation with fork release | wired (opt-in) |
 | Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs`, `crates/uc-python/src/prism_agentcap.rs` | `UC_PRISM_AGENTCAP`, `UC_PRISM_AGENTCAP_POLICY_JSON` | local harness pre-dispatch minimized-role tool gate | wired (opt-in) |
 | Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + SODS gate with outcome feedback (shadow/enforce) | wired (opt-in) |
@@ -25,7 +25,15 @@ de-materialises idle sessions, and rejects the newest active overflow when
 the materialised memory exceeds the budget multiplied by the configured
 oversubscription. The plan reports admitted/rejected sessions, total
 materialised MB, and the resulting oversubscription. The module is a pure
-planner; it does not create or destroy real sandboxes.
+planner; it does not create or destroy real sandboxes. The Python worker
+consumes `PyTenonResidency` when `UC_TENON_RESIDENCY` is set: every parallel
+group step must declare a positive `agent_config["tenon_memory_mb"]`, the
+subtask's `agent_config["tenon_residency"]` (or `UC_TENON_BUDGET_MB` /
+`UC_TENON_MAX_OVERSUBSCRIPTION`) sets the policy, and the `tenon residency`
+progress event reports admitted/rejected sessions and materialized MB. Only
+all-admitted groups keep `asyncio.gather`; rejected groups fall back to
+sequential execution. These are caller-declared memory demands, not a live
+RSS measurement, and sequential fallback does not materialize real sandboxes.
 
 ## MCP germline isolation (#98)
 

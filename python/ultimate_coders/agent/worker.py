@@ -5880,6 +5880,110 @@ class Worker:
         }
         return bool(allowed_parallel), event
 
+    def _tenon_residency_gate(
+        self,
+        subtask: Subtask,
+        group_steps: list[tuple[int, Any]],
+    ) -> tuple[bool, dict[str, Any] | None]:
+        """Admit a parallel group only when Tenon materializes every step."""
+
+        if (
+            os.environ.get("UC_TENON_RESIDENCY", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return True, None
+        shared_raw = (
+            (subtask.agent_config or {}).get("tenon_residency")
+            if isinstance(subtask.agent_config, dict)
+            else None
+        )
+        shared = dict(shared_raw) if isinstance(shared_raw, dict) else {}
+        raw_budget = shared.get(
+            "budget_mb", os.environ.get("UC_TENON_BUDGET_MB")
+        )
+        try:
+            budget_mb = int(raw_budget)
+            if isinstance(raw_budget, bool) or budget_mb <= 0:
+                raise ValueError("budget must be positive")
+            oversubscription = float(
+                shared.get(
+                    "max_oversubscription",
+                    os.environ.get("UC_TENON_MAX_OVERSUBSCRIPTION", "1.0"),
+                )
+            )
+            if not math.isfinite(oversubscription) or oversubscription <= 0.0:
+                raise ValueError("max_oversubscription must be positive")
+        except (TypeError, ValueError):
+            event = {
+                "phase": "tenon residency",
+                "parallel_allowed": False,
+                "reason": "invalid or missing tenon budget",
+            }
+            logger.warning("Tenon residency gate: %s", event["reason"])
+            return False, event
+        try:
+            from ultimate_coders._uc_core import PyTenonResidency
+        except (ImportError, AttributeError):
+            logger.warning("UC_TENON_RESIDENCY is set but its binding is unavailable")
+            return True, None
+        demands = []
+        session_rows = []
+        for step_index, step in group_steps:
+            raw_memory = (
+                (step.agent_config or {}).get("tenon_memory_mb")
+                if isinstance(step.agent_config, dict)
+                else None
+            )
+            if (
+                not isinstance(raw_memory, int)
+                or isinstance(raw_memory, bool)
+                or raw_memory <= 0
+            ):
+                event = {
+                    "phase": "tenon residency",
+                    "parallel_allowed": False,
+                    "reason": (
+                        f"step {step_index} has missing or invalid tenon_memory_mb"
+                    ),
+                }
+                logger.warning("Tenon residency gate: %s", event["reason"])
+                return False, event
+            session_id = f"{getattr(subtask, 'id', 'subtask')}:step:{step_index}"
+            demands.append((session_id, "tool_call", int(raw_memory), int(step_index)))
+            session_rows.append(
+                {
+                    "step_index": int(step_index),
+                    "session_id": session_id,
+                    "memory_mb": int(raw_memory),
+                }
+            )
+        try:
+            residency = PyTenonResidency(budget_mb, oversubscription)
+            plan = residency.plan(demands)
+            admitted = {str(item) for item in plan.admitted}
+            allowed_parallel = all(session_id in admitted for session_id, *_ in demands)
+            actions = {
+                str(session_id): str(action)
+                for session_id, action in plan.actions
+            }
+            for row in session_rows:
+                row["action"] = actions.get(row["session_id"], "")
+                row["admitted"] = row["session_id"] in admitted
+        except Exception as exc:
+            logger.warning("Tenon residency planning failed: %s", exc)
+            return True, None
+        event = {
+            "phase": "tenon residency",
+            "parallel_allowed": bool(allowed_parallel),
+            "budget_mb": int(residency.budget_mb()),
+            "max_oversubscription": float(residency.max_oversubscription()),
+            "materialized_mb": int(plan.materialized_mb),
+            "oversubscription": round(float(plan.oversubscription), 6),
+            "rejected": [str(item) for item in plan.rejected][:8],
+            "sessions": session_rows[:8],
+        }
+        return bool(allowed_parallel), event
+
     async def _execute_steps(
         self,
         subtask: Subtask,
@@ -6098,6 +6202,14 @@ class Worker:
                 await self._emit_step_event(
                     subtask, "subtask_progress", **safety_event
                 )
+            residency_allowed, residency_event = self._tenon_residency_gate(
+                subtask, group_steps
+            )
+            if residency_event is not None:
+                await self._emit_step_event(
+                    subtask, "subtask_progress", **residency_event
+                )
+            parallel_allowed = parallel_allowed and residency_allowed
 
             # All steps in the group share the SAME prev (last output before
             # the group). They do NOT see each other's outputs mid-group.

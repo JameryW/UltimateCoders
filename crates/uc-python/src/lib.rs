@@ -22,6 +22,7 @@ mod seam_guard;
 mod subagent_safety_barrier;
 mod swe_gate;
 mod taint_guard;
+mod tenon_residency;
 mod token_cast;
 mod token_heat;
 mod types;
@@ -115,6 +116,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // MemSidecar wrappers
     m.add_class::<mem_sidecar::PyMemSidecar>()?;
     m.add_class::<mem_sidecar::PyMemRouteReport>()?;
+    // Tenon residency wrappers
+    m.add_class::<tenon_residency::PyTenonResidency>()?;
+    m.add_class::<tenon_residency::PyTenonPlan>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;
