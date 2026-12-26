@@ -938,3 +938,12 @@
     transition: none;
   }
 }
+
+/* English copy keeps the original editorial serif for screenshot titles. */
+.pt-tour.pt-lang-en .pt-info h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}

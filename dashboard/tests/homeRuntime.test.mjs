@@ -13,6 +13,7 @@ import {
   classifyProbeResponse,
   countWord,
   formatSyncAge,
+  homeDocumentTitle,
   joinChinese,
   nextPollDelay,
   padOrdinal,
@@ -267,4 +268,25 @@ test("the summary numbers follow the workflow array", () => {
   for (const bad of [0, -3, 2.5, Number.NaN]) {
     assert.throws(() => showcaseMetrics(bad), RangeError, `showcaseMetrics(${bad})`);
   }
+});
+
+test("runtime, CTA and metric helpers switch to complete English copy", () => {
+  assert.equal(homeDocumentTitle("zh"), HOME_DOCUMENT_TITLE);
+  assert.equal(homeDocumentTitle("en"), "UltimateAgents — general agent runtime");
+  assert.equal(runtimeBadge("stalled", "en"), "OFFLINE");
+  assert.equal(runtimeBadge("live", "zh"), "实时");
+  assert.match(runtimeStatusLabel("stalled", "en"), /stopped answering/);
+  assert.equal(transportLabel("connected", "en"), "Gateway transport connected");
+  assert.equal(formatSyncAge(null, 0, "en"), "waiting for first sync");
+  assert.equal(formatSyncAge(65_000, 130_000, "en"), "1m ago");
+  const liveEn = showcasePrimaryCta("live", "en");
+  assert.equal(liveEn.label, "Open operations dashboard");
+  assert.equal(liveEn.href, DASHBOARD_HREF);
+  const previewEn = showcasePrimaryCta("preview", "en");
+  assert.equal(previewEn.href, WORKFLOW_HREF);
+  assert.match(previewEn.note, /No Gateway on this host/);
+  assert.equal(showcaseMetrics(5, "en")[1].value, "05");
+  assert.deepEqual(showcaseMetrics(5, "en").map((metric) => metric.label), [
+    "orchestration layer", "execution stages", "worker scale path", "event visibility",
+  ]);
 });

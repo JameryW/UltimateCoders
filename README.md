@@ -209,6 +209,7 @@ The product home is the navigation layer between product understanding and real 
 - **Product tour**: real feature screenshots on the product home — realtime click grounding, guarded label fallback, operator login, unified login-error feedback, and the command-center overview. The large stage and the always-visible rail are synchronized; clicking the stage opens a keyboard-operable lightbox (arrows switch captures, `Esc` closes and returns focus).
 - **Product Map**: explain the responsibilities, protocols, and benefits of the Web, Control, Execution, Knowledge, and Event planes.
 - **Refreshed layout**: tighter editorial rhythm, four-across agent modes on desktop, a framed workflow/system map, unified card and hover treatments, and responsive hero/gallery/cards down to phone widths.
+- **Bilingual product page**: Chinese is the default, and the top-bar `中文 / EN` switch swaps the entire product overview (hero, gallery captions, runtime/replay states, capabilities, workflow, scenarios and CTAs). The choice persists under `uc_product_language`, updates the document title/`lang`, and uses CJK sans headings for Chinese and the original editorial serif for English.
 - **Live handoff**: open `#/dashboard` to submit tasks and inspect the real Gateway state.
 
 ![UltimateAgents product home: interactive screenshot tour](docs/screenshots/product-overview-tour.png)

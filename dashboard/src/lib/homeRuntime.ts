@@ -27,11 +27,20 @@ export const RUNTIME_MAX_FAILURES = 3;
 /** Document title while the overview is mounted. */
 export const HOME_DOCUMENT_TITLE = "UltimateAgents — 通用智能体运行时";
 
+/** Copy language for the product overview (the operations shell keeps its own UI language). */
+export type HomeLanguage = "zh" | "en";
+
+export function homeDocumentTitle(language: HomeLanguage): string {
+  return language === "en" ? "UltimateAgents — general agent runtime" : HOME_DOCUMENT_TITLE;
+}
+
 /** `probing` is the pre-probe state; the other two are the probe's verdicts. */
 export type ProbeState = "probing" | "reachable" | "absent";
 /** What the runtime card is allowed to claim. */
 export type ShowcaseRuntimeMode = "checking" | "connecting" | "live" | "stalled" | "preview";
-export type ShowcaseRuntimeBadge = "检测中" | "同步中" | "实时" | "离线" | "静态预览";
+export type ShowcaseRuntimeBadge =
+  | "检测中" | "同步中" | "实时" | "离线" | "静态预览"
+  | "CHECKING" | "SYNCING" | "LIVE" | "OFFLINE" | "PREVIEW";
 /** The subset of `useGrpcWeb`'s connection state this page reacts to. */
 export type TransportState = "connected" | "connecting" | "reconnecting" | "error" | "disconnected";
 
@@ -94,7 +103,16 @@ export function pollingActive(mode: ShowcaseRuntimeMode): boolean {
   return mode === "live" || mode === "connecting";
 }
 
-export function runtimeBadge(mode: ShowcaseRuntimeMode): ShowcaseRuntimeBadge {
+export function runtimeBadge(mode: ShowcaseRuntimeMode, language: HomeLanguage = "zh"): ShowcaseRuntimeBadge {
+  if (language === "en") {
+    switch (mode) {
+      case "live": return "LIVE";
+      case "connecting": return "SYNCING";
+      case "stalled": return "OFFLINE";
+      case "preview": return "PREVIEW";
+      default: return "CHECKING";
+    }
+  }
   switch (mode) {
     case "live":
       return "实时";
@@ -109,7 +127,16 @@ export function runtimeBadge(mode: ShowcaseRuntimeMode): ShowcaseRuntimeBadge {
   }
 }
 
-export function runtimeStatusLabel(mode: ShowcaseRuntimeMode): string {
+export function runtimeStatusLabel(mode: ShowcaseRuntimeMode, language: HomeLanguage = "zh"): string {
+  if (language === "en") {
+    switch (mode) {
+      case "live": return "Gateway transport connected";
+      case "connecting": return "Connecting to Gateway transport";
+      case "stalled": return "Gateway stopped answering";
+      case "preview": return "Static preview · no Gateway behind this host";
+      default: return "Checking for a Gateway";
+    }
+  }
   switch (mode) {
     case "live":
       return "网关传输已连接";
@@ -124,7 +151,16 @@ export function runtimeStatusLabel(mode: ShowcaseRuntimeMode): string {
   }
 }
 
-export function transportLabel(state: TransportState): string {
+export function transportLabel(state: TransportState, language: HomeLanguage = "zh"): string {
+  if (language === "en") {
+    switch (state) {
+      case "connected": return "Gateway transport connected";
+      case "connecting": return "Connecting to Gateway transport";
+      case "reconnecting": return "Reconnecting to Gateway transport";
+      case "error": return "Gateway needs attention";
+      default: return "Gateway transport disconnected";
+    }
+  }
   switch (state) {
     case "connected":
       return "网关传输已连接";
@@ -152,7 +188,16 @@ export function shouldStopPolling(consecutiveFailures: number): boolean {
 }
 
 /** Human-readable freshness; a clock skew in the past reads as "just now". */
-export function formatSyncAge(timestamp: number | null, now: number): string {
+export function formatSyncAge(timestamp: number | null, now: number, language: HomeLanguage = "zh"): string {
+  if (language === "en") {
+    if (timestamp === null) return "waiting for first sync";
+    const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
+    if (seconds < 5) return "just now";
+    if (seconds < 60) return `${seconds}s ago`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    return `${Math.floor(minutes / 60)}h ago`;
+  }
   if (timestamp === null) return "等待首次同步";
   const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
   if (seconds < 5) return "刚刚";
@@ -186,7 +231,28 @@ export type ShowcaseCta = {
  * may be advertised as a dashboard; everything else sends the visitor to the
  * workflow section and says why.
  */
-export function showcasePrimaryCta(mode: ShowcaseRuntimeMode): ShowcaseCta {
+export function showcasePrimaryCta(mode: ShowcaseRuntimeMode, language: HomeLanguage = "zh"): ShowcaseCta {
+  if (language === "en") {
+    if (mode === "stalled") {
+      return {
+        label: "Open operations dashboard",
+        href: DASHBOARD_HREF,
+        note: "Gateway stopped answering on this host: the dashboard reports OFFLINE until it recovers.",
+      };
+    }
+    if (mode === "live" || mode === "connecting") {
+      return {
+        label: "Open operations dashboard",
+        href: DASHBOARD_HREF,
+        note: mode === "live" ? "Connected Gateway · live task events" : "Gateway reachable · connecting the event stream",
+      };
+    }
+    return {
+      label: "Explore the execution loop",
+      href: WORKFLOW_HREF,
+      note: "No Gateway on this host: the operations dashboard runs from a local or cluster deployment.",
+    };
+  }
   if (mode === "stalled") {
     // The probe did find a Gateway here, so the dashboard is the right
     // destination — but it is offline right now, and the note has to say so
@@ -282,9 +348,17 @@ export type ShowcaseMetric = {
  * are not counts of rendered items: one orchestration layer is an architectural
  * claim, worker scale is unbounded, and events are evaluated continuously.
  */
-export function showcaseMetrics(workflowSteps: number): readonly ShowcaseMetric[] {
+export function showcaseMetrics(workflowSteps: number, language: HomeLanguage = "zh"): readonly ShowcaseMetric[] {
   if (!Number.isInteger(workflowSteps) || workflowSteps < 1) {
     throw new RangeError(`workflowSteps must be a positive integer, got ${workflowSteps}`);
+  }
+  if (language === "en") {
+    return [
+      { value: "01", label: "orchestration layer" },
+      { value: padOrdinal(workflowSteps), label: "execution stages" },
+      { value: "∞", label: "worker scale path" },
+      { value: "24/7", label: "event visibility" },
+    ];
   }
   return [
     { value: "01", label: "编排层" },

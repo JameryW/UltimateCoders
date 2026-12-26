@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PRODUCT_SCREENSHOTS, wrapShowcaseIndex } from "../src/lib/productShowcase.ts";
+import { PRODUCT_PAGE_COPY } from "../src/lib/productPageCopy.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dashboardRoot = join(here, "..");
@@ -51,6 +52,35 @@ test("each capture describes a distinct real product capability", () => {
   }
 });
 
+test("every capture and gallery control is available in Chinese and English", () => {
+  const { zh, en } = PRODUCT_PAGE_COPY;
+  assert.deepEqual(Object.keys(zh.tourScreenshotCopy), PRODUCT_SCREENSHOTS.map((shot) => shot.id));
+  assert.deepEqual(Object.keys(en.tourScreenshotCopy), PRODUCT_SCREENSHOTS.map((shot) => shot.id));
+  const cjk = /[\u3400-\u9fff]/;
+  for (const shot of PRODUCT_SCREENSHOTS) {
+    for (const language of ["zh", "en"]) {
+      const localized = PRODUCT_PAGE_COPY[language].tourScreenshotCopy[shot.id];
+      assert.ok(localized.title.length >= 4, `${language}/${shot.id} needs a title`);
+      assert.ok(localized.description.length >= 30, `${language}/${shot.id} needs a description`);
+      assert.ok(localized.points.length >= 2, `${language}/${shot.id} needs highlights`);
+      assert.ok(localized.alt.length >= 18, `${language}/${shot.id} needs localized alt text`);
+      if (language === "zh") assert.match(localized.alt, cjk, `Chinese gallery ${shot.id} needs Chinese alt text`);
+    }
+    for (const field of ["tag", "title", "subtitle", "description", "alt"]) {
+      const english = en.tourScreenshotCopy[shot.id][field];
+      assert.doesNotMatch(english, cjk, `English gallery ${shot.id}.${field} leaks Chinese`);
+      assert.notEqual(english, zh.tourScreenshotCopy[shot.id][field], `English gallery ${shot.id}.${field} was not translated`);
+    }
+    for (const point of en.tourScreenshotCopy[shot.id].points) {
+      assert.doesNotMatch(point, cjk, `English gallery ${shot.id} highlight leaks Chinese`);
+    }
+  }
+  assert.equal(zh.tour.railTitle, "全部截图");
+  assert.equal(en.tour.railTitle, "All screens");
+  assert.equal(en.tour.railCountSuffix, " captures · real interfaces");
+  assert.equal(en.showcase.metaCountSuffix, " feature screenshots");
+});
+
 test("gallery navigation wraps in both directions", () => {
   const last = PRODUCT_SCREENSHOTS.length - 1;
   assert.equal(wrapShowcaseIndex(0, 1), 1);
@@ -66,14 +96,15 @@ test("the product page mounts the tour and keeps every destination addressable",
   const tourCss = readFileSync(join(dashboardRoot, "src", "styles", "productTour.css"), "utf8");
   const tour = readFileSync(join(dashboardRoot, "src", "components", "home", "ProductTour.tsx"), "utf8");
   assert.match(homePage, /import \{ ProductTour \} from "@\/components\/home\/ProductTour"/);
-  assert.match(homePage, /<ProductTour \/>/);
+  assert.match(homePage, /<ProductTour language=\{language\} \/>/);
   assert.match(homePage, /import "\.\.\/styles\/homeRedesign\.css"/);
   assert.match(homePage, /id="home-showcase"/);
-  assert.match(homePage, /\{\s*id: "home-showcase",\s*label: "产品实景"\s*\}/);
-  assert.match(homePage, /\{PRODUCT_SCREENSHOTS\.length\} 张功能截图/, "gallery count must be derived from data");
-  for (const oldEnglishLabel of ["PRODUCT TOUR", "ALL SCREENS", "captures · real surfaces"]) {
-    assert.ok(!tour.includes(oldEnglishLabel), `untranslated product tour label: ${oldEnglishLabel}`);
-  }
+  assert.equal(PRODUCT_PAGE_COPY.zh.navLabels[1], "产品实景");
+  assert.equal(PRODUCT_PAGE_COPY.en.navLabels[1], "Product tour");
+  assert.match(homePage, /\{PRODUCT_SCREENSHOTS\.length\}\{copy\.showcase\.metaCountSuffix\}/, "gallery count must be derived from data");
+  assert.match(tour, /PRODUCT_PAGE_COPY\[language\]\.tourScreenshotCopy/);
+  assert.match(tour, /pt-lang-\$\{language\}/);
+  assert.match(tour, /labels\.railTitle/);
   assert.match(homeCss, /\.home-page \.home-agent-mode-grid \{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(tourCss, /\.pt-rail \{[\s\S]*?flex: 1 1 auto/);
   assert.match(tourCss, /prefers-reduced-motion: reduce/);

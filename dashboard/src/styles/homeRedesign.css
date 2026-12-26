@@ -1096,3 +1096,101 @@
     transition: none;
   }
 }
+
+/* ── Language switcher and English editorial typography ───────────────── */
+
+.home-page .home-language-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(214, 232, 227, .13);
+  border-radius: 999px;
+  background: rgba(8, 15, 21, .55);
+}
+
+.home-page .home-language-option {
+  min-width: 25px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #81999d;
+  font-family: var(--home-ui-font);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+
+.home-page .home-language-option:hover {
+  color: #e0efeb;
+}
+
+.home-page .home-language-option.is-active {
+  color: #07120f;
+  background: var(--home-mint);
+}
+
+.home-page .home-language-option:focus-visible {
+  outline: 1px solid var(--home-mint);
+  outline-offset: 2px;
+}
+
+html[lang="en"] .home-page .home-hero h1,
+html[lang="en"] .home-page .home-section-heading h2,
+html[lang="en"] .home-page .home-system-map-heading h3,
+html[lang="en"] .home-page .home-final-cta h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+}
+
+html[lang="en"] .home-page .home-hero h1 {
+  font-size: clamp(3.2rem, 5.7vw, 5.35rem);
+  line-height: .98;
+}
+
+html[lang="en"] .home-page .home-section-heading h2 {
+  font-size: clamp(2.3rem, 4vw, 3.65rem);
+  line-height: 1.02;
+}
+
+html[lang="en"] .home-page .home-system-map-heading h3 {
+  font-size: clamp(2rem, 3.35vw, 3rem);
+  line-height: 1.02;
+}
+
+html[lang="en"] .home-page .home-final-cta h2 {
+  font-size: clamp(2.2rem, 3.7vw, 3.45rem);
+  line-height: 1.02;
+}
+
+html[lang="en"] .home-page .home-hero h1 em,
+html[lang="en"] .home-page .home-section-heading h2 em,
+html[lang="en"] .home-page .home-system-map-heading h3 em,
+html[lang="en"] .home-page .home-final-cta h2 em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  html[lang="en"] .home-page .home-hero h1 {
+    font-size: clamp(2.9rem, 12.4vw, 4.2rem);
+  }
+
+  html[lang="en"] .home-page .home-section-heading h2 {
+    font-size: clamp(2rem, 8.6vw, 2.7rem);
+  }
+
+  html[lang="en"] .home-page .home-system-map-heading h3 {
+    font-size: clamp(1.8rem, 7.6vw, 2.4rem);
+  }
+
+  html[lang="en"] .home-page .home-final-cta h2 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+  }
+}

@@ -41,12 +41,17 @@ real-screenshot tour directly below the hero and metrics:
   Clicking the stage opens a lightbox rendered through a body portal so it
   covers the full viewport. `←`/`→` navigate, `Esc` closes, `Tab` is trapped
   inside the dialog, and focus returns to the stage button.
-- All product-page copy is consistently Chinese: navigation, hero, section
-  headings, screenshot tags/captions, runtime/replay states and CTAs. Only
-  product names and technical identifiers (WebRTC, gRPC-Web, TaskService,
-  `computer.label`, etc.) stay in Latin script. Chinese-first heading and UI
-  font stacks keep the editorial typography legible; while the page is mounted
-  it sets `document.documentElement.lang = "zh-CN"`.
+- The product page is fully bilingual: Chinese is the default and the top-bar
+  `中文 / EN` switch swaps every section, screenshot tag/caption, runtime and
+  replay state, CTA and error/empty state. The choice is stored under
+  `uc_product_language` in `localStorage`, survives reloads, and updates
+  `document.title` plus `document.documentElement.lang`. Copy lives in
+  `src/lib/productPageCopy.ts` (page sections + tour controls),
+  `src/lib/productShowcase.ts` / the copy bundle (all five captures in both
+  languages), and the language-aware helpers in `src/lib/homeRuntime.ts`.
+  Chinese uses a CJK UI font stack; English restores the editorial Georgia
+  serif for display headings. Technical identifiers (WebRTC, gRPC-Web,
+  TaskService, `computer.label`, etc.) remain in Latin script in both modes.
 - At `≤1020px` the rail becomes a horizontally scrollable thumbnail strip; at
   `≤700px` hero, cards, workflow, system map, scenarios, and CTA stack into a
   single column. Motion respects `prefers-reduced-motion`.
@@ -129,6 +134,13 @@ Environment:
 | `UC_DASHBOARD_TOKEN` | Shared Gateway bearer. Returned to the browser as `gateway_access_token` only after successful login. |
 | `DASHBOARD_SESSION_TTL_SECONDS` | Signed-session lifetime, default 43200 (12 h), clamped 300–604800. |
 | `DASHBOARD_SESSION_SECRET` | Optional dedicated HMAC signing key; defaults to the login password. |
+
+**Default login:** the username defaults to `admin`. There is no hard-coded
+password in the repository: the password is `DASHBOARD_PASSWORD` when set and
+otherwise falls back to the deployment's `UC_DASHBOARD_TOKEN`; when neither is
+configured the login gate stays closed. The local preview instance uses its
+own `DASHBOARD_PASSWORD` (not a production default); the production deployment
+continues to use its existing `UC_DASHBOARD_TOKEN` as the password.
 
 Successful login returns:
 

@@ -4,6 +4,7 @@ import {
   PRODUCT_SCREENSHOTS,
   wrapShowcaseIndex,
 } from "@/lib/productShowcase";
+import { PRODUCT_PAGE_COPY, type ProductLanguage } from "@/lib/productPageCopy";
 import { padOrdinal } from "@/lib/homeRuntime";
 import "../../styles/productTour.css";
 
@@ -12,7 +13,7 @@ import "../../styles/productTour.css";
  * the stage renders the active capture large. The stage opens a keyboard
  * dismissible lightbox so authentic UI detail can be inspected at full size.
  */
-export function ProductTour() {
+export function ProductTour({ language = "zh" }: { language?: ProductLanguage }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const titleId = useId();
@@ -21,9 +22,21 @@ export function ProductTour() {
   const openerRef = useRef<HTMLElement | null>(null);
   const lightboxPanelRef = useRef<HTMLDivElement>(null);
   const total = PRODUCT_SCREENSHOTS.length;
-  const active = PRODUCT_SCREENSHOTS[activeIndex] ?? PRODUCT_SCREENSHOTS[0]!;
+  const labels = PRODUCT_PAGE_COPY[language].tour;
+  const screenshotCopy = PRODUCT_PAGE_COPY[language].tourScreenshotCopy;
+  const shots = PRODUCT_SCREENSHOTS.map((shot) => {
+    const localized = screenshotCopy[shot.id as keyof typeof screenshotCopy] ?? screenshotCopy["realtime-click"];
+    return {
+      id: shot.id,
+      tone: shot.tone,
+      src: shot.src,
+      thumb: shot.thumb,
+      ...localized,
+    };
+  });
+  const active = shots[activeIndex] ?? shots[0]!;
   const lightboxActive =
-    lightboxIndex === null ? null : (PRODUCT_SCREENSHOTS[lightboxIndex] ?? PRODUCT_SCREENSHOTS[0]!);
+    lightboxIndex === null ? null : (shots[lightboxIndex] ?? shots[0]!);
 
   const step = (direction: number) => {
     setActiveIndex((index) => wrapShowcaseIndex(index, direction));
@@ -76,11 +89,11 @@ export function ProductTour() {
   }, [lightboxOpen]);
 
   return (
-    <div className="pt-tour" role="region" aria-labelledby={titleId}>
+    <div className={`pt-tour pt-lang-${language}`} role="region" aria-labelledby={titleId} lang={language === "en" ? "en" : "zh-CN"}>
       <div className="pt-stage-card">
         <div className="pt-chrome">
           <span className="pt-dots" aria-hidden="true"><i /><i /><i /></span>
-          <span className="pt-chrome-path"><b>ULTIMATEAGENTS</b><i aria-hidden="true">/</i>产品实景<i aria-hidden="true">/</i><em>{active.tag}</em></span>
+          <span className="pt-chrome-path"><b>ULTIMATEAGENTS</b><i aria-hidden="true">/</i>{labels.chromePath}<i aria-hidden="true">/</i><em>{active.tag}</em></span>
           <span className="pt-chrome-count">{padOrdinal(activeIndex + 1)} <i>/</i> {padOrdinal(total)}</span>
         </div>
 
@@ -89,7 +102,7 @@ export function ProductTour() {
             type="button"
             className="pt-stage-open"
             onClick={() => openLightbox(activeIndex)}
-            aria-label={`放大查看截图：${active.title}`}
+            aria-label={`${labels.zoomAriaPrefix}${active.title}`}
           >
             <img
               key={active.id}
@@ -101,19 +114,19 @@ export function ProductTour() {
               decoding="async"
               draggable={false}
             />
-            <span className="pt-stage-zoom" aria-hidden="true">⤢ 点击放大</span>
+            <span className="pt-stage-zoom" aria-hidden="true">{labels.zoom}</span>
           </button>
           <button
             type="button"
             className="pt-arrow pt-arrow-prev"
             onClick={() => step(-1)}
-            aria-label="上一张功能截图"
+            aria-label={labels.prevAria}
           >←</button>
           <button
             type="button"
             className="pt-arrow pt-arrow-next"
             onClick={() => step(1)}
-            aria-label="下一张功能截图"
+            aria-label={labels.nextAria}
           >→</button>
         </div>
 
@@ -124,7 +137,7 @@ export function ProductTour() {
           </div>
           <h3>{active.title}</h3>
           <p>{active.description}</p>
-          <ul className="pt-points" aria-label="功能要点">
+          <ul className="pt-points" aria-label={labels.highlightsAria}>
             {active.points.map((point) => (
               <li key={point}><i aria-hidden="true" />{point}</li>
             ))}
@@ -132,13 +145,13 @@ export function ProductTour() {
         </div>
       </div>
 
-      <aside className="pt-rail-card" aria-label="全部功能截图">
+      <aside className="pt-rail-card" aria-label={labels.railAria}>
         <div className="pt-rail-head">
-          <span id={titleId}>全部截图</span>
-          <small>{total} 张 · 真实界面</small>
+          <span id={titleId}>{labels.railTitle}</span>
+          <small>{total}{labels.railCountSuffix}</small>
         </div>
         <div className="pt-rail">
-          {PRODUCT_SCREENSHOTS.map((shot, index) => (
+          {shots.map((shot, index) => (
             <button
               key={shot.id}
               type="button"
@@ -168,8 +181,8 @@ export function ProductTour() {
           ))}
         </div>
         <div className="pt-rail-foot">
-          <span><i aria-hidden="true">←</i><i aria-hidden="true">→</i> 切换画面</span>
-          <span>点击画面查看全尺寸</span>
+          <span><i aria-hidden="true">←</i><i aria-hidden="true">→</i> {labels.railSwitch}</span>
+          <span>{labels.railHint}</span>
         </div>
       </aside>
 
@@ -178,7 +191,7 @@ export function ProductTour() {
           className="pt-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={`功能截图预览：${lightboxActive.title}`}
+          aria-label={`${labels.lightboxAriaPrefix}${lightboxActive.title}`}
           onClick={() => setLightboxIndex(null)}
         >
           <div ref={lightboxPanelRef} className="pt-lightbox-panel" onClick={(event) => event.stopPropagation()}>
@@ -196,7 +209,7 @@ export function ProductTour() {
                     setLightboxIndex(next);
                     setActiveIndex(next);
                   }}
-                  aria-label="上一张功能截图"
+                  aria-label={labels.prevAria}
                 >←</button>
                 <button
                   type="button"
@@ -205,15 +218,15 @@ export function ProductTour() {
                     setLightboxIndex(next);
                     setActiveIndex(next);
                   }}
-                  aria-label="下一张功能截图"
+                  aria-label={labels.nextAria}
                 >→</button>
                 <button
                   ref={closeButtonRef}
                   type="button"
                   className="pt-lightbox-close"
                   onClick={() => setLightboxIndex(null)}
-                  aria-label="关闭截图预览"
-                >关闭 <kbd>Esc</kbd></button>
+                  aria-label={labels.lightboxCloseAria}
+                >{labels.lightboxClose} <kbd>Esc</kbd></button>
               </div>
             </div>
             <div className="pt-lightbox-stage">
