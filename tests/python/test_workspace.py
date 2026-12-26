@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceManager, subtask_branch
+from ultimate_coders.agent.workspace import WorkspaceHandle, WorkspaceManager, subtask_branch
 
 pytestmark = pytest.mark.asyncio
 
@@ -277,3 +277,25 @@ async def test_branch_collision_never_falls_back_to_non_git_copy(tmp_path):
 
     assert handle is None
     assert not (proj / ".uc" / "workspaces").exists()
+
+
+@pytest.mark.asyncio
+async def test_transient_push_retry_reuses_preserved_worktree(tmp_path):
+    worktree = tmp_path / "preserved-worktree"
+    worktree.mkdir()
+    mgr = WorkspaceManager(project_path=str(tmp_path))
+    handle = WorkspaceHandle(
+        workspace_id="ws-preserved",
+        branch_name="uc/subtask/s1",
+        worktree_path=str(worktree),
+        subtask_id="s1",
+        project_path=str(tmp_path),
+        status="failed",
+        last_delivery={"status": "merged", "push_status": "unknown"},
+    )
+    mgr._active[handle.workspace_id] = handle
+
+    reused = await mgr.acquire("s1")
+
+    assert reused is handle
+    assert reused.status == "active"

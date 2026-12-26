@@ -240,6 +240,9 @@ class DashboardApp:
         # (set construction is loop-free; the per-client Queues are created in
         # _subscribe_sse inside the running loop — Py3.9 binds at construction).
         self._sse_subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
+        # Process-wide (per DashboardApp) SSE cursor. Reusing per-connection
+        # counters made distinct events share ids across reconnects.
+        self._sse_event_seq = 0
         self._nats_subscriptions: list[Any] = []
         # Background task retrying the initial NATS connect (None when not
         # retrying). Cancelled on shutdown alongside the owned client.
@@ -973,11 +976,14 @@ class DashboardApp:
 
             from sse_starlette.sse import EventSourceResponse
 
-            # ponytail: monotonic event id for SSE resume + heartbeat
-            event_id = 0
             loop = asyncio.get_running_loop()
             last_heartbeat = loop.time()
-            last_snapshot = loop.time()
+            request_headers = getattr(request, "headers", {}) or {}
+            # EventSource reconnects carry Last-Event-ID. We do not replay a
+            # durable log here, so a reconnect always reconciles immediately
+            # with a fresh full snapshot instead of waiting for the idle timer.
+            reconnecting = bool(request_headers.get("last-event-id"))
+            last_snapshot = 0.0 if reconnecting else loop.time()
 
             async def cancellable_sleep(seconds: float) -> None:
                 """Sleep that checks client disconnect every 0.5s."""
@@ -990,7 +996,7 @@ class DashboardApp:
                     elapsed += step
 
             async def event_generator():
-                nonlocal event_id, last_heartbeat, last_snapshot
+                nonlocal last_heartbeat, last_snapshot
 
                 snapshot_interval = 5.0
                 # ponytail: F63 — this client's own queue (fan-out). Created
@@ -1035,9 +1041,8 @@ class DashboardApp:
                                 else:
                                     nats_event = sse_queue.get_nowait()
                                 if nats_event is not None:
-                                    event_id += 1
                                     yield {
-                                        "id": str(event_id),
+                                        "id": self._next_sse_event_id(),
                                         "event": "task_event",
                                         "data": json.dumps(nats_event),
                                     }
@@ -1046,9 +1051,8 @@ class DashboardApp:
                                 while True:
                                     nats_event = sse_queue.get_nowait()
                                     if nats_event is not None:
-                                        event_id += 1
                                         yield {
-                                            "id": str(event_id),
+                                            "id": self._next_sse_event_id(),
                                             "event": "task_event",
                                             "data": json.dumps(nats_event),
                                         }
@@ -1074,9 +1078,8 @@ class DashboardApp:
                             if now - last_snapshot >= snapshot_interval:
                                 snapshot = self._get_full_snapshot()
                                 last_snapshot = now
-                                event_id += 1
                                 yield {
-                                    "id": str(event_id),
+                                    "id": self._next_sse_event_id(),
                                     "event": "update",
                                     "data": json.dumps(snapshot),
                                 }
@@ -2214,6 +2217,12 @@ class DashboardApp:
         self._thread = threading.Thread(target=_run, daemon=True, name="dashboard")
         self._thread.start()
         logger.info("Dashboard started on http://%s:%d/dashboard/", host, port)
+
+    def _next_sse_event_id(self) -> str:
+        """Allocate a DashboardApp-wide monotonic SSE event id."""
+
+        self._sse_event_seq += 1
+        return str(self._sse_event_seq)
 
     def _subscribe_sse(self) -> asyncio.Queue[dict[str, Any]]:
         """F63: register an SSE client; returns its own event queue.

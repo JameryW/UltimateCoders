@@ -151,6 +151,12 @@ struct NatsTaskSnapshotResponse {
 /// Optional fields preserve compatibility with older publishers.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct NatsSubtaskExecution {
+    /// Worker error detail (flattened at subtask-update level).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    /// Worker-internal retry count, distinct from dispatch `attempt_id`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry_count: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent_config_json: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -353,6 +359,7 @@ fn nats_subtask_to_domain(task_id: &str, update: &NatsSubtaskUpdate) -> uc_types
     let result = update
         .result
         .as_ref()
+        .or(update.execution.error.as_ref())
         .map(|summary| uc_types::SubtaskResult {
             subtask_id: uc_types::TaskId(update.subtask_id.clone()),
             worker_id: assigned_worker.clone().unwrap_or_default(),
@@ -386,7 +393,7 @@ fn nats_subtask_to_domain(task_id: &str, update: &NatsSubtaskUpdate) -> uc_types
         dispatch_mode: uc_types::DispatchMode::default(),
         effect_class: uc_types::EffectClass::default(),
         dispatch_retry_count: 0,
-        retry_count: 0,
+        retry_count: update.execution.retry_count.unwrap_or(0),
         required_capabilities: Vec::new(),
         agent_config_json: None,
         steps: Vec::new(),
@@ -502,6 +509,10 @@ pub struct NatsSubtaskExecute {
     /// dependencies or the graph plane has nothing committed to say.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context_block: Option<uc_types::ContextBlock>,
+    /// Original task-level request for worker-side contract-change detection.
+    /// Legacy publishers may omit it; workers then preserve the tolerant path.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub user_request: String,
 }
 
 fn default_timeout() -> u64 {
@@ -523,6 +534,7 @@ fn default_timeout() -> u64 {
 fn subtask_execute_payload(
     task_id: &str,
     st: &uc_types::Subtask,
+    user_request: &str,
     project_id: &str,
     expected_output: &str,
     file_constraints: &[String],
@@ -562,6 +574,7 @@ fn subtask_execute_payload(
         worker_epoch: envelope.worker_epoch,
         contract_version: envelope.contract_version,
         context_block,
+        user_request: user_request.to_string(),
     }
 }
 
@@ -2078,6 +2091,9 @@ impl TaskStore {
                 if !update.partial {
                     subtask_update.execution.apply_to(subtask);
                 }
+                if let Some(retry_count) = subtask_update.execution.retry_count {
+                    subtask.retry_count = retry_count;
+                }
 
                 let parsed_status = subtask_status_from_str(&subtask_update.status);
                 let modified_files = subtask_update
@@ -2190,16 +2206,39 @@ impl TaskStore {
                     );
                 }
 
-                if subtask_update.result.is_some() || gate_rejected || boundary_decision.is_some() {
-                    let result_str = subtask_update.result.clone().unwrap_or_default();
+                if subtask_update.result.is_some()
+                    || subtask_update.execution.error.is_some()
+                    || gate_rejected
+                    || boundary_decision.is_some()
+                {
+                    let result_str = subtask_update
+                        .result
+                        .clone()
+                        .or_else(|| subtask_update.execution.error.clone())
+                        .unwrap_or_default();
                     // ponytail: derive success from parsed subtask status — the raw
                     // string is CamelCase ("Failed"), so a naive `!= "failed"` check
                     // would always be true and record failed subtasks as successful.
                     let success = !matches!(parsed_status, Some(uc_types::SubtaskStatus::Failed));
-                    let combined_errors = [boundary_error.as_deref(), cumulative_error.as_deref()]
-                        .into_iter()
-                        .flatten()
-                        .collect::<Vec<_>>();
+                    let mut combined_errors: Vec<String> = [
+                        boundary_error.as_deref(),
+                        cumulative_error.as_deref(),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .map(str::to_string)
+                    .collect();
+                    if let Some(error) = subtask_update
+                        .execution
+                        .error
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|error| !error.is_empty())
+                    {
+                        if !result_str.contains(error) {
+                            combined_errors.push(error.to_string());
+                        }
+                    }
                     let mut summary = if combined_errors.is_empty() {
                         result_str.clone()
                     } else if result_str.is_empty() {
@@ -2235,7 +2274,10 @@ impl TaskStore {
                         result: if gate_rejected {
                             Some(summary)
                         } else {
-                            subtask_update.result.clone()
+                            subtask_update
+                                .result
+                                .clone()
+                                .or_else(|| subtask_update.execution.error.clone())
                         },
                         // T15 (#660): the reporter's usage is what makes the
                         // terminal event's cost/tokens non-NULL. Absent stays
@@ -3181,6 +3223,23 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
         Intercepted<DashboardServiceServer<Self>>,
         Intercepted<WorkerServiceServer<Self>>,
     ) {
+        self.into_intercepted_services_with_worker_auth(interceptor.clone(), interceptor)
+    }
+
+    /// Like [`Self::into_intercepted_services`], but the worker plane can use
+    /// its own credential. Browser business RPCs keep ``interceptor`` while
+    /// ``worker_interceptor`` protects only WorkerService.
+    #[allow(clippy::type_complexity)]
+    pub fn into_intercepted_services_with_worker_auth(
+        self,
+        interceptor: crate::AuthInterceptor,
+        worker_interceptor: crate::AuthInterceptor,
+    ) -> (
+        Intercepted<EngineServiceServer<Self>>,
+        Intercepted<TaskServiceServer<Self>>,
+        Intercepted<DashboardServiceServer<Self>>,
+        Intercepted<WorkerServiceServer<Self>>,
+    ) {
         let engine_service = EngineServiceServer::with_interceptor(
             Self {
                 inner: self.inner.clone(),
@@ -3191,7 +3250,7 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
         let task_service = TaskServiceServer::with_interceptor(self.clone(), interceptor.clone());
         let dashboard_service =
             DashboardServiceServer::with_interceptor(self.clone(), interceptor.clone());
-        let worker_service = WorkerServiceServer::with_interceptor(self, interceptor);
+        let worker_service = WorkerServiceServer::with_interceptor(self, worker_interceptor);
         (
             engine_service,
             task_service,
@@ -3604,7 +3663,7 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
     /// re-dispatched on the next call.
     #[cfg(feature = "messaging")]
     pub async fn publish_ready_subtasks(&self, task_id: &str) {
-        let (ready, project_id) = {
+        let (ready, project_id, task_request) = {
             let mut store = self.inner.task_store.lock().await;
             let subtasks = store.get_ready_subtasks(task_id);
             // T19 #670: one task snapshot serves the whole loop — a review node's
@@ -3617,6 +3676,10 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
             let project_id = task
                 .as_ref()
                 .map(|t| t.project_id.clone())
+                .unwrap_or_default();
+            let task_request = task
+                .as_ref()
+                .map(|t| t.description.clone())
                 .unwrap_or_default();
 
             // Check WorkerRegistry for capability-aware dispatch:
@@ -3725,7 +3788,7 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
                 dispatchable.push((st.clone(), subject));
             }
             drop(registry);
-            (dispatchable, project_id)
+            (dispatchable, project_id, task_request)
         };
 
         if ready.is_empty() {
@@ -3739,7 +3802,15 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
                 // graph plane — never a failed dispatch).
                 let dep_ids: Vec<String> = st.depends_on.iter().map(|d| d.0.clone()).collect();
                 let ctx = compose_context_block(&self.inner.task_store, task_id, &dep_ids).await;
-                let execute = subtask_execute_payload(task_id, &st, &project_id, "", &[], ctx);
+                let execute = subtask_execute_payload(
+                    task_id,
+                    &st,
+                    &task_request,
+                    &project_id,
+                    "",
+                    &[],
+                    ctx,
+                );
                 // T4 #640: Nats-Msg-Id = idempotency_key activates the
                 // stream's duplicate_window — re-sends collapse to one.
                 let dedup = dispatch_dedup_headers(&execute.idempotency_key);
@@ -4902,7 +4973,7 @@ async fn dispatch_ready_subtasks(
     nats_client: &async_nats::Client,
     task_id: &str,
 ) {
-    let (ready, project_id) = {
+    let (ready, project_id, task_request) = {
         let mut store = task_store.lock().await;
         let subtasks = store.get_ready_subtasks(task_id);
         // T19 #670: same snapshot discipline as `publish_ready_subtasks`.
@@ -4912,6 +4983,10 @@ async fn dispatch_ready_subtasks(
         let project_id = task
             .as_ref()
             .map(|t| t.project_id.clone())
+            .unwrap_or_default();
+        let task_request = task
+            .as_ref()
+            .map(|t| t.description.clone())
             .unwrap_or_default();
         // Capability-aware dispatch (mirrors publish_ready_subtasks): only mark
         // as Assigned if a matching worker exists. Without this, a subtask with
@@ -5003,7 +5078,7 @@ async fn dispatch_ready_subtasks(
                 resolve_dispatch_subject(&registry, st, &project_id, &sibling_hosts, &independence);
             dispatchable.push((st.clone(), subject));
         }
-        (dispatchable, project_id)
+        (dispatchable, project_id, task_request)
     };
 
     for (st, subject) in ready {
@@ -5020,6 +5095,7 @@ async fn dispatch_ready_subtasks(
         let execute = subtask_execute_payload(
             task_id,
             &st,
+            &task_request,
             &project_id,
             &st.expected_output,
             &st.file_constraints,
@@ -6690,6 +6766,38 @@ mod tests {
         update.partial = true;
         update.subtasks[0].attempt_id = Some(0);
         assert!(!store.full_snapshot_is_stale(&update)); // partial has its node fence
+    }
+
+    #[test]
+    fn partial_update_preserves_worker_retry_count_and_error_detail() {
+        let mut store = super::TaskStore::new();
+        let task = store.submit_task("fixture".into(), "fixture".into());
+        let node_id = task.subtasks[0].id.0.clone();
+        let update: super::NatsTaskUpdate = serde_json::from_value(serde_json::json!({
+            "task_id": task.id.0,
+            "status": "InProgress",
+            "partial": true,
+            "subtasks": [{
+                "subtask_id": node_id,
+                "status": "Failed",
+                "attempt_id": 0,
+                "retry_count": 2,
+                "result": "build failed",
+                "error": "traceback detail"
+            }]
+        }))
+        .expect("worker update deserializes");
+
+        store.apply_update(&update);
+
+        let stored = store.get_task(&task.id.0).expect("task exists");
+        let node = &stored.subtasks[0];
+        assert_eq!(node.retry_count, 2);
+        assert_eq!(node.dispatch_retry_count, 0);
+        let result = node.result.as_ref().expect("result recorded");
+        assert!(!result.success);
+        assert!(result.summary.contains("build failed"));
+        assert!(result.summary.contains("traceback detail"));
     }
 
     use super::*;
@@ -9714,6 +9822,7 @@ mod tests {
             worker_epoch: String::new(),
             contract_version: uc_types::CONTRACT_VERSION.to_string(),
             context_block: None,
+            user_request: "original task request".to_string(),
         };
         let json = serde_json::to_string(&payload).unwrap();
         // Subtask-level override key is agent_config_json (not agent_config).
@@ -9807,13 +9916,30 @@ mod tests {
             steps: vec![],
             retry_count: 0,
         };
-        let p1 = subtask_execute_payload("t-3", &st, "proj", "out", &st.file_constraints, None);
-        let p2 = subtask_execute_payload("t-3", &st, "proj", "out", &st.file_constraints, None);
+        let p1 = subtask_execute_payload(
+            "t-3",
+            &st,
+            "original user request",
+            "proj",
+            "out",
+            &st.file_constraints,
+            None,
+        );
+        let p2 = subtask_execute_payload(
+            "t-3",
+            &st,
+            "original user request",
+            "proj",
+            "out",
+            &st.file_constraints,
+            None,
+        );
         assert_eq!(p1.graph_id, "t-3");
         assert_eq!(p1.node_id, "st-7");
         assert_eq!(p1.attempt_id, "2"); // identity mapping: attempt = dispatch_retry_count
         assert_eq!(p1.worker_epoch, "");
         assert_eq!(p1.contract_version, uc_types::CONTRACT_VERSION);
+        assert_eq!(p1.user_request, "original user request");
         let expected_key = uc_types::ExecutionEnvelope::derive_idempotency_key("t-3", "st-7", "2");
         assert_eq!(p1.idempotency_key, expected_key);
         // T4 #640 (D3 lockstep): legacy identity keys are gone from the wire —
@@ -9857,7 +9983,15 @@ mod tests {
         );
         let mut st_next = st.clone();
         st_next.dispatch_retry_count = 3;
-        let p3 = subtask_execute_payload("t-3", &st_next, "proj", "out", &[], None);
+        let p3 = subtask_execute_payload(
+            "t-3",
+            &st_next,
+            "original user request",
+            "proj",
+            "out",
+            &[],
+            None,
+        );
         let next_headers = dispatch_dedup_headers(&p3.idempotency_key);
         assert_ne!(
             next_headers.get("Nats-Msg-Id").map(|v| v.as_str()),
@@ -10040,7 +10174,15 @@ mod tests {
             summary: "done".into(),
         }])
         .unwrap();
-        let p = subtask_execute_payload("t-3", &st, "proj", "out", &[], Some(block.clone()));
+        let p = subtask_execute_payload(
+            "t-3",
+            &st,
+            "",
+            "proj",
+            "out",
+            &[],
+            Some(block.clone()),
+        );
         assert_eq!(p.context_block.as_ref(), Some(&block));
         let wire = serde_json::to_value(&p).unwrap();
         assert_eq!(wire["context_block"]["entries"][0]["node_id"], "n-1");
@@ -10049,7 +10191,7 @@ mod tests {
 
         // No context → the key is omitted from the wire entirely
         // (additive field, legacy workers never see it).
-        let p0 = subtask_execute_payload("t-3", &st, "proj", "out", &[], None);
+        let p0 = subtask_execute_payload("t-3", &st, "", "proj", "out", &[], None);
         assert!(p0.context_block.is_none());
         let wire0 = serde_json::to_value(&p0).unwrap();
         assert!(

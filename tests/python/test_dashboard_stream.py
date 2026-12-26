@@ -37,7 +37,12 @@ def _stream_route(app: DashboardApp) -> object:
     )
 
 
-async def _drive(app: DashboardApp, max_iters: int) -> tuple[list, Exception | None]:
+async def _drive(
+    app: DashboardApp,
+    max_iters: int,
+    *,
+    headers: dict[str, str] | None = None,
+) -> tuple[list, Exception | None]:
     """Run the SSE generator for up to ``max_iters`` idle iterations."""
     route = _stream_route(app)
     req = SimpleNamespace()
@@ -48,6 +53,7 @@ async def _drive(app: DashboardApp, max_iters: int) -> tuple[list, Exception | N
         return calls["n"] > max_iters
 
     req.is_disconnected = is_disc
+    req.headers = headers or {}
     resp = await route.endpoint(req)  # type: ignore[attr-defined]
     out: list = []
     err: Exception | None = None
@@ -106,6 +112,27 @@ def test_stream_emits_snapshot_after_interval(monkeypatch: pytest.MonkeyPatch) -
     updates = [o for o in out if isinstance(o, dict) and o.get("event") == "update"]
     assert len(updates) >= 1
     assert json.loads(updates[0]["data"])["ok"] is True
+
+
+def test_sse_event_ids_are_shared_across_connections() -> None:
+    app = _make_app(nats_client=None)
+    assert app._next_sse_event_id() == "1"
+    assert app._next_sse_event_id() == "2"
+
+
+def test_reconnect_with_last_event_id_reconciles_with_snapshot_immediately() -> None:
+    app = _make_app(nats_client=None)
+    app._get_full_snapshot = lambda: {"ok": True, "reconciled": True}
+
+    out, err = asyncio.run(
+        _drive(app, max_iters=1, headers={"last-event-id": "41"})
+    )
+
+    assert err is None
+    updates = [o for o in out if isinstance(o, dict) and o.get("event") == "update"]
+    assert len(updates) == 1
+    assert json.loads(updates[0]["data"])["reconciled"] is True
+    assert updates[0]["id"] == "1"
 
 
 def test_stream_nats_wait_respects_snapshot_deadline(

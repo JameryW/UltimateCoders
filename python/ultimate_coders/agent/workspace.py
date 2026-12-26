@@ -28,6 +28,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from ultimate_coders.agent.push_status import TRANSIENT_PUSH_STATUSES
+
 logger = logging.getLogger(__name__)
 
 #: Bound for one git operation. A hung fetch/push (DNS blackhole, credential
@@ -87,6 +89,7 @@ class WorkspaceHandle:
     project_path: str = ""
     status: str = "ready"  # ready | active | merging | completed | failed
     lease_key: str = ""
+    last_delivery: dict[str, Any] | None = None
 
     @property
     def is_active(self) -> bool:
@@ -125,6 +128,11 @@ class WorkspaceManager:
         self._active: dict[str, WorkspaceHandle] = {}
         self._pool: list[WorkspaceHandle] = []
         self._state = None
+        # Worktree acquisition and merge/push both mutate the shared clone's
+        # index/refs. Serialize them within this process so concurrent worker
+        # tasks cannot race ``index.lock`` and misclassify an infrastructure
+        # failure as a merge conflict.
+        self._mutation_lock = asyncio.Lock()
 
     async def _lease_update(self, handle: WorkspaceHandle, delivery: dict | None = None) -> None:
         if self._state and handle.lease_key:
@@ -262,6 +270,14 @@ class WorkspaceManager:
     async def acquire(
         self, subtask_id: str, *, require_worktree: bool = False
     ) -> WorkspaceHandle | None:
+        async with self._mutation_lock:
+            return await self._acquire_locked(
+                subtask_id, require_worktree=require_worktree
+            )
+
+    async def _acquire_locked(
+        self, subtask_id: str, *, require_worktree: bool = False
+    ) -> WorkspaceHandle | None:
         """Create an isolated workspace for a subtask.
 
         Creates a git worktree on a new branch. The worker can
@@ -271,6 +287,28 @@ class WorkspaceManager:
         Returns:
             WorkspaceHandle with the worktree path, or None on failure.
         """
+        # A transient publish failure preserves the worktree/branch. The
+        # worker's retry must re-enter that same workspace so its edits are
+        # committed and the branch push can be reconciled, instead of minting
+        # a new workspace id that collides with the preserved branch.
+        for existing in self._active.values():
+            delivery = existing.last_delivery or {}
+            if (
+                existing.subtask_id == subtask_id
+                and existing.status == "failed"
+                and delivery.get("push_status") in TRANSIENT_PUSH_STATUSES
+                and existing.worktree_path
+                and os.path.isdir(existing.worktree_path)
+            ):
+                existing.status = "active"
+                await self._lease_update(existing, delivery)
+                logger.info(
+                    "Workspace %s re-acquired for subtask %s after transient push status=%s",
+                    existing.workspace_id,
+                    subtask_id[:8],
+                    delivery.get("push_status"),
+                )
+                return existing
         if len(self._active) >= self._max_worktrees:
             logger.warning(
                 "Max worktrees (%d) reached, cannot allocate for %s",
@@ -498,6 +536,14 @@ class WorkspaceManager:
         handle: WorkspaceHandle,
         merge: bool = True,
     ) -> dict[str, Any]:
+        async with self._mutation_lock:
+            return await self._release_locked(handle, merge=merge)
+
+    async def _release_locked(
+        self,
+        handle: WorkspaceHandle,
+        merge: bool = True,
+    ) -> dict[str, Any]:
         """Release a workspace, optionally merging changes back.
 
         Args:
@@ -597,6 +643,7 @@ class WorkspaceManager:
             "busy",
         ):
             handle.status = "failed"
+            handle.last_delivery = dict(result_info)
             await self._lease_update(handle, result_info)
             return result_info
 

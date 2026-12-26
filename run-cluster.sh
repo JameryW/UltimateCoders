@@ -213,16 +213,16 @@ fi
 # ── Start Docker storage backends ──────────────────────────────
 if [ "$USE_DOCKER" = true ] && [ "$goto_workers" = false ]; then
     check_cmd docker || exit 1
-    # ponytail: free ports that Docker containers will bind to
+    busy_ports=()
     for port in 4222 6333 6334 2379 5432; do
         if lsof -i :$port >/dev/null 2>&1; then
-            pid=$(lsof -ti :$port 2>/dev/null || true)
-            if [ -n "$pid" ]; then
-                warn "Port :$port in use (PID $pid) — stopping"
-                kill $pid 2>/dev/null || true
-            fi
+            busy_ports+=("$port")
         fi
     done
+    if [ "${#busy_ports[@]}" -gt 0 ]; then
+        err "Port(s) already in use: ${busy_ports[*]} — refusing to stop unrelated host processes. Stop the owning service or change its port."
+        exit 1
+    fi
     sleep 1
     log "Starting Docker storage backends (TiKV, Qdrant, PG, NATS)..."
     cd "$SCRIPT_DIR/docker" && docker compose up -d pd tikv qdrant postgres nats
@@ -283,7 +283,10 @@ if [ "$goto_workers" = false ] && check_port 50051; then
         PATH="$SCRIPT_DIR/.venv/Scripts:$SCRIPT_DIR/.venv/bin:$PATH"
         RUST_LOG="${RUST_LOG:-info}"
         UC_NATS_URL="$NATS_URL"
-        UC_CORS_MODE="${UC_CORS_MODE:-dev}"
+        UC_CORS_MODE="${UC_CORS_MODE:-}"
+        UC_CORS_ORIGINS="${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+        UC_DASHBOARD_TOKEN="${UC_DASHBOARD_TOKEN:-}"
+        UC_WORKER_TOKEN="${UC_WORKER_TOKEN:-}"
     )
     if [ "$USE_DOCKER" = true ]; then
         GRPC_ENV+=(
@@ -359,8 +362,9 @@ if [ "$NO_OMP" = false ]; then
     setup_omp_workspace
     start_dashboard
     cd "$OMP_WORKSPACE"
-    exec bun "$OMP_ENTRY" \
+    bun "$OMP_ENTRY" \
       --extension "$UC_EXT"
+    exit $?
 else
     log "Cluster running (--no-omp mode). Ctrl+C to stop."
     # Keep script alive so trap can cleanup on Ctrl+C

@@ -1,10 +1,11 @@
 //! gRPC auth interceptor for protecting business services with a shared bearer token.
 //!
-//! When `UC_DASHBOARD_TOKEN` is set (non-empty), all four business services
-//! (EngineService / TaskService / DashboardService / WorkerService) require an
-//! `Authorization: Bearer <token>` header that matches the configured token.
-//! The standard tonic_health service is intentionally NOT protected so kube /
-//! docker health probes keep working.
+//! When a token is configured, EngineService / TaskService /
+//! DashboardService require `Authorization: Bearer <UC_DASHBOARD_TOKEN>`.
+//! WorkerService accepts `UC_WORKER_TOKEN` (falling back to the dashboard
+//! token when no separate worker credential is configured). The standard
+//! tonic_health service is intentionally NOT protected so kube / docker health
+//! probes keep working.
 //!
 //! When the configured token is empty, the interceptor is a no-op (allows all
 //! requests) — preserving backwards compatibility for dev / local deployments

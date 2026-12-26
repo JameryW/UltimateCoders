@@ -23,6 +23,37 @@ use crate::ultimate_coders::task_service_client::TaskServiceClient;
 use crate::ultimate_coders::worker_service_client::WorkerServiceClient;
 use crate::ultimate_coders::*;
 
+/// Attach worker-plane authentication to one WorkerService request.
+///
+/// ``UC_WORKER_TOKEN`` is preferred; the dashboard token is accepted as a
+/// compatibility fallback for deployments that predate the split credential.
+fn worker_request_with_token<T>(
+    message: T,
+    token: Option<&str>,
+) -> Result<tonic::Request<T>, EngineError> {
+    let mut request = tonic::Request::new(message);
+    if let Some(token) = token.map(str::trim).filter(|value| !value.is_empty()) {
+        let header = format!("Bearer {token}")
+            .parse::<tonic::metadata::MetadataValue<tonic::metadata::Ascii>>()
+            .map_err(|_| {
+                EngineError::ConnectionError("worker auth token is not a valid header value".into())
+            })?;
+        request.metadata_mut().insert("authorization", header);
+    }
+    Ok(request)
+}
+
+fn worker_request<T>(message: T) -> Result<tonic::Request<T>, EngineError> {
+    let env_token = |name: &str| {
+        std::env::var(name)
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+    };
+    let token = env_token("UC_WORKER_TOKEN").or_else(|| env_token("UC_DASHBOARD_TOKEN"));
+    worker_request_with_token(message, token.as_deref())
+}
+
 /// Stream type returned by `watch_task`.
 type TaskEventStream = Pin<Box<dyn Stream<Item = AgentEvent> + Send>>;
 
@@ -312,14 +343,14 @@ impl GrpcEngineClient {
         contract_version: Option<&str>,
         projects: &[String],
     ) -> Result<bool, EngineError> {
-        let request = tonic::Request::new(RegisterWorkerRequest {
+        let request = worker_request(RegisterWorkerRequest {
             worker_id: worker_id.to_string(),
             capabilities: capabilities.to_vec(),
             max_capacity,
             metadata: metadata.unwrap_or_default().to_string(),
             contract_version: contract_version.unwrap_or_default().to_string(),
             projects: projects.to_vec(),
-        });
+        })?;
         match self.worker_client.clone().register_worker(request).await {
             Ok(response) => {
                 let inner = response.into_inner();
@@ -359,13 +390,13 @@ impl GrpcEngineClient {
         recent_files: &[String],
         per_worker_topic: bool,
     ) -> Result<bool, EngineError> {
-        let request = tonic::Request::new(WorkerHeartbeatRequest {
+        let request = worker_request(WorkerHeartbeatRequest {
             worker_id: worker_id.to_string(),
             current_load,
             contract_version: contract_version.unwrap_or_default().to_string(),
             recent_files: recent_files.to_vec(),
             per_worker_topic,
-        });
+        })?;
         match self.worker_client.clone().worker_heartbeat(request).await {
             Ok(response) => Ok(response.into_inner().accepted),
             Err(status) => {
@@ -377,9 +408,9 @@ impl GrpcEngineClient {
 
     /// Deregister this worker from the gateway (graceful shutdown).
     pub async fn deregister_worker(&self, worker_id: &str) -> Result<bool, EngineError> {
-        let request = tonic::Request::new(DeregisterWorkerRequest {
+        let request = worker_request(DeregisterWorkerRequest {
             worker_id: worker_id.to_string(),
-        });
+        })?;
         match self.worker_client.clone().deregister_worker(request).await {
             Ok(response) => {
                 let inner = response.into_inner();
@@ -950,5 +981,27 @@ mod tests {
         let status = Status::aborted("conflict in src/main.rs");
         let err = from_status(status);
         assert!(matches!(err, EngineError::ConflictError { .. }));
+    }
+
+    #[test]
+    fn worker_request_adds_bearer_when_token_is_configured() {
+        let request = worker_request_with_token((), Some("worker-secret")).expect("request");
+        assert_eq!(
+            request.metadata().get("authorization").unwrap(),
+            "Bearer worker-secret"
+        );
+    }
+
+    #[test]
+    fn worker_request_omits_auth_for_empty_token() {
+        let request = worker_request_with_token((), Some("   ")).expect("request");
+        assert!(request.metadata().get("authorization").is_none());
+    }
+
+    #[test]
+    fn worker_request_rejects_a_header_injection_token() {
+        let error = worker_request_with_token((), Some("bad\r\nx-injected: yes"))
+            .expect_err("invalid metadata must fail closed");
+        assert!(matches!(error, EngineError::ConnectionError(_)));
     }
 }

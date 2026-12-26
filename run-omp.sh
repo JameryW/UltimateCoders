@@ -131,10 +131,21 @@ if [ "$STANDALONE" = true ]; then
     LOG_DIR="$SCRIPT_DIR/.logs"
     mkdir -p "$LOG_DIR"
     start_dashboard
+    cleanup_standalone() {
+        for pid in "$DASH_PID" "$VITE_PID"; do
+            if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+                echo ">>> Stopping dashboard process (PID $pid)..."
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+            fi
+        done
+    }
+    trap cleanup_standalone EXIT INT TERM
     cd "$OMP_WORKSPACE"
-    exec bun "$OMP_ENTRY" \
+    bun "$OMP_ENTRY" \
       --extension "$UC_EXT" \
       ${OMP_ARGS+"${OMP_ARGS[@]}"}
+    exit $?
 fi
 
 # ── Start Docker storage backends ──────────────────────────────
@@ -148,15 +159,16 @@ if [ "$USE_DOCKER" = true ]; then
     if cd "$SCRIPT_DIR/docker" && docker compose ps -q 2>/dev/null | grep -q .; then
         echo ">>> Docker backends already running, skipping port cleanup"
     else
+        busy_ports=()
         for port in 4222 6333 6334 2379 5432; do
             if lsof -i :$port >/dev/null 2>&1; then
-                pid=$(lsof -ti :$port 2>/dev/null || true)
-                if [ -n "$pid" ]; then
-                    echo ">>> Port :$port in use (PID $pid) — stopping"
-                    kill $pid 2>/dev/null || true
-                fi
+                busy_ports+=("$port")
             fi
         done
+        if [ "${#busy_ports[@]}" -gt 0 ]; then
+            echo ">>> Error: port(s) already in use: ${busy_ports[*]} — refusing to stop unrelated host processes. Stop the owning service or change its port." >&2
+            exit 1
+        fi
     fi
     sleep 1
     echo ">>> Starting Docker storage backends (TiKV, Qdrant, PG, NATS)..."
@@ -188,6 +200,7 @@ fi
 
 # ── Start gRPC server (default) ───────────────────────────────
 SERVER_PID=""
+HEALTH_PID=""
 LOG_DIR="$SCRIPT_DIR/.logs"
 mkdir -p "$LOG_DIR"
 
@@ -199,11 +212,20 @@ reap_children() {
 trap reap_children CHLD
 
 cleanup() {
-    if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
-        echo ">>> Stopping gRPC server (PID $SERVER_PID)..."
-        kill "$SERVER_PID" 2>/dev/null
-        wait "$SERVER_PID" 2>/dev/null || true
+    if [ -n "$HEALTH_PID" ] && kill -0 "$HEALTH_PID" 2>/dev/null; then
+        kill "$HEALTH_PID" 2>/dev/null || true
+        wait "$HEALTH_PID" 2>/dev/null || true
     fi
+    running_server_pid="$SERVER_PID"
+    if [ -f "$LOG_DIR/grpc-server.pid" ]; then
+        running_server_pid=$(cat "$LOG_DIR/grpc-server.pid" 2>/dev/null || true)
+    fi
+    if [ -n "$running_server_pid" ] && kill -0 "$running_server_pid" 2>/dev/null; then
+        echo ">>> Stopping gRPC server (PID $running_server_pid)..."
+        kill "$running_server_pid" 2>/dev/null
+        wait "$running_server_pid" 2>/dev/null || true
+    fi
+    rm -f "$LOG_DIR/grpc-server.pid"
     # Stop dashboard backend + Vite dev server (if started)
     for pid in "$DASH_PID" "$VITE_PID"; do
         if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
@@ -238,6 +260,7 @@ health_monitor() {
             fi
             "$SERVER_BIN" >> "$LOG_DIR/grpc-server.log" 2>&1 &
             SERVER_PID=$!
+            echo "$SERVER_PID" > "$LOG_DIR/grpc-server.pid"
             echo ">>> Restarted gRPC server (PID $SERVER_PID)"
             date +%s > /tmp/uc-grpc-restart-marker
             for i in $(seq 1 20); do
@@ -261,7 +284,10 @@ if [ "$START_SERVER" = true ]; then
         cat > "$UC_ENV_FILE" <<EOF
 RUST_LOG=${RUST_LOG:-info}
 UC_NATS_URL=${UC_NATS_URL:-nats://127.0.0.1:4222}
-UC_CORS_MODE=${UC_CORS_MODE:-dev}
+UC_CORS_MODE=${UC_CORS_MODE:-}
+UC_CORS_ORIGINS=${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
+UC_DASHBOARD_TOKEN=${UC_DASHBOARD_TOKEN:-}
+UC_WORKER_TOKEN=${UC_WORKER_TOKEN:-}
 EOF
         if [ "$USE_DOCKER" = true ]; then
             cat >> "$UC_ENV_FILE" <<EOF
@@ -278,6 +304,7 @@ EOF
         set -a; source "$UC_ENV_FILE"; set +a
         "$SERVER_BIN" >> "$LOG_DIR/grpc-server.log" 2>&1 &
         SERVER_PID=$!
+        echo "$SERVER_PID" > "$LOG_DIR/grpc-server.pid"
         echo "    Server PID: $SERVER_PID"
         echo "    Logs: $LOG_DIR/grpc-server.log"
         # Write restart marker so UC Orchestrator can detect server start
@@ -291,6 +318,7 @@ EOF
         done
         # Start health monitor in background
         health_monitor &
+        HEALTH_PID=$!
     else
         echo ">>> gRPC server already running on :50051"
     fi
@@ -300,6 +328,7 @@ fi
 setup_omp_workspace
 start_dashboard
 cd "$OMP_WORKSPACE"
-exec bun "$OMP_ENTRY" \
+bun "$OMP_ENTRY" \
   --extension "$UC_EXT" \
   ${OMP_ARGS+"${OMP_ARGS[@]}"}
+exit $?
