@@ -289,6 +289,61 @@ class TestArbiterWiring:
         assert result["knowledge"]["evidence_records"] == 2
         assert len(_evidence(state)) == 2
 
+    async def test_canonical_arbiter_scope_promotes_and_builds_page(
+        self, tmp_path, state, monkeypatch
+    ):
+        monkeypatch.setenv("UC_KNOWLEDGE_STAGE", "canonical")
+        arbiter = self._arbiter(tmp_path, knowledge_state=state)
+
+        async def _head() -> str:
+            return SHA
+
+        arbiter._head = _head  # type: ignore[assignment]
+        result = {
+            "status": "merged",
+            "merged_branches": ["uc/subtask/s1"],
+            "push_status": "pushed",
+        }
+        scope = KnowledgeScope(graph_id="graph-1", repo_id="repo-1", branch="main")
+
+        await arbiter._record_integration(result, knowledge_scope=scope)
+
+        assert result["knowledge"]["claims"] == 1
+        assert result["knowledge"]["promoted"] == 1
+        assert result["knowledge"]["pages"] == 1
+        assert _claims(state)[0]["status"] == ClaimStatus.PROMOTED.value
+        assert _pages(state)[0]["scope"]["branch"] == "main"
+
+    async def test_orchestrator_passes_task_graph_scope_to_arbiter(tmp_path):
+        from ultimate_coders.agent.orchestrator import Orchestrator
+
+        scopes = []
+
+        class _Arbiter:
+            base_branch = "main"
+
+            async def arbitrate(self, branches, *, knowledge_scope=None):
+                scopes.append(knowledge_scope)
+                return {
+                    "status": "merged",
+                    "merged_branches": list(branches),
+                    "conflict_branches": [],
+                    "push_status": "pushed",
+                }
+
+        orchestrator = object.__new__(Orchestrator)
+        orchestrator.merge_arbiter = _Arbiter()
+        orchestrator.merge_gate = None
+
+        await orchestrator._arbitrate_task(
+            "task-1", ["uc/subtask/s1"], project_id="project-1"
+        )
+
+        assert len(scopes) == 1
+        assert scopes[0].graph_id == "task-1"
+        assert scopes[0].repo_id == "project-1"
+        assert scopes[0].branch == "main"
+
     async def test_non_merged_result_is_not_recorded(self, tmp_path, state, monkeypatch):
         monkeypatch.setenv("UC_KNOWLEDGE_STAGE", "shadow")
         arbiter = self._arbiter(tmp_path, knowledge_state=state)

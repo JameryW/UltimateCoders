@@ -89,7 +89,10 @@ The Python worker consumes `PySubagentSafetyBarrier` when
 `UC_SUBAGENT_SAFETY_BARRIER` is set: each parallel workgroup step's declared
 tier/sensitivity/evidence mode is evaluated before fan-out, a `subagent safety
 barrier` progress event reports the reasons, and non-straight-through decisions
-run the group members sequentially instead of concurrently.
+run the group members sequentially instead of concurrently. The worker passes
+the real group fan-out (not a caller-declared override) to the barrier, enforces
+the group-size ceiling, and fails closed to sequential execution when the
+binding is unavailable or evaluation raises.
 
 ## OverServe polling and counter-evidence guard (#137)
 

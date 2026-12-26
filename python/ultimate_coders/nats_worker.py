@@ -806,8 +806,10 @@ class NatsWorker:
         if self._mode == "worker":
             self._subtask_transport_task = asyncio.create_task(self._ensure_subtask_transport())
 
-        # Register with gateway via gRPC WorkerService (if endpoint configured)
-        await self._register_with_gateway()
+        # Only a process that consumes the subtask transport may advertise
+        # itself as a dispatchable worker.
+        if self._mode == "worker":
+            await self._register_with_gateway()
 
         # Load workspace repos config (uc.repos.yaml) if present — indexes all
         # repos in the workspace on startup.
@@ -2592,7 +2594,7 @@ class NatsWorker:
                     # Without this, a worker that missed registration never
                     # appears in the WorkerRegistry → dispatch_ready_subtasks
                     # never matches it → it never receives subtasks.
-                    if self._grpc_reg_engine is None:
+                    if self._mode == "worker" and self._grpc_reg_engine is None:
                         endpoint = self._grpc_endpoint or os.environ.get("UC_GRPC_ENDPOINT", "")
                         if endpoint:
                             await self._register_with_gateway()
@@ -2649,6 +2651,12 @@ class NatsWorker:
         constructor arg or environment variable). Non-fatal — worker
         operates fine without gateway registration (NATS-only mode).
         """
+        if self._mode != "worker":
+            logger.debug(
+                "Mode %s does not consume subtask dispatch; skipping gateway registration",
+                self._mode,
+            )
+            return
         endpoint = self._grpc_endpoint or os.environ.get("UC_GRPC_ENDPOINT", "")
         if not endpoint:
             logger.debug("No gRPC endpoint configured, skipping gateway registration")
@@ -2908,17 +2916,16 @@ class NatsWorker:
 
     @staticmethod
     def _is_stale_dispatch(data: dict[str, Any]) -> bool:
-        """True when a dispatch lacks the execution envelope (T4 #640 / D7).
+        """True when a dispatch lacks a required field or the worker contract.
 
-        D7's upgrade-window-inflight policy: new-contract workers term any
-        dispatch missing contract_version / graph-envelope fields. Only
-        PRESENCE is enforced (not version equality) — version skew is already
-        refused at registration, and presence-only keeps a rolling gateway
-        upgrade from dropping dispatches it legitimately owns.
+        Registration/version refusal does not protect against a misconfigured
+        publisher or a mixed-version gateway still connected to NATS, so the
+        consumer boundary re-checks the non-empty contract version against its
+        own before executing anything.
         """
         return not (
             data.get("idempotency_key")
-            and data.get("contract_version")
+            and data.get("contract_version") == CONTRACT_VERSION
             and data.get("graph_id")
             and data.get("node_id")
             and data.get("attempt_id") is not None
@@ -4574,6 +4581,15 @@ class NatsWorker:
                 )
             except EventHistoryUnavailableError:
                 pass
+            except ValueError as exc:
+                return {
+                    "available": False,
+                    "events": [],
+                    "total": 0,
+                    "offset": 0,
+                    "limit": 0,
+                    "error": str(exc),
+                }
         orch = self._orchestrator
         if orch is None:
             return {"available": False, "events": [], "total": 0, "offset": 0, "limit": 0}

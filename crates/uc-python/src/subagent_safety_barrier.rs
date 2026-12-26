@@ -89,12 +89,10 @@ impl PySubagentSafetyBarrier {
         heterogeneous_error_diversity: bool,
     ) -> PyResult<PyDelegationDecision> {
         let mut request = DelegationRequest::new(task_id, parse_tier(child_tier)?);
-        if sensitive {
-            request = request.sensitive_untrusted();
-        }
-        if reads_untrusted && !sensitive {
-            request.reads_untrusted = true;
-        }
+        // These flags are independent in the contract: a sensitive task that
+        // does not read untrusted content is not an untrusted delegation.
+        request.sensitive = sensitive;
+        request.reads_untrusted = reads_untrusted;
         request = request.with_evidence(parse_evidence_mode(evidence_mode)?);
         if fan_out {
             request = request.fan_out_with(
@@ -112,5 +110,62 @@ impl PySubagentSafetyBarrier {
             reasons: decision.reasons,
             straight_through,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sensitive_without_untrusted_input_is_not_weak_untrusted() {
+        let barrier = PySubagentSafetyBarrier {
+            inner: SubagentSafetyBarrier::default(),
+        };
+        let decision = barrier
+            .evaluate(
+                "task",
+                true,
+                false,
+                "weak",
+                "partitioned",
+                true,
+                true,
+                false,
+                false,
+            )
+            .expect("decision");
+        assert!(decision.allowed);
+        assert!(decision.straight_through);
+        assert!(!decision.raw_evidence_required);
+        assert!(!decision
+            .reasons
+            .contains(&"weak_child_untrusted_evidence".to_string()));
+    }
+
+    #[test]
+    fn sensitive_untrusted_still_requires_raw_evidence() {
+        let barrier = PySubagentSafetyBarrier {
+            inner: SubagentSafetyBarrier::default(),
+        };
+        let decision = barrier
+            .evaluate(
+                "task",
+                true,
+                true,
+                "weak",
+                "partitioned",
+                false,
+                false,
+                false,
+                false,
+            )
+            .expect("decision");
+        assert!(!decision.allowed);
+        assert!(decision.folded_to_single);
+        assert!(decision.raw_evidence_required);
+        assert!(decision
+            .reasons
+            .contains(&"weak_child_untrusted_evidence".to_string()));
     }
 }

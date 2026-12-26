@@ -1538,6 +1538,8 @@ def test_gateway_registration_sends_contract_version():
     from ultimate_coders import nats_worker as nw_mod
 
     nw = _make_worker()
+    nw._mode = "worker"
+    nw._subtask_js_available = True
     nw._grpc_endpoint = "http://gateway:50051"
     captured: dict = {}
 
@@ -1573,6 +1575,7 @@ async def test_heartbeat_w_info_and_grpc_hb_carry_contract_version():
     WorkerHeartbeat — must carry contract_version (gateway gates stale
     handling and dispatch on it)."""
     nw = _make_worker()
+    nw._mode = "worker"
     nw._running = True
     worker = MagicMock()
     worker.refresh_inference_capabilities = AsyncMock(return_value=False)
@@ -1658,6 +1661,9 @@ def test_is_stale_dispatch_requires_full_envelope():
         broken = dict(full)
         del broken[missing]
         assert _NatsWorker._is_stale_dispatch(broken) is True, f"missing {missing} must be stale"
+
+    wrong_version = dict(full, contract_version="v999")
+    assert _NatsWorker._is_stale_dispatch(wrong_version) is True
 
 
 def test_build_subtask_reads_attempt_from_dispatch():

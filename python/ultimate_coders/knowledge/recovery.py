@@ -129,7 +129,6 @@ def build_recovery_view(
             else rollout.recovery_budget_tokens()
         ),
     )
-    char_budget = budget * 4  # heuristic token ≈ 4 chars; see estimate_tokens
     limit = max(1, int(max_rounds if max_rounds is not None else DEFAULT_MAX_ROUNDS))
 
     round_list = [r for r in (rounds or ()) if isinstance(r, dict)]
@@ -138,10 +137,9 @@ def build_recovery_view(
     selected_rounds = round_list[-limit:]
     truncated = len(round_list) > len(selected_rounds)
 
-    # Hypotheses first: they are short, and if the budget cannot fit them the
-    # facts still win. Facts are rendered in the remaining budget as worst case
-    # comes last? No -- newest round matters most, so render newest-first into a
-    # temporary list, then restore chronological order for the prompt.
+    # Build the candidate hypothesis block, but spend the real token budget on
+    # the load-bearing facts first. The previous char-count heuristic could
+    # admit several times the token budget for CJK/symbol-heavy text.
     hypothesis_lines: list[str] = []
     for item in hypothesis_list[:MAX_HYPOTHESES]:
         statement = safe_text(
@@ -157,23 +155,24 @@ def build_recovery_view(
             "Unverified hypotheses from prior attempts (test, do not assume):\n"
             + "\n".join(hypothesis_lines)
         )
-    hypothesis_room = len(hypotheses_text) + 20  # section separator + margin
 
     fact_blocks: list[str] = []
-    used = len(RECOVERY_TITLE) + 1
-    for offset, record in enumerate(reversed(selected_rounds)):
+    for record in reversed(selected_rounds):
         block = _render_round(record)
         if not block:
             continue
-        if used + len(block) + hypothesis_room > char_budget:
+        candidate_blocks = [block, *reversed(fact_blocks)]
+        candidate_text = RECOVERY_TITLE + "\n" + "\n\n".join(candidate_blocks)
+        if estimate_tokens(candidate_text) > budget:
             truncated = True
             break
         fact_blocks.append(block)
-        used += len(block) + 2
     facts_text = ""
     if fact_blocks:
         facts_text = RECOVERY_TITLE + "\n" + "\n\n".join(reversed(fact_blocks))
-    if hypotheses_text and used + len(hypotheses_text) > char_budget:
+    if hypotheses_text and estimate_tokens(
+        "\n\n".join(part for part in (facts_text, hypotheses_text) if part)
+    ) > budget:
         # Hypotheses lost the budget race: facts are the load-bearing part.
         hypotheses_text = ""
         truncated = True

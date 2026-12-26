@@ -72,13 +72,16 @@ def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(ENV, raising=False)
 
 
-def _group(safety: dict, shared: dict | None = None) -> tuple:
+def _group(safety: dict, shared: dict | None = None, count: int = 2) -> tuple:
     subtask = SimpleNamespace(
         id="subtask-1",
         agent_config={"subagent_safety": shared} if shared is not None else {},
     )
-    step = SimpleNamespace(agent="a", agent_config={"subagent_safety": safety})
-    return subtask, [(0, step)]
+    steps = [
+        (index, SimpleNamespace(agent=f"a{index}", agent_config={"subagent_safety": safety}))
+        for index in range(count)
+    ]
+    return subtask, steps
 
 
 def test_flag_off_allows_fanout(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -162,6 +165,64 @@ def test_shared_and_step_configs_merge(monkeypatch: pytest.MonkeyPatch) -> None:
     allowed, event = worker._subagent_safety_gate(subtask, group)
     assert allowed is True
     assert event is not None and event["parallel_allowed"] is True
+
+
+def test_missing_binding_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group({"evidence_partitioned": True})
+    allowed, event = worker._subagent_safety_gate(subtask, group)
+    assert allowed is False
+    assert event is not None
+    assert event["parallel_allowed"] is False
+    assert event["folded_to_single"] is True
+    assert event["reasons"] == ["subagent_safety_binding_unavailable"]
+
+
+def test_fan_out_false_cannot_bypass_the_barrier(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group({"fan_out": False, "evidence_partitioned": True})
+    allowed, event = worker._subagent_safety_gate(subtask, group)
+    assert allowed is False
+    assert event is not None and event["parallel_allowed"] is False
+    assert "fan_out_disabled" in event["reasons"]
+    assert event["steps"][0]["allowed"] is False
+
+
+def test_group_size_respects_fanout_ceiling(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group(
+        {"evidence_partitioned": True},
+        shared={"max_fanout": 2},
+        count=3,
+    )
+    allowed, event = worker._subagent_safety_gate(subtask, group)
+    assert allowed is False
+    assert event is not None and event["parallel_allowed"] is False
+    assert "fanout_ceiling_exceeded" in event["reasons"]
+    assert all(step["allowed"] is False for step in event["steps"])
+
+
+def test_invalid_barrier_configuration_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group(
+        {"evidence_partitioned": True},
+        shared={"max_fanout": 0},
+    )
+    allowed, event = worker._subagent_safety_gate(subtask, group)
+    assert allowed is False
+    assert event is not None
+    assert event["parallel_allowed"] is False
+    assert event["reasons"] == ["subagent_safety_evaluation_failed"]
 
 
 def test_pyo3_binding_evaluates_delegation_cases() -> None:

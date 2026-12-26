@@ -211,16 +211,34 @@ class MergeArbiter:
                     res["stderr"][:200],
                 )
 
-    async def arbitrate(self, subtask_branches: list[str]) -> dict[str, Any]:
+    @property
+    def base_branch(self) -> str:
+        """Target branch that this arbiter publishes."""
+
+        return self._base_branch
+
+    async def arbitrate(
+        self,
+        subtask_branches: list[str],
+        *,
+        knowledge_scope: Any = None,
+    ) -> dict[str, Any]:
         """Merge subtask branches into ``origin/<base_branch>>`` and push.
 
         Serializes concurrent calls via ``_arb_lock`` — two arbitrate() calls
         on the same clone would interleave git ops on one working tree.
         """
         async with self._arb_lock:
-            return await self._arbitrate_impl(subtask_branches)
+            return await self._arbitrate_impl(
+                subtask_branches, knowledge_scope=knowledge_scope
+            )
 
-    async def _arbitrate_impl(self, subtask_branches: list[str]) -> dict[str, Any]:
+    async def _arbitrate_impl(
+        self,
+        subtask_branches: list[str],
+        *,
+        knowledge_scope: Any = None,
+    ) -> dict[str, Any]:
         """Merge subtask branches into ``origin/<base_branch>`` and push.
 
         Steps:
@@ -423,10 +441,15 @@ class MergeArbiter:
         # safely; the caller re-runs arbitrate (re-fetch + re-merge is
         # idempotent — subtask branches persist on the remote).
         final = await self._push_base_branch(result)
-        await self._record_integration(final)
+        await self._record_integration(final, knowledge_scope=knowledge_scope)
         return final
 
-    async def _record_integration(self, result: dict[str, Any]) -> None:
+    async def _record_integration(
+        self,
+        result: dict[str, Any],
+        *,
+        knowledge_scope: Any = None,
+    ) -> None:
         """Write the knowledge-layer integration receipts for a pushed merge.
 
         Called only after the base branch publish settled with ``status ==
@@ -461,6 +484,7 @@ class MergeArbiter:
                 integration_sha=head,
                 push_status=str(result.get("push_status") or ""),
                 merged=True,
+                scope=knowledge_scope,
             )
             result["knowledge"] = summary
             logger.debug(

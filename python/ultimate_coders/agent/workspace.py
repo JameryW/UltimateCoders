@@ -308,6 +308,13 @@ class WorkspaceManager:
                 after = page[-1]["key"]
 
             def claim_lease(old):
+                if old and (
+                    old.get("status") == "delivered"
+                    or old.get("handle", {}).get("status") == "delivered"
+                ):
+                    # Delivery already happened; finish cleanup rather than
+                    # reactivating the candidate after a crash window.
+                    return old
                 if old and old.get("status") != "completed":
                     if (
                         old.get("status") in ("cleanup_pending", "failed")
@@ -345,6 +352,10 @@ class WorkspaceManager:
                 self._state.mutate, "workspace_leases", lease_key, claim_lease
             )
             if lease.get("claim") != claim:
+                if lease.get("status") == "delivered" or lease.get(
+                    "handle", {}
+                ).get("status") == "delivered":
+                    await self._finalize_delivered_lease(lease)
                 return None
             if lease.get("handle") and lease["handle"].get("status") != "completed":
                 recovered = WorkspaceHandle(**lease["handle"])
@@ -406,6 +417,18 @@ class WorkspaceManager:
                         subtask_id[:8],
                         result["stderr"][:200],
                     )
+                    existing = await self._git(
+                        ["show-ref", "--verify", "--quiet", f"refs/heads/{branch_name}"],
+                        cwd=self._project_path,
+                    )
+                    if existing["exit_code"] == 0 and not require_worktree:
+                        # A leftover branch (for example after an ambiguous
+                        # push) must never fall through to the non-git copy
+                        # directory: release would skip merge/push and report
+                        # delivery while the edits vanished with that temp dir.
+                        handle.status = "failed"
+                        await self._lease_update(handle)
+                        return None
                     if require_worktree:
                         handle.status = "completed"
                         await self._lease_update(handle)
@@ -446,6 +469,29 @@ class WorkspaceManager:
             handle.status = "failed"
             await self._lease_update(handle)
             return None
+
+    async def _finalize_delivered_lease(self, lease: dict[str, Any]) -> None:
+        """Finish idempotent cleanup for a lease that was already delivered."""
+
+        raw_handle = lease.get("handle")
+        if not isinstance(raw_handle, dict):
+            return
+        try:
+            handle = WorkspaceHandle(**raw_handle)
+        except TypeError:
+            return
+        wt_path = handle.worktree_path
+        if wt_path and os.path.exists(wt_path):
+            removed = await self._git(
+                ["worktree", "remove", wt_path, "--force"],
+                cwd=self._project_path,
+            )
+            if removed.get("exit_code") != 0 and os.path.exists(wt_path):
+                shutil.rmtree(wt_path, ignore_errors=True)
+        if handle.branch_name:
+            await self._git(["branch", "-D", handle.branch_name], cwd=self._project_path)
+        handle.status = "completed"
+        await self._lease_update(handle, lease.get("delivery"))
 
     async def release(
         self,

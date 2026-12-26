@@ -32,7 +32,8 @@ subtask's `agent_config["tenon_residency"]` (or `UC_TENON_BUDGET_MB` /
 `UC_TENON_MAX_OVERSUBSCRIPTION`) sets the policy, and the `tenon residency`
 progress event reports admitted/rejected sessions and materialized MB. Only
 all-admitted groups keep `asyncio.gather`; rejected groups fall back to
-sequential execution. These are caller-declared memory demands, not a live
+sequential execution. A missing binding or planner exception also falls back
+to sequential execution. These are caller-declared memory demands, not a live
 RSS measurement, and sequential fallback does not materialize real sandboxes.
 
 ## MCP germline isolation (#98)

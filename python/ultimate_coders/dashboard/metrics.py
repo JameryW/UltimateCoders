@@ -30,6 +30,7 @@ except ImportError:
 # ── Constants ──────────────────────────────────────────────
 
 WINDOW_SECONDS = 3600  # 1h sliding window for event data
+MAX_EVENT_WINDOW = 100_000  # hard cap even during an event burst
 TREND_INTERVAL = 60  # sample every 60s
 TREND_MAX_SAMPLES = 60  # keep last 60 samples
 SLOW_TASK_THRESHOLD_MS = 300_000  # 5 min
@@ -150,7 +151,7 @@ class MetricsAggregator:
         db_path: str | None = None,
     ) -> None:
         self._lock = threading.Lock()
-        self._events: deque[_TimedEvent] = deque()
+        self._events: deque[_TimedEvent] = deque(maxlen=MAX_EVENT_WINDOW)
         self._start_time = time.monotonic()
         self._trend: deque[MetricsSample] = deque(maxlen=TREND_MAX_SAMPLES)
         self._last_trend_ts: float = 0.0
@@ -197,6 +198,9 @@ class MetricsAggregator:
         worker_id: str | None = data.get("worker_id") or data.get("assigned_worker")
 
         with self._lock:
+            cutoff = now - WINDOW_SECONDS
+            while self._events and self._events[0].ts < cutoff:
+                self._events.popleft()
             self._events.append(
                 _TimedEvent(
                     ts=now,

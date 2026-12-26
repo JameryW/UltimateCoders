@@ -86,23 +86,103 @@ def _journal_record(entry: MemoryEntry, *, layer: str) -> None:
         logger.warning("recall journal is full; dropping one record", exc_info=True)
 
 
-def _recall_entries(pattern: str, *, limit: int) -> list[MemoryEntry]:
-    """Regex recall over the journal, decoded back into ``MemoryEntry``."""
+def _journal_delete(key: MemoryKey) -> None:
+    """Append a tombstone so deleted memories cannot return via lex recall."""
+
+    journal = recall_journal()
+    if journal is None:
+        return
+    payload = {
+        "op": "delete",
+        "key": {
+            "scope": key.scope,
+            "key": key.key,
+            "task_id": key.task_id,
+            "project_id": key.project_id,
+        },
+    }
+    try:
+        journal.remember(json.dumps(payload, sort_keys=True), f"memory:{key.scope}")
+    except ValueError:
+        logger.warning("recall journal is full; dropping one tombstone", exc_info=True)
+
+
+def _recall_entries(
+    pattern: str,
+    *,
+    limit: int,
+    scope_type: str | None = None,
+    project_id: str | None = None,
+) -> list[MemoryEntry]:
+    """Regex recall over the current view of the journal.
+
+    The journal is append-only, but search must observe the same scope and
+    delete/update semantics as the authoritative engine. Replay records in
+    order, keeping only the latest value for each memory key and dropping
+    tombstoned keys. ``scope_type``/``project_id`` are supplied by search;
+    direct diagnostic ``recall(pattern)`` leaves them unset and sees the
+    latest entries across scopes.
+    """
 
     journal = recall_journal()
     if journal is None:
         return []
     try:
-        records = journal.recall(pattern, limit=limit)
-    except ValueError:
+        regex = re.compile(pattern)
+    except re.error:
         logger.warning("invalid recall pattern %r", pattern, exc_info=True)
         return []
-    entries: list[MemoryEntry] = []
-    for record in records:
+    latest: dict[tuple[str, str, str, str], tuple[int, str, MemoryEntry]] = {}
+    for record in journal.log.all():
         try:
-            entries.append(MemoryEntry.from_dict(json.loads(record.text)))
+            payload = json.loads(record.text)
         except (KeyError, TypeError, ValueError):
             logger.warning("unreadable recall record %d", record.seq, exc_info=True)
+            continue
+        if not isinstance(payload, dict):
+            continue
+        key_data = payload.get("key")
+        if isinstance(key_data, dict):
+            mem_key = MemoryKey(
+                scope=str(key_data.get("scope", "global")),
+                key=str(key_data.get("key", "")),
+                task_id=key_data.get("task_id"),
+                project_id=key_data.get("project_id"),
+            )
+        else:
+            mem_key = MemoryKey(scope="global", key=str(key_data or ""))
+        identity = (
+            mem_key.scope,
+            str(mem_key.task_id or ""),
+            str(mem_key.project_id or ""),
+            mem_key.key,
+        )
+        if payload.get("op") == "delete":
+            latest.pop(identity, None)
+            continue
+        if payload.get("op", "put") != "put":
+            continue
+        try:
+            entry = MemoryEntry.from_dict(payload)
+        except (KeyError, TypeError, ValueError):
+            logger.warning("unreadable recall record %d", record.seq, exc_info=True)
+            continue
+        if entry.key != mem_key:
+            entry.key = mem_key
+        latest[identity] = (record.seq, record.text, entry)
+
+    entries: list[MemoryEntry] = []
+    for _seq, text, entry in sorted(latest.values(), key=lambda item: item[0]):
+        if scope_type is not None:
+            if entry.key.scope != scope_type:
+                continue
+            if scope_type == "project" and entry.key.project_id != project_id:
+                continue
+        if not regex.search(text):
+            continue
+        entries.append(entry)
+        if len(entries) >= limit:
+            break
     return entries
 
 
@@ -357,6 +437,14 @@ class ShortTermMemory:
             task_id=task_id,
             project_id=project_id,
         )
+        _journal_delete(
+            MemoryKey(
+                scope="task",
+                key=key,
+                task_id=task_id,
+                project_id=project_id,
+            )
+        )
 
     def _to_entry(self, raw: Any) -> MemoryEntry:
         """Convert raw engine output to a MemoryEntry."""
@@ -530,13 +618,28 @@ class LongTermMemory:
             # this process (GrepMem: lexical recall has nothing to lose).
             pattern = lexical_pattern(query)
             if pattern:
-                entries = _recall_entries(pattern, limit=max_results)
+                entries = _recall_entries(
+                    pattern,
+                    limit=max_results,
+                    scope_type=scope_type,
+                    project_id=project_id,
+                )
         elif top_score is not None and memsidecar_enabled():
             pattern = lexical_pattern(query)
             lexical_entries = (
-                _recall_entries(pattern, limit=max_results) if pattern else []
+                _recall_entries(
+                    pattern,
+                    limit=max_results,
+                    scope_type=scope_type,
+                    project_id=project_id,
+                )
+                if pattern
+                else []
             )
-            entries = select_memory(entries, top_score, lexical_entries)
+            # Without a lexical candidate the sidecar cannot provide a
+            # fallback; keep the verified semantic list instead of dropping it.
+            if lexical_entries:
+                entries = select_memory(entries, top_score, lexical_entries)
         for entry in entries:
             track_memoir(entry.id, entry.content, entry.embedding)
         if query_vector and entries:
@@ -568,6 +671,13 @@ class LongTermMemory:
             key_scope=scope,
             key=key,
             project_id=project_id,
+        )
+        _journal_delete(
+            MemoryKey(
+                scope=scope,
+                key=key,
+                project_id=project_id,
+            )
         )
 
     def _to_entry(self, raw: Any) -> MemoryEntry:

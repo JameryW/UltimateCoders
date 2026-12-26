@@ -1519,7 +1519,13 @@ class Orchestrator:
             for st in task.subtasks
         ]
         try:
-            arb_task = asyncio.create_task(self._arbitrate_task(task.id, branches))
+            arb_task = asyncio.create_task(
+                self._arbitrate_task(
+                    task.id,
+                    branches,
+                    project_id=str(getattr(task, "project_id", "") or ""),
+                )
+            )
         except RuntimeError:
             # No running event loop — cannot schedule. Log and skip.
             logger.warning(
@@ -1535,6 +1541,8 @@ class Orchestrator:
         self,
         task_id: str,
         branches: list[str],
+        *,
+        project_id: str = "",
     ) -> None:
         """Run merge arbitration for a completed task (non-fatal).
 
@@ -1551,6 +1559,18 @@ class Orchestrator:
         """
         if self.merge_arbiter is None:
             return
+        from ultimate_coders.knowledge.model import KnowledgeScope
+
+        branch = str(
+            getattr(self.merge_arbiter, "base_branch", "")
+            or os.environ.get("UC_REPO_BASE_BRANCH", "")
+            or "main"
+        )
+        knowledge_scope = KnowledgeScope(
+            graph_id=task_id,
+            repo_id=project_id,
+            branch=branch,
+        )
         grant: dict[str, Any] | None = None
         try:
             if self.merge_gate is not None:
@@ -1575,7 +1595,9 @@ class Orchestrator:
                 task_id,
                 len(branches),
             )
-            result = await self.merge_arbiter.arbitrate(branches)
+            result = await self.merge_arbiter.arbitrate(
+                branches, knowledge_scope=knowledge_scope
+            )
             logger.info(
                 "Merge arbitration for task %s: status=%s, merged=%d, conflicts=%d, push=%s",
                 task_id,

@@ -91,14 +91,17 @@ MAX_EVIDENCE_IDS = 50
 CAS_RETRIES = 3
 
 _TERMINAL_STATUSES = (ClaimStatus.SUPERSEDED, ClaimStatus.RETRACTED)
-#: Keys whose values are prompt/transcript/diff material. Their contents never
-#: enter evidence payloads; a digest and a size marker preserve comparability.
+#: Normalised keys whose values are prompt/transcript/diff material. Their
+#: contents never enter evidence payloads; a digest and a size marker preserve
+#: comparability. Suffix/prefix checks cover common camelCase and adapter
+#: aliases such as ``systemPrompt``, ``prompt_text`` and ``raw_diff``.
 _REDACTED_PAYLOAD_KEYS = frozenset(
     {
         "prompt",
-        "system_prompt",
+        "prompttext",
+        "systemprompt",
         "messages",
-        "chat_history",
+        "chathistory",
         "transcript",
         "diff",
         "patch",
@@ -229,6 +232,20 @@ def _collapsed(value: Any) -> str:
     return safe_text(canonical_json(value), limit=MAX_PAYLOAD_STRING)
 
 
+def _is_redacted_payload_key(key: Any) -> bool:
+    text = safe_text(key, limit=80).lower()
+    normalised = "".join(char for char in text if char.isalnum())
+    if not normalised:
+        return False
+    if normalised in _REDACTED_PAYLOAD_KEYS:
+        return True
+    if normalised.endswith(
+        ("prompt", "prompttext", "messages", "chathistory", "transcript", "diff", "patch")
+    ):
+        return True
+    return normalised.startswith(("prompt", "transcript", "diff", "patch"))
+
+
 def _bounded_value(value: Any, depth: int) -> Any:
     """Bound one payload value; ``depth`` is the container nesting level."""
 
@@ -244,15 +261,19 @@ def _bounded_value(value: Any, depth: int) -> Any:
         return safe_text(value, limit=MAX_PAYLOAD_STRING)
     if isinstance(value, Mapping):
         if depth >= MAX_PAYLOAD_DEPTH:
-            return _collapsed(value)
+            # Never fall back to a raw JSON preview past the depth bound: a
+            # sensitive key nested below this point would otherwise bypass
+            # redaction. A digest keeps the value comparable without exposing
+            # prompt/transcript/diff material.
+            return _redacted(value)
         return _bounded_mapping(value, depth + 1)
     if isinstance(value, (list, tuple)):
         if depth >= MAX_PAYLOAD_DEPTH:
-            return _collapsed(value)
+            return _redacted(value)
         return [_bounded_value(item, depth + 1) for item in list(value)[:MAX_PAYLOAD_ITEMS]]
     if isinstance(value, (set, frozenset)):
         if depth >= MAX_PAYLOAD_DEPTH:
-            return _collapsed(value)
+            return _redacted(value)
         items = sorted((_bounded_value(item, depth + 1) for item in value), key=canonical_json)
         return items[:MAX_PAYLOAD_ITEMS]
     return safe_text(value, limit=MAX_PAYLOAD_STRING)
@@ -262,7 +283,7 @@ def _bounded_mapping(value: Mapping, depth: int) -> dict:
     bounded = {}
     for key, item in value.items():
         text = safe_text(key, limit=80).strip() or "field"
-        if text.lower() in _REDACTED_PAYLOAD_KEYS:
+        if _is_redacted_payload_key(text):
             bounded[text] = _redacted(item)
             continue
         bounded[text] = _bounded_value(item, depth)

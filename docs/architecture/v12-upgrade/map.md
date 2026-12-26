@@ -105,7 +105,10 @@ passing test, no broken tests) becomes a proof entry, and only a successful
 attempt with that proof records a completion claim. The worker then verifies
 the chain and claim, emitting a bounded `soei evidence ledger` progress event;
 `UC_SOEI_LEDGER_ENFORCE` fails the attempt when ledger recording/verification
-fails. The ledger state is in-process only.
+fails, including when the binding is unavailable. A long-lived worker rotates
+to a fresh bounded chain at an attempt boundary before the next success needs
+its three slots, so capacity is a per-chain bound rather than a lifetime quota.
+The ledger state is in-process only.
 
 ## CER prefix predictor (#34)
 

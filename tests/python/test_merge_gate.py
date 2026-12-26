@@ -86,9 +86,11 @@ def test_merge_key_handles_empty_succeeded_set():
 class FakeArbiter:
     def __init__(self) -> None:
         self.calls: list[list[str]] = []
+        self.scopes: list[object] = []
 
-    async def arbitrate(self, branches: list[str]) -> dict:
+    async def arbitrate(self, branches: list[str], *, knowledge_scope=None) -> dict:
         self.calls.append(list(branches))
+        self.scopes.append(knowledge_scope)
         return {
             "status": "merged",
             "merged_branches": list(branches),

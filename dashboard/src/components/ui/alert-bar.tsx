@@ -84,9 +84,9 @@ export const AlertBar = memo(function AlertBar({
     try {
       // ponytail: F69 — authenticate (backend gates /dashboard/api/* off localhost).
       const alertsToken = getStoredToken();
-      const res = await fetch(
-        `/dashboard/api/alerts?limit=100${alertsToken ? `&token=${encodeURIComponent(alertsToken)}` : ""}`,
-      );
+      const res = await fetch("/dashboard/api/alerts?limit=100", {
+        headers: alertsToken ? { Authorization: `Bearer ${alertsToken}` } : {},
+      });
       if (res.ok) {
         const data = await res.json();
         setAlertHistory(data.alerts || []);

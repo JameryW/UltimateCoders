@@ -197,6 +197,53 @@ class TestLexicalFallback:
         hits = ltm.search("hit", project_id="app")
         assert [hit.content for hit in hits] == ["semantic hit"]
 
+    def test_fallback_never_crosses_project_scope(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(GREPMEM_MEMORIX_ENV, "1")
+        engine = _RecordingEngine(search_results=[])
+        ltm = LongTermMemory(engine)
+        ltm.write("architecture", "project alpha secret", project_id="alpha")
+        ltm.write("architecture", "global shared convention")
+        ShortTermMemory(engine).write("notes", "task alpha scratch", task_id="alpha")
+
+        beta = ltm.search("secret shared scratch", project_id="beta")
+        assert beta == []
+        alpha = ltm.search("alpha", project_id="alpha")
+        assert [hit.key.scope for hit in alpha] == ["project"]
+        assert [hit.key.project_id for hit in alpha] == ["alpha"]
+        globals_ = ltm.search("shared", project_id=None)
+        assert [hit.key.scope for hit in globals_] == ["global"]
+
+    def test_update_replaces_old_journal_value(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(GREPMEM_MEMORIX_ENV, "1")
+        engine = _RecordingEngine(search_results=[])
+        ltm = LongTermMemory(engine)
+        ltm.write("architecture", "old policy uses sqlite", project_id="app")
+        ltm.write("architecture", "new policy uses postgres", project_id="app")
+
+        assert ltm.search("sqlite", project_id="app") == []
+        hits = ltm.search("postgres", project_id="app")
+        assert [hit.content for hit in hits] == ["new policy uses postgres"]
+
+    def test_delete_tombstones_the_journal_value(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(GREPMEM_MEMORIX_ENV, "1")
+        engine = _RecordingEngine(search_results=[])
+        ltm = LongTermMemory(engine)
+        ltm.write("architecture", "temporary migration note", project_id="app")
+        ltm.delete("architecture", project_id="app")
+        assert ltm.search("migration", project_id="app") == []
+        assert ltm.recall("migration") == []
+
+        stm = ShortTermMemory(engine)
+        stm.write("notes", "temporary task note", task_id="task-1")
+        stm.delete("notes", task_id="task-1")
+        assert stm.recall("temporary") == []
+
     def test_no_fallback_when_disabled(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(GREPMEM_MEMORIX_ENV, raising=False)
         engine = _RecordingEngine(search_results=[])

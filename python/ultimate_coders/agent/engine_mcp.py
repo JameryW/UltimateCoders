@@ -957,9 +957,16 @@ def _shadow_scope_check(key: str, content: str, tags: object) -> str | None:
 
     if not mixua_scope_guard_enabled() or not isinstance(tags, list):
         return
-    user_id = os.environ.get("UC_MEMORY_USER_ID", "").strip()
-    agent_id = os.environ.get("UC_MEMORY_AGENT_ID", "").strip()
-    risk_name = os.environ.get("UC_MEMORY_RISK", "").strip().lower()
+    def _env_first(*names: str) -> str:
+        for name in names:
+            value = os.environ.get(name, "").strip()
+            if value:
+                return value
+        return ""
+
+    user_id = _env_first("UC_MEMORY_USER_ID", "UC_MIXUA_USER_ID")
+    agent_id = _env_first("UC_MEMORY_AGENT_ID", "UC_MIXUA_AGENT_ID")
+    risk_name = _env_first("UC_MEMORY_RISK", "UC_MIXUA_RISK_TIER").lower()
     if not user_id or not agent_id or not risk_name:
         return
     try:
@@ -968,25 +975,29 @@ def _shadow_scope_check(key: str, content: str, tags: object) -> str | None:
         return
 
     values: dict[str, str] = {}
-    for tag in tags:
-        if not isinstance(tag, str) or "=" not in tag:
-            continue
-        name, _, value = tag.partition("=")
-        if name.strip() in {"uc.scope", "uc.risk", "uc.user", "uc.agent"}:
-            values[name.strip()] = value.strip().lower()
-    risk_value = values.get("uc.risk")
+    # Accept both the writer's ``uc.*`` tags and the older OMP ``mixua:*``
+    # spelling. ``uc.*`` is canonical and wins when a record carries both.
+    for prefix in ("mixua:", "uc."):
+        for tag in tags:
+            if not isinstance(tag, str) or not tag.startswith(prefix):
+                continue
+            name, separator, value = tag[len(prefix) :].partition("=")
+            key = name.strip().lower()
+            if separator and key:
+                values[key] = value.strip().lower()
+    risk_value = values.get("risk")
     if not risk_value:
         return
     try:
         memory_risk = RiskTier[risk_value.upper()]
-        memory_scope = Scope(values.get("uc.scope", Scope.GLOBAL.value))
+        memory_scope = Scope(values.get("scope", Scope.GLOBAL.value))
         record = MemoryRecord(
             id=key,
             scope=memory_scope,
             risk_tier=memory_risk,
             content=content,
-            user_id=values.get("uc.user", ""),
-            agent_id=values.get("uc.agent", ""),
+            user_id=values.get("user", ""),
+            agent_id=values.get("agent", ""),
         )
     except (KeyError, ValueError):
         return

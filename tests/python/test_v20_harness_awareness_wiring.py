@@ -129,6 +129,13 @@ def test_records_real_attempt_outcome_and_latency(
     )
     router = worker._harness_awareness
     assert router.observations["a"] == [(False, 1234.0, False)]
+    worker._record_harness_awareness_attempt(
+        subtask,
+        SimpleNamespace(success=True),
+        50,
+        accepted=False,
+    )
+    assert router.observations["a"][-1] == (False, 50.0, False)
 
 
 def test_routes_to_healthy_candidate_from_observed_health(
@@ -177,6 +184,39 @@ def test_routing_returns_none_when_only_failed_candidate_remains(
         )
         is None
     )
+
+
+def test_routing_does_not_treat_missing_profiles_as_zero_cost(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+    worker = _worker(["a", "b", "c"])
+    subtask = _subtask("a")
+    router = worker._harness_awareness_router()
+    assert router is not None
+    router.record("a", False, 100.0, False, True)
+    router.record("b", True, 100.0, False, True)
+    # No profiles at all: routing must not pick an unobserved zero baseline.
+    assert (
+        worker._route_retry_adapter_dispatch(
+            subtask, last_failure="boom", failure_kind="runtime_error"
+        )
+        is None
+    )
+    assert subtask.agent_config["agent"] == "a"
+
+    # Only c has a known cost; b is healthy but its missing baseline is unknown.
+    monkeypatch.setenv(
+        PROFILES_ENV,
+        json.dumps([{"adapter": "c", "avg_latency_ms": 40}]),
+    )
+    choice = worker._route_retry_adapter_dispatch(
+        subtask, last_failure="boom", failure_kind="runtime_error"
+    )
+    assert choice is not None
+    assert choice.adapter == "c"
+    assert "b" not in choice.alternatives
 
 
 def test_pyo3_binding_records_snapshots_and_routes() -> None:

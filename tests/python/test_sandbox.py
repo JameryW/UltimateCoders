@@ -2992,6 +2992,7 @@ class TestNatsWorkerGatewayRegistrationRetry:
 
         async def run():
             nw = NatsWorker(grpc_endpoint="http://gateway:50051")
+            nw._mode = "worker"  # only dispatchable workers retry registration
             nw._running = True
             nw._dispatch_event = asyncio.Event()
             nw._publisher = MagicMock()

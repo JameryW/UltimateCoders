@@ -30,10 +30,25 @@ resolve_dashboard_python() {
 }
 
 resolve_dashboard_package_manager() {
-    if command -v bun >/dev/null 2>&1; then
-        DASHBOARD_PM="bun"
-    elif command -v pnpm >/dev/null 2>&1; then
+    # dashboard/ is locked with pnpm-lock.yaml and built with pnpm in Docker.
+    # Prefer the matching package manager instead of letting bun re-resolve
+    # caret ranges and create an untracked lockfile.
+    if [ -f "$SCRIPT_DIR/dashboard/pnpm-lock.yaml" ]; then
+        if command -v pnpm >/dev/null 2>&1; then
+            DASHBOARD_PM="pnpm"
+        fi
+        return 0
+    fi
+    if [ -f "$SCRIPT_DIR/dashboard/bun.lock" ] || [ -f "$SCRIPT_DIR/dashboard/bun.lockb" ]; then
+        if command -v bun >/dev/null 2>&1; then
+            DASHBOARD_PM="bun"
+            return 0
+        fi
+    fi
+    if command -v pnpm >/dev/null 2>&1; then
         DASHBOARD_PM="pnpm"
+    elif command -v bun >/dev/null 2>&1; then
+        DASHBOARD_PM="bun"
     elif command -v npm >/dev/null 2>&1; then
         DASHBOARD_PM="npm"
     fi
@@ -79,7 +94,7 @@ start_dashboard() {
         if [ ! -d "$SCRIPT_DIR/dashboard/node_modules" ]; then
             echo ">>> dashboard/node_modules missing — installing frontend dependencies with $DASHBOARD_PM..."
             case "$DASHBOARD_PM" in
-              bun) (cd "$SCRIPT_DIR/dashboard" && bun install) ;;
+              bun) (cd "$SCRIPT_DIR/dashboard" && bun install --frozen-lockfile) ;;
               pnpm) (cd "$SCRIPT_DIR/dashboard" && pnpm install --frozen-lockfile) ;;
               npm) (cd "$SCRIPT_DIR/dashboard" && npm install --no-package-lock) ;;
             esac \

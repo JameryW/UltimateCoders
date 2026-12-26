@@ -96,7 +96,9 @@ export function EffectQueue() {
   useEffect(() => {
     let cancelled = false;
     const token = getStoredToken();
-    fetch(`${effectsQuery({ status, stale })}${token ? `&token=${encodeURIComponent(token)}` : ""}`)
+    fetch(effectsQuery({ status, stale }), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
@@ -121,11 +123,9 @@ export function EffectQueue() {
     if (!cursor) return;
     const token = getStoredToken();
     setMore({ key, busy: true, failed: false });
-    fetch(
-      `${effectsQuery({ status, stale, after: cursor })}${
-        token ? `&token=${encodeURIComponent(token)}` : ""
-      }`,
-    )
+    fetch(effectsQuery({ status, stale, after: cursor }), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((page) => {
         if (!page || !Array.isArray(page.effects)) {

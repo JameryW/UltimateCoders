@@ -397,9 +397,14 @@ class SandboxConfig:
             {
                 "UC_GIT_TOKEN",
                 "UC_DATABASE_URL",
+                "UC_PG_URL",
+                "UC_POSTGRES_URL",
                 "UC_DASHBOARD_TOKEN",
                 "UC_GITHUB_WEBHOOK_SECRET",
                 "UC_VOYAGE_API_KEY",
+                "UC_QDRANT_API_KEY",
+                "UC_QDRANT_URL",
+                "UC_NATS_URL",
                 "UC_CREDENTIAL_LEASE",
             }
         )

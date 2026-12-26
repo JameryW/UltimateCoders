@@ -166,14 +166,9 @@ export function ContextManifestTrail({ taskId }: ContextManifestTrailProps) {
     let cancelled = false;
     const token = getStoredToken();
     // F69 — authenticate (the backend gates /dashboard/api/* off localhost).
-    fetch(
-      `${manifestTrailQuery(
-        taskId,
-        "recent",
-        undefined,
-        activeScope ?? undefined,
-      )}${token ? `&token=${encodeURIComponent(token)}` : ""}`,
-    )
+    fetch(manifestTrailQuery(taskId, "recent", undefined, activeScope ?? undefined), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
@@ -201,14 +196,9 @@ export function ContextManifestTrail({ taskId }: ContextManifestTrailProps) {
     const token = getStoredToken();
     const identity = { taskId, subtaskId: activeScope };
     setMoreState({ ...identity, busy: true, failed: false });
-    fetch(
-      `${manifestTrailQuery(
-        taskId,
-        "recent",
-        cursor,
-        activeScope ?? undefined,
-      )}${token ? `&token=${encodeURIComponent(token)}` : ""}`,
-    )
+    fetch(manifestTrailQuery(taskId, "recent", cursor, activeScope ?? undefined), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((page) => {
         if (!page || !Array.isArray(page.manifests)) {

@@ -309,6 +309,21 @@ class TestBuildChildEnv:
         config.build_child_env(host, {"A": "1"})
         assert host == {"PATH": "/bin", DECOY: "x"}
 
+    def test_storage_credentials_do_not_leak_to_coding_agents(self):
+        host = {
+            "PATH": "/bin",
+            "UC_WORKER_PROJECTS": "proj-a",
+            "UC_DATABASE_URL": "postgresql://worker:secret@db/uc",
+            "UC_PG_URL": "postgresql://worker:secret@db/metadata",
+            "UC_POSTGRES_URL": "postgresql://worker:secret@db/legacy",
+            "UC_QDRANT_API_KEY": "qdrant-secret",
+            "UC_QDRANT_URL": "https://key@qdrant.example:6334",
+            "UC_NATS_URL": "nats://worker:secret@nats:4222",
+        }
+        env = SandboxConfig(agent="grok-build").build_child_env(host, {})
+        assert env == {"PATH": "/bin", "UC_WORKER_PROJECTS": "proj-a"}
+        assert "secret" not in " ".join(env.values())
+
 
 class TestEscapeHatch:
     """UC_SANDBOX_ENV_EXTRA."""

@@ -704,6 +704,15 @@ struct MixUaContext {
 }
 
 fn mixua_context_from_env() -> Option<MixUaContext> {
+    fn env_first(names: &[&str]) -> Option<String> {
+        names.iter().find_map(|name| {
+            std::env::var(name)
+                .ok()
+                .map(|value| value.trim().to_string())
+                .filter(|value| !value.is_empty())
+        })
+    }
+
     let enabled = std::env::var("UC_MIXUA_SCOPE_GUARD").ok()?;
     if !matches!(
         enabled.trim().to_ascii_lowercase().as_str(),
@@ -711,14 +720,12 @@ fn mixua_context_from_env() -> Option<MixUaContext> {
     ) {
         return None;
     }
-    let user_id = std::env::var("UC_MIXUA_USER_ID").ok()?.trim().to_string();
-    let agent_id = std::env::var("UC_MIXUA_AGENT_ID").ok()?.trim().to_string();
-    let risk_tier = match std::env::var("UC_MIXUA_RISK_TIER")
-        .ok()?
-        .trim()
-        .to_ascii_lowercase()
-        .as_str()
-    {
+    // The Python writer stamps UC_MEMORY_*; accept those as canonical and
+    // keep the older UC_MIXUA_* names as a compatibility fallback.
+    let user_id = env_first(&["UC_MEMORY_USER_ID", "UC_MIXUA_USER_ID"])?;
+    let agent_id = env_first(&["UC_MEMORY_AGENT_ID", "UC_MIXUA_AGENT_ID"])?;
+    let risk_raw = env_first(&["UC_MEMORY_RISK", "UC_MIXUA_RISK_TIER"])?;
+    let risk_tier = match risk_raw.to_ascii_lowercase().as_str() {
         "low" => 0,
         "medium" => 1,
         "high" => 2,
@@ -750,13 +757,20 @@ fn mixua_filter_results(
 
 fn mixua_allows(tags: &[String], context: &MixUaContext) -> bool {
     let mut parsed: std::collections::HashMap<String, String> = std::collections::HashMap::new();
-    for tag in tags {
-        let Some(rest) = tag.strip_prefix("mixua:") else {
-            continue;
-        };
-        if let Some((key, value)) = rest.split_once('=') {
-            if !key.is_empty() {
-                parsed.insert(key.to_ascii_lowercase(), value.to_ascii_lowercase());
+    // Read the legacy OMP prefix first, then the Python writer's canonical
+    // ``uc.*`` prefix so a contradictory canonical tag wins deterministically.
+    for (prefix, override_existing) in [("mixua:", false), ("uc.", true)] {
+        for tag in tags {
+            let Some(rest) = tag.strip_prefix(prefix) else {
+                continue;
+            };
+            if let Some((key, value)) = rest.split_once('=') {
+                if !key.trim().is_empty() {
+                    let key = key.trim().to_ascii_lowercase();
+                    if override_existing || !parsed.contains_key(&key) {
+                        parsed.insert(key, value.trim().to_ascii_lowercase());
+                    }
+                }
             }
         }
     }
@@ -1751,6 +1765,25 @@ mod tests {
                 "mixua:scope=user".to_string(),
                 "mixua:risk=high".to_string(),
                 "mixua:user=bob".to_string(),
+            ],
+            &context
+        ));
+        assert!(!mixua_allows(
+            &[
+                "uc.scope=user".to_string(),
+                "uc.risk=low".to_string(),
+                "uc.user=alice".to_string(),
+            ],
+            &context
+        ));
+        assert!(mixua_allows(
+            &[
+                "mixua:scope=user".to_string(),
+                "mixua:risk=low".to_string(),
+                "mixua:user=alice".to_string(),
+                "uc.scope=user".to_string(),
+                "uc.risk=high".to_string(),
+                "uc.user=alice".to_string(),
             ],
             &context
         ));

@@ -223,6 +223,49 @@ def test_failed_attempt_records_mutation_only(
     assert event["soei_claim_recorded"] is False
 
 
+def test_missing_binding_is_visible_and_enforced(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    event, error = _worker()._soei_evidence_event(
+        _subtask(), _output(), _test_event(), True
+    )
+    assert event is not None
+    assert event["soei_recorded"] is False
+    assert "binding unavailable" in event["soei_error"]
+    assert error is None
+    monkeypatch.setenv(ENFORCE, "1")
+    event, error = _worker()._soei_evidence_event(
+        _subtask(), _output(), _test_event(), True
+    )
+    assert event is not None and event["soei_recorded"] is False
+    assert error is not None and "Soei evidence ledger rejected" in error
+
+
+def test_full_ledger_rotates_at_attempt_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    monkeypatch.setenv(ENFORCE, "1")
+    monkeypatch.setenv(CAPACITY, "4")
+    _install_fake_core(monkeypatch)
+    worker = _worker()
+    first_event, first_error = worker._soei_evidence_event(
+        _subtask(), _output(), _test_event(), True
+    )
+    assert first_error is None
+    assert first_event is not None and first_event["soei_claim_verified"] is True
+    assert worker._soei_ledger.len() == 3
+
+    second_event, second_error = worker._soei_evidence_event(
+        _subtask(), _output(), _test_event(), True
+    )
+    assert second_error is None
+    assert second_event is not None
+    assert second_event["soei_claim_verified"] is True
+    assert second_event["soei_entries"] == 3
+    assert worker._soei_ledger.len() == 3
+
+
 def test_ledger_failure_can_be_enforced(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(ENV, "1")
     monkeypatch.setenv(ENFORCE, "1")

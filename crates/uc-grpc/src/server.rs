@@ -57,6 +57,9 @@ pub const NATS_SUBJECT_TASK_EVENT: &str = "uc.task.event";
 /// NATS subject for consumer heartbeats (Python -> gRPC).
 pub const NATS_SUBJECT_HEARTBEAT: &str = "uc.heartbeat";
 
+/// Maximum dispatch attempts allowed for one subtask identity.
+pub const MAX_DISPATCH_RETRIES: u32 = 3;
+
 /// NATS subject for subtask execution dispatch (Rust -> Worker queue group).
 pub const NATS_SUBJECT_SUBTASK_EXECUTE: &str = "uc.subtask.execute";
 
@@ -1786,6 +1789,11 @@ impl TaskStore {
         let next = expected_attempt
             .checked_add(1)
             .ok_or_else(|| "Attempt overflow".to_string())?;
+        if next >= MAX_DISPATCH_RETRIES {
+            return Err(format!(
+                "Retry budget exhausted: maximum {MAX_DISPATCH_RETRIES} dispatch attempts reached"
+            ));
+        }
         let node = &mut task.subtasks[index];
         node.dispatch_retry_count = next;
         node.status = uc_types::SubtaskStatus::Pending;
@@ -2606,6 +2614,13 @@ impl TaskStore {
         self.assigned_subtask_times.remove(subtask_id);
         st.status = new_status;
         st.assigned_worker = None;
+        if rearmed {
+            // The graph plane creates a fresh attempt row when the node is
+            // re-armed. Mirror that attempt on the legacy/wire identity so the
+            // next dispatch gets a new idempotency key and the old worker's
+            // settled outbox entry/result cannot fence the new execution.
+            st.dispatch_retry_count = st.dispatch_retry_count.saturating_add(1);
+        }
         task.updated_at = chrono::Utc::now();
         let snapshot = task.clone();
         let reason = if rearmed {
@@ -3618,7 +3633,7 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
                 // subtask has been reverted to Pending this many times with no
                 // worker picking it up, mark Failed to stop an infinite
                 // dispatch storm.
-                if st.dispatch_retry_count >= 3 {
+                if st.dispatch_retry_count >= MAX_DISPATCH_RETRIES {
                     tracing::error!(
                         subtask_id = %st.id.0,
                         retry_count = st.dispatch_retry_count,
@@ -3746,7 +3761,7 @@ impl<E: EngineApi + Send + Sync + 'static> GrpcServer<E> {
                                 let new_retry = store
                                     .increment_dispatch_retry(task_id, &st.id.0)
                                     .unwrap_or(st.dispatch_retry_count + 1);
-                                if new_retry >= 3 {
+                                if new_retry >= MAX_DISPATCH_RETRIES {
                                     tracing::error!(
                                         subtask_id = %st.id.0,
                                         retry_count = new_retry,
@@ -4914,7 +4929,7 @@ async fn dispatch_ready_subtasks(
             // re-dispatch path), mark Failed to stop an
             // infinite dispatch storm (publish → Assigned → revert → publish,
             // every 30s). Mirrors the Remote-mode publish-failure cap of 3.
-            if st.dispatch_retry_count >= 3 {
+            if st.dispatch_retry_count >= MAX_DISPATCH_RETRIES {
                 tracing::error!(
                     subtask_id = %st.id.0,
                     retry_count = st.dispatch_retry_count,
@@ -5030,7 +5045,7 @@ async fn dispatch_ready_subtasks(
                         let new_retry = store
                             .increment_dispatch_retry(task_id, &st.id.0)
                             .unwrap_or(st.dispatch_retry_count + 1);
-                        if new_retry >= 3 {
+                                if new_retry >= MAX_DISPATCH_RETRIES {
                             tracing::error!(
                                 subtask_id = %st.id.0,
                                 retry_count = new_retry,
@@ -8166,6 +8181,7 @@ mod tests {
         let task = store.get_task(&task_id).unwrap();
         assert_eq!(task.subtasks[0].status, uc_types::SubtaskStatus::Pending);
         assert!(task.subtasks[0].assigned_worker.is_none());
+        assert_eq!(task.subtasks[0].dispatch_retry_count, 1);
     }
 
     #[test]
@@ -9121,6 +9137,30 @@ mod tests {
         assert_eq!(
             store.get_task(&original.id.0).unwrap().subtasks[0].dispatch_retry_count,
             1
+        );
+    }
+
+    #[test]
+    fn explicit_retry_is_rejected_when_dispatch_budget_is_exhausted() {
+        let mut store = TaskStore::new();
+        let original = store.submit_task("retry budget".into(), "p".into());
+        let node_id = original.subtasks[0].id.0.clone();
+        {
+            let task = store.tasks.get_mut(&original.id.0).unwrap();
+            let node = &mut task.subtasks[0];
+            node.dispatch_retry_count = MAX_DISPATCH_RETRIES - 1;
+            node.status = uc_types::SubtaskStatus::Failed;
+        }
+
+        let error = store
+            .retry_subtask(&original.id.0, &node_id, MAX_DISPATCH_RETRIES - 1)
+            .expect_err("retry beyond budget must be rejected");
+        assert!(error.contains("Retry budget exhausted"), "{error}");
+        let task = store.get_task(&original.id.0).unwrap();
+        assert_eq!(task.subtasks[0].status, uc_types::SubtaskStatus::Failed);
+        assert_eq!(
+            task.subtasks[0].dispatch_retry_count,
+            MAX_DISPATCH_RETRIES - 1
         );
     }
 

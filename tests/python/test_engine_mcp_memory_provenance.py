@@ -125,6 +125,25 @@ def test_identity_mismatch_is_shadow_blocked(
     assert "identity_mismatch" in caplog.text
 
 
+def test_legacy_mixua_tags_and_env_are_enforced(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setenv("UC_MIXUA_SCOPE_GUARD", "1")
+    monkeypatch.delenv("UC_MEMORY_USER_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_AGENT_ID", raising=False)
+    monkeypatch.delenv("UC_MEMORY_RISK", raising=False)
+    monkeypatch.setenv("UC_MIXUA_USER_ID", "alice")
+    monkeypatch.setenv("UC_MIXUA_AGENT_ID", "agent-1")
+    monkeypatch.setenv("UC_MIXUA_RISK_TIER", "high")
+    engine = _Engine(
+        _Entry("body", ["mixua:scope=user", "mixua:risk=low", "mixua:user=alice"])
+    )
+    with caplog.at_level(logging.INFO):
+        asyncio.run(_read_memory(engine, {"key": "legacy"}))
+    assert "risk_tier_too_permissive" in caplog.text
+
+
 def test_missing_context_disables_the_shadow_check(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,

@@ -47,7 +47,8 @@ priority; the subtask `agent_config["kv_metastability"]` or
 is the incoming session and earlier steps are existing sessions. Only a plan
 with no suspension or rejection keeps `asyncio.gather`; any suspended/rejected
 or undeclared demand falls back to sequential execution and reports a bounded
-`kv metastability` event. These are caller-declared estimates, not a live
+`kv metastability` event; a missing binding or planner exception takes the same
+sequential fallback. These are caller-declared estimates, not a live
 inference-server cache measurement.
 
 ## Scoped memory and risk fence (#129)
@@ -61,7 +62,7 @@ Memory Trap shortcut path. Higher-risk memories remain eligible for lower-risk
 tasks. `retain` returns only the surviving records and `ScopeReport` reports an
 isolation ratio. The module is pure bookkeeping and stores no memory itself.
 
-The OMP `uc_memory` search path now carries each result's tags through the gRPC bridge and, when `UC_MIXUA_SCOPE_GUARD` is on with explicit user/agent/risk env context, drops memories whose `mixua:scope=`, `mixua:risk=`, `mixua:user=`, or `mixua:agent=` tags fail the same scope or low-risk-to-high-risk fence. Untagged legacy entries pass unchanged. The Rust engine now applies the same env-context tag filter inside `MemoryStore::search` and `search_with_embedding`, so engine-level recall paths share the fence.
+The OMP `uc_memory` search path now carries each result's tags through the gRPC bridge and, when `UC_MIXUA_SCOPE_GUARD` is on with explicit user/agent/risk env context, drops memories whose scope/risk/user/agent provenance tags fail the same scope or low-risk-to-high-risk fence. The Python writer's canonical `uc.*` tags and `UC_MEMORY_*` context are accepted alongside the older OMP `mixua:*`/`UC_MIXUA_*` spelling, with canonical `uc.*` winning when both exist. Untagged legacy entries pass unchanged. The Rust engine, Python MCP and OMP bridge share this compatibility rule across their recall paths.
 
 ## Hard/soft rule audit and propagation (#130)
 

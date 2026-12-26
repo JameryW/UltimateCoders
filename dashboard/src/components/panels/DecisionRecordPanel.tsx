@@ -163,11 +163,9 @@ export function DecisionRecordTrail({ taskId }: DecisionRecordTrailProps) {
   useEffect(() => {
     let cancelled = false;
     const token = getStoredToken();
-    fetch(
-      `${decisionTrailQuery(taskId, { subtaskId: activeScope })}${
-        token ? `&token=${encodeURIComponent(token)}` : ""
-      }`,
-    )
+    fetch(decisionTrailQuery(taskId, { subtaskId: activeScope }), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled) return;
@@ -196,11 +194,9 @@ export function DecisionRecordTrail({ taskId }: DecisionRecordTrailProps) {
     const token = getStoredToken();
     const identity = { taskId, subtaskId: activeScope };
     setMoreState({ ...identity, busy: true, failed: false });
-    fetch(
-      `${decisionTrailQuery(taskId, { subtaskId: activeScope, before: cursor })}${
-        token ? `&token=${encodeURIComponent(token)}` : ""
-      }`,
-    )
+    fetch(decisionTrailQuery(taskId, { subtaskId: activeScope, before: cursor }), {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((page) => {
         if (!page || !Array.isArray(page.decisions)) {

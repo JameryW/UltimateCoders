@@ -1445,8 +1445,8 @@ class DashboardApp:
                             offset=offset,
                         )
                     )
-                except ValueError:
-                    return JSONResponse({"error": "Invalid task_id"}, status_code=400)
+                except ValueError as exc:
+                    return JSONResponse({"error": str(exc)}, status_code=400)
                 except EventHistoryUnavailableError:
                     pass
                 except Exception as exc:

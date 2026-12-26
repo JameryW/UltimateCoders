@@ -301,7 +301,9 @@ export const MetricsPanel = memo(function MetricsPanel({ metrics, stale }: Metri
     let cancelled = false;
     const trendToken = getStoredToken();
     // ponytail: F69 — authenticate (backend gates /dashboard/api/* off localhost).
-    fetch(`/dashboard/api/trend?minutes=${trendRange}${trendToken ? `&token=${encodeURIComponent(trendToken)}` : ""}`)
+    fetch(`/dashboard/api/trend?minutes=${trendRange}`, {
+      headers: trendToken ? { Authorization: `Bearer ${trendToken}` } : {},
+    })
       .then(res => {
         if (!res.ok) return null;
         return res.json();

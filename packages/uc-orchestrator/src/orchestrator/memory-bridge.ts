@@ -68,9 +68,14 @@ export function mixuaFilterContext(
 	env: Record<string, string | undefined> = process.env,
 ): MixUaFilterContext | null {
 	if (!MIXUA_TRUTHY.has((env.UC_MIXUA_SCOPE_GUARD ?? "").trim().toLowerCase())) return null;
-	const userId = (env.UC_MIXUA_USER_ID ?? "").trim();
-	const agentId = (env.UC_MIXUA_AGENT_ID ?? "").trim();
-	const riskTier = MIXUA_RISK[(env.UC_MIXUA_RISK_TIER ?? "").trim().toLowerCase()];
+	// UC_MEMORY_* is the Python writer's canonical context; accept the older
+	// OMP UC_MIXUA_* names as a fallback, preferring one consistently if both
+	// are present.
+	const envOr = (primary: string | undefined, legacy: string | undefined): string =>
+		(primary ?? "").trim() || (legacy ?? "").trim();
+	const userId = envOr(env.UC_MEMORY_USER_ID, env.UC_MIXUA_USER_ID);
+	const agentId = envOr(env.UC_MEMORY_AGENT_ID, env.UC_MIXUA_AGENT_ID);
+	const riskTier = MIXUA_RISK[envOr(env.UC_MEMORY_RISK, env.UC_MIXUA_RISK_TIER).toLowerCase()];
 	if (!userId || !agentId || riskTier === undefined) return null;
 	return { userId, agentId, riskTier };
 }
@@ -82,10 +87,14 @@ export function filterScopedMemoryResults<
 	if (context === null) return results;
 	return results.filter((result) => {
 		const tags = new Map<string, string>();
-		for (const tag of result.tags ?? []) {
-			if (!tag.startsWith("mixua:")) continue;
-			const [key, ...rest] = tag.slice("mixua:".length).split("=");
-			if (key && rest.length > 0) tags.set(key.toLowerCase(), rest.join("=").toLowerCase());
+		// Read legacy OMP tags first, then canonical uc.* tags so the latter
+		// win if a record carries both spellings.
+		for (const prefix of ["mixua:", "uc."]) {
+			for (const tag of result.tags ?? []) {
+				if (!tag.startsWith(prefix)) continue;
+				const [key, ...rest] = tag.slice(prefix.length).split("=");
+				if (key.trim() && rest.length > 0) tags.set(key.trim().toLowerCase(), rest.join("=").trim().toLowerCase());
+			}
 		}
 		if (tags.size === 0) return true;
 		const scope = tags.get("scope");

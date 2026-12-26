@@ -152,6 +152,31 @@ def test_budget_bounds_the_rendered_text():
     assert view.summary["budget_tokens"] == 128
     assert view.summary["truncated"] is True
     assert len(view.text) <= 128 * 4
+    assert view.tokens() <= 128
+
+
+def test_cjk_failure_text_respects_real_token_budget():
+    view = build_recovery_view(
+        attempt=_attempt(retry=2),
+        rounds=[_round(failure="失败原因" * 60, verdict="failed")],
+        budget_tokens=128,
+    )
+
+    assert view.tokens() <= 128
+    assert view.summary["tokens"] == view.tokens()
+    assert view.summary["tokens"] <= 128
+
+
+def test_symbol_heavy_text_respects_real_token_budget():
+    view = build_recovery_view(
+        attempt=_attempt(retry=2),
+        rounds=[_round(failure="!:;[]{}<>" * 80, verdict="failed")],
+        hypotheses=[{"statement": "追加符号假设：" + "?!" * 80}],
+        budget_tokens=128,
+    )
+
+    assert view.tokens() <= 128
+    assert view.summary["tokens"] <= 128
 
 
 def test_changes_paths_collapse_beyond_the_limit():
@@ -210,4 +235,3 @@ def test_default_round_limit_matches_constant():
     view = build_recovery_view(attempt=_attempt(retry=20), rounds=rounds, budget_tokens=5000)
 
     assert view.summary["rounds_shown"] == DEFAULT_MAX_ROUNDS
-

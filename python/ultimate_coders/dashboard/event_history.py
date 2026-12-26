@@ -62,7 +62,11 @@ async def list_event_history(
         raise ValueError("invalid task_id")
     limit = max(0, min(int(limit), 500))
     offset = max(0, int(offset))
-    max_messages = max(MAX_HISTORY_MESSAGES, offset + limit)
+    if offset + limit > MAX_HISTORY_MESSAGES:
+        raise ValueError(
+            f"offset + limit must not exceed {MAX_HISTORY_MESSAGES} events"
+        )
+    max_messages = MAX_HISTORY_MESSAGES
     js = nats_client.jetstream()
     subject = f"task.{cleaned_task_id}" if cleaned_task_id else "task.>"
     try:

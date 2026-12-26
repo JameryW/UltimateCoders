@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceManager
+from ultimate_coders.agent.workspace import WorkspaceManager, subtask_branch
 
 pytestmark = pytest.mark.asyncio
 
@@ -258,3 +258,22 @@ async def test_acquire_fallback_clears_branch_name(tmp_path):
     # no "status" key set (and critically no crash on phantom branch).
     assert "workspace_id" in result
     assert "push_status" not in result
+
+
+@pytest.mark.asyncio
+async def test_branch_collision_never_falls_back_to_non_git_copy(tmp_path):
+    proj = tmp_path / "collision-proj"
+    proj.mkdir()
+    _git(["init", "-b", "main", str(proj)], cwd=str(tmp_path))
+    _git(["config", "user.name", "Test"], cwd=str(proj))
+    _git(["config", "user.email", "test@example.com"], cwd=str(proj))
+    (proj / "README.md").write_text("# local\n")
+    _git(["add", "."], cwd=str(proj))
+    _git(["commit", "-m", "init"], cwd=str(proj))
+    _git(["branch", subtask_branch("collision-1-task")], cwd=str(proj))
+
+    mgr = WorkspaceManager(project_path=str(proj), base_branch="main")
+    handle = await mgr.acquire("collision-1-task")
+
+    assert handle is None
+    assert not (proj / ".uc" / "workspaces").exists()

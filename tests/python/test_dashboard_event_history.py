@@ -112,6 +112,23 @@ async def test_history_is_newest_first_and_keeps_subtask_and_timestamp():
 
 
 @pytest.mark.asyncio
+async def test_history_rejects_an_unbounded_scan_window():
+    nats = FakeNats()
+    with pytest.raises(ValueError, match="must not exceed"):
+        await list_event_history(nats, limit=500, offset=10**12)
+    assert nats.js.subject is None
+
+
+def test_rest_events_rejects_an_unbounded_scan_window():
+    app = DashboardApp(orchestrator=None, nats_client=FakeNats())
+    response = TestClient(app._app).get(
+        "/dashboard/api/events", params={"limit": 500, "offset": 10**12}
+    )
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["error"]
+
+
+@pytest.mark.asyncio
 async def test_gateway_dashboard_rpc_reads_durable_history():
     worker = NatsWorker(project_path="/tmp/test", mode="default")
     worker._orchestrator = SimpleNamespace()

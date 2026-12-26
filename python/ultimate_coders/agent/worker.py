@@ -125,6 +125,7 @@ _DIFF_CHANGE_TYPES = {
 
 logger = logging.getLogger(__name__)
 _VULN_GUARD_TRUTHY = frozenset({"1", "true", "yes", "on"})
+_SOEI_DEFAULT_CAPACITY = 4096
 VULN_GUARD_ENV = "UC_VULN_GUARD"
 VULN_GUARD_ENFORCE_ENV = "UC_VULN_GUARD_ENFORCE"
 
@@ -1325,6 +1326,7 @@ class Worker:
         subtask.status = SubtaskStatus.IN_PROGRESS
         workspace_handle = None
         needs_worktree = False
+        focus_started = False
 
         try:
             # Check for an existing result for THIS ATTEMPT — skip if already
@@ -1430,6 +1432,7 @@ class Worker:
             # Register this subtask's focus card before its prompt is built, so
             # a sibling subtask of the same graph can see the work in flight.
             self._focus_begin(subtask)
+            focus_started = True
             attempt_context_manifest: dict[str, Any] | None = None
             self._last_context_manifest = None
             search_block = await self._build_search_context(subtask)
@@ -1552,14 +1555,19 @@ class Worker:
                     subtask.id,
                     **({"require_worktree": True} if needs_worktree else {}),
                 )
-                if needs_worktree and workspace_handle is None:
+                if workspace_handle is None:
+                    reason = (
+                        "Exclusive inference worktree allocation failed"
+                        if needs_worktree
+                        else "Workspace allocation failed (busy or unavailable)"
+                    )
                     failed = SubtaskResult(
                         subtask_id=subtask.id,
                         worker_id=self.worker_id,
                         success=False,
-                        retryable=False,
-                        summary="Exclusive inference worktree allocation failed",
-                        error="Exclusive inference worktree allocation failed",
+                        retryable=not needs_worktree,
+                        summary=reason,
+                        error=reason,
                     )
                     await self._record_decision_terminal(subtask, failed)
                     return failed
@@ -1687,14 +1695,19 @@ class Worker:
                         subtask.id,
                         **({"require_worktree": True} if needs_worktree else {}),
                     )
-                    if needs_worktree and workspace_handle is None:
+                    if workspace_handle is None:
+                        reason = (
+                            "Exclusive inference worktree allocation failed"
+                            if needs_worktree
+                            else "Workspace allocation failed (busy or unavailable)"
+                        )
                         failed = SubtaskResult(
                             subtask_id=subtask.id,
                             worker_id=self.worker_id,
                             success=False,
-                            retryable=False,
-                            summary="Exclusive inference worktree allocation failed",
-                            error="Exclusive inference worktree allocation failed",
+                            retryable=not needs_worktree,
+                            summary=reason,
+                            error=reason,
                         )
                         await self._record_decision_terminal(subtask, failed)
                         return failed
@@ -2103,6 +2116,11 @@ class Worker:
                 await self._workspace_manager.quarantine(workspace_handle)
             raise
         finally:
+            # Early rejection, cancellation and exceptions must retire the
+            # focus card too. The normal success path already retired it and
+            # emitted the progress event; finish() is idempotent.
+            if focus_started:
+                self._focus_finish(subtask)
             active_tasks.pop(subtask.id, None)
             self.current_task = next(reversed(active_tasks.values()), None)
             self._active_count = max(0, self._active_count - 1)
@@ -3279,9 +3297,6 @@ class Worker:
             attempt_latency_ms = int(
                 max(0.0, (time.monotonic() - attempt_started) * 1000)
             )
-            self._record_harness_awareness_attempt(
-                subtask, output, attempt_latency_ms
-            )
             # TRACE (#20) consumes one real answer likelihood per model turn.
             # Only adapters that requested token logprobs populate this list;
             # the event is omitted entirely when the provider reported none.
@@ -3492,6 +3507,16 @@ class Worker:
             if success and soei_error:
                 success = False
                 error = soei_error
+            # Routing telemetry must observe the accepted outcome, after every
+            # quality/security gate has had a chance to reject the raw agent
+            # exit. Recording at sandbox-return time trained the router on
+            # "transport succeeded but output was rejected" as a success.
+            self._record_harness_awareness_attempt(
+                subtask,
+                output,
+                attempt_latency_ms,
+                accepted=success,
+            )
             trajectory_event = self._export_trajectory(
                 subtask,
                 output,
@@ -4732,8 +4757,10 @@ class Worker:
         subtask: Subtask,
         output: AgentOutput,
         latency_ms: int,
+        *,
+        accepted: bool | None = None,
     ) -> None:
-        """Record one verified adapter attempt in the awareness router."""
+        """Record one adapter outcome, ideally after final quality gates."""
 
         router = self._harness_awareness_router()
         if router is None:
@@ -4746,9 +4773,14 @@ class Worker:
         if not endpoint:
             return
         try:
+            succeeded = (
+                bool(getattr(output, "success", False))
+                if accepted is None
+                else bool(accepted)
+            )
             router.record(
                 endpoint,
-                bool(getattr(output, "success", False)),
+                succeeded,
                 max(0.0, float(latency_ms)),
                 False,
                 True,
@@ -4800,14 +4832,21 @@ class Worker:
                     if not adapter:
                         continue
                     try:
-                        profile_latency[adapter] = max(
-                            0.0, float(row.get("avg_latency_ms", 0.0) or 0.0)
-                        )
+                        latency = float(row.get("avg_latency_ms", 0.0) or 0.0)
                     except (TypeError, ValueError):
                         continue
+                    if math.isfinite(latency) and latency > 0.0:
+                        profile_latency[adapter] = latency
+        # A missing profile is an unknown cost, not a zero-cost oracle.
+        # Excluding unobserved baselines prevents the router from preferring
+        # candidates merely because it has never measured them.
+        candidates = [name for name in pool if name in profile_latency]
+        if not candidates:
+            logger.debug("harness awareness routing skipped: no positive adapter profiles")
+            return None
         try:
             decision = router.route(
-                [(name, profile_latency.get(name, 0.0)) for name in pool]
+                [(name, profile_latency[name]) for name in candidates]
             )
             selected = str(decision.selected)
             if not selected:
@@ -4831,7 +4870,7 @@ class Worker:
             updated = dict(subtask.agent_config or {})
             updated["agent"] = selected
             subtask.agent_config = updated
-            alternatives = tuple(name for name in pool if name != selected)
+            alternatives = tuple(name for name in candidates if name != selected)
             choice = AdapterChoice(
                 adapter=selected,
                 score=score,
@@ -4868,18 +4907,34 @@ class Worker:
             from ultimate_coders._uc_core import PySoeiLedger
         except (ImportError, AttributeError):
             logger.warning("UC_SOEI_LEDGER is set but its binding is unavailable")
-            return None, None
+            enforce = (
+                os.environ.get("UC_SOEI_LEDGER_ENFORCE", "").strip().lower()
+                in _VULN_GUARD_TRUTHY
+            )
+            reason = "PySoeiLedger binding unavailable"
+            event = {
+                "phase": "soei evidence ledger",
+                "soei_recorded": False,
+                "soei_claim_verified": False,
+                "soei_error": reason,
+            }
+            error = f"Soei evidence ledger rejected: {reason}" if enforce else None
+            return event, error
         try:
+            raw_capacity = os.environ.get(
+                "UC_SOEI_LEDGER_CAPACITY", ""
+            ).strip()
+            capacity = (
+                int(raw_capacity)
+                if raw_capacity.isdigit() and int(raw_capacity) > 0
+                else _SOEI_DEFAULT_CAPACITY
+            )
             ledger = getattr(self, "_soei_ledger", None)
-            if ledger is None:
-                raw_capacity = os.environ.get(
-                    "UC_SOEI_LEDGER_CAPACITY", ""
-                ).strip()
-                capacity = (
-                    int(raw_capacity)
-                    if raw_capacity.isdigit() and int(raw_capacity) > 0
-                    else None
-                )
+            # The bound is per hash chain, not a lifetime quota. Rotate at an
+            # attempt boundary before a successful attempt needs its three
+            # slots (mutation, proof, claim) so a long-lived worker neither
+            # stops capturing nor fails every later attempt under ENFORCE.
+            if ledger is None or int(ledger.len()) > max(0, capacity - 3):
                 ledger = PySoeiLedger(capacity)
                 self._soei_ledger = ledger
             changes = list(getattr(output, "file_changes", None) or [])
@@ -5960,7 +6015,13 @@ class Worker:
             from ultimate_coders._uc_core import PySubagentSafetyBarrier
         except (ImportError, AttributeError):
             logger.warning("UC_SUBAGENT_SAFETY_BARRIER is set but its binding is unavailable")
-            return True, None
+            return False, {
+                "phase": "subagent safety barrier",
+                "parallel_allowed": False,
+                "folded_to_single": True,
+                "reasons": ["subagent_safety_binding_unavailable"],
+                "steps": [],
+            }
         shared_raw = (
             (subtask.agent_config or {}).get("subagent_safety")
             if isinstance(subtask.agent_config, dict)
@@ -5969,11 +6030,19 @@ class Worker:
         shared = dict(shared_raw) if isinstance(shared_raw, dict) else {}
         max_fanout = shared.get("max_fanout")
         try:
-            barrier = PySubagentSafetyBarrier(
-                int(max_fanout) if isinstance(max_fanout, int) else None
-            )
+            if max_fanout is not None and (
+                not isinstance(max_fanout, int)
+                or isinstance(max_fanout, bool)
+                or max_fanout <= 0
+            ):
+                raise ValueError("max_fanout must be a positive integer")
+            barrier = PySubagentSafetyBarrier(max_fanout)
+            ceiling_attr = getattr(barrier, "max_fanout", 8)
+            fanout_ceiling = int(ceiling_attr() if callable(ceiling_attr) else ceiling_attr)
+            actual_fan_out = len(group_steps) > 1
+            ceiling_exceeded = actual_fan_out and len(group_steps) > fanout_ceiling
             step_results: list[dict[str, Any]] = []
-            allowed_parallel = True
+            allowed_parallel = not ceiling_exceeded
             for step_index, step in group_steps:
                 step_raw = (
                     (step.agent_config or {}).get("subagent_safety")
@@ -5982,36 +6051,57 @@ class Worker:
                 )
                 step_cfg = dict(step_raw) if isinstance(step_raw, dict) else {}
                 merged = {**shared, **step_cfg}
+                raw_fan_out = merged.get("fan_out", True)
+                if not isinstance(raw_fan_out, bool):
+                    raise ValueError("fan_out must be a boolean")
                 decision = barrier.evaluate(
                     str(getattr(subtask, "id", "subtask")),
                     bool(merged.get("sensitive", False)),
                     bool(merged.get("reads_untrusted", False)),
                     str(merged.get("child_tier", "medium")),
                     str(merged.get("evidence_mode", "raw")),
-                    bool(merged.get("fan_out", True)),
+                    # The group is actually fanned out with asyncio.gather.
+                    # A caller cannot opt out of the compensation rule by
+                    # declaring fan_out=false while still requesting a group.
+                    actual_fan_out,
                     bool(merged.get("evidence_partitioned", False)),
                     bool(merged.get("external_verified", False)),
                     bool(merged.get("heterogeneous_error_diversity", False)),
                 )
-                straight = bool(decision.straight_through)
+                straight = bool(decision.straight_through) and (
+                    not actual_fan_out or raw_fan_out
+                )
                 allowed_parallel = allowed_parallel and straight
+                reasons = [str(reason) for reason in decision.reasons]
+                if actual_fan_out and not raw_fan_out:
+                    reasons.append("fan_out_disabled")
+                if ceiling_exceeded:
+                    reasons.append("fanout_ceiling_exceeded")
                 step_results.append(
                     {
                         "step_index": int(step_index),
                         "agent": str(getattr(step, "agent", "")),
                         "tier": str(merged.get("child_tier", "medium")),
                         "evidence_mode": str(merged.get("evidence_mode", "raw")),
-                        "allowed": bool(decision.allowed),
+                        "allowed": bool(decision.allowed)
+                        and not ceiling_exceeded
+                        and (not actual_fan_out or raw_fan_out),
                         "folded_to_single": bool(decision.folded_to_single),
                         "raw_evidence_required": bool(
                             decision.raw_evidence_required
                         ),
-                        "reasons": [str(reason) for reason in decision.reasons][:8],
+                        "reasons": list(dict.fromkeys(reasons))[:8],
                     }
                 )
         except Exception as exc:
             logger.warning("subagent safety barrier evaluation failed: %s", exc)
-            return True, None
+            return False, {
+                "phase": "subagent safety barrier",
+                "parallel_allowed": False,
+                "folded_to_single": True,
+                "reasons": ["subagent_safety_evaluation_failed"],
+                "steps": [],
+            }
         reasons = sorted(
             {
                 str(reason)
@@ -6073,7 +6163,11 @@ class Worker:
             from ultimate_coders._uc_core import PyTenonResidency
         except (ImportError, AttributeError):
             logger.warning("UC_TENON_RESIDENCY is set but its binding is unavailable")
-            return True, None
+            return False, {
+                "phase": "tenon residency",
+                "parallel_allowed": False,
+                "reason": "tenon residency binding unavailable",
+            }
         demands = []
         session_rows = []
         for step_index, step in group_steps:
@@ -6119,7 +6213,11 @@ class Worker:
                 row["admitted"] = row["session_id"] in admitted
         except Exception as exc:
             logger.warning("Tenon residency planning failed: %s", exc)
-            return True, None
+            return False, {
+                "phase": "tenon residency",
+                "parallel_allowed": False,
+                "reason": "tenon residency planning failed",
+            }
         event = {
             "phase": "tenon residency",
             "parallel_allowed": bool(allowed_parallel),
@@ -6182,7 +6280,11 @@ class Worker:
             from ultimate_coders._uc_core import PyKvMetastabilityBudgeter
         except (ImportError, AttributeError):
             logger.warning("UC_KV_METASTABILITY is set but its binding is unavailable")
-            return True, None
+            return False, {
+                "phase": "kv metastability",
+                "parallel_allowed": False,
+                "reason": "kv metastability binding unavailable",
+            }
         demands: list[tuple[str, float, int, int]] = []
         session_rows: list[dict[str, Any]] = []
         for step_index, step in group_steps:
@@ -6250,7 +6352,11 @@ class Worker:
                 row["decision"] = status
         except Exception as exc:
             logger.warning("KV metastability planning failed: %s", exc)
-            return True, None
+            return False, {
+                "phase": "kv metastability",
+                "parallel_allowed": False,
+                "reason": "kv metastability planning failed",
+            }
         event = {
             "phase": "kv metastability",
             "parallel_allowed": bool(allowed_parallel),

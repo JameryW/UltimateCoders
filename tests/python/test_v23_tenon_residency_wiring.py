@@ -170,6 +170,35 @@ def test_env_budget_and_invalid_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     assert event is not None and event["budget_mb"] == 90
 
 
+def test_missing_binding_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group([50, 50])
+    allowed, event = worker._tenon_residency_gate(subtask, group)
+    assert allowed is False
+    assert event is not None
+    assert event["parallel_allowed"] is False
+    assert event["reason"] == "tenon residency binding unavailable"
+
+
+def test_planning_exception_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+
+    def _raise(self, demands):
+        raise RuntimeError("planner unavailable")
+
+    monkeypatch.setattr(_FakeTenon, "plan", _raise)
+    worker = object.__new__(worker_module.Worker)
+    subtask, group = _group([50, 50])
+    allowed, event = worker._tenon_residency_gate(subtask, group)
+    assert allowed is False
+    assert event is not None
+    assert event["parallel_allowed"] is False
+    assert event["reason"] == "tenon residency planning failed"
+
+
 def test_pyo3_binding_plans_admissions_and_dematerializes_idle() -> None:
     core = pytest.importorskip("ultimate_coders._uc_core")
     residency_cls = getattr(core, "PyTenonResidency", None)

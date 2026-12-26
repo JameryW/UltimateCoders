@@ -122,13 +122,30 @@ def test_long_term_memory_search_uses_sidecar_route(
     monkeypatch.setattr(
         memory,
         "_recall_entries",
-        lambda pattern, limit: [lexical],
+        lambda pattern, limit, **kwargs: [lexical],
     )
     monkeypatch.setattr(memory, "track_memoir", lambda *args, **kwargs: ())
     high = memory.LongTermMemory(_Engine(0.9)).search("query")
     assert [entry.id for entry in high] == ["semantic"]
     low = memory.LongTermMemory(_Engine(0.4)).search("query")
     assert [entry.id for entry in low] == ["lexical"]
+
+
+def test_low_score_without_lexical_journal_keeps_semantic_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(ENV, "1")
+    _install_fake_core(monkeypatch)
+    semantic = _entry("semantic", "semantic content")
+
+    class _Engine:
+        def search_memory(self, **kwargs):
+            return [SimpleNamespace(entry=semantic, score=0.4)]
+
+    monkeypatch.setattr(memory, "_recall_entries", lambda pattern, limit, **kwargs: [])
+    monkeypatch.setattr(memory, "track_memoir", lambda *args, **kwargs: ())
+    results = memory.LongTermMemory(_Engine()).search("query", project_id="app")
+    assert [entry.id for entry in results] == ["semantic"]
 
 
 def test_pyo3_binding_routes_and_exposes_hooks_prefetch() -> None:

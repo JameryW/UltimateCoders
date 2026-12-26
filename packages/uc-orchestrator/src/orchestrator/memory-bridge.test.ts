@@ -89,4 +89,32 @@ describe("MixUA scope filtering", () => {
 			"untagged legacy",
 		]);
 	});
+
+	it("accepts the Python writer's UC_MEMORY env and uc.* tags", () => {
+		const context = mixuaFilterContext({
+			UC_MIXUA_SCOPE_GUARD: "1",
+			UC_MEMORY_USER_ID: "alice",
+			UC_MEMORY_AGENT_ID: "agent-1",
+			UC_MEMORY_RISK: "high",
+		});
+		expect(context).toEqual({ userId: "alice", agentId: "agent-1", riskTier: 2 });
+		const canonical = [
+			{ content: "low user memory", score: 0.9, tags: ["uc.scope=user", "uc.risk=low", "uc.user=alice"] },
+			{ content: "matching user memory", score: 0.8, tags: ["uc.scope=user", "uc.risk=high", "uc.user=alice"] },
+			{ content: "untagged legacy", score: 0.7, tags: [] },
+		];
+		expect(filterScopedMemoryResults(canonical, context).map((r) => r.content)).toEqual([
+			"matching user memory",
+			"untagged legacy",
+		]);
+		// Canonical uc.* risk wins over a contradictory legacy mixua:* tag.
+		const mixed = [
+			{
+				content: "mixed tags",
+				score: 0.8,
+				tags: ["mixua:scope=user", "mixua:risk=low", "mixua:user=alice", "uc.scope=user", "uc.risk=high", "uc.user=alice"],
+			},
+		];
+		expect(filterScopedMemoryResults(mixed, context).map((r) => r.content)).toEqual(["mixed tags"]);
+	});
 });

@@ -234,6 +234,15 @@ async def test_register_with_gateway_refused_while_transport_down():
     assert nw._grpc_reg_engine is None
 
 
+async def test_orchestrator_mode_never_registers_as_a_worker():
+    nw = _NatsWorker(project_path="/tmp/test", mode="default")
+    nw._grpc_endpoint = "http://127.0.0.1:50051"
+    with patch("ultimate_coders.nats_worker.Engine") as engine_cls:
+        await nw._register_with_gateway()
+        engine_cls.assert_not_called()
+    assert nw._grpc_reg_engine is None
+
+
 async def test_registration_metadata_reports_subtask_transport():
     """Registration metadata carries subtask_transport (D4 Q1 observability)."""
     nw = _make_worker()

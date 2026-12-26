@@ -173,6 +173,34 @@ async def test_inference_allocation_failure_never_executes_shared_code(inference
 
 
 @pytest.mark.asyncio
+async def test_file_task_allocation_failure_never_executes_in_shared_checkout(
+    inference_repository,
+):
+    from ultimate_coders.agent.types import Subtask
+
+    manager = WorkspaceManager(str(inference_repository))
+    manager.acquire = AsyncMock(return_value=None)
+    worker = Worker(
+        sandbox_config=SandboxConfig(project_path=str(inference_repository)),
+        workspace_manager=manager,
+    )
+    worker._sandbox_manager.execute = AsyncMock()
+    subtask = Subtask(
+        id="file-task",
+        parent_id="task",
+        description="Update latency.txt",
+        file_constraints=["latency.txt"],
+    )
+
+    result = await worker.execute_subtask(subtask)
+
+    assert not result.success
+    assert result.retryable
+    worker._sandbox_manager.execute.assert_not_awaited()
+    assert (inference_repository / "latency.txt").read_text() == "43"
+
+
+@pytest.mark.asyncio
 async def test_strict_worktree_head_fallback_sets_its_path(inference_repository):
     manager = WorkspaceManager(str(inference_repository), base_branch="absent-branch")
     handle = await manager.acquire("domain-task", require_worktree=True)
@@ -215,6 +243,29 @@ async def test_delivery_recovery_does_not_reexecute_after_removed_worktree(infer
     assert result.domain_result["delivery"]["commit_sha"] == delivery["commit_sha"]
     restarted._sandbox_manager.execute.assert_not_awaited()
     assert (inference_repository / "latency.txt").read_text() == "37"
+
+
+@pytest.mark.asyncio
+async def test_delivered_lease_crash_window_is_cleaned_not_reexecuted(
+    inference_repository,
+):
+    manager = WorkspaceManager(str(inference_repository))
+    handle = await manager.acquire("crash-window", require_worktree=True)
+    assert handle is not None
+    (Path(handle.worktree_path) / "latency.txt").write_text("37")
+    handle.status = "delivered"
+    await manager._lease_update(handle, {"status": "merged"})
+    assert Path(handle.worktree_path).is_dir()
+
+    restarted = WorkspaceManager(str(inference_repository))
+    assert await restarted.acquire("crash-window", require_worktree=True) is None
+
+    assert not Path(handle.worktree_path).exists()
+    lease = restarted._state.get("workspace_leases", handle.lease_key)
+    assert lease is not None
+    assert lease["status"] == "completed"
+    assert lease["handle"]["status"] == "completed"
+    assert (inference_repository / "latency.txt").read_text() == "43"
 
 
 @pytest.mark.asyncio

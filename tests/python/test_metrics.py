@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import pytest
 from ultimate_coders.dashboard.metrics import (
+    MAX_EVENT_WINDOW,
     WINDOW_SECONDS,
     MetricsAggregator,
     MetricsSnapshot,
@@ -74,6 +75,21 @@ class TestPercentile:
 
 
 class TestMetricsAggregator:
+    def test_expired_events_are_purged_even_without_a_snapshot(self, monkeypatch) -> None:
+        clock = [100.0]
+        monkeypatch.setattr(
+            "ultimate_coders.dashboard.metrics.time.monotonic", lambda: clock[0]
+        )
+        agg = MetricsAggregator()
+        for _ in range(3):
+            agg.record_event("task_progress", {"worker_id": "w1"})
+        assert len(agg._events) == 3
+        assert agg._events.maxlen == MAX_EVENT_WINDOW
+
+        clock[0] += WINDOW_SECONDS + 1
+        agg.record_event("subtask_completed", {"worker_id": "w1"})
+        assert [event.event_type for event in agg._events] == ["subtask_completed"]
+
     def test_empty_snapshot(self) -> None:
         agg = MetricsAggregator()
         snap = agg.snapshot()

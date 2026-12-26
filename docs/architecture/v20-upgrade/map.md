@@ -79,9 +79,11 @@ the latency removed from the main loop. The module is a pure state
 machine and does not call an LLM. The Python long-term memory layer consumes
 `PyMemSidecar` when `UC_MEMSIDECAR` is set: the engine semantic top result and
 its real cosine score form the verified primary record ("weight" route), the
-local lexical recall journal supplies the text fallback, and
+local lexical recall journal (`UC_GREPMEM_MORIX`, with the same scope and
+delete/update view as the engine) supplies the text fallback, and
 `UC_MEMSIDECAR_CONFIDENCE` sets the route floor. Without a semantic score or
-record identity, the existing semantic path is left unchanged; token fields in
+record identity, or without any lexical candidate, the existing semantic path
+is left unchanged; token fields in
 the route report are 0 because the Python layer has no tokenizer count.
 
 ## EvoGroup shared-context harness (#82)
