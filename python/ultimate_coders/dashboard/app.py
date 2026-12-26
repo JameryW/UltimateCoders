@@ -1294,7 +1294,7 @@ class DashboardApp:
             if self._nats_publisher is not None:
                 try:
                     await self._nats_publisher.publish_event(
-                        event_type="task_pause",
+                        event_type="task_paused",
                         task_id=task_id,
                     )
                     # Poll for pause to take effect (up to 2s)
@@ -1354,7 +1354,7 @@ class DashboardApp:
             if self._nats_publisher is not None:
                 try:
                     await self._nats_publisher.publish_event(
-                        event_type="task_resume",
+                        event_type="task_resumed",
                         task_id=task_id,
                     )
                     # Poll for resume to take effect (up to 2s)

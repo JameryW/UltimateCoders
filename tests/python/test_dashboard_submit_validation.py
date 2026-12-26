@@ -92,3 +92,16 @@ def test_agent_kinds_catalogue_endpoint(monkeypatch):
     assert response.status_code == 200
     kinds = {profile["kind"] for profile in response.json()["profiles"]}
     assert {"coding", "personal", "research", "automation"}.issubset(kinds)
+
+
+def test_dashboard_control_events_use_worker_canonical_names(monkeypatch):
+    monkeypatch.setenv("UC_DASHBOARD_ALLOW_OPEN_MUTATIONS", "1")
+    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+        dashboard = DashboardApp(None)
+    publisher = AsyncMock()
+    dashboard._nats_publisher = publisher
+    with TestClient(dashboard._app, raise_server_exceptions=False) as client:
+        assert client.post("/dashboard/api/tasks/t1/pause").status_code == 200
+        assert client.post("/dashboard/api/tasks/t1/resume").status_code == 200
+    event_types = [call.kwargs["event_type"] for call in publisher.publish_event.await_args_list]
+    assert event_types == ["task_paused", "task_resumed"]
