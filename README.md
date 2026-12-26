@@ -6,12 +6,13 @@
 [![Python CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#license)
 
-Distributed AI coding system with shared layered memory and multi-repository hybrid retrieval across text, semantic, and AST indexes.
+General-purpose distributed agent runtime with shared layered memory and hybrid retrieval across text, semantic, and AST indexes. Built for coding delivery, personal assistance, research and automation on one control plane.
 
 The default Docker app uses the Web Dashboard, Rust Gateway, NATS, and Python Workers. The optional oh-my-pi (OMP) extension remains available through `run-omp.sh` for native terminal workflows. The Python Worker/Sandbox defaults to the [xAI Grok Build](https://github.com/xai-org/grok-build) coding agent (`grok`); Claude Code, Codex, OpenCode, oh-my-pi, MiMo Code, and the local harness are supported adapters. The three MiMo-backed adapters select MiMo V2.6 Flash; OMP alone has native DeepSeek Flash fallback. The Rust core handles indexing, search, memory, and scheduling, while a broadcast channel delivers live task events to Dashboard and API consumers.
 
 ## Key Features
 
+- **Multiple agent modes**: choose `coding` (default), `personal`, `research` or `automation` for a task. Agent kind shapes planning guidance, default instructions and prompt framing while the same Gateway, Workers, Memory and audit trail execute it. Coding remains the compatibility default.
 - **DAG orchestration**: decompose natural-language tasks into observable nodes, dispatch each node when its dependencies complete, and stream lifecycle events.
 - **Product home and operations dashboard**: `/` explains capabilities and the execution path; `/dashboard` and `#/dashboard` provide live operations.
 - **Optional OMP extension**: `run-omp.sh` provides native `/uc` commands and LLM-callable tools outside the default Docker app.
@@ -22,18 +23,32 @@ The default Docker app uses the Web Dashboard, Rust Gateway, NATS, and Python Wo
 - **Inference infrastructure**: an optional MetaInfer backend provides model porting, kernel/runtime tools and trace analysis; fixed benchmarks, Oracle acceptance, iterative rollback and execution/adaptation graphs connect results to shared memory.
 - **Flexible deployment**: run local OMP, a Docker Gateway, Docker Compose, or a multi-worker cluster; workers can use Grok Build, Claude Code, Codex, OpenCode, oh-my-pi, MiMo Code, or the local harness.
 
+## Agent modes
+
+Agent kind and execution adapter are separate choices: `coding`/`personal`/`research`/`automation` describe the user's outcome, while `grok-build`, `claude-code`, `codex` and the other harnesses describe how a Worker runs it.
+
+| Agent kind | Outcome | Repository required | Built-in guardrail |
+| --- | --- | --- | --- |
+| `coding` | Plan, edit, verify and deliver code | yes | Existing worktree, test and merge contracts |
+| `personal` | Plan, write, organize and act on personal goals | no | Does not edit repositories or take irreversible actions unless asked |
+| `research` | Gather, compare and synthesize evidence | no | Separates facts from inference and states missing evidence |
+| `automation` | Execute bounded workflows and tool actions | no | Confirms destructive or externally visible side effects |
+
+In the Dashboard task composer, choose the mode next to the task description. Non-coding tasks can omit the project ID. The Orchestrator API accepts `agent_kind=...` (or `agent_config={"agent_kind": ...}`), and `GET /dashboard/api/agent-kinds` returns the catalogue. See [docs/architecture/agent-modes.md](docs/architecture/agent-modes.md) for the contract, propagation rules and current limits.
+
 ## Product Highlights
 
-UltimateCoders turns terminal-based AI coding into an observable, schedulable execution platform:
+UltimateCoders turns terminal-based agents into an observable, schedulable execution platform:
 
 | Capability | What it shows | User benefit |
 | --- | --- | --- |
 | Product dashboard home | Runtime Surface, product map, workflow, and use cases | Understand the product and enter a real execution path from one place |
 | Product map | Command, Control, Execution, Knowledge, and Event layers | See how entry points, orchestration, workers, context, and results connect |
 | DAG orchestration | Planners build the DAG; the Rust Gateway dispatches ready nodes | Break down, track, and recover complex work |
+| Agent modes | `coding`, `personal`, `research`, `automation` profiles with shared execution | Use one platform for engineering and everyday agent work without forking the runtime |
 | Unified control plane | Dashboard and gRPC TaskService share task state | Keep task state consistent across entry points |
 | Distributed workers | Registration, capabilities, heartbeats, and load-aware scheduling | Scale execution capacity around model and tool capabilities |
-| Search and memory | Text + Semantic + AST retrieval with TiKV/Qdrant/PostgreSQL memory | Give coding agents reusable context across repositories |
+| Search and memory | Text + Semantic + AST retrieval with TiKV/Qdrant/PostgreSQL memory | Give coding, personal, research and automation agents reusable context |
 | Inference infrastructure | InfraAgent, MetaInfer tools, Benchmark/Oracle and adaptation graphs | Accept measured improvements and retain reusable engineering evidence |
 | Reliable deployment | Rust Gateway, NATS, Docker, in-memory fallback, and task events | Move from a local workflow to a worker cluster without changing the product surface |
 

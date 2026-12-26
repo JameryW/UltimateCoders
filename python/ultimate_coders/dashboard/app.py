@@ -1091,9 +1091,19 @@ class DashboardApp:
 
         # ── Task Submit Endpoint ─────────────────────────────────
 
+        @app.get("/dashboard/api/agent-kinds")
+        async def list_agent_kinds_api(request: Request):
+            """Catalogue of product-level agent families for clients and docs."""
+
+            if (resp := self._check_auth(request)) is not None:
+                return resp
+            from ultimate_coders.agent.agent_kinds import list_agent_profiles
+
+            return JSONResponse({"profiles": list_agent_profiles()})
+
         @app.post("/dashboard/api/tasks/submit")
         async def submit_task_api(request: Request):
-            """Submit a new code development task.
+            """Submit a task for any supported agent family.
 
             When NATS is configured, publishes the task to ``uc.task.submit``
             so it goes through the gRPC TaskStore → NATS → Python Orchestrator
@@ -1103,6 +1113,7 @@ class DashboardApp:
             Accepts a JSON body with:
             - description (required): Task description.
             - project_id (optional): Project/repository context.
+            - agent_kind (optional): coding (default), personal, research or automation.
             """
             if (resp := self._check_auth(request, mutating=True)) is not None:
                 return resp
@@ -1144,6 +1155,32 @@ class DashboardApp:
                     {"success": False, "error": "agent_config must be an object"},
                     status_code=400,
                 )
+            from ultimate_coders.agent.agent_kinds import (
+                AgentKind,
+                apply_agent_profile,
+                get_agent_profile,
+            )
+
+            raw_kind = body.get("agent_kind")
+            if raw_kind is None and isinstance(agent_config, dict):
+                raw_kind = agent_config.get("agent_kind")
+            if raw_kind is not None and not isinstance(raw_kind, str):
+                return JSONResponse(
+                    {"success": False, "error": "agent_kind must be a string"},
+                    status_code=400,
+                )
+            try:
+                profile = get_agent_profile(raw_kind or AgentKind.CODING.value)
+            except ValueError as exc:
+                return JSONResponse(
+                    {"success": False, "error": str(exc)},
+                    status_code=400,
+                )
+            normalized_config = (
+                apply_agent_profile(agent_config, profile.kind.value)
+                if agent_config is not None or profile.kind is not AgentKind.CODING
+                else None
+            )
 
             # ── NATS path ───────────────────────────────────────────
             if self._nats_publisher is not None:
@@ -1153,7 +1190,11 @@ class DashboardApp:
                         task_id=task_id,
                         description=description,
                         project_id=project_id,
-                        **({"agent_config": agent_config} if agent_config is not None else {}),
+                        **(
+                            {"agent_config": normalized_config}
+                            if normalized_config is not None
+                            else {}
+                        ),
                     )
                     # Poll orchestrator for the task to appear (up to 3s).
                     # Replaces the previous sleep(0.5) — avoids both
@@ -1211,7 +1252,8 @@ class DashboardApp:
                 task = await orch.submit_task(
                     description,
                     project_id=project_id,
-                    **({"agent_config": agent_config} if agent_config is not None else {}),
+                    agent_config=normalized_config,
+                    agent_kind=profile.kind.value,
                 )
             except Exception as e:
                 logger.error("Failed to submit task: %s", e, exc_info=True)
@@ -1227,6 +1269,7 @@ class DashboardApp:
                     "success": True,
                     "task_id": task.id,
                     "status": task.status.value,
+                    "agent_kind": task.agent_kind,
                     "subtask_count": len(task.subtasks),
                     "subtasks": [
                         {

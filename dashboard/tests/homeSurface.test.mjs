@@ -125,6 +125,13 @@ test("every nav destination exists in the markup", () => {
   assert.match(homePage, /aria-current=/, "the scroll-spy must expose the active section");
 });
 
+test("the product page presents general agent modes alongside coding", () => {
+  assert.match(homePage, /id="home-agent-modes"/);
+  assert.match(homePage, /AGENT_MODES/);
+  assert.match(homePage, /One system\.[\s\S]*Every layer connected/);
+  assert.match(homePage, /通用 Agent 基础设施/);
+});
+
 test("the skip link and its target exist", () => {
   assert.match(homePage, /className="home-skip-link"/);
   assert.match(homePage, /href="#home-content"/);
@@ -180,5 +187,4 @@ test("every number and count the page prints is derived from the arrays", () => 
   assert.match(homePage, /key=\{layer\.title\}/);
   assert.match(homePage, /key=\{item\.title\}/);
 });
-
 

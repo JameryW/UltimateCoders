@@ -105,7 +105,7 @@ interface TerminalDashboardProps {
   onCancelTask: (taskId: string) => Promise<GrpcTaskActionResult>;
   onRefresh: () => Promise<void>;
   onFlush: () => void;
-  grpcSubmitTask?: (description: string, projectId: string) => Promise<GrpcSubmitResult>;
+  grpcSubmitTask?: (description: string, projectId: string, agentKind?: string) => Promise<GrpcSubmitResult>;
   onTaskCreated: (taskId: string) => void;
   onOptimisticAdd: (taskId: string, description: string, projectId: string, subtaskCount: number, subtasks?: TaskSummary["subtasks"]) => void;
   /** Optional initial tab — defaults to overview (command-center first paint). */

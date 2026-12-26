@@ -1201,6 +1201,8 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
     worker helper moved it 2920 -> 2938; the citation and pin were re-measured
     to 2938-2998. The architecture-audit gate/focus/telemetry hardening moved it
     2938 -> 2956; the citation and pin were re-measured to 2956-3016.
+    Agent-mode profile resolution moved it 2956 -> 3007; the citation and pin
+    were re-measured to 3007-3067.
     """
     guard = _load_guard()
     want = {
@@ -1222,7 +1224,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
             "python/ultimate_coders/agent/worker.py",
             "_save_checkpoint",
-            2956,
+            3007,
         ),
     }
     rows = [

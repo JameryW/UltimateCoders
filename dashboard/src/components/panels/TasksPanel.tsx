@@ -48,6 +48,7 @@ import { showToast } from "@/components/ui/toast";
 import { TaskDetail } from "@/components/panels/TaskDetail";
 import type { FileBrowserNavigateEvent } from "@/components/panels/FileBrowser";
 import type { GrpcSubmitResult } from "@/hooks/useGrpcWeb";
+import { AGENT_MODES } from "@/lib/agentKinds";
 import type { TasksData, TaskEvent, SubtaskSummary, TaskSummary } from "@/types/dashboard";
 
 function statusBorderClass(status: string): string {
@@ -74,7 +75,7 @@ interface TasksPanelProps {
   highlightTaskId?: string | null;
   onHighlightShown?: () => void;
   onNavigateFile?: (nav: FileBrowserNavigateEvent) => void;
-  grpcSubmitTask?: (description: string, projectId: string) => Promise<GrpcSubmitResult>;
+  grpcSubmitTask?: (description: string, projectId: string, agentKind?: string) => Promise<GrpcSubmitResult>;
   onTaskCreated?: (taskId: string) => void;
   onOptimisticAdd?: (taskId: string, description: string, projectId: string, subtaskCount: number, subtasks?: SubtaskSummary[]) => void;
   onSelectTask?: (taskId: string) => void;
@@ -90,6 +91,7 @@ export function TasksPanel({ data, interactionLog, onFlush, onPauseTask, onResum
   const [search, setSearch] = useState("");
   const [submitDesc, setSubmitDesc] = useState("");
   const [submitProj, setSubmitProj] = useState("");
+  const [submitKind, setSubmitKind] = useState<string>("coding");
   const [submitting, setSubmitting] = useState(false);
   const highlightRef = useRef<HTMLLIElement>(null);
 
@@ -136,10 +138,10 @@ export function TasksPanel({ data, interactionLog, onFlush, onPauseTask, onResum
   const handleInlineSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const desc = submitDesc.trim();
-    if (!desc || !submitProj.trim() || !grpcSubmitTask) return;
+    if (!desc || (submitKind === "coding" && !submitProj.trim()) || !grpcSubmitTask) return;
     setSubmitting(true);
     try {
-      const resp = await grpcSubmitTask(desc, submitProj.trim());
+      const resp = await grpcSubmitTask(desc, submitProj.trim(), submitKind);
       if (resp.success) {
         showToast(resp.subtaskCount > 0 ? `Task ${shortId(resp.taskId)} — ${resp.subtaskCount} subtask${resp.subtaskCount > 1 ? "s" : ""}` : `Task ${shortId(resp.taskId)} submitted`, "success");
         onOptimisticAdd?.(resp.taskId, desc, submitProj.trim(), resp.subtaskCount,
@@ -184,7 +186,17 @@ export function TasksPanel({ data, interactionLog, onFlush, onPauseTask, onResum
 
       {/* Inline task submit form — always visible when gRPC connected */}
       {grpcSubmitTask && (
-        <form onSubmit={handleInlineSubmit} className="flex gap-2 mb-3">
+        <form onSubmit={handleInlineSubmit} className="flex flex-wrap gap-2 mb-3">
+          <select
+            value={submitKind}
+            onChange={(e) => setSubmitKind(e.target.value)}
+            aria-label="Agent kind"
+            className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-md px-2 py-2 text-xs text-[var(--text-primary)] focus:border-blue-500 focus:outline-none"
+          >
+            {AGENT_MODES.map((mode) => (
+              <option key={mode.kind} value={mode.kind}>{mode.label}</option>
+            ))}
+          </select>
           <input
             value={submitDesc}
             onChange={(e) => setSubmitDesc(e.target.value)}
@@ -195,14 +207,14 @@ export function TasksPanel({ data, interactionLog, onFlush, onPauseTask, onResum
           <input
             value={submitProj}
             onChange={(e) => setSubmitProj(e.target.value)}
-            placeholder="Project"
+            placeholder={submitKind === "coding" ? "Project" : "Project (optional)"}
             aria-label="Project ID"
-            required
-            className="w-24 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-md px-3 py-2 text-sm text-[var(--text-primary)] focus:border-blue-500 focus:outline-none"
+            required={submitKind === "coding"}
+            className="w-28 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-md px-3 py-2 text-sm text-[var(--text-primary)] focus:border-blue-500 focus:outline-none"
           />
           <button
             type="submit"
-            disabled={submitting || !submitDesc.trim() || !submitProj.trim()}
+            disabled={submitting || !submitDesc.trim() || (submitKind === "coding" && !submitProj.trim())}
             className="btn-action-info px-3 py-2 rounded-md text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {submitting ? "..." : "Submit"}

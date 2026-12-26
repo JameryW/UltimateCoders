@@ -25,7 +25,7 @@ export const RUNTIME_RETRY_MAX_MS = 120_000;
 /** Consecutive poll failures after which polling stops instead of hammering. */
 export const RUNTIME_MAX_FAILURES = 3;
 /** Document title while the overview is mounted. */
-export const HOME_DOCUMENT_TITLE = "UltimateCoders — distributed AI coding";
+export const HOME_DOCUMENT_TITLE = "UltimateCoders — general agent runtime";
 
 /** `probing` is the pre-probe state; the other two are the probe's verdicts. */
 export type ProbeState = "probing" | "reachable" | "absent";
@@ -293,5 +293,4 @@ export function showcaseMetrics(workflowSteps: number): readonly ShowcaseMetric[
     { value: "24/7", label: "event visibility" },
   ];
 }
-
 

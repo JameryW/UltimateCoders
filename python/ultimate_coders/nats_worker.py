@@ -289,6 +289,7 @@ def _make_task_update_payload(task: Task, *, partial: bool = False) -> dict[str,
         # instead of discarding the first post-restart update.
         payload["description"] = task.description
         payload["project_id"] = task.project_id
+        payload["agent_kind"] = getattr(task, "agent_kind", "coding")
     if task.result is not None:
         payload["result"] = task.result
 

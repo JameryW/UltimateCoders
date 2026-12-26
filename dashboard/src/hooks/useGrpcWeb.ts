@@ -28,6 +28,68 @@ interface TuiTaskEvent {
 const GRPC_WEB_ADDR =
   import.meta.env.VITE_GRPC_WEB_ADDR ?? "";
 
+/**
+ * Non-coding agent families are submitted through the dashboard REST composer
+ * so their `agent_kind` reaches NATS without a proto migration. Coding stays
+ * on gRPC-Web, preserving the existing task identity and optimistic flow.
+ */
+async function submitNonCodingTask(
+  description: string,
+  projectId: string,
+  agentKind: string,
+): Promise<GrpcSubmitResult> {
+  const token = localStorage.getItem("uc_dashboard_token");
+  const ac = new AbortController();
+  const timeoutId = setTimeout(() => ac.abort(), 30_000);
+  try {
+    const res = await fetch("/dashboard/api/tasks/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ description, project_id: projectId, agent_kind: agentKind }),
+      signal: ac.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) {
+      return {
+        success: false,
+        taskId: typeof data.task_id === "string" ? data.task_id : "",
+        status: typeof data.status === "string" ? normalizeGrpcStatus(data.status) : "rejected",
+        error: typeof data.error === "string" ? data.error : `Dashboard submit failed (${res.status})`,
+        subtaskCount: 0,
+        subtasks: [],
+      };
+    }
+    const subtasks = Array.isArray(data.subtasks) ? data.subtasks : [];
+    return {
+      success: Boolean(data.success),
+      taskId: typeof data.task_id === "string" ? data.task_id : "",
+      status: normalizeGrpcStatus(typeof data.status === "string" ? data.status : "submitted"),
+      error: typeof data.error === "string" ? data.error : undefined,
+      subtaskCount: typeof data.subtask_count === "number" ? data.subtask_count : 0,
+      subtasks: subtasks.map((raw) => {
+        const item = raw as Record<string, unknown>;
+        return {
+          id: String(item.id ?? ""),
+          description: String(item.description ?? ""),
+          status: normalizeGrpcStatus(String(item.status ?? "pending")),
+          dependsOn: Array.isArray(item.depends_on) ? item.depends_on.map(String) : [],
+          assignedWorker: typeof item.assigned_worker === "string" ? item.assigned_worker : undefined,
+        };
+      }),
+    };
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw Object.assign(new Error("Dashboard submit timed out after 30s"), { cause: err });
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 // ponytail: auth interceptor — reads token from localStorage, attaches as authorization header
 const authInterceptor: Interceptor = (next) => async (req) => {
   const token = localStorage.getItem("uc_dashboard_token");
@@ -281,7 +343,10 @@ export function useGrpcWeb(opts: UseGrpcWebOptions) {
   }, [clearRetryTimer]);
 
   const submitTask = useCallback(
-    async (description: string, projectId: string = ""): Promise<GrpcSubmitResult> => {
+    async (description: string, projectId: string = "", agentKind: string = "coding"): Promise<GrpcSubmitResult> => {
+      if (agentKind !== "coding") {
+        return submitNonCodingTask(description, projectId, agentKind);
+      }
       // #4: Use ref to check real-time state instead of stale closure
       if (connectionStateRef.current === "disconnected") {
         throw new Error("gRPC-Web disconnected — enable connection first");

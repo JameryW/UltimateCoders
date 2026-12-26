@@ -22,6 +22,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ultimate_coders.agent.agent_kinds import (
+    GENERAL_TASK_TEMPLATE,
+    AgentKind,
+    apply_agent_profile,
+    get_agent_profile,
+)
 from ultimate_coders.agent.conflict import (
     ConflictDetector,
     ConflictResult,
@@ -1104,7 +1110,7 @@ class Worker:
         return env, event, None
 
     def _resolve_agent_config(self, subtask: Subtask) -> dict[str, Any]:
-        """Derive agent_config for a subtask: explicit > capability match > type template.
+        """Derive agent_config for a subtask and apply its agent-kind profile.
 
         Priority:
         1. subtask.agent_config — explicit override, copied so runtime hints never mutate subtask
@@ -1113,26 +1119,71 @@ class Worker:
 
         ponytail: simple dict merge — upgrade path is a proper profile resolution system.
         """
-        # 1. Explicit override (always return a fresh copy so runtime-only hints
-        # like _uc_credential_lease never leak back into subtask.agent_config)
-        if subtask.agent_config:
-            return dict(subtask.agent_config)
-
         config: dict[str, Any] = {}
+        # 1. Explicit override (always copy so runtime-only hints like
+        # _uc_credential_lease never leak back into subtask.agent_config).
+        if subtask.agent_config:
+            config = dict(subtask.agent_config)
+        else:
+            # 2. Capability matching (takes precedence)
+            for cap in subtask.required_capabilities:
+                if cap in self.AGENT_PROFILES:
+                    config.update(self.AGENT_PROFILES[cap])
 
-        # 2. Capability matching (takes precedence)
-        for cap in subtask.required_capabilities:
-            if cap in self.AGENT_PROFILES:
-                config.update(self.AGENT_PROFILES[cap])
+            # 3. Type template (applied after, but doesn't override capability matches)
+            template = self._match_subtask_template(subtask)
+            if template:
+                for k, v in template.items():
+                    if k not in config:
+                        config[k] = v
 
-        # 3. Type template (applied after, but doesn't override capability matches)
-        template = self._match_subtask_template(subtask)
-        if template:
-            for k, v in template.items():
-                if k not in config:
-                    config[k] = v
+        return self._config_with_agent_profile(subtask, config)
 
-        return config
+    @staticmethod
+    def _effective_agent_kind(
+        subtask: Subtask,
+        config: dict[str, Any] | None = None,
+    ) -> str:
+        """Resolve kind from step/config first, then the subtask field default."""
+
+        raw: Any = None
+        if isinstance(config, dict):
+            raw = config.get("agent_kind")
+        if not (isinstance(raw, str) and raw.strip()):
+            if isinstance(subtask.agent_config, dict):
+                raw = subtask.agent_config.get("agent_kind")
+        if not (isinstance(raw, str) and raw.strip()):
+            raw = getattr(subtask, "agent_kind", "") or ""
+        return str(raw or AgentKind.CODING.value)
+
+    def _config_with_agent_profile(
+        self,
+        subtask: Subtask,
+        config: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        raw_kind = self._effective_agent_kind(subtask, config)
+        try:
+            return apply_agent_profile(config, raw_kind)
+        except ValueError:
+            logger.warning(
+                "Unknown agent_kind %r for subtask %s; using coding profile",
+                raw_kind,
+                getattr(subtask, "id", "?"),
+            )
+            return apply_agent_profile(config, AgentKind.CODING.value)
+
+    def _task_prompt_template(self, subtask: Subtask) -> str:
+        """Choose coding or neutral framing from the effective agent profile."""
+
+        try:
+            profile = get_agent_profile(self._effective_agent_kind(subtask))
+        except ValueError:
+            profile = get_agent_profile(AgentKind.CODING.value)
+        return (
+            GENERAL_TASK_TEMPLATE
+            if profile.uses_general_task_template
+            else _SUBTASK_USER_TEMPLATE
+        )
 
     @staticmethod
     def _match_subtask_template(subtask: Subtask) -> dict[str, Any] | None:
@@ -3246,7 +3297,8 @@ class Worker:
                 if context_block:
                     description = f"{context_block}\n\n{description}"
 
-                prompt = _SUBTASK_USER_TEMPLATE.format(
+                task_template = self._task_prompt_template(subtask)
+                prompt = task_template.format(
                     description=description,
                     user_request=subtask.user_request or subtask.description,
                     expected_output=subtask.expected_output or "Complete the described task",
@@ -7236,7 +7288,9 @@ class Worker:
         # ponytail: per-step agent_config override — merge step config over
         # the subtask-level resolved config (step wins on conflict).
         base_cfg = self._resolve_agent_config(subtask) or {}
-        merged_cfg = {**base_cfg, **step.agent_config} or None
+        merged_cfg = self._config_with_agent_profile(
+            subtask, {**base_cfg, **step.agent_config}
+        ) or None
         if step.agent in ("local-harness", "local-llm"):
             merged_cfg = {
                 **(merged_cfg or {}),

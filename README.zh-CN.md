@@ -6,12 +6,13 @@
 [![Python CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#license)
 
-UltimateCoders 是一个分布式 AI 编程系统，提供共享分层记忆，以及跨多个仓库的 Text、Semantic、AST 混合检索。
+UltimateCoders 是一个通用分布式 Agent 运行时，提供共享分层记忆，以及跨多个仓库的 Text、Semantic、AST 混合检索。同一套控制面同时承载软件交付、个人助理、研究与自动化任务。
 
 默认 Docker 应用由 Web Dashboard、Rust Gateway、NATS 和 Python Worker 组成。oh-my-pi（OMP）扩展作为可选的本机终端入口，通过 `run-omp.sh` 单独使用。Python Worker/Sandbox 默认使用 [xAI Grok Build](https://github.com/xai-org/grok-build) 编程 Agent（`grok`）执行子任务，也支持 Claude Code、Codex、OpenCode、oh-my-pi、MiMo Code 和本地 harness。Rust 核心负责索引、检索、记忆和调度，并向 Dashboard 和 API 消费者推送实时任务事件。
 
 ## 核心特性
 
+- **多种 Agent 模式**：按任务选择 `coding`（默认）、`personal`、`research` 或 `automation`。Agent kind 决定规划方式、默认行为与提示词框架，具体执行仍复用同一套 Gateway、Worker、Memory 和审计链路；Coding 保持向后兼容。
 - **DAG 任务编排**：将自然语言任务拆解为可观测节点，依赖完成后即可派发，并持续推送生命周期事件。
 - **产品首页和运营 Dashboard**：`/` 展示产品能力和执行链；`#/dashboard` 提供任务、Worker、事件和调度视图。
 - **可选 OMP 扩展**：`run-omp.sh` 在 Docker 应用之外提供本机 `/uc` 命令和 LLM 工具。
@@ -22,9 +23,22 @@ UltimateCoders 是一个分布式 AI 编程系统，提供共享分层记忆，�
 - **推理基础设施**：可选 MetaInfer 后端提供模型移植、Kernel/Runtime 工具和 Trace 分析；固定基准、Oracle 验收、迭代回滚和执行适配图将结果接入共享记忆。
 - **灵活部署**：支持本机 OMP、Docker Gateway、Docker Compose 和多 Worker 集群；Worker 可使用 Grok Build、Claude Code、Codex、OpenCode、oh-my-pi、MiMo Code 或本地 harness。
 
+## Agent 模式
+
+Agent kind 表示用户想要的结果，adapter 表示由哪个执行框架完成，两者相互独立：`grok-build`、`claude-code`、`codex` 等仍是底层执行器。
+
+| Agent 类型 | 目标 | 需要代码仓库 | 默认约束 |
+| --- | --- | --- | --- |
+| `coding` | 规划、修改、验证并交付代码 | 是 | 沿用隔离工作区、测试与合并契约 |
+| `personal` | 围绕个人目标进行规划、写作、整理与协作 | 否 | 未经明确要求不修改代码仓库，不执行不可逆操作 |
+| `research` | 收集、对比并综合证据 | 否 | 区分事实与推断，明确说明缺失证据 |
+| `automation` | 执行有边界的多步工作流与工具动作 | 否 | 对外部可见或破坏性副作用要求确认 |
+
+在 Dashboard 任务输入区可直接选择 Agent 模式；非 Coding 任务可以不填项目 ID。Orchestrator 支持 `submit_task(..., agent_kind="personal")` 或 `agent_config={"agent_kind": "personal"}`，`GET /dashboard/api/agent-kinds` 返回可用模式目录。完整契约、传递顺序与当前边界见 [docs/architecture/agent-modes.md](docs/architecture/agent-modes.md)。
+
 ## 产品特性
 
-UltimateCoders 将终端里的 AI 编程变成可观测、可调度的执行平台：
+UltimateCoders 将终端里的 Agent 变成可观测、可调度的执行平台：
 
 | 能力 | 展示内容 | 用户收益 |
 | --- | --- | --- |
@@ -32,9 +46,10 @@ UltimateCoders 将终端里的 AI 编程变成可观测、可调度的执行平�
 | 产品分层图 | Command、Control、Execution、Knowledge、Event 五层 | 看清入口、编排、Worker、上下文和结果回流如何连接 |
 | Dashboard 交互 | 提交任务、查看状态和实时事件 | 在浏览器中操作并观察执行 |
 | DAG 编排 | 规划器构建 DAG，Rust Gateway 派发就绪节点 | 复杂任务可拆解、追踪和恢复 |
+| 多种 Agent 模式 | `coding`、`personal`、`research`、`automation` 共享执行与审计 | 用一套运行时同时承载工程任务与日常 Agent 工作 |
 | 统一任务状态 | Dashboard 和 gRPC TaskService 使用同一份任务数据 | 状态与执行结果保持一致 |
 | 分布式 Worker | 注册、能力声明、心跳和负载感知调度 | 围绕模型和工具能力扩展执行容量 |
-| 检索与记忆 | Text + Semantic + AST 检索，以及 TiKV/Qdrant/PostgreSQL 记忆 | 为 Coding Agent 提供跨仓库可复用上下文 |
+| 检索与记忆 | Text + Semantic + AST 检索，以及 TiKV/Qdrant/PostgreSQL 记忆 | 为 Coding、Personal、Research 与 Automation Agent 提供可复用上下文 |
 | 推理基础设施 | InfraAgent、MetaInfer 工具、Benchmark/Oracle 和执行适配图 | 依据测量结果验收优化，并保留可复用的工程证据 |
 | 可靠部署 | Rust Gateway、NATS、Docker、内存 fallback 和任务事件 | 从本机工作流平滑扩展到 Worker 集群 |
 

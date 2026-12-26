@@ -28,6 +28,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from ultimate_coders.agent.agent_kinds import (
+    AgentKind,
+    agent_kind_from_config,
+    apply_agent_profile,
+    get_agent_profile,
+)
 from ultimate_coders.agent.aggregator import ResultAggregator
 from ultimate_coders.agent.coding_challenger import (
     CHALLENGER_EPISODE_KEY,
@@ -305,6 +311,7 @@ class Orchestrator:
         agent_config: dict[str, Any] | None = None,
         _scheduled: bool = False,
         verify_command: str | None = None,
+        agent_kind: str = "",
     ) -> Task:
         """Submit a task with LLM decomposition (newline-split fallback).
 
@@ -336,7 +343,24 @@ class Orchestrator:
                 tasks.
             verify_command: Optional verification command threaded to the
                 result aggregator (``aggregate(verify_command=)``).
+            agent_kind: Product-level agent family (coding/personal/research/
+                automation). Empty derives it from ``agent_config.agent_kind``
+                and defaults to coding for backward compatibility.
         """
+        requested_kind = agent_kind.strip() if isinstance(agent_kind, str) else agent_kind
+        resolved_kind = (
+            requested_kind
+            or agent_kind_from_config(agent_config)
+            or AgentKind.CODING.value
+        )
+        profile = get_agent_profile(resolved_kind)
+        normalized_config = apply_agent_profile(agent_config, profile.kind.value)
+        effective_config: dict[str, Any] | None = (
+            normalized_config
+            if agent_config is not None or profile.kind is not AgentKind.CODING
+            else None
+        )
+
         # Night-window exclusive mode: defer real-time tasks to the pending
         # backlog. Scheduled tasks (from NatsSubmitDispatcher) bypass.
         if self._night_window_active and not _scheduled:
@@ -348,6 +372,7 @@ class Orchestrator:
                 status=TaskStatus.PAUSED,
                 subtasks=[],
                 verify_command=verify_command,
+                agent_kind=profile.kind.value,
             )
             self.tasks[tid] = task
             self._pending_tasks.append(
@@ -355,7 +380,8 @@ class Orchestrator:
                     "task_id": tid,
                     "description": description,
                     "project_id": project_id,
-                    "agent_config": agent_config,
+                    "agent_config": effective_config,
+                    "agent_kind": profile.kind.value,
                     "verify_command": verify_command,
                 }
             )
@@ -371,14 +397,20 @@ class Orchestrator:
 
         from ultimate_coders.inference.agent import InferenceInfraAgent
 
-        explicit_route = InferenceInfraAgent.route("", agent_config)
+        explicit_route = InferenceInfraAgent.route("", effective_config)
 
         # Try LLM decomposition first; fall back to newline-split on any
         # failure (llm_client None, complete() raises, parse fails, empty).
         subtasks: list[Subtask] | None = None
         if not (explicit_route and (agent_config or {}).get("inference_task")):
             try:
-                subtasks = await self._decompose_task(description, tid, project_id, agent_config)
+                subtasks = await self._decompose_task(
+                    description,
+                    tid,
+                    project_id,
+                    effective_config,
+                    agent_kind=profile.kind.value,
+                )
             except Exception:
                 logger.exception(
                     "LLM decomposition failed for task %s, falling back to newline-split",
@@ -387,11 +419,13 @@ class Orchestrator:
                 subtasks = None
 
         if not subtasks:
-            subtasks = self._newline_split_subtasks(description, tid, project_id, agent_config)
+            subtasks = self._newline_split_subtasks(
+                description, tid, project_id, effective_config
+            )
 
         # An explicit domain task is one execution unit, even if its prose
         # contains multiple lines. UC's existing planner owns generic work.
-        if explicit_route and (agent_config or {}).get("inference_task"):
+        if explicit_route and (effective_config or {}).get("inference_task"):
             subtasks = [
                 Subtask(
                     id=f"{tid}-s0",
@@ -417,6 +451,13 @@ class Orchestrator:
                         )
                     )
 
+        for subtask in subtasks:
+            subtask.agent_kind = profile.kind.value
+            if subtask.agent_config or profile.kind is not AgentKind.CODING:
+                subtask.agent_config = apply_agent_profile(
+                    subtask.agent_config, profile.kind.value
+                )
+
         task = Task(
             id=tid,
             description=description,
@@ -424,6 +465,7 @@ class Orchestrator:
             status=TaskStatus.IN_PROGRESS,
             subtasks=subtasks,
             verify_command=verify_command,
+            agent_kind=profile.kind.value,
         )
         self.tasks[tid] = task
         logger.info("Task %s submitted (%d subtasks)", tid, len(subtasks))
@@ -461,6 +503,8 @@ class Orchestrator:
         task_id: str,
         project_id: str,
         agent_config: dict[str, Any] | None,
+        *,
+        agent_kind: str = AgentKind.CODING.value,
     ) -> list[Subtask] | None:
         """Decompose a task description via LLM into Subtask objects.
 
@@ -528,9 +572,13 @@ class Orchestrator:
                     decision.reason,
                 )
             extra: dict[str, Any] = {"model": decision.model} if decision.model else {}
+            profile = get_agent_profile(agent_kind)
+            system_prompt = self._DECOMPOSE_SYSTEM
+            if profile.decomposer_guidance:
+                system_prompt = f"{system_prompt}\n\n{profile.decomposer_guidance}"
             result = await self.llm_client.complete(
                 messages=[{"role": "user", "content": prompt}],
-                system=self._DECOMPOSE_SYSTEM,
+                system=system_prompt,
                 max_tokens=decompose_max_tokens,
                 **extra,
             )
@@ -1846,6 +1894,7 @@ class Orchestrator:
                     agent_config=entry.get("agent_config"),
                     _scheduled=False,
                     verify_command=entry.get("verify_command"),
+                    agent_kind=entry.get("agent_kind", ""),
                 )
                 executed.append(task)
             except Exception:

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStoredToken } from "@/hooks/useAuth";
 import { useGrpcWeb } from "@/hooks/useGrpcWeb";
+import { AGENT_MODES } from "@/lib/agentKinds";
 import {
   cleanReplaySummary,
   fetchWorkflowReplays,
@@ -34,7 +35,7 @@ import {
 const capabilities = [
   {
     title: "DAG task orchestration",
-    detail: "把一个复杂需求拆成依赖清晰的执行图，按波次调度、汇总结果，并支持暂停、恢复和取消。",
+    detail: "把 Coding、Personal、Research 或 Automation 需求拆成依赖清晰的执行图，按波次调度并支持暂停、恢复和取消。",
     signal: "plan → dispatch → review",
     tone: "mint",
   },
@@ -46,7 +47,7 @@ const capabilities = [
   },
   {
     title: "Hybrid Search + Memory",
-    detail: "Text、Semantic、AST 检索与分层 Memory 共享上下文，让 Agent 在多仓库中保持连续的工程记忆。",
+    detail: "Text、Semantic、AST 检索与分层 Memory 共享上下文，让工程、个人、研究与自动化 Agent 都保有连续记忆。",
     signal: "text / semantic / AST",
     tone: "violet",
   },
@@ -156,6 +157,7 @@ const scenarios = [
 /** In-page destinations, in document order: also the order the scroll-spy checks. */
 const navSections = [
   { id: "home-overview", label: "Overview" },
+  { id: "home-agent-modes", label: "Agent modes" },
   { id: "home-capabilities", label: "Capabilities" },
   { id: "home-workflow", label: "Execution flow" },
   { id: "home-replay", label: "Replay" },
@@ -480,7 +482,7 @@ export default function HomePage() {
               <span className="home-brand-mark">UC</span>
               <span>
                 <strong>UltimateCoders</strong>
-                <small>distributed AI coding</small>
+                <small>general agent runtime</small>
               </span>
             </a>
             <div className="home-nav-links">
@@ -509,7 +511,7 @@ export default function HomePage() {
             <div className="home-eyebrow"><span className="home-eyebrow-dot" /> ORCHESTRATE · EXECUTE · REMEMBER</div>
             <h1 id="home-hero-title">From intent to<br /><em>observable execution.</em></h1>
             <p className="home-hero-lede">
-              一个入口连接 Gateway、Worker、Search 和 Memory，把复杂 Coding 任务变成可调度、可观察、可恢复的执行链。
+              一个入口连接 Gateway、Worker、Search 和 Memory，把 Coding、Personal、Research 与 Automation 任务变成可调度、可观察、可恢复的执行链。
             </p>
             <div className="home-hero-actions">
               <a className="home-button home-button-primary" href={primaryCta.href}>
@@ -520,7 +522,7 @@ export default function HomePage() {
               </a>
             </div>
             <div className="home-trust-line">
-              <span>BUILT FOR REAL REPOSITORIES</span>
+              <span>ONE RUNTIME · MULTIPLE AGENT MODES</span>
               <span className="home-trust-divider" />
               <span>LOCAL-FIRST · CLUSTER-READY</span>
             </div>
@@ -580,13 +582,33 @@ export default function HomePage() {
           ))}
         </div>
 
+        <section className="home-section" id="home-agent-modes" aria-labelledby="agent-modes-title">
+          <div className="home-section-heading">
+            <div>
+              <div className="home-section-kicker">ONE RUNTIME · MULTIPLE AGENTS</div>
+              <h2 id="agent-modes-title">Coding, personal,<br /><em>and everything between.</em></h2>
+            </div>
+            <p>Agent kind 描述任务意图，adapter 决定执行引擎。团队可以用同一套 Gateway、Worker、Memory 与审计面承载个人助理、研究、自动化和软件交付。</p>
+          </div>
+          <div className="home-capability-grid">
+            {AGENT_MODES.map((mode, position) => (
+              <article className={`home-capability-card home-tone-${mode.tone}`} key={mode.kind}>
+                <div className="home-card-topline"><span>{padOrdinal(position + 1)}</span><span className="home-card-signal">{mode.signal}</span></div>
+                <h3>{mode.title}</h3>
+                <p>{mode.detail}</p>
+                <div className="home-card-line" />
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="home-section" id="home-capabilities" aria-labelledby="capabilities-title">
           <div className="home-section-heading">
             <div>
               <div className="home-section-kicker">THE PRODUCT SURFACE</div>
               <h2 id="capabilities-title">One system.<br /><em>Every layer connected.</em></h2>
             </div>
-            <p>不是一个单点 Terminal demo，而是一套可以从本地验证扩展到分布式执行的 AI Coding 基础设施。</p>
+            <p>不是一个单点 Coding Terminal，而是一套可以从个人任务扩展到团队级、分布式执行的通用 Agent 基础设施。</p>
           </div>
           <div className="home-capability-grid">
             {capabilities.map((capability, position) => (

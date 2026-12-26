@@ -402,6 +402,8 @@ class Subtask:
     steps: list[WorkflowStep] = field(default_factory=list)
     # Project scope for cross-repo search and memory sharing
     project_id: str = ""
+    # Product-level agent family: coding (default), personal, research or automation.
+    agent_kind: str = "coding"
 
     @property
     def is_ready(self) -> bool:
@@ -524,6 +526,9 @@ class Task:
     # scheduler → aggregator. When set, _aggregate_results passes it to
     # aggregate(verify_command=) → AggregatedResult.verification_passed.
     verify_command: str | None = None
+    # Product-level agent family. Subtasks also carry their own kind so mixed
+    # task types remain representable; the task kind is the default.
+    agent_kind: str = "coding"
 
     def update_timestamp(self) -> None:
         """Update the updated_at timestamp."""
@@ -537,6 +542,7 @@ class Task:
             "id": self.id,
             "description": self.description,
             "project_id": self.project_id,
+            "agent_kind": self.agent_kind,
             "status": self.status.value,
             "subtasks": [
                 {
@@ -557,6 +563,7 @@ class Task:
                     "dispatch_mode": st.dispatch_mode.value,
                     "dispatch_retry_count": st.dispatch_retry_count,
                     "agent_config": st.agent_config,
+                    "agent_kind": st.agent_kind,
                     "steps": [s.to_dict() for s in st.steps],
                     "result": {
                         "subtask_id": st.result.subtask_id,
@@ -625,6 +632,7 @@ class Task:
             project_id=data.get("project_id", ""),
             status=TaskStatus(data["status"]) if "status" in data else TaskStatus.CREATED,
             result=data.get("result"),
+            agent_kind=data.get("agent_kind", "coding"),
         )
         if data.get("created_at"):
             task.created_at = _parse_iso_timestamp(data["created_at"])
@@ -654,6 +662,7 @@ class Task:
                 dispatch_retry_count=sd.get("dispatch_retry_count", 0),
                 required_capabilities=sd.get("required_capabilities", []),
                 agent_config=_resolve_agent_config_field(sd),
+                agent_kind=sd.get("agent_kind", "coding"),
                 steps=[WorkflowStep.from_dict(s) for s in sd.get("steps", [])],
             )
             rd = sd.get("result")
