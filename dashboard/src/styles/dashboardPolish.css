@@ -576,3 +576,407 @@
     max-height: none;
   }
 }
+
+/* ── Remaining data views: logs, search, memory, inference & governance ──── */
+
+@media (min-width: 1101px) {
+  /* Shared data-view card framing for the Tailwind-based panels
+     (Attention / Approvals / Effect receipts). */
+  .terminal-app .terminal-data-view > .card-hover,
+  .terminal-app .terminal-data-view > div.mb-2 {
+    margin-top: 14px;
+    padding: 22px 24px;
+    border: 1px solid var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent);
+    box-shadow: none;
+  }
+
+  .terminal-app .terminal-data-view > .card-hover > div:first-child {
+    margin-bottom: 16px;
+  }
+
+  .terminal-app .terminal-data-view > .card-hover h2 {
+    color: var(--terminal-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-data-view .text-xs { font-size: 13px; }
+  .terminal-app .terminal-data-view [class*="text-[10px]"] { font-size: 12px; }
+  .terminal-app .terminal-data-view [class*="text-[11px]"] { font-size: 12.5px; }
+
+  /* Logs ---------------------------------------------------------------- */
+  .terminal-app .terminal-logs-layout > .terminal-logs-panel {
+    padding: 22px 24px 16px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+  }
+
+  .terminal-app .terminal-logs-head {
+    align-items: baseline;
+    margin-bottom: 14px;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-logs-head > span {
+    color: var(--terminal-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    text-transform: none;
+  }
+
+  .terminal-app .terminal-logs-head b {
+    color: var(--cc-swarm);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .03em;
+  }
+
+  .terminal-app .terminal-logs-filters { gap: 10px; margin-bottom: 12px; }
+  .terminal-app .terminal-logs-filter-row { gap: 8px; }
+  .terminal-app .terminal-logs-type-chips { gap: 6px; }
+
+  .terminal-app .terminal-log-chip {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-logs-search {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .terminal-app .terminal-logs-range { gap: 6px; }
+  .terminal-app .terminal-logs-stream { padding-top: 10px; }
+  .terminal-app .terminal-logs-stale { padding: 8px 11px; font-size: 12px; }
+
+  .terminal-app .terminal-logs-panel .cc-session-row {
+    padding: 6px 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .terminal-app .terminal-logs-task-jump { font-size: 11.5px; }
+  .terminal-app .terminal-logs-panel > .terminal-empty-line {
+    display: grid;
+    min-height: 280px;
+    margin-top: 4px;
+    place-items: center;
+    border: 1px dashed color-mix(in srgb, var(--terminal-border) 90%, transparent);
+    border-radius: 10px;
+    color: var(--terminal-muted);
+    font-size: 13.5px;
+  }
+
+  /* Search -------------------------------------------------------------- */
+  .terminal-app .terminal-search-layout > .terminal-search-panel {
+    padding: 22px 24px 16px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+  }
+
+  .terminal-app .terminal-search-head {
+    align-items: baseline;
+    margin-bottom: 14px;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-search-head > span {
+    color: var(--terminal-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    text-transform: none;
+  }
+
+  .terminal-app .terminal-search-head b {
+    color: var(--cc-dispatch);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: .02em;
+  }
+
+  .terminal-app .terminal-search-controls {
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .terminal-app .terminal-search-query {
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+
+  .terminal-app .terminal-search-limit { gap: 6px; }
+
+  .terminal-app .terminal-search-chip {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-search-chip.match-tag {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .terminal-app .terminal-search-filters {
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .terminal-app .terminal-search-filter-label {
+    color: var(--terminal-muted);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .terminal-app .terminal-search-lang {
+    width: 11rem;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-search-stale { padding: 8px 11px; font-size: 12px; }
+  .terminal-app .terminal-search-error { margin-bottom: 10px; font-size: 12px; }
+
+  .terminal-app .terminal-search-results {
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .terminal-app .terminal-search-row {
+    gap: 7px;
+    padding: 12px 13px;
+    border-radius: 8px;
+  }
+
+  .terminal-app .terminal-search-jump { font-size: 13px; }
+  .terminal-app .terminal-search-symbol { font-size: 12px; }
+  .terminal-app .terminal-search-row-meta { gap: 8px; font-size: 11px; }
+  .terminal-app .terminal-search-kind { padding: 1px 6px; font-size: 10.5px; }
+  .terminal-app .terminal-search-parent { font-size: 11px; }
+
+  .terminal-app .terminal-search-snippet {
+    max-height: 96px;
+    padding: 9px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  /* Memory -------------------------------------------------------------- */
+  .terminal-app .terminal-memory-panel {
+    gap: 14px;
+    padding: 22px 24px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent);
+  }
+
+  .terminal-app .terminal-memory-head { align-items: baseline; }
+  .terminal-app .terminal-memory-head strong {
+    color: var(--terminal-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-memory-head small {
+    color: var(--terminal-muted);
+    font-size: 12px;
+    letter-spacing: .02em;
+  }
+
+  .terminal-app .terminal-memory-chips { gap: 8px; }
+
+  .terminal-app .terminal-memory-chips button {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-memory-grid { gap: 12px; }
+
+  .terminal-app .terminal-memory-grid label,
+  .terminal-app .terminal-memory-content,
+  .terminal-app .terminal-memory-actions label {
+    gap: 6px;
+    color: var(--terminal-muted);
+    font-size: 12px;
+    letter-spacing: .025em;
+  }
+
+  .terminal-app .terminal-memory-grid input,
+  .terminal-app .terminal-memory-grid select,
+  .terminal-app .terminal-memory-actions input {
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .terminal-app .terminal-memory-content textarea {
+    min-height: 92px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .terminal-app .terminal-memory-actions { gap: 10px; align-items: flex-end; }
+
+  .terminal-app .terminal-memory-actions button {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .terminal-app .terminal-memory-notice {
+    padding: 10px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12.5px;
+  }
+
+  .terminal-app .terminal-memory-entry,
+  .terminal-app .terminal-memory-results li {
+    gap: 9px;
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .terminal-app .terminal-memory-entry header,
+  .terminal-app .terminal-memory-results header { font-size: 12px; }
+  .terminal-app .terminal-memory-entry pre { font-size: 13px; line-height: 1.6; }
+  .terminal-app .terminal-memory-entry small { font-size: 11.5px; }
+  .terminal-app .terminal-memory-results p { font-size: 12.5px; }
+
+  .terminal-app .terminal-memory-entry-actions { gap: 10px; padding-top: 4px; }
+
+  .terminal-app .terminal-memory-entry-actions button {
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 11.5px;
+  }
+
+  .terminal-app .terminal-memory-entry-actions small { font-size: 11.5px; }
+
+  /* Inference ----------------------------------------------------------- */
+  .terminal-app .terminal-inference-layout > .terminal-inference-panel {
+    padding: 22px 24px 16px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+  }
+
+  .terminal-app .terminal-inference-head {
+    align-items: baseline;
+    margin-bottom: 14px;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-inference-head > span {
+    color: var(--terminal-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    text-transform: none;
+  }
+
+  .terminal-app .terminal-inference-head b {
+    color: var(--terminal-blue);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: .02em;
+  }
+
+  .terminal-app .terminal-inference-ops { gap: 8px; margin-bottom: 12px; }
+
+  .terminal-app .terminal-inference-stat {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 6px;
+    color: var(--terminal-muted);
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-inference-chip {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .terminal-app .terminal-inference-pager { gap: 8px; margin: 10px 0 12px; }
+
+  .terminal-app .terminal-inference-input {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+
+  .terminal-app .terminal-inference-table { gap: 8px; margin-bottom: 12px; }
+
+  .terminal-app .terminal-inference-table-head {
+    padding: 0 12px;
+    color: var(--terminal-muted);
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  .terminal-app .terminal-inference-row {
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .terminal-app .terminal-inference-id strong { font-size: 13px; }
+  .terminal-app .terminal-inference-id small { font-size: 11px; }
+  .terminal-app .terminal-inference-verdict small { font-size: 11px; }
+  .terminal-app .terminal-inference-artifact-state { font-size: 11px; }
+  .terminal-app .terminal-inference-artifacts { gap: 6px; }
+  .terminal-app .terminal-inference-artifacts .terminal-inference-chip { height: 24px; font-size: 11px; }
+  .terminal-app .terminal-inference-stale { padding: 8px 11px; font-size: 12px; }
+  .terminal-app .terminal-inference-error { margin-bottom: 10px; font-size: 12px; }
+  .terminal-app .terminal-inference-recovery-head { font-size: 12px; }
+  .terminal-app .terminal-inference-recovery-msg { font-size: 12px; }
+
+  .terminal-app .terminal-inference-panel > .terminal-empty-line {
+    margin-bottom: 10px;
+    padding: 22px 16px;
+    border: 1px dashed color-mix(in srgb, var(--terminal-border) 90%, transparent);
+    border-radius: 10px;
+    color: var(--terminal-muted);
+    font-size: 13.5px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .terminal-app .terminal-memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .terminal-app .terminal-memory-actions { flex-wrap: wrap; }
+}

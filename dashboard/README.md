@@ -108,10 +108,26 @@ terminal/command-center aesthetic:
   from 7–10px to 11–12px throughout the telemetry, decision workbench and
   gated-path cards; the hero tagline, badges, action buttons and command rows
   stay legible in dark/light themes and stack cleanly on a 390px phone.
-- Scoped to `≥1101px` for the shell, overview and Tasks/Workers cards:
-  tablet and phone keep their existing compact shell rows, touch navigation
-  and layouts; the small `UA` mark and the realtime typography improvements
-  apply at all widths.
+- **Search & Logs**: rounded 12px panels with a 19px title and coloured
+  status/count; a 40px search query field, 38px log search and 34px mode /
+  limit chips (previously 9–10px labels in 20–28px controls); resizable
+  result rows/snippets at 11.5–13px and a centred dashed empty state for
+  event streams. Search filters wrap naturally and the 1280px layout keeps
+  every control usable.
+- **Memory & Inference**: the memory composer becomes a 12px-labelled form
+  with 42px inputs, a 92px textarea and 38px actions; its default four-column
+  grid switches to two columns below `1340px`. Inference uses 28px stat pills,
+  30px action chips, 36px recovery inputs, 11–13px table text and dashed
+  resource/experiment empty panels instead of bare 8–9px lines.
+- **Governance & Effect receipts**: Attention, Approvals and Effect receipts
+  share the same 12px-radius surface, 22–24px padding and 19px card title as
+  the other views; Tailwind 10–11px micro labels are raised to 12–12.5px,
+  and `text-xs` supporting copy to 13px. Restricted/offline states remain
+  explicit (Offline badge, "unavailable" wording) instead of looking empty.
+- Scoped to `≥1101px` for the shell, overview, Tasks/Workers and remaining
+  data views: tablet and phone keep their existing compact shell rows, touch
+  navigation and layouts; the small `UA` mark and the realtime typography
+  improvements apply at all widths.
 
 ![Optimized command center in the dark theme](../docs/screenshots/dashboard-overview.png)
 
@@ -122,6 +138,14 @@ terminal/command-center aesthetic:
 ![Polished Workers view with a larger empty state](../docs/screenshots/dashboard-workers.png)
 
 ![Realtime decision studio after its typography pass](../docs/screenshots/dashboard-realtime.png)
+
+![Polished Search view with larger query controls and filter chips](../docs/screenshots/dashboard-search.png)
+
+![Polished Memory view with a readable layered-memory composer](../docs/screenshots/dashboard-memory.png)
+
+![Logs view with a centred empty state and readable stream header](../docs/screenshots/dashboard-logs.png)
+
+![Inference experiments view with stat pills and dashed empty panels](../docs/screenshots/dashboard-inference.png)
 
 ## Realtime decision studio
 
