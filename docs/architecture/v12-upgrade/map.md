@@ -13,7 +13,7 @@ scheduler, a model service, or a second knowledge authority.
 | --- | --- | --- | --- | --- |
 | AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | harness budget-pressure history compaction | wired (opt-in) |
 | HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
-| Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `SoeiLedger` / `ProvEdge` exported from `uc-engine` | library only |
+| Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-python/src/soei_ledger.rs` | `UC_SOEI_LEDGER`, `UC_SOEI_LEDGER_ENFORCE`, `UC_SOEI_LEDGER_CAPACITY` | worker attempt mutation / test proof / completion claim chain | wired (opt-in) |
 | CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | harness milestone prefix pruning | wired (opt-in) |
 | Speculative Uncertainty gate | `python/ultimate_coders/agent/speculative_uncertainty.py` | `UC_SPECULATIVE_UNCERTAINTY` | agent library; no harness caller yet | superseded by #106 |
 | HSE skill evolver | `python/ultimate_coders/knowledge/hse_evolver.py` | `UC_HSE_EVOLVER` | knowledge library; no orchestrator caller yet | archived |
@@ -98,7 +98,14 @@ be preceded by a mutation and by a proof or verification of that mutation. A
 proof recorded after the claim does not satisfy the gate. `redact_secrets`
 replaces recognizable credential shapes with `[REDACTED]` before hashing; pure
 hex digests are preserved. The ledger has no database or NATS integration yet;
-callers own persistence and ingestion.
+callers own persistence and ingestion. The Python worker consumes
+`PySoeiLedger` when `UC_SOEI_LEDGER` is set: actual file-change diffs become a
+mutation entry, an observed passing test event (ok status, at least one
+passing test, no broken tests) becomes a proof entry, and only a successful
+attempt with that proof records a completion claim. The worker then verifies
+the chain and claim, emitting a bounded `soei evidence ledger` progress event;
+`UC_SOEI_LEDGER_ENFORCE` fails the attempt when ledger recording/verification
+fails. The ledger state is in-process only.
 
 ## CER prefix predictor (#34)
 

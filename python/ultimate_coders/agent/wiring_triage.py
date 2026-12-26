@@ -84,13 +84,6 @@ _RAW: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "v12-upgrade",
-        "#33",
-        "Soei evidence ledger",
-        "library-only",
-        "uc-engine library; awaits an engine consumer milestone",
-    ),
-    (
-        "v12-upgrade",
         "#35",
         "Speculative Uncertainty gate",
         "superseded",

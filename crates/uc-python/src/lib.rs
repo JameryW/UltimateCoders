@@ -19,6 +19,7 @@ mod planter;
 mod prism_agentcap;
 mod scheduler;
 mod seam_guard;
+mod soei_ledger;
 mod subagent_safety_barrier;
 mod swe_gate;
 mod taint_guard;
@@ -119,6 +120,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Tenon residency wrappers
     m.add_class::<tenon_residency::PyTenonResidency>()?;
     m.add_class::<tenon_residency::PyTenonPlan>()?;
+    // Soei evidence ledger wrappers
+    m.add_class::<soei_ledger::PySoeiLedger>()?;
+    m.add_class::<soei_ledger::PySoeiEntry>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

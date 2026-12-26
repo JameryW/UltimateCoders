@@ -3484,6 +3484,14 @@ class Worker:
             if success and boundary_error:
                 success = False
                 error = boundary_error
+            soei_event, soei_error = self._soei_evidence_event(
+                subtask, output, test_event, success
+            )
+            if soei_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **soei_event)
+            if success and soei_error:
+                success = False
+                error = soei_error
             trajectory_event = self._export_trajectory(
                 subtask,
                 output,
@@ -4841,6 +4849,146 @@ class Worker:
         except Exception as exc:
             logger.warning("harness awareness routing failed: %s", exc)
             return None
+
+    def _soei_evidence_event(
+        self,
+        subtask: Subtask,
+        output: AgentOutput,
+        test_event: dict[str, Any] | None,
+        success: bool,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        """Hash actual mutations and verified test proof into a Soei claim."""
+
+        if (
+            os.environ.get("UC_SOEI_LEDGER", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return None, None
+        try:
+            from ultimate_coders._uc_core import PySoeiLedger
+        except (ImportError, AttributeError):
+            logger.warning("UC_SOEI_LEDGER is set but its binding is unavailable")
+            return None, None
+        try:
+            ledger = getattr(self, "_soei_ledger", None)
+            if ledger is None:
+                raw_capacity = os.environ.get(
+                    "UC_SOEI_LEDGER_CAPACITY", ""
+                ).strip()
+                capacity = (
+                    int(raw_capacity)
+                    if raw_capacity.isdigit() and int(raw_capacity) > 0
+                    else None
+                )
+                ledger = PySoeiLedger(capacity)
+                self._soei_ledger = ledger
+            changes = list(getattr(output, "file_changes", None) or [])
+            if not changes:
+                return {
+                    "phase": "soei evidence ledger",
+                    "soei_recorded": False,
+                    "soei_reason": "no file mutations",
+                }, None
+            mutation_parts = []
+            for change in changes:
+                path = str(getattr(change, "file_path", "") or "")
+                raw_kind = getattr(change, "change_type", "")
+                kind = str(getattr(raw_kind, "value", raw_kind))
+                diff = str(getattr(change, "diff", "") or "")
+                if not path.strip() and not diff.strip():
+                    continue
+                mutation_parts.append(f"{kind} {path}\n{diff}")
+            if not mutation_parts:
+                return {
+                    "phase": "soei evidence ledger",
+                    "soei_recorded": False,
+                    "soei_reason": "no file mutations",
+                }, None
+            actor = f"worker:{self.worker_id}:{subtask.id}"
+            mutation = ledger.record_mutation(actor, "\n".join(mutation_parts))
+            event: dict[str, Any] = {
+                "phase": "soei evidence ledger",
+                "soei_recorded": True,
+                "soei_mutation_hash": str(mutation.entry_hash),
+                "soei_mutation_redacted": bool(mutation.redacted),
+                "soei_entries": int(ledger.len()),
+                "soei_chain_tip": str(ledger.chain_tip()),
+                "soei_proof_recorded": False,
+                "soei_claim_recorded": False,
+                "soei_claim_verified": False,
+            }
+            if not success:
+                event["soei_reason"] = "attempt not successful"
+                return event, None
+            f2p = (
+                list(test_event.get("f2p") or ())
+                if isinstance(test_event, dict)
+                else []
+            )
+            p2p = (
+                list(test_event.get("p2p") or ())
+                if isinstance(test_event, dict)
+                else []
+            )
+            broken = (
+                list(test_event.get("broken") or ())
+                if isinstance(test_event, dict)
+                else []
+            )
+            observed_ok = (
+                isinstance(test_event, dict)
+                and test_event.get("test_execution_status") == "ok"
+                and not broken
+                and bool(f2p or p2p)
+            )
+            if not observed_ok:
+                event["soei_reason"] = "no verified observed test proof"
+                return event, None
+            proof_payload = json.dumps(
+                {"status": "ok", "f2p": f2p, "p2p": p2p, "broken": []},
+                ensure_ascii=False,
+                sort_keys=True,
+                default=str,
+            )
+            proof = ledger.record_proof(
+                f"test_execution:{subtask.id}",
+                proof_payload,
+                str(mutation.entry_hash),
+            )
+            claim = ledger.record_claim(
+                actor,
+                f"subtask {subtask.id} completed with observed test proof",
+                [str(mutation.entry_hash)],
+            )
+            ledger.verify_chain()
+            ledger.verify_claim(str(claim.entry_hash))
+            event.update(
+                {
+                    "soei_proof_hash": str(proof.entry_hash),
+                    "soei_claim_hash": str(claim.entry_hash),
+                    "soei_proof_recorded": True,
+                    "soei_claim_recorded": True,
+                    "soei_claim_verified": True,
+                    "soei_passed_tests": len(f2p) + len(p2p),
+                    "soei_entries": int(ledger.len()),
+                    "soei_chain_tip": str(ledger.chain_tip()),
+                }
+            )
+            return event, None
+        except Exception as exc:
+            logger.warning("Soei evidence ledger failed: %s", exc)
+            event = {
+                "phase": "soei evidence ledger",
+                "soei_recorded": False,
+                "soei_claim_verified": False,
+                "soei_error": str(exc)[:500],
+            }
+            enforce = (
+                os.environ.get("UC_SOEI_LEDGER_ENFORCE", "").strip().lower()
+                in _VULN_GUARD_TRUTHY
+            )
+            error = "Soei evidence ledger rejected: " + str(exc)[:500] if enforce else None
+            return event, error
 
     def _argus_pmg_event(
         self,

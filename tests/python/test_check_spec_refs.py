@@ -1096,6 +1096,8 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1715 -> 1716); resolved, unclassified 0.
     # The V23 #97 Tenon residency map row names crates/uc-python/src/tenon_residency.rs
     # (1716 -> 1717); resolved, unclassified 0.
+    # The V12 #33 Soei ledger row replaces crates/uc-engine/src/lib.rs with
+    # crates/uc-python/src/soei_ledger.rs; census stays 1717, unclassified 0.
     assert sum(1 for r in rows if r["kind"] == "mention") == 1717
 
 
