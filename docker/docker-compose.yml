@@ -175,7 +175,14 @@ services:
       # the BLAKE3 fallback only matches exact text). Set in docker/.env.
       UC_VOYAGE_API_KEY: "${UC_VOYAGE_API_KEY:-}"
       UC_GRPC_ADDR: "[::]:50051"
-      UC_CORS_MODE: "dev"
+      # Restrict browser origins by default; local Vite/API interfaces stay
+      # allowed, and deployments on real hostnames override UC_CORS_ORIGINS.
+      UC_CORS_MODE: "${UC_CORS_MODE:-}"
+      UC_CORS_ORIGINS: "${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+      UC_DASHBOARD_TOKEN: "${UC_DASHBOARD_TOKEN:-}"
+      # Optional separate credential for WorkerService RPCs (defaults to the
+      # dashboard token when unset, preserving older deployments).
+      UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-}"
       # Point the gateway at the workspace config (mounted via docker-compose-root).
       # The binary's CWD is /app, so the relative ./uc.repos.yaml lookup would miss it.
       UC_REPOS_CONFIG: "/app/docker-compose-root/uc.repos.yaml"
@@ -317,6 +324,8 @@ services:
       # NATS and Gateway connections after startup or later disruptions.
       UC_NATS_URL: "${UC_NATS_URL:-nats://nats:4222}"
       UC_GRPC_ENDPOINT: "${UC_GRPC_ENDPOINT:-http://gateway:50051}"
+      # Authenticate WorkerService registration/heartbeat when gateway auth is on.
+      UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-${UC_DASHBOARD_TOKEN:-}}"
       UC_PROJECT_PATH: "/workspace"
       # Coding agent selection is plugin-registry driven. Built-ins:
       # grok-build (default), claude-code, codex. In-tree plugin:
@@ -417,6 +426,7 @@ services:
       UC_QDRANT_URL: "http://qdrant:6334"
       UC_PG_URL: "postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders"
       UC_GRPC_ENDPOINT: "http://gateway:50051"
+      UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-${UC_DASHBOARD_TOKEN:-}}"
       UC_PROJECT_PATH: "/workspace"
       # Coding agent selection: see the worker service note (plugin registry).
       UC_CODING_AGENT: "${UC_CODING_AGENT:-grok-build}"

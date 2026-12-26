@@ -1049,6 +1049,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_default()
         .trim()
         .to_string();
+    let configured_worker_token = std::env::var("UC_WORKER_TOKEN")
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    let worker_token = if configured_worker_token.is_empty() {
+        dashboard_token.clone()
+    } else {
+        configured_worker_token
+    };
+    // If only the worker credential is configured, use it for the business
+    // plane too rather than silently exposing browser RPCs unauthenticated.
+    let business_token = if dashboard_token.is_empty() {
+        worker_token.clone()
+    } else {
+        dashboard_token
+    };
 
     tracing::info!(
         "UltimateCoders gRPC server listening on {} (gRPC-Web enabled)",
@@ -1073,8 +1089,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::info!("Background workspace indexing finished");
     });
 
-    let server_builder = if dashboard_token.is_empty() {
-        tracing::info!("gRPC auth disabled (no UC_DASHBOARD_TOKEN — open access)");
+    let server_builder = if business_token.is_empty() && worker_token.is_empty() {
+        tracing::info!(
+            "gRPC auth disabled (no UC_DASHBOARD_TOKEN/UC_WORKER_TOKEN — open access)"
+        );
 
         let (case_service, trigger_service, attention_service, proactive_service, approval_service) =
             grpc_server.clone().into_governance_services();
@@ -1096,15 +1114,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .add_service(proactive_service)
             .add_service(approval_service)
     } else {
-        tracing::info!("gRPC auth enabled (UC_DASHBOARD_TOKEN set)");
+        tracing::info!("gRPC auth enabled (bearer tokens configured)");
 
-        let interceptor = AuthInterceptor::new(Arc::from(dashboard_token.as_str()));
+        let interceptor = AuthInterceptor::new(Arc::from(business_token.as_str()));
+        let worker_interceptor = AuthInterceptor::new(Arc::from(worker_token.as_str()));
         let (case_service, trigger_service, attention_service, proactive_service, approval_service) =
             grpc_server
                 .clone()
                 .into_intercepted_governance_services(interceptor.clone());
         let (engine_service, task_service, dashboard_service, worker_service) =
-            grpc_server.into_intercepted_services(interceptor);
+            grpc_server.into_intercepted_services_with_worker_auth(
+                interceptor,
+                worker_interceptor,
+            );
 
         Server::builder()
             // Accept both gRPC and gRPC-Web (HTTP/1.1) requests

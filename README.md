@@ -211,12 +211,13 @@ Set one secret (the legacy `DASHBOARD_PASSWORD` wins when both are set):
 | --- | --- |
 | `DASHBOARD_PASSWORD` | Dashboard-local password/Bearer secret. |
 | `UC_DASHBOARD_TOKEN` | Shared token: also gates the Rust gateway and governance endpoints when the deployment configures them. |
+| `UC_WORKER_TOKEN` | Optional separate Bearer credential for `WorkerService` registration/heartbeat; falls back to `UC_DASHBOARD_TOKEN` when unset. |
 
 Clients present the secret as `Authorization: Bearer <secret>` or `?token=<secret>` (the SSE and download routes use the query form). The dashboard UI stores the value in `localStorage` under `uc_dashboard_token` and attaches it to REST and gRPC-Web calls.
 
 Localhost is **not** trusted implicitly: set `UC_DASHBOARD_TRUST_LOCALHOST=1` only for a single-user local deployment; the bypass is ignored for requests carrying `X-Forwarded-For`, `X-Real-IP`, `Forwarded`, or `X-Forwarded-Host`. `UC_DASHBOARD_ALLOW_OPEN_MUTATIONS=1` is an explicit, unsafe development escape hatch — never use it on a reachable host.
 
-The browser submits tasks through **gRPC-Web** (`/ultimate_coders.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. Protect that path at the reverse proxy, for example:
+The browser submits tasks through **gRPC-Web** (`/ultimate_coders.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. The Rust gateway enforces `UC_DASHBOARD_TOKEN` on the browser/governance services and `UC_WORKER_TOKEN` (or the dashboard token fallback) on `WorkerService`; the bundled compose file passes these credentials to the gateway and worker services and defaults CORS to the local dashboard origins instead of open dev mode. On public hosts, also restrict `UC_CORS_ORIGINS` to the real dashboard origin and keep a reverse proxy in front:
 
 ```nginx
 # http { ... } — required for the map below on older nginx builds

@@ -57,8 +57,10 @@ services:
       UC_DATABASE_URL: "${UC_DATABASE_URL:-}"
       # Gateway runtime.
       UC_GRPC_ADDR: "${UC_GRPC_ADDR:-[::]:50051}"
-      UC_CORS_MODE: "${UC_CORS_MODE:-dev}"
-      UC_CORS_ORIGINS: "${UC_CORS_ORIGINS:-}"
+      UC_CORS_MODE: "${UC_CORS_MODE:-}"
+      UC_CORS_ORIGINS: "${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+      UC_DASHBOARD_TOKEN: "${UC_DASHBOARD_TOKEN:-}"
+      UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-}"
       # ScaleWorkers: compose file + project name for `docker compose` shell-out.
       # Only effective when docker.sock + compose dir are mounted (see above).
       UC_COMPOSE_FILE: "${UC_COMPOSE_FILE:-/app/docker-compose-root/docker/docker-compose.yml}"
