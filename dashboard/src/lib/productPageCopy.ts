@@ -251,6 +251,7 @@ const zh = {
   footer: {
     left: "ULTIMATEAGENTS / 产品概览",
     right: "网关驱动 · 运营面板优先 · 工作节点就绪",
+    backToTop: "回到顶部",
   },
 };
 
@@ -493,6 +494,7 @@ const en: typeof zh = {
   footer: {
     left: "ULTIMATEAGENTS / PRODUCT OVERVIEW",
     right: "Gateway-powered · dashboard-first · worker-ready",
+    backToTop: "Back to top",
   },
 };
 

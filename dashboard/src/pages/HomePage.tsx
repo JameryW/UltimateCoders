@@ -399,23 +399,28 @@ export default function HomePage() {
         <div className="home-shell">
           <nav className="home-nav" aria-label={copy.navAria}>
             <a className="home-brand" href="#home-overview">
-              <span className="home-brand-mark">UC</span>
+              <span className="home-brand-mark" aria-hidden="true">UA</span>
               <span>
                 <strong>UltimateAgents</strong>
                 <small>{copy.brandTagline}</small>
               </span>
             </a>
-            <div className="home-nav-links">
-              {navSections.map((section) => (
-                <a
-                  key={section.id}
-                  className={`home-nav-link ${activeSection === section.id ? "home-nav-link-active" : ""}`}
-                  href={`#${section.id}`}
-                  aria-current={activeSection === section.id ? "true" : undefined}
-                >
-                  {section.label}
+            <div className="home-nav-right">
+              <div className="home-nav-links">
+                {navSections.map((section) => (
+                  <a
+                    key={section.id}
+                    className={`home-nav-link ${activeSection === section.id ? "home-nav-link-active" : ""}`}
+                    href={`#${section.id}`}
+                    aria-current={activeSection === section.id ? "true" : undefined}
+                  >
+                    {section.label}
+                  </a>
+                ))}
+                <a className="home-nav-link" href="#/dashboard">
+                  {copy.dashboardNav} <span aria-hidden="true">↗</span>
                 </a>
-              ))}
+              </div>
               <div className="home-language-switch" role="group" aria-label={copy.languageGroupAria}>
                 {(["zh", "en"] as const).map((code) => (
                   <button
@@ -430,9 +435,6 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-              <a className="home-nav-link" href="#/dashboard">
-                {copy.dashboardNav} <span aria-hidden="true">↗</span>
-              </a>
             </div>
           </nav>
         </div>
@@ -859,6 +861,9 @@ export default function HomePage() {
         <footer className="home-footer">
           <span>{copy.footer.left}</span>
           <span>{copy.footer.right}</span>
+          <a className="home-footer-top" href="#home-overview">
+            {copy.footer.backToTop} <span aria-hidden="true">↑</span>
+          </a>
         </footer>
       </div>
     </main>

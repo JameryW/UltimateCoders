@@ -67,6 +67,13 @@ real-screenshot tour directly below the hero and metrics:
 - At `≤1120px` the rail becomes a horizontally scrollable thumbnail strip; at
   `≤700px` hero, cards, workflow, system map, scenarios, and CTA stack into a
   single column. Motion respects `prefers-reduced-motion`.
+- **Finishing polish**: the brand mark now reads `UA` (matching UltimateAgents)
+  in the product header and sign-in screen; the `中文 / EN` switch is pinned
+  outside the scrollable nav links so it stays visible on tablet and phone;
+  section headings use balanced wrapping, leading copy uses pretty wrapping,
+  the last 11px labels were nudged up, and the footer gained a localised
+  **Back to top** anchor. Sign-in gallery captures were regenerated with the
+  new `UA` mark.
 - Supporting CSS lives in `src/styles/productTour.css` and
   `src/styles/homeRedesign.css` (loaded with the product route), keeping the
   shared operations-shell styles isolated.

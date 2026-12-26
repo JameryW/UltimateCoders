@@ -1416,6 +1416,32 @@
   }
 
   .pt-lightbox-caption .pt-points li {
-    font-size: 10.5px;
+    font-size: 11px;
+  }
+}
+
+/* Final typography polish: smaller badges/tags stay readable at every size. */
+.pt-rail-thumb em {
+  font-size: 11.5px;
+}
+
+.pt-info h3,
+.pt-lightbox-title strong {
+  text-wrap: balance;
+}
+
+.pt-info p,
+.pt-lightbox-caption p,
+.pt-chrome-path em {
+  text-wrap: pretty;
+}
+
+@media (max-width: 640px) {
+  .pt-rail-thumb em {
+    font-size: 11.5px;
+  }
+
+  .pt-points li {
+    font-size: 11.5px;
   }
 }

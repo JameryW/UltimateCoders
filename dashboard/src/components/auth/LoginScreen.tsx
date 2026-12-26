@@ -67,7 +67,7 @@ export function LoginScreen({ onLogin, loginError }: LoginScreenProps) {
         <section className="uc-login-shell" aria-labelledby={`${fieldId}-title`}>
           <aside className="uc-login-brand">
             <div className="uc-login-brandline">
-              <span className="uc-login-mark" aria-hidden="true">UC</span>
+              <span className="uc-login-mark" aria-hidden="true">UA</span>
               <div>
                 <strong>ULTIMATE<span>AGENTS</span></strong>
                 <small>GENERAL AGENT RUNTIME</small>
@@ -198,7 +198,7 @@ export function LoginScreen({ onLogin, loginError }: LoginScreenProps) {
               凭据仅提交给 Dashboard API 校验。登录成功后，浏览器保存有期限的会话令牌，不保存密码。
             </p>
             <div className="uc-login-panelfoot">
-              <span>UC / DASHBOARD</span>
+              <span>UA / DASHBOARD</span>
               <span>SESSION · SIGNED</span>
               <span>v0.2.1</span>
             </div>
