@@ -10,15 +10,17 @@ General-purpose distributed agent runtime with shared layered memory and hybrid 
 
 The default Docker app uses the Web Dashboard, Rust Gateway, NATS, and Python Workers. The optional oh-my-pi (OMP) extension remains available through `run-omp.sh` for native terminal workflows. The Python Worker/Sandbox defaults to the [xAI Grok Build](https://github.com/xai-org/grok-build) coding agent (`grok`); Claude Code, Codex, OpenCode, oh-my-pi, MiMo Code, and the local harness are supported adapters. The three MiMo-backed adapters select MiMo V2.6 Flash; OMP alone has native DeepSeek Flash fallback. The Rust core handles indexing, search, memory, and scheduling, while a broadcast channel delivers live task events to Dashboard and API consumers.
 
+**Live preview:** [agents.jameryw.dev](https://agents.jameryw.dev/) · **Operations dashboard:** [agents.jameryw.dev/#/dashboard](https://agents.jameryw.dev/#/dashboard). The product home is fully bilingual (Chinese default, persistent `中文 / EN` switch), with a real-screenshot tour, live runtime card and workflow replay; the operations dashboard is polished for readable dark/light command-center monitoring.
+
 ## Key Features
 
 - **Multiple agent modes**: choose `coding` (default), `personal`, `research` or `automation` for a task. Agent kind shapes planning guidance, default instructions and prompt framing while the same Gateway, Workers, Memory and audit trail execute it. Coding remains the compatibility default.
 - **DAG orchestration**: decompose natural-language tasks into observable nodes, dispatch each node when its dependencies complete, and stream lifecycle events.
-- **Product home and operations dashboard**: `/` explains capabilities and the execution path; `/dashboard` and `#/dashboard` provide live operations.
+- **Product home and operations dashboard**: the bilingual `/` page (Chinese default, `中文 / EN` switch, real screenshot tour with lightbox, live runtime card and replay) explains capabilities and the execution path; `/dashboard` and `#/dashboard` provide live operations in a readable `UA`-branded terminal shell built for both dark and light themes.
 - **Optional OMP extension**: `run-omp.sh` provides native `/uc` commands and LLM-callable tools outside the default Docker app.
 - **Distributed workers**: workers register through `WorkerService`, publish heartbeats and capabilities, and receive capability- and load-aware dispatch from the Gateway; NATS carries cross-process subtasks.
 - **Rust core**: Engine, Task, Dashboard, and Worker services expose unified gRPC/gRPC-Web interfaces with task recovery, event broadcast, and in-memory fallback.
-- **Realtime media gateway + decision model**: the Gateway's `uc-media` module negotiates Skydive-shaped WebRTC sessions (`POST /realtime/sd`, port `50052`) carrying full-duplex Opus audio, H.264 video with STIME frame timing, and an ordered JSON data channel. The integrated `Valen-Team/Valen-CUA-Preview` decision model (4-bit NF4, ~3.1 GiB VRAM on the RTX 4060 laptop) grounds click targets from frames and emits validated frame-linked commands. The Dashboard's **实时决策** view (`#/dashboard/realtime`) provides live service telemetry, screenshot grounding overlay, guarded fallback labels, session monitoring and decision history; see [dashboard/README.md](dashboard/README.md) and [crates/uc-media/README.md](crates/uc-media/README.md).
+- **Realtime media gateway + decision model**: the Gateway's `uc-media` module negotiates Skydive-shaped WebRTC sessions (`POST /realtime/sd`, port `50052`) carrying full-duplex Opus audio, H.264 video with STIME frame timing, and an ordered JSON data channel. The integrated `Valen-Team/Valen-CUA-Preview` decision model (4-bit NF4, ~3.1 GiB VRAM on an RTX 4060 laptop GPU) grounds click targets from frames and emits validated frame-linked commands. The Dashboard's **Realtime decision studio** (`#/dashboard/realtime`, labelled 实时决策 in the Chinese console) provides live service telemetry, screenshot grounding overlay, guarded fallback labels, session monitoring and decision history; see [dashboard/README.md](dashboard/README.md) and [crates/uc-media/README.md](crates/uc-media/README.md).
 - **Cross-repository hybrid retrieval**: one query can combine text, semantic, and AST retrieval across indexed Git repositories.
 - **Layered memory**: short-term memory, long-term semantic memory, and structured metadata use TiKV, Qdrant, and PostgreSQL, with an in-memory fallback when dependencies are unavailable.
 - **Inference infrastructure**: an optional MetaInfer backend provides model porting, kernel/runtime tools and trace analysis; fixed benchmarks, Oracle acceptance, iterative rollback and execution/adaptation graphs connect results to shared memory.
@@ -199,40 +201,38 @@ See [the inference infrastructure guide](docs/inference-infra.md) for a complete
 
 ## Product Preview
 
-The product home (`/`) explains capabilities and the execution path. The operations dashboard (`#/dashboard`) is the live monitoring and task control surface.
+**Live preview:** [https://agents.jameryw.dev/](https://agents.jameryw.dev/) · **Operations dashboard:** [https://agents.jameryw.dev/#/dashboard](https://agents.jameryw.dev/#/dashboard). The legacy `uc.jameryw.dev` host permanently redirects (308, preserving path, query and request method) to the canonical `agents.jameryw.dev` domain.
 
-### Dashboard home and live entry points
+The product home (`/`) is the bilingual, responsive entry point between understanding the runtime and operating it; the operations dashboard (`#/dashboard`) is the live monitoring and task-control surface.
 
-The product home is the navigation layer between product understanding and real execution:
+### Product home
 
-- **Runtime Surface**: show Gateway status, version, task count, and WatchTask state through the existing gRPC-Web connection.
-- **Product tour**: real feature screenshots on the product home — realtime click grounding, guarded label fallback, operator login, unified login-error feedback, and the command-center overview. The large stage and the always-visible rail are synchronized; clicking the stage opens a keyboard-operable lightbox (arrows switch captures, `Esc` closes and returns focus).
-- **Product Map**: explain the responsibilities, protocols, and benefits of the Web, Control, Execution, Knowledge, and Event planes.
-- **Refreshed layout & readability**: wider 1240px shell, larger type across labels, cards, runtime card, replay controls and tour captions (11–12px metadata floor, 13.5–16px supporting copy, 46px action buttons), re-proportioned cards/system map/workflow/replay/CTA, a 372px desktop tour rail that collapses to a horizontal strip at ≤1120px, hero stacking below 1040px, and four-across agent modes on desktop.
-- **Fresh real screenshots**: all five gallery captures (click decision, guarded fallback, sign-in, sign-in error and command-center overview) and their WebP thumbnails were regenerated from the rebranded UI; the login captures come from the updated sign-in screen and the command-center image from the live production dashboard.
-- **Bilingual product page**: Chinese is the default, and the top-bar `中文 / EN` switch swaps the entire product overview (hero, gallery captions, runtime/replay states, capabilities, workflow, scenarios and CTAs). The choice persists under `uc_product_language`, updates the document title/`lang`, and uses CJK sans headings for Chinese and the original editorial serif for English.
-- **Live handoff**: open `#/dashboard` to submit tasks and inspect the real Gateway state.
+![UltimateAgents product home: interactive real-screenshot tour](docs/screenshots/product-overview-tour.png)
 
-![UltimateAgents product home: interactive screenshot tour](docs/screenshots/product-overview-tour.png)
+- **Live runtime surface** — the runtime card probes the Dashboard API before opening a gRPC-Web WatchTask stream, then reports Gateway health, version, observed tasks, event-stream state and snapshot age. It never claims a live connection on a static host.
+- **Real product tour** — five captures from the running product: realtime click grounding, guarded label fallback, operator sign-in, unified sign-in error feedback and the command-center overview. The large stage and the **All screens** rail stay synchronized; arrows and the rail switch captures, and clicking the stage opens a full-size lightbox (`←`/`→` navigate, `Esc` closes, focus is trapped and restored).
+- **Complete product story** — four agent modes (coding, personal, research, automation), six capability cards plus the realtime decision studio card, a five-layer architecture map, the execution loop, a live workflow-replay timeline, four use-case cards and a closing call to action.
+- **Chinese and English** — Chinese is the default; the top-bar `中文 / EN` switch swaps every product-page string, including screenshot captions and runtime/replay states. The choice persists in `localStorage` (`uc_product_language`), updates the document title and `lang`, and pairs CJK sans headings with the original editorial serif for English. The switch stays visible outside the scrollable navigation on tablet and phone.
+- **Readable, responsive editorial layout** — a 1240px shell, readable 11.5–16px supporting type, 46px action buttons, a 372px desktop tour rail that collapses to a horizontal strip at `≤1120px`, and a single-column hero below `1040px`. Cards, system map, workflow, replay and CTA are re-proportioned for the larger type; English and Chinese share the same layout contract.
+- **Workflow replay on the home page** — recent runs are reconstructed from durable `subtask_progress` events by `GET /dashboard/api/workflows/replays` and can be scrubbed, played and paused without opening an operations view. The endpoint uses dashboard read authentication and falls back to the in-memory event log when JetStream history is unavailable.
 
-Public preview: `https://agents.jameryw.dev/`; operations dashboard: `https://agents.jameryw.dev/#/dashboard`. The legacy `https://uc.jameryw.dev/` host permanently redirects (308, preserving path and method) to the canonical domain. Local Vite preview: `http://127.0.0.1:4176/`; operations dashboard: `http://127.0.0.1:4176/#/dashboard`.
+Local development preview: `http://127.0.0.1:5173/` (Vite) or `http://localhost:8081/` (Docker Compose). Production: `https://agents.jameryw.dev/`.
 
 ### Operations dashboard
 
-![UltimateAgents operations dashboard: command-center overview](docs/screenshots/dashboard-overview.png)
+![UltimateAgents operations dashboard: optimized command-center overview](docs/screenshots/dashboard-overview.png)
 
-The command center shows live Gateway health, dispatch/queue state, the worker swarm, the session log, and deep-linkable views — `#/dashboard/tasks`, `#/dashboard/workers`, `#/dashboard/search`, `#/dashboard/logs`, `#/dashboard/inference` — so any surface can be bookmarked or restored on reload.
+The command center shows Gateway health, dispatch/queue state, the worker swarm, failure modes and the session log, plus deep-linkable views — `#/dashboard/tasks`, `#/dashboard/workers`, `#/dashboard/search`, `#/dashboard/memory`, `#/dashboard/logs`, `#/dashboard/inference` and `#/dashboard/realtime` — so any surface can be bookmarked or restored on reload.
 
-The operations shell was also polished for readability: a 60px header with the `UA` mark, 12.5px view tabs (overflow scrolls on narrower desktops), larger 11.5–15px shared chrome, widened command/advisor rails, and a 1320px command-center board with 18px card titles and a wider 300px advisor column that fits a 1600×1000 viewport. Dark and light themes are both supported; compact tablet/phone layouts are preserved.
+The operations shell is polished for readability in both dark and light themes: a 60px header with the `UA` brand mark and 12.5px view tabs (the tab track scrolls cleanly on narrower desktops), 11.5–15px shared panel/rail/footer type, a 13.5px command bar, wider command and advisor rails, and a 1320px command-center board with 18px card titles and a 300px advisor column that fits a 1600×1000 viewport. Compact tablet and phone layouts keep their existing touch shell.
 
-### Dashboard authentication
+![Optimized operations dashboard in the light theme](docs/screenshots/dashboard-overview-light.png)
+
+### Authentication and default credentials
 
 Task mutations fail closed. With no secret configured, the dashboard API rejects submit / pause / resume / flush / reconcile / scheduler-trigger requests with `503` instead of accepting anonymous work; read endpoints stay available for monitoring.
 
-The browser signs in with a **username and password**. Configure the operator
-account explicitly with `DASHBOARD_USERNAME` + `DASHBOARD_PASSWORD`; for a full
-Gateway deployment also set the shared `UC_DASHBOARD_TOKEN` used by gRPC-Web and
-the media routes:
+The browser signs in with a **username and password**. Configure the operator account explicitly with `DASHBOARD_USERNAME` + `DASHBOARD_PASSWORD`; for a full Gateway deployment also set the shared `UC_DASHBOARD_TOKEN` used by gRPC-Web and the media routes:
 
 | Variable | Purpose |
 | --- | --- |
@@ -243,13 +243,19 @@ the media routes:
 | `UC_DASHBOARD_TOKEN` | Shared token: gates the Rust gateway/governance/media routes and is handed to the browser as its gRPC-Web capability only after a successful login. |
 | `UC_WORKER_TOKEN` | Optional separate Bearer credential for `WorkerService` registration/heartbeat; falls back to `UC_DASHBOARD_TOKEN` when unset. |
 
+**Default login:** the username defaults to `admin`. There is no hard-coded password in the repository: the password is `DASHBOARD_PASSWORD` when set, otherwise the deployment's `UC_DASHBOARD_TOKEN`; when neither is configured the login gate stays closed. A local preview deployment uses its own `DASHBOARD_PASSWORD` (never reuse it in production). Production at `agents.jameryw.dev` currently uses its existing `UC_DASHBOARD_TOKEN` as the fallback password until a dedicated `DASHBOARD_PASSWORD` is configured.
+
 `POST /dashboard/api/auth/login` verifies both factors (constant-time, generic failure response) and returns an HMAC-SHA256 signed `ucs1.…` access token with an expiry plus, when configured, the Gateway capability. The browser stores the signed session under `uc_dashboard_token` and the Gateway bearer under `uc_gateway_token`; Dashboard REST/SSE calls use the former and gRPC-Web calls use the latter. Passwords are never stored in the browser or embedded in session tokens. Logging out clears both capabilities; changing the username/password or signing secret invalidates outstanding sessions. `GET /dashboard/api/auth/status` tells the UI whether login is required and whether a presented token is valid.
 
 Existing stateless clients keep working: present `DASHBOARD_PASSWORD` / `UC_DASHBOARD_TOKEN` as `Authorization: Bearer <secret>` or `?token=<secret>` (the SSE and download routes use the query form). Legacy browser sessions that stored only `uc_dashboard_token` remain valid until they expire or the operator logs out. The legacy precedence is unchanged: `DASHBOARD_PASSWORD` wins over `UC_DASHBOARD_TOKEN` for direct Dashboard bearer auth.
 
 Localhost is **not** trusted implicitly: set `UC_DASHBOARD_TRUST_LOCALHOST=1` only for a single-user local deployment; the bypass is ignored for requests carrying `X-Forwarded-For`, `X-Real-IP`, `Forwarded`, or `X-Forwarded-Host`. `UC_DASHBOARD_ALLOW_OPEN_MUTATIONS=1` is an explicit, unsafe development escape hatch — never use it on a reachable host.
 
-The browser submits tasks through **gRPC-Web** (`/ultimate_agents.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. The Rust gateway enforces `UC_DASHBOARD_TOKEN` on the browser/governance services and `UC_WORKER_TOKEN` (or the dashboard token fallback) on `WorkerService`; the bundled compose file passes these credentials to the gateway and worker services and defaults CORS to the local dashboard origins instead of open dev mode. On public hosts, also restrict `UC_CORS_ORIGINS` to the real dashboard origin and keep a reverse proxy in front:
+The browser submits tasks and drives the command center through **gRPC-Web** (`/ultimate_coders.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. The Rust gateway enforces `UC_DASHBOARD_TOKEN` on the browser/governance services and `UC_WORKER_TOKEN` (or the dashboard token fallback) on `WorkerService`; the bundled compose file passes these credentials to the gateway and worker services and defaults CORS to the local dashboard origins instead of open dev mode.
+
+> **Wire-protocol compatibility:** after the UltimateAgents rebrand, the Python distribution and import path are `ultimate-agents` / `ultimate_agents`, but the protobuf package and gRPC-Web URL prefix deliberately remain `ultimate_coders` (for example `/ultimate_coders.TaskService/SubmitTask` and the nginx location below) so updated browsers and backends keep talking to the deployed Rust Gateway. Do not rename that wire namespace without rebuilding and rolling the Gateway in lockstep.
+
+On public hosts, restrict `UC_CORS_ORIGINS` to the real dashboard origin and keep a reverse proxy in front:
 
 ```nginx
 # http { ... } — required for the map below on older nginx builds
@@ -258,7 +264,7 @@ map $http_authorization $uc_dashboard_authorized {
     "Bearer <secret>" 1;
 }
 
-location /ultimate_agents. {
+location /ultimate_coders. {
     if ($uc_dashboard_authorized = 0) { return 401; }
     proxy_pass http://127.0.0.1:15051;
     # keep the existing proxy headers/timeouts here
@@ -267,7 +273,7 @@ location /ultimate_agents. {
 
 Do not expose the gateway or NATS ports directly to the internet: the worker registration and subtask transports are designed for a trusted network (an SSH tunnel or a private network is the supported remote-worker path).
 
-### Realtime media gateway
+### Realtime media gateway and decision studio
 
 The Rust gateway also serves a realtime media endpoint on `UC_MEDIA_ADDR` (default `[::]:50052`; published by the gateway Compose files). `POST /realtime/sd` accepts a `session.type = "skydive"` SDP offer plus `transport.type = "webrtc"` and returns HTTP 201 with a session id and SDP answer. One WebRTC peer connection then carries audio, video and an ordered JSON data channel in both directions. The default deterministic `LoopbackAgent` keeps local validation dependency-free; for real decisions start the local Valen-CUA-Preview service and set `UC_MEDIA_AGENT=decision`:
 
@@ -281,23 +287,23 @@ $env:UC_MEDIA_DECISION_URL = "http://127.0.0.1:8088/v1/decide"
 cargo run -p uc-grpc-server
 ```
 
-The decision agent buffers an IDR-anchored H.264 GOP (with SPS/PPS), calls the local model service asynchronously with the typed instruction, narrows returned commands to the safe `computer.move`/`computer.click`/`computer.label` allowlist, and injects them through `SessionCore` with exact frame timestamps. Click instructions require an explicit click/tap/select phrase, actionable intent and grounding confidence ≥ 0.25; other instructions produce display-only labels. Model-backed warm decisions took 0.7–1.2 s on this machine's RTX 4060 8 GB laptop GPU; model selection, HTTP contract and safety details are in [crates/uc-media/README.md](crates/uc-media/README.md).
+The decision agent buffers an IDR-anchored H.264 GOP (with SPS/PPS), calls the local model service asynchronously with the typed instruction, narrows returned commands to the safe `computer.move`/`computer.click`/`computer.label` allowlist, and injects them through `SessionCore` with exact frame timestamps. Click instructions require an explicit click/tap/select phrase, actionable intent and grounding confidence ≥ 0.25; other instructions produce display-only labels. Model-backed warm decisions took 0.7–1.2 s on the project's RTX 4060 8 GB laptop GPU; model selection, HTTP contract and safety details are in [crates/uc-media/README.md](crates/uc-media/README.md).
 
-The Web Dashboard adds a matching **实时决策** view at `#/dashboard/realtime` (or press `R`): it combines live Gateway/model telemetry, a screenshot overlay for bbox/click-point inspection, preset and typed Chinese/English instructions, explicit amber `computer.label` guard states, active WebRTC session monitoring and recent-decision history. The Vite app calls same-origin `GET /dashboard/api/realtime/overview`, `GET /dashboard/api/realtime/sessions` and `POST /dashboard/api/realtime/decide`, which the Dashboard API bridges to the two local services; see [dashboard/README.md](dashboard/README.md).
+The operations dashboard adds the **Realtime decision studio** at `#/dashboard/realtime` (or press `R`): it combines live Gateway/model telemetry, a screenshot overlay for bbox/click-point inspection, preset and typed Chinese/English instructions, explicit amber `computer.label` guard states, active WebRTC session monitoring and recent-decision history. The Vite app calls same-origin `GET /dashboard/api/realtime/overview`, `GET /dashboard/api/realtime/sessions` and `POST /dashboard/api/realtime/decide`, which the Dashboard API bridges to the two local services; if either service is offline the studio says so and disables sample decisions instead of fabricating data. See [dashboard/README.md](dashboard/README.md).
 
 When `UC_DASHBOARD_TOKEN` is set, `/realtime/sd`, `/realtime/sessions`, `/realtime/sessions/{id}` and the session close route require `Authorization: Bearer <token>`; `/realtime/health` stays open for probes. Use `UC_MEDIA_ICE_SERVERS` (plus optional `UC_MEDIA_ICE_USERNAME` / `UC_MEDIA_ICE_CREDENTIAL`) for NAT traversal and `UC_MEDIA_DISABLED=true` to turn the listener off. Protocol details, limits and deployment notes are in [crates/uc-media/README.md](crates/uc-media/README.md).
 
 ### Product capabilities
 
-![UltimateAgents product capabilities](docs/screenshots/product-capabilities.png)
+![UltimateAgents product overview: agent modes, capabilities and architecture](docs/screenshots/product-overview-capabilities.png)
 
-This overview covers DAG orchestration, capability-aware workers, Hybrid Search + Memory, MCP tool servers, event-driven recovery, and the path from a local workflow to a cluster.
+The product page presents DAG orchestration, capability-aware workers, hybrid retrieval with layered memory, dashboard-first control, event-driven recovery, local-to-cluster deployment and the realtime decision studio, followed by a five-layer architecture map from the web interface through the control, execution, knowledge and event planes.
 
 ### Product use cases
 
-![UltimateAgents product use cases](docs/screenshots/product-scenarios.png)
+![UltimateAgents product overview: real work scenarios and call to action](docs/screenshots/product-overview-scenarios.png)
 
-UltimateAgents targets large-repository changes, parallel delivery, incident diagnosis, and local-to-cluster expansion — including deep-linkable operations views and cross-host ScaleWorkers dry-run. The recurring benefits are reusable context, observable execution, and scalable capacity.
+UltimateAgents targets cross-repository upgrades, parallel delivery, failure diagnosis and local-to-cluster expansion. The recurring benefits are reusable context, observable execution and scalable capacity — with deep-linkable operations views and cross-host ScaleWorkers dry-run where needed.
 
 ## Runtime and architecture
 

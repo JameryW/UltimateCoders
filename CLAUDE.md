@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **UltimateAgents** — 通用分布式 Agent 运行时，分为 **Orchestrator/Gateway** 和 **Distributed Worker** 两个独立部署单元。默认工作负载是软件交付，同时通过 `agent_kind` 支持 Personal、Research 与 Automation Agent。Gateway 以 OMP Extension + Rust gRPC Server 为核心，Worker 以 Python 为执行引擎，通过 NATS 消息 + gRPC WorkerService 通信，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
 
+**产品入口与命名：** 公网预览 [agents.jameryw.dev](https://agents.jameryw.dev/)（旧 `uc.jameryw.dev` 以 308 重定向）。`/` 是默认中文、支持持久化 `中文 / EN` 切换的产品首页，含真实功能截图导览（Lightbox 键盘交互）、实时运行时卡片、执行闭环与工作流回放；`#/dashboard` 是 `UA` 品牌、适读性优化的运营 Dashboard（暗/亮主题、命令中心与 Realtime decision studio）；登录使用用户名+密码，默认用户名 `admin`，密码取 `DASHBOARD_PASSWORD`，否则回退 `UC_DASHBOARD_TOKEN`（仓库无硬编码密码）。品牌已统一为 UltimateAgents，Python 发行包/导入路径为 `ultimate-agents` / `ultimate_agents`；**但 protobuf 包名与 gRPC-Web/nginx 路径 `ultimate_coders`（及 `/ultimate_coders.`）有意保留以兼容已部署 Gateway，除非同步重建并滚动升级 Gateway，否则不要改线协议命名空间。**
+
 ## Architecture
 
 - **Orchestrator/Gateway** (独立部署):

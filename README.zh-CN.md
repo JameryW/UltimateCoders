@@ -8,16 +8,19 @@
 
 UltimateAgents 是一个通用分布式 Agent 运行时，提供共享分层记忆，以及跨多个仓库的 Text、Semantic、AST 混合检索。同一套控制面同时承载软件交付、个人助理、研究与自动化任务。
 
+**在线预览：** [agents.jameryw.dev](https://agents.jameryw.dev/) · **运营 Dashboard：** [agents.jameryw.dev/#/dashboard](https://agents.jameryw.dev/#/dashboard)。产品首页提供完整中英文切换（默认中文，持久化 `中文 / EN` 开关）、真实功能截图导览、实时运行时卡片与工作流回放；运营 Dashboard 以 `UA` 品牌终端外壳呈现，暗色/亮色主题均可读化监控执行指挥台。
+
 默认 Docker 应用由 Web Dashboard、Rust Gateway、NATS 和 Python Worker 组成。oh-my-pi（OMP）扩展作为可选的本机终端入口，通过 `run-omp.sh` 单独使用。Python Worker/Sandbox 默认使用 [xAI Grok Build](https://github.com/xai-org/grok-build) 编程 Agent（`grok`）执行子任务，也支持 Claude Code、Codex、OpenCode、oh-my-pi、MiMo Code 和本地 harness。Rust 核心负责索引、检索、记忆和调度，并向 Dashboard 和 API 消费者推送实时任务事件。
 
 ## 核心特性
 
 - **多种 Agent 模式**：按任务选择 `coding`（默认）、`personal`、`research` 或 `automation`。Agent kind 决定规划方式、默认行为与提示词框架，具体执行仍复用同一套 Gateway、Worker、Memory 和审计链路；Coding 保持向后兼容。
 - **DAG 任务编排**：将自然语言任务拆解为可观测节点，依赖完成后即可派发，并持续推送生命周期事件。
-- **产品首页和运营 Dashboard**：`/` 展示产品能力和执行链；`#/dashboard` 提供任务、Worker、事件和调度视图。
+- **产品首页和运营 Dashboard**：双语 `/` 页面（默认中文、`中文 / EN` 切换、带 Lightbox 的真实功能截图导览、实时运行时卡片与回放）展示产品能力和执行链；`#/dashboard` 以 `UA` 品牌的终端外壳提供任务、Worker、事件和调度视图，暗色与亮色主题均可读。
 - **可选 OMP 扩展**：`run-omp.sh` 在 Docker 应用之外提供本机 `/uc` 命令和 LLM 工具。
 - **分布式 Worker**：Worker 通过 `WorkerService` 注册，发布心跳和能力声明，由 Gateway 按能力和负载调度；NATS 负责跨进程子任务分发。
 - **Rust 核心**：Engine、Task、Dashboard、Worker 服务统一提供 gRPC/gRPC-Web 接口，支持任务恢复、事件广播和内存 fallback。
+- **实时媒体网关 + 决策模型**：Gateway 的 `uc-media` 模块协商 Skydive 形态的 WebRTC 会话（`POST /realtime/sd`，端口 `50052`），承载全双工 Opus 音频、带 STIME 帧时间的 H.264 视频及有序 JSON 数据通道。集成的 `Valen-Team/Valen-CUA-Preview` 决策模型（4-bit NF4，约 3.1 GiB 显存，RTX 4060 笔记本 GPU）从帧中定位点击目标并输出经校验的帧关联命令；Dashboard 的**实时决策工作室**（`#/dashboard/realtime`）提供服务遥测、截图定位叠加、安全降级提示、会话监控与决策历史，详见 [dashboard/README.md](dashboard/README.md) 与 [crates/uc-media/README.md](crates/uc-media/README.md)。
 - **跨仓库混合检索**：一次查询可以组合 Text、Semantic 和 AST 检索，覆盖多个已索引 Git 仓库。
 - **分层记忆**：短期记忆、长期语义记忆和结构化元数据分别使用 TiKV、Qdrant 和 PostgreSQL；依赖不可用时退回内存模式。
 - **推理基础设施**：可选 MetaInfer 后端提供模型移植、Kernel/Runtime 工具和 Trace 分析；固定基准、Oracle 验收、迭代回滚和执行适配图将结果接入共享记忆。
@@ -178,36 +181,109 @@ UC 和 MetaInfer 必须以相同绝对路径访问已分配的真实、独占 Gi
 
 ## 产品预览
 
-产品首页（`/`）解释产品能力和执行链；运营 Dashboard（`#/dashboard`）提供任务提交与监控。
+**在线预览：** [https://agents.jameryw.dev/](https://agents.jameryw.dev/) · **运营 Dashboard：** [https://agents.jameryw.dev/#/dashboard](https://agents.jameryw.dev/#/dashboard)。旧域名 `uc.jameryw.dev` 会以 308 永久重定向到规范域名 `agents.jameryw.dev`，并保留路径、查询参数与请求方法。
 
-### Dashboard 首页与实时入口
+产品首页（`/`）是连接“理解运行时”与“操作运行时”的中英文双语响应式入口；运营 Dashboard（`#/dashboard`）是实时监控与任务控制面。
 
-产品首页负责连接产品理解和真实执行：
+### 产品首页
 
-- **Runtime Surface**：通过现有 gRPC-Web 连接显示 Gateway 状态、版本、任务数量和 WatchTask 状态。
-- **执行链**：展示 `Dashboard → Rust Gateway → Worker → TaskEvent` 的主要阶段。
-- **Product Map**：解释 Command、Control、Execution、Knowledge、Event 五个平面的职责、协议和收益。
-- **实时操作**：进入 `#/dashboard` 提交任务并通过 gRPC-Web 查看状态和事件。
+![UltimateAgents 产品首页：可交互的真实功能截图导览](docs/screenshots/product-overview-tour.png)
 
-公网预览：`https://agents.jameryw.dev/`；运营 Dashboard：`https://agents.jameryw.dev/#/dashboard`。旧域名 `https://uc.jameryw.dev/` 会以 308 永久重定向到新域名（保留路径与请求方法）。本地 Vite 预览：`http://127.0.0.1:4176/`；运营 Dashboard：`http://127.0.0.1:4176/#/dashboard`。
+- **实时运行时状态**：运行时卡片先探测 Dashboard API，再建立 gRPC-Web WatchTask 流，展示 Gateway 健康度、版本、已观察任务、事件流状态与快照时间；静态托管时不会虚报实时连接。
+- **真实产品实景导览**：首页展示五张来自真实运行界面的截图：实时点击定位、安全降级提示、操作员登录、统一登录错误反馈和执行指挥台。大图舞台与右侧「全部截图」导轨同步；箭头和导轨都能切换画面，点击舞台打开全尺寸 Lightbox（`←`/`→` 切换、`Esc` 关闭，并支持焦点锁定与恢复）。
+- **完整产品叙事**：四种 Agent 模式（编码、个人助理、研究、自动化）、六张能力卡片与实时决策工作室卡片、五层系统架构图、执行闭环、真实工作流回放时间线、四类应用场景和收尾行动入口。
+- **中英文切换**：默认中文；顶部 `中文 / EN` 开关会切换整个产品页的全部文字（含截图标题、说明、运行时与回放状态）。选择持久化在 `localStorage`（`uc_product_language`），同步更新页面标题与 `<html lang>`；中文使用无衬线字体栈，英文恢复原版 Georgia 衬线标题。开关固定在可滚动导航之外，平板和手机上也始终可见。
+- **可读性与响应式布局**：主容器 1240px，说明正文 11.5–16px，操作按钮 46px 高；桌面截图导轨宽 372px，在 `≤1120px` 折叠为横向滚动的缩略图条；Hero 在 `1040px` 以下切换为单列。卡片、架构图、工作流、回放与 CTA 按新字号重新配比，中英文共用同一套响应式布局约束。
+- **首页工作流回放**：通过 `GET /dashboard/api/workflows/replays` 从持久化的 `subtask_progress` 步骤事件重建最近执行，可直接拖动、播放和暂停，无需先打开运营面板；该端点与其它 Dashboard REST 读取接口共用鉴权，JetStream 历史不可用时回退到内存事件日志。
+
+本地开发预览：`http://127.0.0.1:5173/`（Vite）或 `http://localhost:8081/`（Docker Compose）。生产环境：`https://agents.jameryw.dev/`。
 
 ### 运营 Dashboard
 
-![UltimateAgents 运营 Dashboard：command center 概览](docs/screenshots/dashboard-overview.png)
+![UltimateAgents 运营 Dashboard：优化后的执行指挥台概览](docs/screenshots/dashboard-overview.png)
 
-Command center 展示实时 Gateway 健康状态、调度/队列状态、Worker 集群、会话日志，以及可深度链接的视图 —— `#/dashboard/tasks`、`#/dashboard/workers`、`#/dashboard/search`、`#/dashboard/logs`、`#/dashboard/inference` —— 任意界面都可收藏或刷新恢复。
+执行指挥台集中展示 Gateway 健康状态、调度与队列、Worker 并行执行、失败模式与会话日志，并提供可收藏、刷新可恢复的深链接视图：`#/dashboard/tasks`、`#/dashboard/workers`、`#/dashboard/search`、`#/dashboard/memory`、`#/dashboard/logs`、`#/dashboard/inference`、`#/dashboard/realtime`。
 
-### 产品能力总览
+运营外壳针对暗色与亮色主题都做了可读性优化：60px 顶栏使用 `UA` 品牌标识与 12.5px 视图标签（窄桌面下标签轨道可平滑滚动）；共享面板、侧栏、底栏字号提升至 11.5–15px，命令栏 13.5px；命令栏与顾问侧栏加宽，指挥中心看板最大宽度 1320px，卡片主标题 18px，顾问列宽 300px，在 `1600×1000` 视口中完整呈现。平板与手机继续使用原有紧凑触控布局。
 
-![UltimateAgents 产品能力总览](docs/screenshots/product-capabilities.png)
+![优化后的运营 Dashboard（亮色主题）](docs/screenshots/dashboard-overview-light.png)
 
-总览图展示 DAG 编排、能力感知 Worker、Hybrid Search + Memory、MCP 工具服务、事件驱动恢复，以及从本机工作流到集群的部署路径。
+### 登录鉴权与默认账号
+
+任务变更默认失败关闭：未配置任何密钥时，Dashboard API 会以 `503` 拒绝 submit / pause / resume / flush / reconcile / scheduler-trigger 请求，而不是接受匿名任务；读取端点仍可用于监控。
+
+浏览器使用**用户名 + 密码**登录。显式配置 `DASHBOARD_USERNAME` 与 `DASHBOARD_PASSWORD` 来设置操作员账号；完整部署 Gateway 时还应设置供 gRPC-Web 与媒体路由使用的共享 `UC_DASHBOARD_TOKEN`：
+
+| 变量 | 作用 |
+| --- | --- |
+| `DASHBOARD_USERNAME` | 单操作员登录用户名；未设置时默认 `admin`（也接受 `UC_DASHBOARD_USERNAME`）。 |
+| `DASHBOARD_PASSWORD` | 登录密码及 Dashboard 本地旧版 Bearer 密钥；为空时登录密码回退到 `UC_DASHBOARD_TOKEN`，使仅配置 token 的部署仍可用用户名 `admin` 登录。 |
+| `DASHBOARD_SESSION_TTL_SECONDS` | 浏览器签名会话有效期，默认 `43200` 秒（12 小时），限制在 5 分钟至 7 天。 |
+| `DASHBOARD_SESSION_SECRET` | 可选的会话 HMAC 专用密钥；未设置时使用登录密码派生。 |
+| `UC_DASHBOARD_TOKEN` | 共享 token：保护 Rust Gateway / 治理 / 媒体路由，并仅在登录成功后作为 gRPC-Web 能力令牌交给浏览器。 |
+| `UC_WORKER_TOKEN` | 可选的 `WorkerService` 注册与心跳专用 Bearer；未设置时回退到 `UC_DASHBOARD_TOKEN`。 |
+
+**默认登录：** 用户名默认为 `admin`；仓库中**没有硬编码密码**——设置了 `DASHBOARD_PASSWORD` 时使用它，否则使用部署的 `UC_DASHBOARD_TOKEN` 作为回退密码；两者都未配置时登录入口保持关闭。本地预览实例使用其自己的 `DASHBOARD_PASSWORD`，请勿在生产复用。生产环境 `agents.jameryw.dev` 目前沿用已有的 `UC_DASHBOARD_TOKEN` 作为回退密码，配置独立 `DASHBOARD_PASSWORD` 后即可切换。
+
+`POST /dashboard/api/auth/login` 以常量时间校验用户名和密码（错误统一返回通用提示），签发带过期时间的 HMAC-SHA256 `ucs1.…` 会话令牌，并在已配置时返回 Gateway 能力令牌。浏览器将签名会话保存在 `uc_dashboard_token`，将 Gateway bearer 保存在 `uc_gateway_token`；Dashboard REST/SSE 使用前者，gRPC-Web 使用后者。密码不会写入浏览器存储或会话令牌；退出登录会清除两者，修改用户名、密码或签名密钥会使已签发会话失效。`GET /dashboard/api/auth/status` 告知前端是否需要登录及当前凭证是否有效。
+
+无状态客户端继续兼容：可将 `DASHBOARD_PASSWORD` / `UC_DASHBOARD_TOKEN` 作为 `Authorization: Bearer <secret>` 或 `?token=<secret>` 提交（SSE 与下载路由使用查询参数形式）。仅保存 `uc_dashboard_token` 的旧版浏览器会话在过期或主动退出前仍然有效。旧版优先级保持不变：Dashboard 本地 Bearer 鉴权中 `DASHBOARD_PASSWORD` 优先于 `UC_DASHBOARD_TOKEN`。
+
+localhost **不会**被隐式信任：仅为单用户本地部署设置 `UC_DASHBOARD_TRUST_LOCALHOST=1`；携带 `X-Forwarded-For`、`X-Real-IP`、`Forwarded` 或 `X-Forwarded-Host` 的请求不会绕过鉴权。`UC_DASHBOARD_ALLOW_OPEN_MUTATIONS=1` 是明确不安全的开发逃生口，绝不要用在可被访问的主机上。
+
+浏览器通过 **gRPC-Web** 提交任务并驱动命令中心（例如 `/ultimate_coders.TaskService/SubmitTask`），该链路不经过 Python Dashboard。Rust Gateway 对浏览器/治理服务强制校验 `UC_DASHBOARD_TOKEN`，对 `WorkerService` 校验 `UC_WORKER_TOKEN`（或回退到 dashboard token）；随附的 Compose 配置会把这些凭据传给 Gateway 与 Worker，并默认将 CORS 限制到本地 Dashboard 来源，而不是开放开发模式。
+
+> **线协议兼容说明：** 品牌更名为 UltimateAgents 后，Python 发行包与导入路径为 `ultimate-agents` / `ultimate_agents`，但 protobuf 包名与 gRPC-Web URL 前缀仍有意保留为 `ultimate_coders`（例如 `/ultimate_coders.TaskService/SubmitTask` 以及下方 nginx location），以兼容已部署的 Rust Gateway。不要在未同步重建并滚动升级 Gateway 的情况下重命名该线协议命名空间。
+
+公网主机上请把 `UC_CORS_ORIGINS` 限制为真实 Dashboard 来源，并在前端保留反向代理：
+
+```nginx
+# http { ... } — 旧版本 nginx 需要此 map
+map $http_authorization $uc_dashboard_authorized {
+    default 0;
+    "Bearer <secret>" 1;
+}
+
+location /ultimate_coders. {
+    if ($uc_dashboard_authorized = 0) { return 401; }
+    proxy_pass http://127.0.0.1:15051;
+    # 保留现有反向代理 headers 与超时配置
+}
+```
+
+不要把 Gateway 或 NATS 端口直接暴露到公网：Worker 注册与子任务传输面向可信网络，远程 Worker 应使用 SSH 隧道或私有网络。
+
+### 实时媒体网关与实时决策工作室
+
+Rust Gateway 还在 `UC_MEDIA_ADDR`（默认 `[::]:50052`，由 Gateway Compose 文件映射）提供实时媒体端点。`POST /realtime/sd` 接收 `session.type = "skydive"` 的 SDP offer 与 `transport.type = "webrtc"`，返回 HTTP 201、会话 ID 与 SDP answer。随后一条 WebRTC 对等连接会双向承载音频、视频和有序 JSON 数据通道。默认的确定性 `LoopbackAgent` 让本地验证无需额外依赖；需要真实决策时启动本地 Valen-CUA-Preview 服务并设置 `UC_MEDIA_AGENT=decision`：
+
+```powershell
+# 终端 1：在 http://127.0.0.1:8088 加载 Valen-CUA-Preview（4-bit NF4，约 3.1 GiB 显存）
+pwsh scripts/run-decision-service.ps1 -Port 8088 -Quantization 4bit
+
+# 终端 2：将决策模型接入实时媒体会话的 Gateway
+$env:UC_MEDIA_AGENT = "decision"
+$env:UC_MEDIA_DECISION_URL = "http://127.0.0.1:8088/v1/decide"
+cargo run -p uc-grpc-server
+```
+
+决策 Agent 会缓冲一个以 IDR 为锚点、包含 SPS/PPS 的 H.264 GOP，结合输入指令异步调用本地模型，将返回动作收敛到安全的 `computer.move` / `computer.click` / `computer.label` 白名单，并通过 `SessionCore` 以精确帧时间戳注入命令。点击类指令必须包含明确的点击/轻触/选择语义、可执行意图且定位置信度 ≥ 0.25；其它指令只生成展示用提示。在本项目的 RTX 4060 8 GB 笔记本 GPU 上，模型预热后的决策耗时约为 0.7–1.2 秒；模型选择、HTTP 契约与安全细节见 [crates/uc-media/README.md](crates/uc-media/README.md)。
+
+运营 Dashboard 在 `#/dashboard/realtime` 提供**实时决策工作室**（也可按 `R`）：集成 Gateway/模型实时遥测、用于检查 bbox/点击点的截图叠加层、预设及中英文自定义指令、琥珀色 `computer.label` 安全降级提示、活跃 WebRTC 会话监控和最近决策历史。Vite 应用调用同源 `GET /dashboard/api/realtime/overview`、`GET /dashboard/api/realtime/sessions` 与 `POST /dashboard/api/realtime/decide`，由 Dashboard API 桥接到两个本地服务；任一服务离线时，工作室会明确显示离线并禁用示例决策，绝不伪造数据。详见 [dashboard/README.md](dashboard/README.md)。
+
+设置 `UC_DASHBOARD_TOKEN` 后，`/realtime/sd`、`/realtime/sessions`、`/realtime/sessions/{id}` 及会话关闭路由需要 `Authorization: Bearer <token>`；`/realtime/health` 保持开放以供探测。NAT 穿透可配置 `UC_MEDIA_ICE_SERVERS`（及可选 `UC_MEDIA_ICE_USERNAME` / `UC_MEDIA_ICE_CREDENTIAL`）；设置 `UC_MEDIA_DISABLED=true` 可关闭该监听。协议细节、限制与部署说明见 [crates/uc-media/README.md](crates/uc-media/README.md)。
+
+### 产品能力
+
+![UltimateAgents 产品首页：Agent 模式、核心能力与系统架构](docs/screenshots/product-overview-capabilities.png)
+
+产品页依次展示 DAG 任务编排、能力感知 Worker、混合检索与分层记忆、运营面板优先的控制面、事件驱动恢复、从本地到集群的部署路径以及实时决策工作室，随后以五层架构图串联 Web 入口、控制平面、执行平面、知识平面和事件平面。
 
 ### 产品场景
 
-![UltimateAgents 产品场景](docs/screenshots/product-scenarios.png)
+![UltimateAgents 产品首页：真实工作场景与收尾 CTA](docs/screenshots/product-overview-scenarios.png)
 
-UltimateAgents 面向大型仓库改造、并行交付、线上问题诊断和从本机扩展到集群四类场景，并支持可深度链接的运营视图与跨主机 ScaleWorkers dry-run。核心收益是上下文可复用、执行可观测、容量可扩展。
+UltimateAgents 面向跨仓库升级、并行交付、故障与调试、从本地到集群四类场景，核心收益是上下文可复用、执行可观测、容量可扩展；同时提供可深链接的运营视图与跨主机 ScaleWorkers dry-run。
 
 ## 运行时与架构细节
 
