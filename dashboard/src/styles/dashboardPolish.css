@@ -384,3 +384,195 @@
     font-size: 10px;
   }
 }
+
+/* ── Tasks & Workers panels: match the polished shell ───────────────────── */
+
+@media (min-width: 1101px) {
+  .terminal-app .terminal-task-layout {
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .terminal-app .terminal-task-layout > .card-hover {
+    padding: 22px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent);
+    box-shadow: none;
+  }
+
+  .terminal-app .terminal-task-layout > .card-hover > div:first-child {
+    margin-bottom: 16px;
+  }
+
+  .terminal-app .terminal-task-layout h2 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-task-layout .card-hover .rounded-full {
+    min-width: 28px;
+    padding: 3px 9px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .terminal-app .terminal-task-layout form {
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .terminal-app .terminal-task-layout form select,
+  .terminal-app .terminal-task-layout form input,
+  .terminal-app .terminal-task-layout form button {
+    height: 40px;
+    margin: 0;
+    border-radius: 8px;
+    font-size: 13px !important;
+    line-height: 1.2;
+  }
+
+  .terminal-app .terminal-task-layout form select {
+    grid-column: 1;
+    padding: 0 10px;
+  }
+
+  .terminal-app .terminal-task-layout form input[aria-label="Task description"] {
+    grid-column: 2;
+    padding: 0 12px;
+    font-size: 13.5px !important;
+  }
+
+  .terminal-app .terminal-task-layout form input[aria-label="Project ID"] {
+    grid-column: 1;
+    width: auto;
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  .terminal-app .terminal-task-layout form button[type="submit"] {
+    grid-column: 2;
+    justify-self: start;
+    min-width: 132px;
+    height: 38px;
+    padding: 0 18px;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+
+  .terminal-app .terminal-task-layout input[aria-label="Search task history"] {
+    height: 38px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px !important;
+  }
+
+  .terminal-app .terminal-task-layout .terminal-task-row {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .terminal-app .terminal-task-history {
+    max-height: calc(100dvh - 200px);
+    padding: 18px 20px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 84%, transparent);
+  }
+
+  .terminal-app .terminal-task-history-head {
+    gap: 10px;
+    font-size: 13px;
+    letter-spacing: .01em;
+  }
+
+  .terminal-app .terminal-task-history-head > span:last-child {
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+
+  .terminal-app .terminal-task-history-title {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  .terminal-app .terminal-task-history-meta {
+    margin-top: 6px;
+    color: var(--terminal-muted);
+    font-size: 11.5px;
+  }
+
+  .terminal-app .terminal-workers-layout > .terminal-workers-card {
+    padding: 24px 26px;
+    border-color: var(--terminal-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent) !important;
+    box-shadow: none;
+  }
+
+  .terminal-app .terminal-workers-card h2 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-workers-card .py-8 {
+    padding-top: 54px;
+    padding-bottom: 54px;
+  }
+
+  .terminal-app .terminal-workers-card svg.w-10 {
+    width: 48px;
+    height: 48px;
+    color: var(--terminal-muted);
+  }
+
+  .terminal-app .terminal-workers-card p.font-medium {
+    margin-top: 16px;
+    color: var(--terminal-text);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .terminal-app .terminal-workers-card p.text-xs {
+    margin-top: 6px;
+    color: var(--terminal-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Keep stale-state pills clear of panel titles in the wider data cards. */
+  .terminal-app .terminal-data-view .stale-badge {
+    top: 14px;
+    left: 18px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+
+  .terminal-app .terminal-task-layout > .card-hover:has(.stale-badge),
+  .terminal-app .terminal-workers-card:has(.stale-badge) {
+    padding-top: 44px;
+  }
+}
+
+/* On narrower desktops the operations viewport is split between the command
+   rail, main panel and advisor rail. Give the task composer the full main
+   column instead of squeezing the history card into a sliver. */
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .terminal-app .terminal-task-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .terminal-app .terminal-task-history {
+    max-height: none;
+  }
+}

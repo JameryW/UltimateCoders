@@ -97,12 +97,31 @@ terminal/command-center aesthetic:
   status pills and notice 11.5–12px, command bar 13.5px, keybar 11px, and a
   consistent `UA` mark. The layer uses the existing terminal colour variables,
   so both dark and light themes keep their own surfaces and contrast.
-- Scoped to `≥1101px`: tablet and phone keep their existing compact shell
-  rows, touch navigation and layouts; only the small `UA` mark is added there.
+- **Tasks & Workers**: the task composer becomes a clean two-track grid
+  (`138px` kind/project column + flexible description/action column) with
+  40px controls, a 19px panel title and a matching history card; at desktop
+  widths below `1340px` the composer and history stack in one main column.
+  The Workers card uses the same radius/surface, a 19px title and a larger
+  17px empty-state heading with readable supporting copy. Stale pills no
+  longer overlap panel titles.
+- **Realtime studio**: `src/styles/realtime.css` micro labels were lifted
+  from 7–10px to 11–12px throughout the telemetry, decision workbench and
+  gated-path cards; the hero tagline, badges, action buttons and command rows
+  stay legible in dark/light themes and stack cleanly on a 390px phone.
+- Scoped to `≥1101px` for the shell, overview and Tasks/Workers cards:
+  tablet and phone keep their existing compact shell rows, touch navigation
+  and layouts; the small `UA` mark and the realtime typography improvements
+  apply at all widths.
 
 ![Optimized command center in the dark theme](../docs/screenshots/dashboard-overview.png)
 
 ![Optimized command center in the light theme](../docs/screenshots/dashboard-overview-light.png)
+
+![Polished Tasks view with readable composer and history card](../docs/screenshots/dashboard-tasks.png)
+
+![Polished Workers view with a larger empty state](../docs/screenshots/dashboard-workers.png)
+
+![Realtime decision studio after its typography pass](../docs/screenshots/dashboard-realtime.png)
 
 ## Realtime decision studio
 
