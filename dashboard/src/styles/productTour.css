@@ -725,7 +725,7 @@
 
 /* Responsive ------------------------------------------------------------- */
 
-@media (max-width: 1020px) {
+@media (max-width: 1120px) {
   .pt-tour {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -942,8 +942,480 @@
 /* English copy keeps the original editorial serif for screenshot titles. */
 .pt-tour.pt-lang-en .pt-info h3 {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.55rem, 2.3vw, 2rem);
+  font-size: clamp(1.8rem, 2.5vw, 2.3rem);
   font-weight: 400;
   letter-spacing: -.035em;
-  line-height: 1.1;
+  line-height: 1.15;
+}
+
+/* ── Readability pass ──────────────────────────────────────────────────────
+   Larger capture chrome, captions, rail copy and lightbox controls. The rail
+   is wider on desktop so the larger type stays on two lines; below 1120px
+   the existing single-column layout turns the rail into a horizontal strip. */
+
+.pt-tour {
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.pt-chrome {
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  font-size: 11.5px;
+  letter-spacing: .055em;
+}
+
+.pt-dots i {
+  width: 7px;
+  height: 7px;
+}
+
+.pt-chrome-path {
+  gap: 9px;
+}
+
+.pt-chrome-path b {
+  font-weight: 600;
+  letter-spacing: .075em;
+}
+
+.pt-stage-zoom {
+  right: 14px;
+  bottom: 14px;
+  gap: 6px;
+  padding: 8px 12px;
+  font-family: var(--pt-sans);
+  font-size: 12px;
+  letter-spacing: .015em;
+}
+
+.pt-arrow {
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+}
+
+.pt-arrow-prev { left: 16px; }
+.pt-arrow-next { right: 16px; }
+
+.pt-info {
+  gap: 10px;
+  padding: 22px 26px 24px;
+}
+
+.pt-info-head {
+  gap: 6px 12px;
+}
+
+.pt-info-tag {
+  gap: 7px;
+  font-size: 12px;
+  letter-spacing: .055em;
+}
+
+.pt-info-head small {
+  overflow: visible;
+  color: #8fa6aa;
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pt-info h3 {
+  font-size: clamp(1.8rem, 2.45vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+}
+
+.pt-info p {
+  max-width: 800px;
+  color: #9bb0b3;
+  font-size: 15px;
+  line-height: 1.78;
+}
+
+.pt-points {
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.pt-points li {
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-family: var(--pt-sans);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.pt-points li i {
+  width: 5px;
+  height: 5px;
+}
+
+.pt-rail-card {
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.pt-rail-head {
+  gap: 10px;
+  padding: 3px 2px 13px;
+}
+
+.pt-rail-head span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+
+.pt-rail-head small {
+  font-size: 11.5px;
+  letter-spacing: .005em;
+}
+
+.pt-rail {
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.pt-rail-item {
+  gap: 11px;
+  min-height: 96px;
+  padding: 10px;
+  border-radius: 9px;
+}
+
+.pt-rail-thumb {
+  width: 112px;
+  border-radius: 6px;
+}
+
+.pt-rail-thumb em {
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.pt-rail-copy {
+  gap: 4px;
+}
+
+.pt-rail-copy small {
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+
+.pt-rail-copy strong {
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+
+.pt-rail-copy > span {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pt-rail-mark {
+  font-size: 16px;
+}
+
+.pt-rail-foot {
+  gap: 12px;
+  margin-top: 12px;
+  padding: 13px 2px 2px;
+  color: #81979b;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  white-space: normal;
+}
+
+.pt-rail-foot i {
+  width: 19px;
+  height: 19px;
+  margin-right: 3px;
+  font-size: 11px;
+}
+
+.pt-lightbox-head {
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.pt-lightbox-title {
+  gap: 12px;
+}
+
+.pt-lightbox-tag {
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+
+.pt-lightbox-title strong {
+  font-size: 15px;
+}
+
+.pt-lightbox-title small {
+  font-size: 12px;
+}
+
+.pt-lightbox-actions {
+  gap: 8px;
+}
+
+.pt-lightbox-actions button {
+  height: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.pt-lightbox-actions .pt-lightbox-close {
+  font-size: 12.5px;
+  letter-spacing: .01em;
+}
+
+.pt-lightbox-close kbd {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.pt-lightbox-stage {
+  padding: 14px 18px 8px;
+}
+
+.pt-lightbox-stage img {
+  max-height: calc(100dvh - 290px);
+}
+
+.pt-lightbox-caption {
+  gap: 9px 20px;
+  padding: 15px 20px 17px;
+}
+
+.pt-lightbox-caption p {
+  flex-basis: 420px;
+  color: #9bb0b3;
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+@media (max-width: 1120px) {
+  .pt-tour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pt-rail {
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .pt-rail-item {
+    gap: 9px;
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .pt-rail-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .pt-rail-foot {
+    margin-top: 10px;
+  }
+
+  .pt-rail-copy > span {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .pt-tour {
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .pt-stage-card,
+  .pt-rail-card {
+    border-radius: 11px;
+  }
+
+  .pt-chrome {
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .pt-chrome-path {
+    gap: 6px;
+  }
+
+  .pt-dots i {
+    width: 6px;
+    height: 6px;
+  }
+
+  .pt-stage-zoom {
+    right: 10px;
+    bottom: 10px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .pt-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .pt-arrow-prev { left: 10px; }
+  .pt-arrow-next { right: 10px; }
+
+  .pt-info {
+    gap: 9px;
+    padding: 18px 17px 19px;
+  }
+
+  .pt-info-tag {
+    font-size: 11px;
+  }
+
+  .pt-info-head small {
+    font-size: 11.5px;
+  }
+
+  .pt-info h3 {
+    font-size: 1.7rem;
+  }
+
+  .pt-info p {
+    font-size: 14px;
+    line-height: 1.72;
+  }
+
+  .pt-points li {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .pt-rail-card {
+    padding: 13px;
+  }
+
+  .pt-rail-head {
+    padding-bottom: 11px;
+  }
+
+  .pt-rail-head span {
+    font-size: 12.5px;
+  }
+
+  .pt-rail-head small {
+    font-size: 11px;
+  }
+
+  .pt-rail {
+    grid-template-columns: repeat(5, minmax(208px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+    padding-bottom: 6px;
+  }
+
+  .pt-rail-item {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .pt-rail-copy small {
+    font-size: 11px;
+  }
+
+  .pt-rail-copy strong {
+    font-size: 14px;
+  }
+
+  .pt-rail-copy > span {
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+
+  .pt-rail-foot {
+    margin-top: 10px;
+    font-size: 11px;
+  }
+
+  .pt-rail-foot i {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+
+  .pt-lightbox-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .pt-lightbox-title {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pt-lightbox-tag {
+    font-size: 11px;
+  }
+
+  .pt-lightbox-title strong {
+    font-size: 14px;
+  }
+
+  .pt-lightbox-actions {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .pt-lightbox-actions button {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .pt-lightbox-actions .pt-lightbox-close {
+    font-size: 12px;
+  }
+
+  .pt-lightbox-stage {
+    padding: 8px;
+  }
+
+  .pt-lightbox-stage img {
+    max-height: calc(100dvh - 330px);
+  }
+
+  .pt-lightbox-caption {
+    gap: 8px;
+    padding: 12px 12px 14px;
+  }
+
+  .pt-lightbox-caption p {
+    flex-basis: 100%;
+    font-size: 13px;
+    line-height: 1.68;
+  }
+
+  .pt-lightbox-caption .pt-points li {
+    font-size: 10.5px;
+  }
 }

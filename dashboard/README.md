@@ -52,7 +52,19 @@ real-screenshot tour directly below the hero and metrics:
   Chinese uses a CJK UI font stack; English restores the editorial Georgia
   serif for display headings. Technical identifiers (WebRTC, gRPC-Web,
   TaskService, `computer.label`, etc.) remain in Latin script in both modes.
-- At `≤1020px` the rail becomes a horizontally scrollable thumbnail strip; at
+- **Readability polish**: the shell widens to 1240px and the desktop tour rail
+  to 372px so copy can breathe. The type floor was lifted across the page:
+  captions and metadata are at least 11–12px, supporting copy 13.5–15px,
+  action buttons 14px (46px tall), and the tour title/copy/rail controls use
+  larger sizes and spacing. Card minimum heights, the system map, workflow
+  strip, replay timeline and CTA were re-proportioned to match; below 1040px
+  the hero stacks, and the same readability rules are restated down to
+  phone widths.
+- All five product-tour screenshots (click decision, guarded fallback,
+  operator sign-in, sign-in error and command-center overview) plus their
+  thumbnails and documentation PNGs were recaptured from the rebranded
+  running interfaces, replacing the pre-rebrand captures.
+- At `≤1120px` the rail becomes a horizontally scrollable thumbnail strip; at
   `≤700px` hero, cards, workflow, system map, scenarios, and CTA stack into a
   single column. Motion respects `prefers-reduced-motion`.
 - Supporting CSS lives in `src/styles/productTour.css` and

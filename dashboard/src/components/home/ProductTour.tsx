@@ -110,7 +110,7 @@ export function ProductTour({ language = "zh" }: { language?: ProductLanguage })
               src={active.src}
               alt={active.alt}
               width={1600}
-              height={active.id === "command-center" ? 900 : 1100}
+              height={active.id === "command-center" ? 900 : active.id === "operator-login" || active.id === "login-feedback" ? 800 : 1100}
               decoding="async"
               draggable={false}
             />
@@ -165,7 +165,7 @@ export function ProductTour({ language = "zh" }: { language?: ProductLanguage })
                   src={shot.thumb}
                   alt=""
                   width={560}
-                  height={shot.id === "command-center" ? 315 : 385}
+                  height={shot.id === "command-center" ? 315 : shot.id === "operator-login" || shot.id === "login-feedback" ? 367 : 385}
                   decoding="async"
                   draggable={false}
                 />
@@ -235,7 +235,7 @@ export function ProductTour({ language = "zh" }: { language?: ProductLanguage })
                 src={lightboxActive.src}
                 alt={lightboxActive.alt}
                 width={1600}
-                height={lightboxActive.id === "command-center" ? 900 : 1100}
+                height={lightboxActive.id === "command-center" ? 900 : lightboxActive.id === "operator-login" || lightboxActive.id === "login-feedback" ? 800 : 1100}
                 decoding="async"
                 draggable={false}
               />

@@ -338,7 +338,7 @@ const en: typeof zh = {
       alt: "Guarded fallback interface: the low-confidence neighboring target is marked GUARD 1%, and the command chain contains only computer.label with no pointer action",
     },
     "operator-login": {
-      tag: "ACCESS · LOGIN", title: "Operator sign-in", subtitle: "Username + password → signed session + gateway capability",
+      tag: "ACCESS · LOGIN", title: "Operator sign-in", subtitle: "Username + password → signed session + token",
       description: "The dashboard API verifies the username and password. On success the browser receives an expiring HMAC-signed session and a separate gateway gRPC-Web capability token; the password is never written to browser storage.",
       points: ["HMAC-signed session", "12-hour default lifetime", "Separate REST / gRPC tokens"],
       alt: "Dashboard operator sign-in page: product introduction on the left, username and password fields with an enter-console button on the right",
@@ -350,7 +350,7 @@ const en: typeof zh = {
       alt: "Sign-in failure state: input borders turn amber and a generic invalid username-or-password message appears below the form",
     },
     "command-center": {
-      tag: "COMMAND CENTER", title: "Observable execution command center", subtitle: "Gateway health, DAG flow, worker topology and event logs",
+      tag: "COMMAND CENTER", title: "Observable execution command center", subtitle: "Gateway health, DAG flow, workers and event logs",
       description: "The full chain from lead to dispatch, swarm and review unfolds on one screen, next to tasks, workers, a command palette and the live event stream; switch to tasks, logs or realtime decisions to go deeper.",
       points: ["Live DAG and queues", "WatchTask event stream", "Pause / resume / approval"],
       alt: "Command-center overview: an execution flow map of gateway, dispatch, worker nodes and session log",
