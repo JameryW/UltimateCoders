@@ -33,7 +33,7 @@ const GRPC_WEB_ADDR =
  * so their `agent_kind` reaches NATS without a proto migration. Coding stays
  * on gRPC-Web, preserving the existing task identity and optimistic flow.
  */
-async function submitNonCodingTask(
+export async function submitNonCodingTask(
   description: string,
   projectId: string,
   agentKind: string,

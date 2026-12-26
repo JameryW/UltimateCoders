@@ -416,6 +416,7 @@ def test_real_repo_is_reconciled() -> None:
     (3080, 3071),  # V28 #128 KV metastability binding and wiring test.
     (3082, 3073),  # Architecture audit regressions: redaction and git-timeout tests.
     (3086, 3077),  # Agent modes: profile module, docs, dashboard catalogue and tests.
+    (3087, 3078),  # Agent modes: dashboard REST/selector interaction test.
     (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out
