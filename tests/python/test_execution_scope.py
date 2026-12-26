@@ -312,6 +312,27 @@ class TestHandleSubmitScopeValidation:
         assert "t-coding" not in worker._orchestrator.tasks
         worker._spawn_bg.assert_not_called()
 
+    async def test_pause_during_decomposition_is_applied_before_dispatch(self):
+        from ultimate_coders.agent.types import TaskStatus
+        from ultimate_coders.nats_worker import NatsWorker
+
+        worker = _make_handle_submit_worker()
+        worker._pending_pause_task_ids = {"t-paused-early"}
+        msg = _make_msg(
+            {
+                "task_id": "t-paused-early",
+                "description": "Pause me during planning",
+                "project_id": "proj",
+            }
+        )
+
+        await NatsWorker._handle_submit(worker, msg)
+
+        task = worker._orchestrator.tasks["t-paused-early"]
+        assert task.status == TaskStatus.PAUSED
+        assert "t-paused-early" not in worker._pending_pause_task_ids
+        worker._spawn_bg.assert_not_called()
+
 
 if __name__ == "__main__":  # pragma: no cover
     pytest.main([__file__])

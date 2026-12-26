@@ -4492,6 +4492,18 @@ fn apply_task_snapshot_response(
         }
 
         let task_id = update.task_id.clone();
+        // Recovery snapshots can be read just before a Gateway pause and
+        // arrive just after it. They are stale, not processed: consuming their
+        // content-derived message_id here would also drop the later retry of
+        // the same terminal snapshot after resume, leaving the task Paused or
+        // InProgress forever.
+        if store.full_snapshot_is_stale(&update) {
+            tracing::debug!(
+                task_id = %task_id,
+                "Ignoring stale recovery snapshot without consuming its message id"
+            );
+            continue;
+        }
         if store.check_and_record_message_id(&update.message_id) {
             continue;
         }
@@ -11378,5 +11390,40 @@ mod tests {
             steps: Vec::new(),
             retry_count: 0,
         }
+    }
+
+    #[test]
+    fn stale_snapshot_response_does_not_poison_message_dedup_after_resume() {
+        let mut store = TaskStore::new();
+        let task = store.submit_task("desc".to_string(), "proj".to_string());
+        store.pause_task(&task.id.0).expect("task can be paused");
+
+        let raw = serde_json::json!({
+            "tasks": [{
+                "message_id": "snapshot:terminal-after-pause",
+                "task_id": task.id.0,
+                "description": "desc",
+                "project_id": "proj",
+                "status": "Completed",
+                "partial": false,
+                "subtasks": [],
+            }]
+        });
+        let response: NatsTaskSnapshotResponse = serde_json::from_value(raw.clone()).unwrap();
+        assert_eq!(apply_task_snapshot_response(&mut store, response), 0);
+        assert_eq!(
+            store.get_task(&task.id.0).unwrap().status,
+            uc_types::TaskStatus::Paused,
+            "a paused task must reject a stale completion snapshot"
+        );
+
+        store.resume_task(&task.id.0).expect("task can be resumed");
+        let retry: NatsTaskSnapshotResponse = serde_json::from_value(raw).unwrap();
+        apply_task_snapshot_response(&mut store, retry);
+        assert_eq!(
+            store.get_task(&task.id.0).unwrap().status,
+            uc_types::TaskStatus::Completed,
+            "the same snapshot must apply after the control transition"
+        );
     }
 }

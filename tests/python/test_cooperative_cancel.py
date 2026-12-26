@@ -44,6 +44,89 @@ def _fake_worker(kills: list) -> MagicMock:
     return w
 
 
+def _control_worker(task=None) -> _NatsWorker:
+    from ultimate_coders.agent.orchestrator import Orchestrator
+
+    worker = _make_worker()
+    orch = Orchestrator(llm_client=None)
+    if task is not None:
+        orch.tasks[task.id] = task
+    worker._orchestrator = orch
+    worker._engine = MagicMock()
+    worker._publish_task_snapshot = AsyncMock()
+
+    def _consume(coro):
+        coro.close()
+
+    worker._spawn_bg = MagicMock(side_effect=_consume)
+    return worker
+
+
+async def test_rest_pause_event_updates_gateway_and_local_snapshot():
+    from ultimate_coders.agent.types import Task, TaskStatus
+
+    task = Task(id="t-pause", status=TaskStatus.IN_PROGRESS)
+    worker = _control_worker(task)
+
+    await worker._handle_task_event(_event_msg("task_paused", task.id))
+
+    assert task.status == TaskStatus.PAUSED
+    worker._engine.pause_task.assert_called_once_with(task.id)
+    worker._publish_task_snapshot.assert_awaited_once_with(task)
+
+
+async def test_duplicate_gateway_pause_error_does_not_block_local_pause():
+    from ultimate_coders.agent.types import Task, TaskStatus
+
+    task = Task(id="t-pause-duplicate", status=TaskStatus.IN_PROGRESS)
+    worker = _control_worker(task)
+    worker._engine.pause_task.side_effect = RuntimeError("Cannot pause task in Paused status")
+
+    await worker._handle_task_event(_event_msg("task_paused", task.id))
+
+    assert task.status == TaskStatus.PAUSED
+    worker._publish_task_snapshot.assert_awaited_once_with(task)
+
+
+async def test_pause_before_decomposition_is_remembered_then_resume_cancels_it():
+    worker = _control_worker()
+
+    await worker._handle_task_event(_event_msg("task_paused", "t-early"))
+    assert "t-early" in worker._pending_pause_task_ids
+    worker._engine.pause_task.assert_not_called()
+    worker._publish_task_snapshot.assert_not_awaited()
+
+    await worker._handle_task_event(_event_msg("task_resumed", "t-early"))
+    assert "t-early" not in worker._pending_pause_task_ids
+    worker._engine.resume_task.assert_not_called()
+
+
+async def test_resume_after_task_finished_while_paused_reconciles_gateway_snapshot():
+    from ultimate_coders.agent.types import Task, TaskStatus
+
+    task = Task(id="t-late-resume", status=TaskStatus.COMPLETED)
+    worker = _control_worker(task)
+
+    await worker._handle_task_event(_event_msg("task_resumed", task.id))
+
+    worker._engine.resume_task.assert_called_once_with(task.id)
+    worker._publish_task_snapshot.assert_awaited_once_with(task)
+    assert task.status == TaskStatus.COMPLETED
+
+
+async def test_resume_while_paused_publishes_in_progress_snapshot():
+    from ultimate_coders.agent.types import Task, TaskStatus
+
+    task = Task(id="t-resume", status=TaskStatus.PAUSED)
+    worker = _control_worker(task)
+
+    await worker._handle_task_event(_event_msg("task_resumed", task.id))
+
+    assert task.status == TaskStatus.IN_PROGRESS
+    worker._engine.resume_task.assert_called_once_with(task.id)
+    worker._publish_task_snapshot.assert_awaited_once_with(task)
+
+
 # ── SandboxManager.kill_group registry ──────────────────────────────
 
 

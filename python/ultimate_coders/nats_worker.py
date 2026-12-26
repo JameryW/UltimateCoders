@@ -671,6 +671,10 @@ class NatsWorker:
         # A cancellation can arrive after a remote subtask has been queued.
         # Remember it so that queued deliveries never start a sandbox process.
         self._cancelled_task_ids: set[str] = set()
+        # A pause can arrive while LLM decomposition is still in flight, before
+        # the Task exists in the Orchestrator. Remember it and apply before the
+        # first snapshot/dispatch instead of silently dropping the control.
+        self._pending_pause_task_ids: set[str] = set()
         # Active remote executions keyed by parent task, used to terminate an
         # already-running sandbox when its task is cancelled.
         self._running_subtask_tasks: dict[str, set[asyncio.Task[Any]]] = {}
@@ -2161,10 +2165,15 @@ class NatsWorker:
             # before submit_task has inserted the task in the Orchestrator.
             # Apply that remembered cancellation before any subtask dispatch.
             if task.id in self._cancelled_task_ids:
+                self._pending_pause_task_ids.discard(task.id)
                 await self._orchestrator.cancel_task(task.id)
                 logger.info("Task %s was cancelled during decomposition", task.id)
                 await NatsWorker._publish_task_snapshot(self, task)
             else:
+                if task.id in self._pending_pause_task_ids:
+                    self._pending_pause_task_ids.discard(task.id)
+                    if self._orchestrator.pause_task_local(task.id):
+                        logger.info("Task %s was paused during decomposition", task.id)
                 # Publish the complete decomposition before dispatching any
                 # remote work. Worker-mode result updates contain only one
                 # subtask; the gateway needs this snapshot to know the full
@@ -2200,7 +2209,7 @@ class NatsWorker:
             # exclusive mode, status PAUSED, no subtasks) skip execution;
             # they'll be re-submitted on flush_pending_tasks() when the
             # window closes.
-            if task.subtasks and task.status != TaskStatus.FAILED:
+            if task.subtasks and task.status == TaskStatus.IN_PROGRESS:
                 if _gateway_owns_dispatch():
                     # The gRPC gateway dispatches ready subtasks after this
                     # snapshot. A second local scheduler can race it at
@@ -3722,10 +3731,53 @@ class NatsWorker:
             logger.debug("No orchestrator, ignoring uc.task.event %s", event_type)
             return
 
+        # Only the default-mode coordinator owns task lifecycle. Worker-mode
+        # processes receive the same broadcast events but their local task map
+        # is empty; recording a deferred pause there would leak an entry that
+        # can never be applied (and wrongly claims the pause occurred during
+        # decomposition).
+        if event_type in ("task_paused", "task_resumed") and self._mode != "default":
+            return
+
         if event_type == "task_paused":
-            self._orchestrator.pause_task_local(task_id)
+            task = self._orchestrator.tasks.get(task_id)
+            if task is None:
+                self._pending_pause_task_ids.add(task_id)
+                logger.info(
+                    "Task %s pause received during decomposition - applying before dispatch",
+                    task_id,
+                )
+                return
+            await self._sync_control_state_to_gateway(event_type, task_id)
+            if self._orchestrator.pause_task_local(task_id):
+                await self._publish_task_snapshot(task)
         elif event_type == "task_resumed":
-            self._orchestrator.resume_task_local(task_id)
+            task = self._orchestrator.tasks.get(task_id)
+            if task is None:
+                # Pause-then-resume during decomposition cancels the deferred
+                # pause without leaving a stale entry behind.
+                self._pending_pause_task_ids.discard(task_id)
+                return
+            await self._sync_control_state_to_gateway(event_type, task_id)
+            changed = self._orchestrator.resume_task_local(task_id)
+            # A worker may finish while the parent is paused. The local task is
+            # already terminal by the time resume arrives, but the Gateway
+            # still holds the Paused projection. Publishing the current
+            # terminal snapshot after the Gateway transition reconciles it.
+            terminal = task.status in (
+                TaskStatus.COMPLETED,
+                TaskStatus.FAILED,
+            )
+            if changed or terminal:
+                logger.info(
+                    "Task %s resumed locally (status=%s, terminal=%s) - publishing snapshot",
+                    task_id,
+                    task.status.value,
+                    terminal,
+                )
+                await self._publish_task_snapshot(task)
+            if changed and not _gateway_owns_dispatch():
+                self._spawn_bg(self._execute_subtasks(task))
         elif event_type == "task_cancelled":
             # Cancel queued/active remote executions even when this process is
             # in worker-only mode. The default-mode Orchestrator also marks its
@@ -3810,6 +3862,41 @@ class NatsWorker:
             and (getattr(msg, "headers", None) or {}).get("UC-Recipient") == "coordinator"
         ):
             await msg.respond(json.dumps({"message_id": data.get("message_id")}).encode())
+
+
+    async def _sync_control_state_to_gateway(self, event_type: str, task_id: str) -> None:
+        """Apply a REST-originated pause/resume to the Gateway TaskStore.
+
+        The REST compatibility path publishes a control event instead of
+        calling TaskService directly. The Worker applies it locally, but the
+        Gateway owns the task snapshot used by Dashboard reads and guards a
+        Paused task against stale full snapshots. Forward the transition to
+        TaskService before publishing the updated snapshot; events that
+        originated from TaskService itself are already applied, so their
+        duplicate call is expected to fail and is ignored.
+        """
+
+        engine = getattr(self, "_engine", None)
+        if engine is None:
+            return
+        if event_type == "task_paused":
+            action = getattr(engine, "pause_task", None)
+        elif event_type == "task_resumed":
+            action = getattr(engine, "resume_task", None)
+        else:
+            return
+        if action is None:
+            return
+        try:
+            await asyncio.to_thread(action, task_id)
+            logger.info("Gateway control %s forwarded for task %s", event_type, task_id)
+        except Exception as exc:
+            logger.debug(
+                "Gateway control state already advanced for %s %s: %s",
+                event_type,
+                task_id,
+                exc,
+            )
 
     async def _confirm_coordinator_outcome(self, msg, data: dict) -> None:
         state = await self._state_store()

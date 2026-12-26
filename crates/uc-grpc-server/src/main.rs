@@ -1102,8 +1102,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Server::builder()
             // Accept both gRPC and gRPC-Web (HTTP/1.1) requests
             .accept_http1(true)
-            .layer(GrpcWebLayer::new())
             .layer(cors)
+            // CORS must be outermost so browser OPTIONS preflight is handled
+            // before GrpcWebLayer rejects a non-gRPC-Web method.
+            .layer(GrpcWebLayer::new())
             .add_service(engine_service)
             .add_service(task_service)
             .add_service(dashboard_service)
@@ -1131,8 +1133,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Server::builder()
             // Accept both gRPC and gRPC-Web (HTTP/1.1) requests
             .accept_http1(true)
-            .layer(GrpcWebLayer::new())
             .layer(cors.clone())
+            // CORS must be outermost so browser OPTIONS preflight is handled
+            // before GrpcWebLayer rejects a non-gRPC-Web method.
+            .layer(GrpcWebLayer::new())
             .add_service(engine_service)
             .add_service(task_service)
             .add_service(dashboard_service)
