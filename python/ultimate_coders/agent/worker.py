@@ -6132,6 +6132,140 @@ class Worker:
         }
         return bool(allowed_parallel), event
 
+    def _kv_metastability_gate(
+        self,
+        subtask: Subtask,
+        group_steps: list[tuple[int, Any]],
+    ) -> tuple[bool, dict[str, Any] | None]:
+        """Gate parallel fan-out on the prefix-cache KV admission plan."""
+
+        if (
+            os.environ.get("UC_KV_METASTABILITY", "").strip().lower()
+            not in _VULN_GUARD_TRUTHY
+        ):
+            return True, None
+        shared_raw = (
+            (subtask.agent_config or {}).get("kv_metastability")
+            if isinstance(subtask.agent_config, dict)
+            else None
+        )
+        shared = dict(shared_raw) if isinstance(shared_raw, dict) else {}
+        try:
+            capacity_mb = float(
+                shared.get(
+                    "capacity_mb", os.environ.get("UC_KV_CAPACITY_MB", "")
+                )
+            )
+            safety_ratio = float(
+                shared.get(
+                    "safety_ratio",
+                    os.environ.get("UC_KV_SAFETY_RATIO", "0.8"),
+                )
+            )
+            if (
+                not math.isfinite(capacity_mb)
+                or capacity_mb <= 0.0
+                or not math.isfinite(safety_ratio)
+                or safety_ratio <= 0.0
+                or safety_ratio > 1.0
+            ):
+                raise ValueError("invalid capacity or safety ratio")
+        except (TypeError, ValueError):
+            event = {
+                "phase": "kv metastability",
+                "parallel_allowed": False,
+                "reason": "invalid or missing kv capacity policy",
+            }
+            logger.warning("KV metastability gate: %s", event["reason"])
+            return False, event
+        try:
+            from ultimate_coders._uc_core import PyKvMetastabilityBudgeter
+        except (ImportError, AttributeError):
+            logger.warning("UC_KV_METASTABILITY is set but its binding is unavailable")
+            return True, None
+        demands: list[tuple[str, float, int, int]] = []
+        session_rows: list[dict[str, Any]] = []
+        for step_index, step in group_steps:
+            raw = (
+                (step.agent_config or {}).get("kv_residency")
+                if isinstance(step.agent_config, dict)
+                else None
+            )
+            invalid = not isinstance(raw, dict)
+            if not invalid:
+                try:
+                    resident = float(raw.get("resident_kv_mb"))
+                    shared_prefix = int(raw.get("shared_prefix_tokens", 0))
+                    priority = int(raw.get("priority", 0))
+                    invalid = (
+                        not math.isfinite(resident)
+                        or resident <= 0.0
+                        or shared_prefix < 0
+                        or priority < 0
+                        or priority > 255
+                    )
+                except (TypeError, ValueError):
+                    invalid = True
+            if invalid:
+                event = {
+                    "phase": "kv metastability",
+                    "parallel_allowed": False,
+                    "reason": (
+                        f"step {step_index} has missing or invalid kv_residency"
+                    ),
+                }
+                logger.warning("KV metastability gate: %s", event["reason"])
+                return False, event
+            session_id = f"{getattr(subtask, 'id', 'subtask')}:step:{step_index}"
+            demands.append((session_id, resident, shared_prefix, priority))
+            session_rows.append(
+                {
+                    "step_index": int(step_index),
+                    "session_id": session_id,
+                    "resident_kv_mb": resident,
+                    "shared_prefix_tokens": shared_prefix,
+                    "priority": priority,
+                }
+            )
+        try:
+            budgeter = PyKvMetastabilityBudgeter(capacity_mb, safety_ratio)
+            incoming = demands[-1]
+            plan = budgeter.plan(demands[:-1], incoming)
+            admitted = {str(item) for item in plan.admitted}
+            suspended = {str(item) for item in plan.suspended}
+            rejected = None if plan.rejected is None else str(plan.rejected)
+            allowed_parallel = rejected is None and all(
+                row["session_id"] in admitted for row in session_rows
+            )
+            for row in session_rows:
+                session_id = row["session_id"]
+                if session_id == rejected:
+                    status = "rejected"
+                elif session_id in suspended:
+                    status = "suspended"
+                elif session_id in admitted:
+                    status = "admitted"
+                else:
+                    status = "not_admitted"
+                row["decision"] = status
+        except Exception as exc:
+            logger.warning("KV metastability planning failed: %s", exc)
+            return True, None
+        event = {
+            "phase": "kv metastability",
+            "parallel_allowed": bool(allowed_parallel),
+            "capacity_mb": float(budgeter.capacity_mb()),
+            "safety_ratio": float(budgeter.safety_ratio()),
+            "limit_mb": float(budgeter.limit_mb()),
+            "resident_mb": round(float(plan.resident_mb), 6),
+            "saturated": bool(plan.saturated),
+            "admitted": [str(item) for item in plan.admitted][:8],
+            "suspended": [str(item) for item in plan.suspended][:8],
+            "rejected": rejected,
+            "sessions": session_rows[:8],
+        }
+        return bool(allowed_parallel), event
+
     async def _execute_steps(
         self,
         subtask: Subtask,
@@ -6358,6 +6492,10 @@ class Worker:
                     subtask, "subtask_progress", **residency_event
                 )
             parallel_allowed = parallel_allowed and residency_allowed
+            kv_allowed, kv_event = self._kv_metastability_gate(subtask, group_steps)
+            if kv_event is not None:
+                await self._emit_step_event(subtask, "subtask_progress", **kv_event)
+            parallel_allowed = parallel_allowed and kv_allowed
 
             # All steps in the group share the SAME prev (last output before
             # the group). They do NOT see each other's outputs mid-group.

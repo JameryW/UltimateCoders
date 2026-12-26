@@ -13,6 +13,7 @@ mod expert_rubric;
 mod germline_mcp;
 mod harness_awareness;
 mod kv;
+mod kv_metastability;
 mod mem_sidecar;
 mod monitor_firewall;
 mod planter;
@@ -123,6 +124,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Soei evidence ledger wrappers
     m.add_class::<soei_ledger::PySoeiLedger>()?;
     m.add_class::<soei_ledger::PySoeiEntry>()?;
+    // Prefix-cache metastability budgeter wrappers
+    m.add_class::<kv_metastability::PyKvMetastabilityBudgeter>()?;
+    m.add_class::<kv_metastability::PyKvBudgetPlan>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

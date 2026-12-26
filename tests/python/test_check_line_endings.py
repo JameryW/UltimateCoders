@@ -413,6 +413,7 @@ def test_real_repo_is_reconciled() -> None:
     (3074, 3065),  # V20 #81 MemSidecar binding, adapter, and wiring test.
     (3076, 3067),  # V23 #97 Tenon residency binding and wiring test.
     (3078, 3069),  # V12 #33 Soei ledger binding and wiring test.
+    (3080, 3071),  # V28 #128 KV metastability binding and wiring test.
     (2975, 2966),  # Merge of origin/main hardening (2 upstream text files).
     }, f"the scan size has moved: {(m.group(1), m.group(2))}; update the pair"
     assert "line endings check passed." in out, out

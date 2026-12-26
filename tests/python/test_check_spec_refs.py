@@ -1098,7 +1098,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # (1716 -> 1717); resolved, unclassified 0.
     # The V12 #33 Soei ledger row replaces crates/uc-engine/src/lib.rs with
     # crates/uc-python/src/soei_ledger.rs; census stays 1717, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1717
+    # The V28 #128 KV budgeter row adds crates/uc-python/src/kv_metastability.rs
+    # (1717 -> 1718); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1718
 
 
 def test_real_corpus_has_no_false_content_mismatch():

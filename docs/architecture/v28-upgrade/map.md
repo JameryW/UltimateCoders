@@ -11,7 +11,7 @@ Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Instruction-level skill evolution | `python/ultimate_coders/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | archived |
-| Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs` | n/a (library) | scheduler admission; no engine caller yet | library only |
+| Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs`, `crates/uc-python/src/kv_metastability.rs` | `UC_KV_METASTABILITY`, `UC_KV_CAPACITY_MB`, `UC_KV_SAFETY_RATIO` | parallel workflow KV admission gate | wired (opt-in) |
 | Scoped memory and risk fence | `python/ultimate_coders/memory/mixua_scope_guard.py`, `crates/uc-engine/src/memory/mod.rs` | `UC_MIXUA_SCOPE_GUARD` | MCP read shadow + enforce flag; OMP search tag filter; Rust engine recall filter | wired (opt-in) |
 | Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs`, `crates/uc-python/src/dual_rule.rs` | `UC_DUAL_RULE_AUDIT`, `UC_DUAL_RULE_RULES_JSON` | MCP dispatch hard/soft rule audit gate | wired (opt-in) |
 | Serving and compression benchmark | `python/ultimate_coders/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | archived |
@@ -39,7 +39,16 @@ descending demand. The incoming session is never suspended and is rejected only
 when even suspending every existing session cannot make room. Each plan reports
 admitted, suspended, rejected, resident usage, and saturation. The module does
 not talk to vLLM or SGLang; it is an admission policy over caller-supplied
-demand.
+demand. The Python worker consumes `PyKvMetastabilityBudgeter` when
+`UC_KV_METASTABILITY` is set: every parallel group step declares
+`agent_config["kv_residency"]` with resident KV MB, shared-prefix tokens, and
+priority; the subtask `agent_config["kv_metastability"]` or
+`UC_KV_CAPACITY_MB` / `UC_KV_SAFETY_RATIO` sets capacity policy. The last step
+is the incoming session and earlier steps are existing sessions. Only a plan
+with no suspension or rejection keeps `asyncio.gather`; any suspended/rejected
+or undeclared demand falls back to sequential execution and reports a bounded
+`kv metastability` event. These are caller-declared estimates, not a live
+inference-server cache measurement.
 
 ## Scoped memory and risk fence (#129)
 
