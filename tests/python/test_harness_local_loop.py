@@ -115,6 +115,37 @@ class TestAdapterRequest:
         assert request["env_vars"]["UC_CREDENTIAL_BROKER"] == "https://broker.internal"
         os.unlink(request["_temp_files"][0])
 
+    def test_agent_profile_becomes_child_env(self, tmp_path: Path) -> None:
+        cfg = SandboxConfig(agent="local-harness", project_path=str(tmp_path))
+        request = LocalLoopHarnessAdapter().build_request(
+            "p",
+            str(tmp_path),
+            cfg,
+            subtask_config={
+                "agent_kind": "personal",
+                "append_system_prompt": "You are a personal assistant.",
+            },
+        )
+        assert request["env_vars"]["UC_AGENT_KIND"] == "personal"
+        assert (
+            request["env_vars"]["UC_LOCAL_HARNESS_APPEND_SYSTEM_PROMPT"]
+            == "You are a personal assistant."
+        )
+        os.unlink(request["_temp_files"][0])
+
+    def test_non_coding_run_uses_neutral_base_and_profile(self, monkeypatch) -> None:
+        monkeypatch.setenv("UC_AGENT_KIND", "personal")
+        monkeypatch.setenv("UC_LOCAL_HARNESS_APPEND_SYSTEM_PROMPT", "Personal profile rules.")
+        prompt = hll._run_system_prompt()
+        assert prompt.startswith("You are an assistant completing one task.")
+        assert "coding agent" not in prompt
+        assert prompt.endswith("Personal profile rules.")
+
+    def test_coding_run_keeps_legacy_system_prompt(self, monkeypatch) -> None:
+        monkeypatch.delenv("UC_AGENT_KIND", raising=False)
+        monkeypatch.delenv("UC_LOCAL_HARNESS_APPEND_SYSTEM_PROMPT", raising=False)
+        assert hll._run_system_prompt() == hll._SYSTEM_PROMPT
+
 
 class TestAdapterParse:
     def _parse(self, stdout: str, **kw: object) -> object:

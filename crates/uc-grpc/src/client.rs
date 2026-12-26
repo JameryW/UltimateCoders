@@ -23,11 +23,8 @@ use crate::ultimate_coders::task_service_client::TaskServiceClient;
 use crate::ultimate_coders::worker_service_client::WorkerServiceClient;
 use crate::ultimate_coders::*;
 
-/// Attach worker-plane authentication to one WorkerService request.
-///
-/// ``UC_WORKER_TOKEN`` is preferred; the dashboard token is accepted as a
-/// compatibility fallback for deployments that predate the split credential.
-fn worker_request_with_token<T>(
+/// Attach a bearer token to one outgoing request.
+fn request_with_token<T>(
     message: T,
     token: Option<&str>,
 ) -> Result<tonic::Request<T>, EngineError> {
@@ -43,15 +40,45 @@ fn worker_request_with_token<T>(
     Ok(request)
 }
 
+fn env_token(name: &str) -> Option<String> {
+    std::env::var(name)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
+
+/// Attach worker-plane authentication to one WorkerService request.
+///
+/// ``UC_WORKER_TOKEN`` is preferred; the dashboard token is accepted as a
+/// compatibility fallback for deployments that predate the split credential.
+fn worker_request_with_token<T>(
+    message: T,
+    token: Option<&str>,
+) -> Result<tonic::Request<T>, EngineError> {
+    request_with_token(message, token)
+}
+
 fn worker_request<T>(message: T) -> Result<tonic::Request<T>, EngineError> {
-    let env_token = |name: &str| {
-        std::env::var(name)
-            .ok()
-            .map(|value| value.trim().to_string())
-            .filter(|value| !value.is_empty())
-    };
     let token = env_token("UC_WORKER_TOKEN").or_else(|| env_token("UC_DASHBOARD_TOKEN"));
     worker_request_with_token(message, token.as_deref())
+}
+
+/// Attach business-plane authentication to EngineService/TaskService calls.
+///
+/// The Python Orchestrator uses these clients for health checks, snapshots and
+/// recovery while the Gateway is protected by `UC_DASHBOARD_TOKEN`. Without
+/// this header every such call fails with "missing Authorization header" and
+/// the consumer cannot report a usable snapshot.
+fn dashboard_request_with_token<T>(
+    message: T,
+    token: Option<&str>,
+) -> Result<tonic::Request<T>, EngineError> {
+    request_with_token(message, token)
+}
+
+fn dashboard_request<T>(message: T) -> Result<tonic::Request<T>, EngineError> {
+    let token = env_token("UC_DASHBOARD_TOKEN").or_else(|| env_token("UC_WORKER_TOKEN"));
+    dashboard_request_with_token(message, token.as_deref())
 }
 
 /// Stream type returned by `watch_task`.
@@ -112,7 +139,10 @@ impl GrpcEngineClient {
             // principal + project + request text", which is still replay-safe.
             ..Default::default()
         };
-        let response = client.submit_task(req).await.map_err(from_status)?;
+        let response = client
+            .submit_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -122,7 +152,10 @@ impl GrpcEngineClient {
         let req = GetTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.get_task(req).await.map_err(from_status)?;
+        let response = client
+            .get_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -130,7 +163,10 @@ impl GrpcEngineClient {
     pub async fn list_tasks(&self) -> Result<Vec<Task>, EngineError> {
         let mut client = self.task_client.clone();
         let req = ListTasksRequest {};
-        let response = client.list_tasks(req).await.map_err(from_status)?;
+        let response = client
+            .list_tasks(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response
             .into_inner()
             .tasks
@@ -148,7 +184,10 @@ impl GrpcEngineClient {
         let req = WatchTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.watch_task(req).await.map_err(from_status)?;
+        let response = client
+            .watch_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let stream = response.into_inner();
         use futures::StreamExt;
         let mapped = stream.filter_map(|event_result| async move {
@@ -173,7 +212,10 @@ impl GrpcEngineClient {
         let req = PauseTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.pause_task(req).await.map_err(from_status)?;
+        let response = client
+            .pause_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -183,7 +225,10 @@ impl GrpcEngineClient {
         let req = ResumeTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.resume_task(req).await.map_err(from_status)?;
+        let response = client
+            .resume_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -194,7 +239,10 @@ impl GrpcEngineClient {
         let req = CreateCheckpointRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.create_checkpoint(req).await.map_err(from_status)?;
+        let response = client
+            .create_checkpoint(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         if !resp.success {
             return Err(EngineError::TaskError(
@@ -211,7 +259,10 @@ impl GrpcEngineClient {
         let req = RecoverTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.recover_task(req).await.map_err(from_status)?;
+        let response = client
+            .recover_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         if !resp.success {
             return Err(EngineError::TaskError(
@@ -250,7 +301,10 @@ impl GrpcEngineClient {
         let req = IssueMergeGrantRequest {
             graph_id: graph_id.to_string(),
         };
-        let response = client.issue_merge_grant(req).await.map_err(from_status)?;
+        let response = client
+            .issue_merge_grant(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         Ok(uc_types::MergeGrantDecision {
             granted: resp.granted,
@@ -446,7 +500,10 @@ impl EngineApi for GrpcEngineClient {
             path_patterns: query.path_patterns,
             max_results: query.max_results,
         };
-        let response = client.search(req).await.map_err(from_status)?;
+        let response = client
+            .search(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -460,7 +517,10 @@ impl EngineApi for GrpcEngineClient {
             force_full: request.force_full,
             workspace_id: request.repo.workspace_id,
         };
-        let response = client.index_repo(req).await.map_err(from_status)?;
+        let response = client
+            .index_repo(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -469,7 +529,10 @@ impl EngineApi for GrpcEngineClient {
         let req = GetIndexStateRequest {
             repo_id: repo_id.to_string(),
         };
-        let response = client.get_index_state(req).await.map_err(from_status)?;
+        let response = client
+            .get_index_state(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -478,7 +541,10 @@ impl EngineApi for GrpcEngineClient {
         let req = RemoveIndexRequest {
             repo_id: repo_id.to_string(),
         };
-        client.remove_index(req).await.map_err(from_status)?;
+        client
+            .remove_index(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(())
     }
 
@@ -495,7 +561,10 @@ impl EngineApi for GrpcEngineClient {
             key: key.to_string(),
             include_semantic: request.include_semantic,
         };
-        let response = client.read_memory(req).await.map_err(from_status)?;
+        let response = client
+            .read_memory(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().entry.map(Into::into))
     }
 
@@ -565,7 +634,10 @@ impl EngineApi for GrpcEngineClient {
             description,
             version: None,
         };
-        let response = client.write_memory(req).await.map_err(from_status)?;
+        let response = client
+            .write_memory(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -638,7 +710,10 @@ impl EngineApi for GrpcEngineClient {
             description,
             version: request.version.unwrap_or(0),
         };
-        let response = client.replay_memory_write(req).await.map_err(from_status)?;
+        let response = client
+            .replay_memory_write(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let inner = response.into_inner();
         Ok(uc_types::memory::MemoryReplayResult {
             entry: inner.entry.map(Into::into).unwrap_or_else(|| {
@@ -666,7 +741,10 @@ impl EngineApi for GrpcEngineClient {
             project_id: project_id.to_string(),
             key: k.to_string(),
         };
-        client.delete_memory(req).await.map_err(from_status)?;
+        client
+            .delete_memory(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(())
     }
 
@@ -689,14 +767,20 @@ impl EngineApi for GrpcEngineClient {
             max_results: request.max_results,
             min_score: request.min_score,
         };
-        let response = client.search_memory(req).await.map_err(from_status)?;
+        let response = client
+            .search_memory(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
     async fn health(&self) -> Result<HealthStatus, EngineError> {
         let mut client = self.inner.clone();
         let req = HealthRequest {};
-        let response = client.health(req).await.map_err(from_status)?;
+        let response = client
+            .health(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -777,7 +861,10 @@ impl EngineApi for GrpcEngineClient {
         let req = BatchWriteMemoryRequest {
             requests: proto_requests,
         };
-        let response = client.batch_write_memory(req).await.map_err(from_status)?;
+        let response = client
+            .batch_write_memory(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response
             .into_inner()
             .entries
@@ -794,7 +881,10 @@ impl EngineApi for GrpcEngineClient {
         let req = ListReposRequest {
             workspace_id: workspace_id.map(|s| s.to_string()),
         };
-        let response = client.list_repos(req).await.map_err(from_status)?;
+        let response = client
+            .list_repos(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response
             .into_inner()
             .repos
@@ -809,7 +899,10 @@ impl EngineApi for GrpcEngineClient {
             repo_id: repo_id.to_string(),
             path: path.to_string(),
         };
-        let response = client.list_dir(req).await.map_err(from_status)?;
+        let response = client
+            .list_dir(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -819,7 +912,10 @@ impl EngineApi for GrpcEngineClient {
             repo_id: repo_id.to_string(),
             path: path.to_string(),
         };
-        let response = client.get_file(req).await.map_err(from_status)?;
+        let response = client
+            .get_file(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response.into_inner().into())
     }
 
@@ -842,7 +938,10 @@ impl EngineApi for GrpcEngineClient {
             path_patterns: query.path_patterns,
             max_results: query.max_results,
         };
-        let response = client.search_stream(req).await.map_err(from_status)?;
+        let response = client
+            .search_stream(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let stream = response.into_inner();
         use futures::StreamExt;
         let mapped = stream.map(|item_result| match item_result {
@@ -870,7 +969,10 @@ impl EngineApi for GrpcEngineClient {
             project_id,
             ..Default::default()
         };
-        let response = client.submit_task(req).await.map_err(from_status)?;
+        let response = client
+            .submit_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         if !resp.success {
             return Err(EngineError::TaskError(
@@ -888,7 +990,10 @@ impl EngineApi for GrpcEngineClient {
         let req = GetTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.get_task(req).await.map_err(from_status)?;
+        let response = client
+            .get_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         match resp.task {
             Some(task_proto) => Ok(task_proto.into()),
@@ -899,7 +1004,10 @@ impl EngineApi for GrpcEngineClient {
     async fn list_tasks(&self) -> Result<Vec<Task>, EngineError> {
         let mut client = self.task_client.clone();
         let req = ListTasksRequest {};
-        let response = client.list_tasks(req).await.map_err(from_status)?;
+        let response = client
+            .list_tasks(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         Ok(response
             .into_inner()
             .tasks
@@ -913,7 +1021,10 @@ impl EngineApi for GrpcEngineClient {
         let req = PauseTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.pause_task(req).await.map_err(from_status)?;
+        let response = client
+            .pause_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         if !resp.success {
             return Err(EngineError::TaskError(
@@ -930,7 +1041,10 @@ impl EngineApi for GrpcEngineClient {
         let req = ResumeTaskRequest {
             task_id: task_id.to_string(),
         };
-        let response = client.resume_task(req).await.map_err(from_status)?;
+        let response = client
+            .resume_task(dashboard_request(req)?)
+            .await
+            .map_err(from_status)?;
         let resp = response.into_inner();
         if !resp.success {
             return Err(EngineError::TaskError(
@@ -1003,5 +1117,20 @@ mod tests {
         let error = worker_request_with_token((), Some("bad\r\nx-injected: yes"))
             .expect_err("invalid metadata must fail closed");
         assert!(matches!(error, EngineError::ConnectionError(_)));
+    }
+
+    #[test]
+    fn dashboard_request_adds_bearer_when_token_is_configured() {
+        let request = dashboard_request_with_token((), Some("dashboard-secret")).expect("request");
+        assert_eq!(
+            request.metadata().get("authorization").unwrap(),
+            "Bearer dashboard-secret"
+        );
+    }
+
+    #[test]
+    fn dashboard_request_omits_auth_for_empty_token() {
+        let request = dashboard_request_with_token((), Some("   ")).expect("request");
+        assert!(request.metadata().get("authorization").is_none());
     }
 }

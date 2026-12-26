@@ -161,6 +161,8 @@ logger = logging.getLogger(__name__)
 
 AGENT_NAME = "local-harness"
 AGENT_ALIASES = ("local-llm",)
+AGENT_KIND_ENV = "UC_AGENT_KIND"
+APPEND_SYSTEM_PROMPT_ENV = "UC_LOCAL_HARNESS_APPEND_SYSTEM_PROMPT"
 DEFAULT_MAX_TURNS = 30
 RUN_COMMAND_TIMEOUT_SECS = 120
 TRAJECTORY_EXPORT_ENV = "UC_TRAJECTORY_EXPORT"
@@ -228,6 +230,27 @@ Rules: stay inside the working directory; make minimal edits; always finish
 by calling done. Follow the requested output and restrictions exactly; do
 not invent extra work.
 """
+
+#: Neutral base for non-coding agent families.  The product-level profile in
+#: append_system_prompt carries the task-specific rules (personal/research/
+#: automation); keeping the base free of repository assumptions prevents a
+#: personal task from being instructed to edit code before its profile applies.
+_GENERAL_SYSTEM_PROMPT = """\
+You are an assistant completing one task.
+
+Work step by step with the tools available to you. Use them only when needed.
+Follow the requested output and restrictions exactly; do not invent extra work.
+Finish with a clear summary of the result.
+"""
+
+
+def _run_system_prompt() -> str:
+    """Build this run's system prompt from agent kind and profile additions."""
+
+    kind = os.environ.get(AGENT_KIND_ENV, "coding").strip().lower()
+    base = _SYSTEM_PROMPT if kind in ("", "coding") else _GENERAL_SYSTEM_PROMPT
+    extra = os.environ.get(APPEND_SYSTEM_PROMPT_ENV, "").strip()
+    return f"{base}\n\n{extra}" if extra else base
 
 _TOOLS: list[dict[str, Any]] = [
     {
@@ -486,6 +509,12 @@ class LocalLoopHarnessAdapter(AgentAdapter):
             value = task_config.get(config_key)
             if value:
                 env_vars[env_name] = str(value)
+        agent_kind = task_config.get("agent_kind")
+        if agent_kind:
+            env_vars[AGENT_KIND_ENV] = str(agent_kind)
+        append_prompt = task_config.get("append_system_prompt")
+        if append_prompt:
+            env_vars[APPEND_SYSTEM_PROMPT_ENV] = str(append_prompt)
         return {
             "command": sys.executable,
             "args": [
@@ -2115,7 +2144,7 @@ async def run_loop(prompt: str, cwd: str, max_turns: int) -> int:
     root = Path(cwd).resolve()
     stats = _RunStats()
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": _SYSTEM_PROMPT},
+        {"role": "system", "content": _run_system_prompt()},
         {"role": "user", "content": prompt},
     ]
     # Repository history context (v10 #30) is opt-in: merged changes that touch

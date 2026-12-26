@@ -259,6 +259,59 @@ class TestHandleSubmitScopeValidation:
         assert len(worker._orchestrator._pending_tasks) == 0
         worker._spawn_bg.assert_called_once()
 
+    async def test_personal_task_without_repository_is_submitted(self):
+        from ultimate_coders.nats_worker import NatsWorker
+
+        worker = _make_handle_submit_worker()
+        msg = _make_msg(
+            {
+                "task_id": "t-personal",
+                "description": "Plan my week",
+                "project_id": "",
+                "agent_config": {"agent_kind": "personal"},
+            }
+        )
+
+        await NatsWorker._handle_submit(worker, msg)
+
+        assert worker._orchestrator.tasks["t-personal"].agent_kind == "personal"
+        assert worker._orchestrator.tasks["t-personal"].project_id == ""
+        worker._spawn_bg.assert_called_once()
+
+    async def test_research_task_accepts_missing_project_id(self):
+        from ultimate_coders.nats_worker import NatsWorker
+
+        worker = _make_handle_submit_worker()
+        msg = _make_msg(
+            {
+                "task_id": "t-research",
+                "description": "Compare two approaches",
+                "agent_kind": "research",
+            }
+        )
+
+        await NatsWorker._handle_submit(worker, msg)
+
+        assert worker._orchestrator.tasks["t-research"].agent_kind == "research"
+        worker._spawn_bg.assert_called_once()
+
+    async def test_coding_task_still_requires_project_id(self):
+        from ultimate_coders.nats_worker import NatsWorker
+
+        worker = _make_handle_submit_worker()
+        msg = _make_msg(
+            {
+                "task_id": "t-coding",
+                "description": "Change the code",
+                "agent_kind": "coding",
+            }
+        )
+
+        await NatsWorker._handle_submit(worker, msg)
+
+        assert "t-coding" not in worker._orchestrator.tasks
+        worker._spawn_bg.assert_not_called()
+
 
 if __name__ == "__main__":  # pragma: no cover
     pytest.main([__file__])

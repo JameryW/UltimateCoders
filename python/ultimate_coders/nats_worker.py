@@ -2050,14 +2050,31 @@ class NatsWorker:
             )
             return
 
-        # ExecutionScope (T8 #650 / D8 #645): project_id is mandatory on the
-        # NATS submit path too — reject empty/whitespace so every task the
-        # Orchestrator touches is born with a concrete scope.
-        if not str(project_id or "").strip():
+        # ExecutionScope (T8 #650 / D8 #645) is a coding requirement. Other
+        # agent families (personal/research/automation) are explicitly allowed
+        # to run without a repository, so validate by profile rather than
+        # rejecting every empty project_id at the NATS boundary.
+        from ultimate_coders.agent.agent_kinds import get_agent_profile
+
+        payload_agent_config = payload.get("agent_config")
+        raw_agent_kind = payload.get("agent_kind")
+        if not raw_agent_kind and isinstance(payload_agent_config, dict):
+            raw_agent_kind = payload_agent_config.get("agent_kind")
+        try:
+            profile = get_agent_profile(raw_agent_kind or "coding")
+        except ValueError as exc:
+            logger.warning(
+                "Submit message has invalid agent_kind (task_id=%s): %s",
+                task_id,
+                exc,
+            )
+            return
+        if profile.requires_repository and not str(project_id or "").strip():
             logger.warning(
                 "Submit message has empty project_id (task_id=%s), ignoring — "
-                "every task must declare a project scope (D8 #645)",
+                "%s tasks must declare a project scope (D8 #645)",
                 task_id,
+                profile.kind.value,
             )
             return
 
@@ -2110,6 +2127,7 @@ class NatsWorker:
                 project_id=project_id,
                 task_id=task_id or None,
                 agent_config=payload.get("agent_config"),
+                agent_kind=profile.kind.value,
                 _scheduled=scheduled,
                 verify_command=verify_command,
             )
