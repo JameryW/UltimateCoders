@@ -4,13 +4,12 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-**UltimateCoders** — 分布式 AI Coding 系统。默认 Docker 应用由 Web Dashboard、Dashboard API、Rust Gateway、NATS 和 Python Worker 组成。OMP Extension 是可选的本机终端入口。系统共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
+**UltimateCoders** — 通用分布式 Agent 运行时，默认面向软件交付（Coding），同时支持 Personal、Research 与 Automation Agent。默认 Docker 应用由 Web Dashboard、Dashboard API、Rust Gateway、NATS 和 Python Worker 组成。OMP Extension 是可选的本机终端入口。系统共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
 
 ## Architecture
 
 - **Dashboard/Gateway** (独立部署):
   - **Web Dashboard** (React) + **Dashboard API** (FastAPI): 任务提交、监控和事件流
-  - **Rust gRPC Server** (5 crates): uc-types, uc-engine, uc-grpc, uc-grpc-server, uc-python
     - EngineService / TaskService / DashboardService / **WorkerService**
     - Governance plane (PR01–PR06): CaseService / TriggerService / AttentionService / ProactiveService / ApprovalService
       + a NATS JSON bridge; docs in `docs/governance/`
@@ -20,6 +19,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 - **可选本机入口**: OMP Extension (TypeScript) 通过 `run-omp.sh` 启动，提供 `/uc` 命令和 LLM tools
 - **桥接**: PyO3 FFI (本地) + gRPC-Web (Dashboard→Rust) + gRPC WorkerService (Worker→Gateway) + NATS (subtask dispatch)
 - **存储**: TiKV (短期 Memory) + Qdrant (长期 Memory + 语义检索) + PostgreSQL (结构化元数据)
+- **Agent modes**: `agent_kind` 是产品层任务意图（`coding` 默认、`personal`、`research`、`automation`），adapter 是底层执行器，两者独立。配置与扩展见 `python/ultimate_coders/agent/agent_kinds.py` 和 `docs/architecture/agent-modes.md`；非 Coding 任务可经 Dashboard REST / Orchestrator / NATS 提交，gRPC proto 暂未新增该字段。
 
 ## Repository Structure
 

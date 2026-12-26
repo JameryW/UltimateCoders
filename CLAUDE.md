@@ -4,13 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**UltimateCoders** — 分布式 AI Coding 系统，分为 **Orchestrator/Gateway** 和 **Distributed Worker** 两个独立部署单元。Gateway 以 OMP Extension + Rust gRPC Server 为核心，Worker 以 Python 为执行引擎，通过 NATS 消息 + gRPC WorkerService 通信，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
+**UltimateCoders** — 通用分布式 Agent 运行时，分为 **Orchestrator/Gateway** 和 **Distributed Worker** 两个独立部署单元。默认工作负载是软件交付，同时通过 `agent_kind` 支持 Personal、Research 与 Automation Agent。Gateway 以 OMP Extension + Rust gRPC Server 为核心，Worker 以 Python 为执行引擎，通过 NATS 消息 + gRPC WorkerService 通信，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
 
 ## Architecture
 
 - **Orchestrator/Gateway** (独立部署):
   - **OMP Extension** (TypeScript): UC Orchestrator — 任务编排 + UI 组件 + LLM tools + Coding Agent
-  - **Rust gRPC Server** (5 crates): uc-types, uc-engine, uc-grpc, uc-grpc-server, uc-python
     - EngineService / TaskService / DashboardService / **WorkerService**
     - Governance plane (PR01–PR06): CaseService / TriggerService / AttentionService / ProactiveService / ApprovalService
       + a NATS JSON bridge; docs in `docs/governance/`
@@ -19,6 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - **Python Worker/Sandbox**: gRPC WorkerService 注册 + NATS subtask 执行
 - **桥接**: PyO3 FFI (本地) + gRPC-Web (OMP→Rust) + gRPC WorkerService (Worker→Gateway) + NATS (subtask dispatch)
 - **存储**: TiKV (短期 Memory) + Qdrant (长期 Memory + 语义检索) + PostgreSQL (结构化元数据)
+- **Agent modes**: 产品层 `agent_kind`（`coding` 默认、`personal`、`research`、`automation`）与底层 adapter 分离；Profile 目录在 `python/ultimate_coders/agent/agent_kinds.py`，契约见 `docs/architecture/agent-modes.md`。
 
 ## Repository Structure
 
