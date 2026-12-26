@@ -1092,7 +1092,9 @@ def test_real_corpus_unanchored_census_is_reported():
     # The V29 #136 subagent safety barrier map row names
     # crates/uc-python/src/subagent_safety_barrier.rs
     # (1714 -> 1715); resolved, unclassified 0.
-    assert sum(1 for r in rows if r["kind"] == "mention") == 1715
+    # The V20 #81 MemSidecar map row names crates/uc-python/src/mem_sidecar.rs
+    # (1715 -> 1716); resolved, unclassified 0.
+    assert sum(1 for r in rows if r["kind"] == "mention") == 1716
 
 
 def test_real_corpus_has_no_false_content_mismatch():

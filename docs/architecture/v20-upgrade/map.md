@@ -12,7 +12,7 @@ scheduler, or live route is introduced, and every feature flag defaults off.
 | --- | --- | --- | --- | --- |
 | Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs`, `crates/uc-python/src/harness_awareness.rs` | `UC_HARNESS_AWARENESS` | worker attempt-health telemetry + retry adapter selection | wired (opt-in) |
 | Rate-limited explicit state | `python/ultimate_coders/search/state_filter.py`, `python/ultimate_coders/agent/state_ledger.py` | `UC_STATE_FILTER`, `UC_STATE_LEDGER` | run-state snapshot and thrash signal per write/command | wired (opt-in) |
-| MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs` | n/a (library) | memory retrieval scheduling; no engine caller yet | library only |
+| MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs`, `crates/uc-python/src/mem_sidecar.rs` | `UC_MEMSIDECAR`, `UC_MEMSIDECAR_CONFIDENCE` | long-term memory semantic/lexical route selection | wired (opt-in) |
 | EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
 | SWE-WhatIf replay | `python/ultimate_coders/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | archived |
 | Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | explicit `/uc behavior [task-id]` telemetry command | wired (command) |
@@ -76,7 +76,13 @@ memory and a text fallback. A weight record is trusted only when the
 verification flag is set and `confidence >= confidence_threshold` (default
 0.6); otherwise the text route is reported. `observe_blocked_ms` records
 the latency removed from the main loop. The module is a pure state
-machine and does not call an LLM.
+machine and does not call an LLM. The Python long-term memory layer consumes
+`PyMemSidecar` when `UC_MEMSIDECAR` is set: the engine semantic top result and
+its real cosine score form the verified primary record ("weight" route), the
+local lexical recall journal supplies the text fallback, and
+`UC_MEMSIDECAR_CONFIDENCE` sets the route floor. Without a semantic score or
+record identity, the existing semantic path is left unchanged; token fields in
+the route report are 0 because the Python layer has no tokenizer count.
 
 ## EvoGroup shared-context harness (#82)
 

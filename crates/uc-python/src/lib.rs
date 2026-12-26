@@ -13,6 +13,7 @@ mod expert_rubric;
 mod germline_mcp;
 mod harness_awareness;
 mod kv;
+mod mem_sidecar;
 mod monitor_firewall;
 mod planter;
 mod prism_agentcap;
@@ -111,6 +112,9 @@ fn _uc_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Weakest-subagent safety barrier wrappers
     m.add_class::<subagent_safety_barrier::PySubagentSafetyBarrier>()?;
     m.add_class::<subagent_safety_barrier::PyDelegationDecision>()?;
+    // MemSidecar wrappers
+    m.add_class::<mem_sidecar::PyMemSidecar>()?;
+    m.add_class::<mem_sidecar::PyMemRouteReport>()?;
     // PRISM privilege minimisation wrappers
     m.add_class::<prism_agentcap::PyPrismMinimizer>()?;
     m.add_class::<prism_agentcap::PyMinimizedRole>()?;

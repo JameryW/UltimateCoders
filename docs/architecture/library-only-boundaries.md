@@ -14,7 +14,6 @@ unfinished adapter to an existing in-repo feed.
 | V14 | HerAgent setup blocks | A setup-block driver must supply observed block execution results; no environment setup loop exists. |
 | V14 | CrossSWE contract propagation | The orchestrator has no cross-repository change-contract graph to propagate. |
 | V15 | OS-Bench migration gate | A cross-OS benchmark runner must supply migration evidence. |
-| V20 | MemSidecar scheduling | A memory retrieval sidecar must supply hook events, verified weight records, and prefetch predictions. |
 | V23 | Sandbox residency virtualisation | A node scheduler must supply residency limits, eviction pressure, and tenants. |
 | V23 | Metal command scheduling | An Apple Silicon node registry and cross-node execution transport are absent. |
 | V25 | Safe Rust binding wavefront | A bindgen/rustc/Miri binding-generation pipeline must supply the wave plan inputs. |

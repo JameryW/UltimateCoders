@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,6 +22,7 @@ from ultimate_coders.memory.grepmem_memorix import (
     GrepMemMemorix,
     grepmem_memorix_enabled,
 )
+from ultimate_coders.memory.mem_sidecar import memsidecar_enabled, select_memory
 from ultimate_coders.memory.memoir_tracker import retrieve as retrieve_memoir
 from ultimate_coders.memory.memoir_tracker import track as track_memoir
 from ultimate_coders.memory.provenance import apply_provenance
@@ -500,15 +502,28 @@ class LongTermMemory:
         )
 
         entries = []
+        top_score: float | None = None
         # ponytail: F61 — engine may return None when unavailable; iterate
         # safely instead of raising TypeError.
-        for raw in raw_results or []:
-            # search_memory returns MemorySearchResult objects
-            entry_obj = getattr(raw, "entry", None)
+        for index, raw in enumerate(raw_results or []):
+            if isinstance(raw, dict):
+                entry_obj = raw.get("entry", raw)
+                score = raw.get("score")
+            else:
+                # search_memory returns MemorySearchResult objects
+                entry_obj = getattr(raw, "entry", None)
+                score = getattr(raw, "score", None)
             if entry_obj is not None:
                 entries.append(self._to_entry(entry_obj))
             else:
                 entries.append(self._to_entry(raw))
+            if (
+                index == 0
+                and isinstance(score, (int, float))
+                and not isinstance(score, bool)
+                and math.isfinite(float(score))
+            ):
+                top_score = float(score)
         if not entries:
             # Semantic index empty or unavailable: fall back to the lossless
             # lexical journal so a worker can still recall what it wrote in
@@ -516,6 +531,12 @@ class LongTermMemory:
             pattern = lexical_pattern(query)
             if pattern:
                 entries = _recall_entries(pattern, limit=max_results)
+        elif top_score is not None and memsidecar_enabled():
+            pattern = lexical_pattern(query)
+            lexical_entries = (
+                _recall_entries(pattern, limit=max_results) if pattern else []
+            )
+            entries = select_memory(entries, top_score, lexical_entries)
         for entry in entries:
             track_memoir(entry.id, entry.content, entry.embedding)
         if query_vector and entries:
