@@ -57,6 +57,6 @@
 
 ## Technical Notes
 
-- 关键文件: `python/ultimate_coders/nats_worker.py` (_execute_subtasks), `python/ultimate_coders/agent/orchestrator.py` (select_next_subtask, check_edit_conflict), `python/ultimate_coders/agent/conflict.py`
+- 关键文件: `python/ultimate_agents/nats_worker.py` (_execute_subtasks), `python/ultimate_agents/agent/orchestrator.py` (select_next_subtask, check_edit_conflict), `python/ultimate_agents/agent/conflict.py`
 - ConflictDetector 已在 Orchestrator 初始化，直接调用即可
 - 最小改动：在 `select_next_subtask` 或 `_execute_subtasks` 中加 conflict check 过滤

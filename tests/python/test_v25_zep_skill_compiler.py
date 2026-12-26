@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.zep_skill_compiler import (
+from ultimate_agents.search.zep_skill_compiler import (
     ZEP_SKILL_COMPILER_ENV,
     CompiledSkill,
     Curator,

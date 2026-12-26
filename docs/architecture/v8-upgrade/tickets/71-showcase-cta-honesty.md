@@ -58,7 +58,7 @@ with its note, and the scenarios inline link (`Open live dashboard ↗` only whe
 - deployed bundle (old code): `mode` `PREVIEW`, hero primary `Open dashboard →` → `#/dashboard`,
   final note `real Gateway connection · live task events`, foot `auto refresh 30s`;
 - fixed bundle, static host (`vite preview`, no orchestrator): `mode` `PREVIEW`, title
-  `UltimateCoders — distributed AI coding`, hero primary `Explore the execution loop ↓` →
+  `UltimateAgents — distributed AI coding`, hero primary `Explore the execution loop ↓` →
   `#home-workflow`, final note the deployment explanation, inline `See the execution loop ↓`, foot
   `no live API on this host`;
 - fixed bundle, host with a JSON `/dashboard/api/health` (`.scratch/mock_host.mjs`): `mode` `SYNCING`,

@@ -2,7 +2,7 @@
 
 ## Goal
 
-`python/ultimate_coders/agent/search_cache.py` (`WorkerLocalCache`) is wired into `nats_worker.py` (cross-worker search cache invalidation, line 2514) but has NO test file. Add test coverage for the cache's public API.
+`python/ultimate_agents/agent/search_cache.py` (`WorkerLocalCache`) is wired into `nats_worker.py` (cross-worker search cache invalidation, line 2514) but has NO test file. Add test coverage for the cache's public API.
 
 ## What I already know
 
@@ -31,5 +31,5 @@
 
 ## Technical Notes
 
-* `python/ultimate_coders/agent/search_cache.py` — the module under test
-* `python/ultimate_coders/nats_worker.py:2514` — the usage site
+* `python/ultimate_agents/agent/search_cache.py` — the module under test
+* `python/ultimate_agents/nats_worker.py:2514` — the usage site

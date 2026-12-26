@@ -5,7 +5,7 @@
 
 **Blocked by:** D4（三类记录与晋升语义）、D1（权威存储）
 **Spec:** [spec-p2.md](../spec-p2.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/evidence.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/evidence.py`；
 `tests/python/test_evidence_ledger.py`，与其它知识层聚焦测试合计 254 passed，
 2026-11-15 验证）
 

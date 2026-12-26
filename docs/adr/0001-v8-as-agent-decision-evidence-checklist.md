@@ -1,6 +1,6 @@
 # V8 is an Agent + Decision + Evidence checklist
 
-UltimateCoders adopts the 2026-11-07 V8 closed-loop diagram as a **hardening checklist** for the Agent OS, Decision/Context/StateOS, and Research/Evidence planes it already owns. Inference Runtime stays external (MetaInfer); Learning OS is out of scope until a later product decision. Building an in-tree GPU serving or training stack would reverse the MetaInfer acceptance boundary and put the control plane on a path V8 itself forbids (token hot path / prod⊥RL isolation).
+UltimateAgents adopts the 2026-11-07 V8 closed-loop diagram as a **hardening checklist** for the Agent OS, Decision/Context/StateOS, and Research/Evidence planes it already owns. Inference Runtime stays external (MetaInfer); Learning OS is out of scope until a later product decision. Building an in-tree GPU serving or training stack would reverse the MetaInfer acceptance boundary and put the control plane on a path V8 itself forbids (token hot path / prod⊥RL isolation).
 
 Status: accepted
 

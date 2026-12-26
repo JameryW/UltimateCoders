@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import time
 
-from ultimate_coders.agent.conflict import (
+from ultimate_agents.agent.conflict import (
     ConflictResult,
     EditIntent,
     EditType,
     LineRange,
 )
-from ultimate_coders.agent.distributed_conflict import (
+from ultimate_agents.agent.distributed_conflict import (
     DistributedConflictDetector,
     MergeVerifier,
 )

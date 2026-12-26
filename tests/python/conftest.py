@@ -1,4 +1,4 @@
-"""Shared test fixtures for UltimateCoders Python tests."""
+"""Shared test fixtures for UltimateAgents Python tests."""
 
 from __future__ import annotations
 

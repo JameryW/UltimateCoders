@@ -15,8 +15,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as hll
-from ultimate_coders.agent.overserve_guard import (
+from ultimate_agents.agent import harness_local_loop as hll
+from ultimate_agents.agent.overserve_guard import (
     DEFAULT_BASE_DELAY_MS,
     OVERSERVE_GUARD_ENV,
     CompletionSource,

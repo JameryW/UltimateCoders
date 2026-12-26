@@ -5,7 +5,7 @@ Decided: 2026-11-07
 
 ## Question
 
-Does adopting the V8 diagram mean UltimateCoders becomes a full Agent+Inference+Training product, or a selective hardening of existing domains?
+Does adopting the V8 diagram mean UltimateAgents becomes a full Agent+Inference+Training product, or a selective hardening of existing domains?
 
 ## Decision
 

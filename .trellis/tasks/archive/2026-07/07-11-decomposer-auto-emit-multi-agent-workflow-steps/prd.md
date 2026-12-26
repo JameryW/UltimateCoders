@@ -12,7 +12,7 @@
 - `crates/uc-types/src/agent.rs:124-140` — `WorkflowStep { agent, prompt, agent_config_json?, abort_on_failure }`，prompt 模板支持 `{{prev_summary}}`/`{{prev_files}}`/`{{stepN.*}}`。
 - `crates/uc-grpc/proto/engine.proto:381` — `repeated WorkflowStepProto steps = 14`。
 - `crates/uc-grpc/src/conversions.rs:890,896-907,1269` — `step_to_proto`/`step_from_proto` 双向映射齐全。
-- `python/ultimate_coders/agent/worker.py:984,1043` — `_execute_steps` 链式驱动已实现（PR #213），`{{prev_summary}}` 注入测试覆盖。
+- `python/ultimate_agents/agent/worker.py:984,1043` — `_execute_steps` 链式驱动已实现（PR #213），`{{prev_summary}}` 注入测试覆盖。
 - `packages/uc-orchestrator/src/agents/decomposer.md` — output schema 仅 `id/description/depends_on/files`，**无 steps**。
 - `packages/uc-orchestrator/src/orchestrator/scheduler.ts:13-33` — `SubtaskDef` interface **无 steps 字段**。
 - `packages/uc-orchestrator/src/orchestrator/orchestrator.ts:1201-1210` — `parseSubtaskOutput` 映射 decomposer JSON → SubtaskDef，**丢弃 steps**（即使 JSON 含 steps 也不读）。

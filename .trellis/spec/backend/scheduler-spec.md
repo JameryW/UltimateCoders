@@ -606,7 +606,7 @@ Validation rules:
 
 When the night window is active, the Orchestrator enters **exclusive mode**: scheduled tasks bypass the queue and execute immediately, while real-time tasks are deferred to `_pending_tasks` until the window closes.
 
-### Python API (`python/ultimate_coders/agent/orchestrator.py`)
+### Python API (`python/ultimate_agents/agent/orchestrator.py`)
 
 ```python
 class Orchestrator:

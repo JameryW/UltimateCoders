@@ -541,9 +541,9 @@ lines.append(f'command = "{_toml_escape(cfg["command"])}"')
 **Source files** (authoritative — mirror exactly, do not invent):
 - `crates/uc-types/src/agent.rs` — `WorkflowStep` struct (Rust domain, serde defaults)
 - `crates/uc-grpc/proto/engine.proto` — `WorkflowStepProto` (wire format, field numbers)
-- `python/ultimate_coders/agent/types.py` — `WorkflowStep` dataclass (Python domain, defaults)
-- `python/ultimate_coders/agent/worker.py` — `_execute_steps` / `_run_single_step` / `_render_step_prompt` (execution semantics)
-- `python/ultimate_coders/agent/step_condition.py` — `evaluate()` (condition expression language)
+- `python/ultimate_agents/agent/types.py` — `WorkflowStep` dataclass (Python domain, defaults)
+- `python/ultimate_agents/agent/worker.py` — `_execute_steps` / `_run_single_step` / `_render_step_prompt` (execution semantics)
+- `python/ultimate_agents/agent/step_condition.py` — `evaluate()` (condition expression language)
 - `packages/uc-orchestrator/src/orchestrator/scheduler.ts` — `WorkflowStepDef` (TS interface)
 - `packages/uc-orchestrator/src/agents/decomposer.md` — LLM-facing schema (most complete doc)
 
@@ -660,7 +660,7 @@ This prevents git worktree corruption from concurrent writes — parallel steps 
 
 ### Condition Expression Language
 
-Source: `python/ultimate_coders/agent/step_condition.py` — `evaluate(condition, prev)`.
+Source: `python/ultimate_agents/agent/step_condition.py` — `evaluate(condition, prev)`.
 
 Grammar (recursive-descent parser, `step_condition.py:1-26`):
 

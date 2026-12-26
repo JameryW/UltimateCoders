@@ -9,15 +9,15 @@ USER root
 RUN git clone --no-checkout https://github.com/HuangPuStar/MetaInfer.git /opt/metainfer \
     && git -C /opt/metainfer checkout --detach "${METAINFER_REVISION}" \
     && python -m pip install --no-cache-dir -r /opt/metainfer/requirements.txt
-COPY python/ultimate_coders/metainfer_service/__init__.py \
-     python/ultimate_coders/metainfer_service/execution.py \
-     python/ultimate_coders/metainfer_service/observations.py \
-     python/ultimate_coders/metainfer_service/coding.py \
-     python/ultimate_coders/metainfer_service/ollama.py \
-     python/ultimate_coders/metainfer_service/gpu_probe.py \
-     /opt/uc/ultimate_coders/metainfer_service/
-COPY python/ultimate_coders/inference/process.py /opt/uc/ultimate_coders/inference/
-RUN python -c 'from pathlib import Path; p=Path("/opt/uc/ultimate_coders/metainfer_service/coding.py"); p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n")); p.chmod(0o555)'
+COPY python/ultimate_agents/metainfer_service/__init__.py \
+     python/ultimate_agents/metainfer_service/execution.py \
+     python/ultimate_agents/metainfer_service/observations.py \
+     python/ultimate_agents/metainfer_service/coding.py \
+     python/ultimate_agents/metainfer_service/ollama.py \
+     python/ultimate_agents/metainfer_service/gpu_probe.py \
+     /opt/uc/ultimate_agents/metainfer_service/
+COPY python/ultimate_agents/inference/process.py /opt/uc/ultimate_agents/inference/
+RUN python -c 'from pathlib import Path; p=Path("/opt/uc/ultimate_agents/metainfer_service/coding.py"); p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n")); p.chmod(0o555)'
 ENV PYTHONPATH=/opt/uc:/opt/metainfer PYTHONDONTWRITEBYTECODE=1
 WORKDIR /tmp
 ENTRYPOINT ["python"]

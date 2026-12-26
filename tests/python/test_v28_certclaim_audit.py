@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ultimate_coders.acceptance.certclaim_audit import (
+from ultimate_agents.acceptance.certclaim_audit import (
     CertClaimAuditor,
     ChannelMeasurement,
     CriteriaExposureGuard,

@@ -20,9 +20,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from ultimate_coders.agent import completion_review as cr
-from ultimate_coders.agent import harness_local_loop as hll
-from ultimate_coders.agent.completion_review import (
+from ultimate_agents.agent import completion_review as cr
+from ultimate_agents.agent import harness_local_loop as hll
+from ultimate_agents.agent.completion_review import (
     ADVISORY_CODES,
     COMPLETION_REVIEW_ENABLED_ENV,
     CompletionReviewGate,

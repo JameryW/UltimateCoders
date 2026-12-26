@@ -17,7 +17,7 @@ import asyncio
 import time
 from unittest.mock import patch
 
-from ultimate_coders.agent.event_emitter import (
+from ultimate_agents.agent.event_emitter import (
     DEDUP_WINDOW_SECONDS,
     TaskEvent,
     TaskEventEmitter,
@@ -268,7 +268,7 @@ class TestDedupWindow:
         # Simulate time advancing past the dedup window.
         base = time.monotonic()
         with patch(
-            "ultimate_coders.agent.event_emitter.time.monotonic",
+            "ultimate_agents.agent.event_emitter.time.monotonic",
             side_effect=lambda: base + DEDUP_WINDOW_SECONDS + 0.1,
         ):
             await emitter.emit("completed", task_id="t1", subtask_id="s1")
@@ -293,7 +293,7 @@ class TestDedupPruning:
         # Emit an event to populate dedup_seen.
         t0 = time.monotonic()
         with patch(
-            "ultimate_coders.agent.event_emitter.time.monotonic",
+            "ultimate_agents.agent.event_emitter.time.monotonic",
             side_effect=lambda: t0,
         ):
             await emitter.emit("old_event", task_id="t1", subtask_id="s1")
@@ -301,7 +301,7 @@ class TestDedupPruning:
 
         # Advance past 2× window — the old entry should be pruned on next emit.
         with patch(
-            "ultimate_coders.agent.event_emitter.time.monotonic",
+            "ultimate_agents.agent.event_emitter.time.monotonic",
             side_effect=lambda: t0 + DEDUP_WINDOW_SECONDS * 2 + 1,
         ):
             await emitter.emit("new_event", task_id="t2", subtask_id="s2")

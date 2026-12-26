@@ -2,7 +2,7 @@
 
 ## Goal
 
-参考 Claude Code 和 Codex CLI 的 TUI 设计，优化 UltimateCoders TUI 的界面布局、交互体验和视觉效果，使其达到同级别 AI Coding CLI 的 UX 水准。
+参考 Claude Code 和 Codex CLI 的 TUI 设计，优化 UltimateAgents TUI 的界面布局、交互体验和视觉效果，使其达到同级别 AI Coding CLI 的 UX 水准。
 
 ## What I already know
 

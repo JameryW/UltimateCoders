@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.radio import (
+from ultimate_agents.agent.radio import (
     KIND_MENTION,
     KIND_THREAD,
     KIND_WORKLOG,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.drift_monitor import (
+from ultimate_agents.agent.drift_monitor import (
     DRIFT_MONITOR_ENV,
     DriftMonitor,
     DriftSignal,

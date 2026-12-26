@@ -2,7 +2,7 @@
  * Governance approval ("who is allowed to run this human-tier tool") HTTP client.
  *
  * The dashboard surface is served by
- * `python/ultimate_coders/dashboard/approval_api.py`, mounted without a prefix:
+ * `python/ultimate_agents/dashboard/approval_api.py`, mounted without a prefix:
  *
  *   GET  /api/approvals                    → `{ approvals: […] }`
  *   POST /api/approvals                    → `{ approval: {…} }`  (ask for a permit)

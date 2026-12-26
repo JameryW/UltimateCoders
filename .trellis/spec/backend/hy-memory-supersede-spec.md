@@ -7,8 +7,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/hy_memory.py` (`CodingMemory.remember`)
-and `python/ultimate_coders/agent/engine_mcp.py` (`remember_coding_memory`).
+Modules: `python/ultimate_agents/agent/hy_memory.py` (`CodingMemory.remember`)
+and `python/ultimate_agents/agent/engine_mcp.py` (`remember_coding_memory`).
 
 Trigger: any change to remember metadata stamping, supersede argument plumbing,
 or MCP remember tool schema. Do **not** call Hy-Memory client delete / remove /

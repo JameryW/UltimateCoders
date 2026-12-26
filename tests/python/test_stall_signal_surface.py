@@ -17,21 +17,21 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import progress as progress_mod  # noqa: E402
-from ultimate_coders.agent.progress import (  # noqa: E402
+from ultimate_agents.agent import progress as progress_mod  # noqa: E402
+from ultimate_agents.agent.progress import (  # noqa: E402
     AttemptEvidence,
     ProgressTracker,
     ProgressVerdict,
     signature,
 )
-from ultimate_coders.agent.stall_redispatch import (  # noqa: E402
+from ultimate_agents.agent.stall_redispatch import (  # noqa: E402
     STALL_REDISPATCH_ENFORCE_ENV,
     StallSignal,
     build_stall_signal,
     stall_redispatch_enforce_enabled,
 )
-from ultimate_coders.agent.types import Subtask, SubtaskResult  # noqa: E402
-from ultimate_coders.agent.worker import Worker  # noqa: E402
+from ultimate_agents.agent.types import Subtask, SubtaskResult  # noqa: E402
+from ultimate_agents.agent.worker import Worker  # noqa: E402
 
 # Names that would mean progress.py grew a replan / agent-swap primitive.
 _FORBIDDEN_PROGRESS_NAMES = frozenset(

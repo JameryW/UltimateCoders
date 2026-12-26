@@ -27,7 +27,7 @@
 
 ### Proto Definition Details
 
-**Package**: `ultimate_coders`
+**Package**: `ultimate_agents`
 **Service**: `EngineService` (9 unary RPCs, no streaming)
 
 #### RPC Methods
@@ -113,7 +113,7 @@ The TUI App component (`tui/src/components/App.tsx`) uses React `useState` for a
 
 ### Important: Proto File Location
 
-The proto file is at `crates/uc-grpc/proto/engine.proto`, NOT at `proto/ultimate_coders.proto`. The `proto/` directory at the repo root does not exist. The `build.rs` references `proto/engine.proto` relative to the crate directory.
+The proto file is at `crates/uc-grpc/proto/engine.proto`, NOT at `proto/ultimate_agents.proto`. The `proto/` directory at the repo root does not exist. The `build.rs` references `proto/engine.proto` relative to the crate directory.
 
 ### Proto Compilation for Node.js
 
@@ -137,7 +137,7 @@ The current proto defines only unary RPCs. The TUI comments reference "gRPC even
 
 2. **No task/subtask RPCs** -- The current proto covers search, index, memory, and health. There are no RPCs for task submission, subtask status tracking, or agent events. The TUI's primary use case (submit task, watch subtask progress) has no corresponding gRPC methods.
 
-3. **Proto file path mismatch** -- The task description references `proto/ultimate_coders.proto` but the actual file is at `crates/uc-grpc/proto/engine.proto`.
+3. **Proto file path mismatch** -- The task description references `proto/ultimate_agents.proto` but the actual file is at `crates/uc-grpc/proto/engine.proto`.
 
 4. **No Node.js gRPC client code exists** -- The `@grpc/grpc-js` and `@grpc/proto-loader` packages are installed as dependencies but no client code has been written yet.
 

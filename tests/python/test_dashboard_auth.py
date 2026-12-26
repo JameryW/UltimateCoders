@@ -1,6 +1,6 @@
 """Dashboard authentication and fail-closed task mutations.
 
-The dashboard can be reachable from the public internet (``uc.jameryw.dev``
+The dashboard can be reachable from the public internet (``agents.jameryw.dev``
 fronts ``uc-api`` with nginx), and its submit route starts real work. "No
 password configured" therefore must not mean "anyone may submit": task
 mutations fail closed unless a secret is configured or the operator sets the
@@ -20,7 +20,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 import pytest
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 REMOTE = ("203.0.113.1", 12345)
 LOCAL = ("127.0.0.1", 12345)

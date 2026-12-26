@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.agent import engine_mcp
+from ultimate_agents.agent import engine_mcp
 
 
 def test_deepseek_tools_absent_without_key(monkeypatch):

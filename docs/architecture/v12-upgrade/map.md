@@ -11,16 +11,16 @@ scheduler, a model service, or a second knowledge authority.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| AutoCompact policy | `python/ultimate_coders/agent/auto_compact.py` | `UC_AUTO_COMPACT` | harness budget-pressure history compaction | wired (opt-in) |
-| HiSentinel triage | `python/ultimate_coders/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
+| AutoCompact policy | `python/ultimate_agents/agent/auto_compact.py` | `UC_AUTO_COMPACT` | harness budget-pressure history compaction | wired (opt-in) |
+| HiSentinel triage | `python/ultimate_agents/agent/hi_sentinel.py` | `UC_HI_SENTINEL` | harness pre-execution write/command gate | wired (opt-in) |
 | Soei evidence ledger | `crates/uc-engine/src/soei_ledger.rs`, `crates/uc-python/src/soei_ledger.rs` | `UC_SOEI_LEDGER`, `UC_SOEI_LEDGER_ENFORCE`, `UC_SOEI_LEDGER_CAPACITY` | worker attempt mutation / test proof / completion claim chain | wired (opt-in) |
-| CER prefix predictor | `python/ultimate_coders/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | harness milestone prefix pruning | wired (opt-in) |
-| Speculative Uncertainty gate | `python/ultimate_coders/agent/speculative_uncertainty.py` | `UC_SPECULATIVE_UNCERTAINTY` | agent library; no harness caller yet | superseded by #106 |
-| HSE skill evolver | `python/ultimate_coders/knowledge/hse_evolver.py` | `UC_HSE_EVOLVER` | knowledge library; no orchestrator caller yet | archived |
+| CER prefix predictor | `python/ultimate_agents/acceptance/cer_predictor.py` | `UC_CER_PREDICTOR` | harness milestone prefix pruning | wired (opt-in) |
+| Speculative Uncertainty gate | `python/ultimate_agents/agent/speculative_uncertainty.py` | `UC_SPECULATIVE_UNCERTAINTY` | agent library; no harness caller yet | superseded by #106 |
+| HSE skill evolver | `python/ultimate_agents/knowledge/hse_evolver.py` | `UC_HSE_EVOLVER` | knowledge library; no orchestrator caller yet | archived |
 
 ## AutoCompact policy (#31)
 
-`python/ultimate_coders/agent/auto_compact.py` turns compaction into an
+`python/ultimate_agents/agent/auto_compact.py` turns compaction into an
 explicit policy decision rather than a fixed context-window threshold.
 `AutoCompactPolicy.decide` chooses a `CompactTrigger`: `PHASE_COMPLETE` when
 the current phase appears in `completed_phases`, `BUDGET_PRESSURE` at the hard
@@ -53,7 +53,7 @@ prompt are unchanged.
 
 ## HiSentinel pre-execution triage (#32)
 
-`python/ultimate_coders/agent/hi_sentinel.py` provides the three-way
+`python/ultimate_agents/agent/hi_sentinel.py` provides the three-way
 `ALLOW` / `REDIRECT` / `HARD_PAUSE` decision before a tool action executes.
 `ActionProposal.risk` classifies actions as low, medium, or high risk.
 `HiSentinel.review` applies the ledger ordering: a missing human preference is
@@ -112,7 +112,7 @@ The ledger state is in-process only.
 
 ## CER prefix predictor (#34)
 
-`python/ultimate_coders/acceptance/cer_predictor.py` estimates a terminal
+`python/ultimate_agents/acceptance/cer_predictor.py` estimates a terminal
 reward from a partial trajectory. `CerPredictor.build_rubric` combines a fixed
 stage weight vector (localization 0.25, editing 0.30, verification 0.35,
 repair 0.10) with tag relevance derived from historical tasks. Relevant
@@ -128,7 +128,7 @@ a caller that samples at several checkpoints.
 
 ## Speculative Uncertainty gate (#35)
 
-`python/ultimate_coders/agent/speculative_uncertainty.py` handles closed
+`python/ultimate_agents/agent/speculative_uncertainty.py` handles closed
 adapters that expose neither hidden states nor logits. A local draft model can
 run one forward pass over the already-generated tokens and report mean token
 log-likelihoods for a reasoning span and an action span. The gate converts
@@ -144,7 +144,7 @@ and the pre-execution contract.
 
 ## HSE skill evolver (#36)
 
-`python/ultimate_coders/knowledge/hse_evolver.py` separates skill writing from
+`python/ultimate_agents/knowledge/hse_evolver.py` separates skill writing from
 evaluation. `HseEvolver.write_candidate` records a `SkillCard` with name,
 description, applicability, procedure, and measured `SkillEvidence` across
 harnesses and models. `evaluate` keeps a card only when at least
@@ -172,11 +172,11 @@ Verification performed on 2026-11-23:
 # 36 passed, 3995 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/auto_compact.py \
-  python/ultimate_coders/agent/hi_sentinel.py \
-  python/ultimate_coders/agent/speculative_uncertainty.py \
-  python/ultimate_coders/acceptance/cer_predictor.py \
-  python/ultimate_coders/knowledge/hse_evolver.py \
+  python/ultimate_agents/agent/auto_compact.py \
+  python/ultimate_agents/agent/hi_sentinel.py \
+  python/ultimate_agents/agent/speculative_uncertainty.py \
+  python/ultimate_agents/acceptance/cer_predictor.py \
+  python/ultimate_agents/knowledge/hse_evolver.py \
   tests/python/test_v12_*.py
 # All checks passed
 

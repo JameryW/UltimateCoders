@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.shift_guard import (
+from ultimate_agents.agent.shift_guard import (
     UC_SHIFT_GUARD,
     ShiftGuard,
     ShiftKind,

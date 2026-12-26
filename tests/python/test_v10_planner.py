@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.planner import (
+from ultimate_agents.agent.planner import (
     MAPPING_CHECKS,
     FileBoundary,
     ImplementationSpec,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.response_store import (
+from ultimate_agents.search.response_store import (
     ArtifactKind,
     Candidate,
     DiscoveryDatabase,

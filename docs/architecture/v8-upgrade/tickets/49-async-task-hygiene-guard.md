@@ -1,6 +1,6 @@
 # 49 — Async task hygiene guard (T49)
 
-**What to build:** A guard that walks `python/ultimate_coders/**` and flags a
+**What to build:** A guard that walks `python/ultimate_agents/**` and flags a
 `create_task(...)` whose task is never kept, awaited, gathered, returned or cancelled in
 the same function — the shape that can be garbage-collected mid-flight and whose failure
 surfaces only as "Task exception was never retrieved". Plus its tests, a Scripts CI job,

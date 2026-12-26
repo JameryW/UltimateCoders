@@ -6,8 +6,8 @@ import json
 
 import httpx
 import pytest
-from ultimate_coders.inference import MetaInferTask
-from ultimate_coders.inference.adapter import MetaInferAdapter, MetaInferError
+from ultimate_agents.inference import MetaInferTask
+from ultimate_agents.inference.adapter import MetaInferAdapter, MetaInferError
 
 from .metainfer_fixture import contract_response
 
@@ -17,10 +17,10 @@ from .metainfer_fixture import contract_response
 async def test_cached_kernel_completion_revalidates_stopped_repository_without_resubmission(
     tmp_path, change
 ):
-    from ultimate_coders.inference.adapter import RemoteStateUncertainError
-    from ultimate_coders.inference.resources import ResourceBudget
-    from ultimate_coders.inference.service_contract import DeploymentContractError
-    from ultimate_coders.runtime_state import RuntimeState
+    from ultimate_agents.inference.adapter import RemoteStateUncertainError
+    from ultimate_agents.inference.resources import ResourceBudget
+    from ultimate_agents.inference.service_contract import DeploymentContractError
+    from ultimate_agents.runtime_state import RuntimeState
 
     kernel = tmp_path / "kernel.py"
     kernel.write_text("accepted candidate\n")
@@ -99,7 +99,7 @@ async def test_cached_kernel_completion_revalidates_stopped_repository_without_r
 
 @pytest.mark.asyncio
 async def test_workflow_kernel_requires_publication_capability_before_submission(tmp_path):
-    from ultimate_coders.inference.service_contract import DeploymentContractError
+    from ultimate_agents.inference.service_contract import DeploymentContractError
 
     seen = []
 
@@ -123,7 +123,7 @@ async def test_workflow_kernel_requires_publication_capability_before_submission
 @pytest.mark.asyncio
 @pytest.mark.parametrize("outcome", ["published", "missing", "failed_after_stop", "wrong_checksum"])
 async def test_kernel_completion_observes_publication_after_quiescence(tmp_path, outcome):
-    from ultimate_coders.inference.service_contract import DeploymentContractError
+    from ultimate_agents.inference.service_contract import DeploymentContractError
 
     sequence = []
     kernel = tmp_path / "kernel.py"
@@ -275,7 +275,7 @@ async def test_missing_parameter_never_starts_a_gpu_job(tmp_path):
     ],
 )
 async def test_form_choices_validate_before_submission_intent(tmp_path, widget, value, valid):
-    from ultimate_coders.runtime_state import RuntimeState
+    from ultimate_agents.runtime_state import RuntimeState
 
     state = RuntimeState(tmp_path / "state.db", database_url="")
     submitted = []

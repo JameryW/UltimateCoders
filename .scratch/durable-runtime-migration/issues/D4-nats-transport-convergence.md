@@ -1,6 +1,6 @@
 # D4-nats-transport-convergence
 
-Status: decided 2026-09-11 (GitHub #633; full resolution in comment https://github.com/JameryW/UltimateCoders/issues/633#issuecomment-5634917986)
+Status: decided 2026-09-11 (GitHub #633; full resolution in comment https://github.com/JameryW/UltimateAgents/issues/633#issuecomment-5634917986)
 Blocks: T1, T5
 
 ## Question

@@ -12,10 +12,10 @@ migration, or scheduler is introduced.
 | --- | --- | --- | --- | --- |
 | RiseHarness flipping-task diagnosis | `packages/uc-orchestrator/src/harness/rise_harness_evolver.ts` | n/a (library) | explicit `/uc rise <diagnostics.json>` command | wired (command) |
 | Governed self-evolution gate | `packages/uc-orchestrator/src/harness/governed_evolver_gate.ts` | n/a (library) | explicit `/uc evolve <proposal.json>` gate check | wired (command) |
-| SkillForge cold start | `python/ultimate_coders/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
+| SkillForge cold start | `python/ultimate_agents/search/skillforge_coldstart.py` | `UC_SKILLFORGE_COLDSTART` | search layer; no worker caller yet | archived |
 | T1 token-exact / SAT RL batch | `packages/uc-orchestrator/src/rl/t1_sat_async_rl.ts` | n/a (library) | explicit `/uc t1 <tokens.json>` command | wired (command) |
-| PAIChecker / SWE-DIVE | `python/ultimate_coders/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | archived |
-| Scientific grounding gate | `python/ultimate_coders/agent/scientific_grounding_gate.py` | `UC_SCIENTIFIC_GROUNDING_GATE` | planner-side external-knowledge injection; no planner caller yet | archived |
+| PAIChecker / SWE-DIVE | `python/ultimate_agents/acceptance/paichecker_swedive.py` | `UC_PAICHECKER_SWEDIVE` | benchmark curation and session simulation; no runner caller yet | archived |
+| Scientific grounding gate | `python/ultimate_agents/agent/scientific_grounding_gate.py` | `UC_SCIENTIFIC_GROUNDING_GATE` | planner-side external-knowledge injection; no planner caller yet | archived |
 
 ## RiseHarness flipping-task evolver (#61)
 
@@ -120,9 +120,9 @@ Verification performed on 2026-11-23:
 # 29 passed, 4150 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/search/skillforge_coldstart.py \
-  python/ultimate_coders/acceptance/paichecker_swedive.py \
-  python/ultimate_coders/agent/scientific_grounding_gate.py \
+  python/ultimate_agents/search/skillforge_coldstart.py \
+  python/ultimate_agents/acceptance/paichecker_swedive.py \
+  python/ultimate_agents/agent/scientific_grounding_gate.py \
   tests/python/test_v17_*.py
 # All checks passed
 

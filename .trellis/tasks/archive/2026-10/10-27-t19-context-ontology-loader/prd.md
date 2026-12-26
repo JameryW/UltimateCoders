@@ -22,7 +22,7 @@ Seed a minimal human-owned root `CONTEXT.md` and an in-process loader (`ontology
 
 ## Assumptions (temporary)
 
-* Module path: `python/ultimate_coders/agent/ontology.py` (peer to `hy_memory.py`).
+* Module path: `python/ultimate_agents/agent/ontology.py` (peer to `hy_memory.py`).
 * Seed vocabulary stays small (~7 orchestration terms); trust/eval nouns deferred to later human edits.
 * Lookup is case-insensitive; canonical casing comes from the file.
 * Optional `authority_path` defaults to `CONTEXT.md`; per-term overrides not required for MVP.
@@ -68,7 +68,7 @@ Seed a minimal human-owned root `CONTEXT.md` and an in-process loader (`ontology
 ## Requirements (evolving)
 
 * Add `UC_ONTOLOGY_MCP` (`ONTOLOGY_MCP_ENV`) with `ontology_mcp_enabled()`; default **off**.
-* Implement `OntologyTerm` + `load_ontology` / `list_terms` / `lookup_term` in `python/ultimate_coders/agent/ontology.py`.
+* Implement `OntologyTerm` + `load_ontology` / `list_terms` / `lookup_term` in `python/ultimate_agents/agent/ontology.py`.
 * Soft empty: flag off or missing/unreadable CONTEXT → `[]` / `None`; do not raise for those cases.
 * Seed minimal root `CONTEXT.md` (Matt Language format) with few UC orchestration terms (see grounding §3 draft).
 * Do **not** register MCP tools (T20). Do **not** add write/delete/remember APIs.
@@ -114,7 +114,7 @@ Seed a minimal human-owned root `CONTEXT.md` and an in-process loader (`ontology
 
 ## Technical Notes
 
-* Peer flag/soft-skip: `python/ultimate_coders/agent/hy_memory.py` (`HY_MEMORY_AUTO_CONTEXT_ENV`, `_TRUTHY_ENV`).
+* Peer flag/soft-skip: `python/ultimate_agents/agent/hy_memory.py` (`HY_MEMORY_AUTO_CONTEXT_ENV`, `_TRUTHY_ENV`).
 * T20 consumer: `docs/architecture/agent-trust-eval/tickets/20-ontology-mcp-readonly.md`.
 * Entity vocabulary source for seed drafts: `docs/agent-os-architecture.md` §3 + AGENTS.md contract handshake.
 * When CONTEXT.md is created, dangling-ref exemptions in `scripts/check-spec-refs.py` may need a follow-up count/exemption revisit (implementation detail).

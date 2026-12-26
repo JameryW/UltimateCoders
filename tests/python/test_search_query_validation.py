@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from ultimate_coders.search.query import SearchQuery
+from ultimate_agents.search.query import SearchQuery
 
 
 def test_limit_clamps_negative_to_one() -> None:

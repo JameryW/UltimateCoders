@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 
 def _client() -> TestClient:

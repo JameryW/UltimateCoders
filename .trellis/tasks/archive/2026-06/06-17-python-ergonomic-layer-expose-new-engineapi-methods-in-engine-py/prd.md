@@ -76,7 +76,7 @@ For each new method, add `_async` variant following the existing pattern.
 * [x] submit_task, get_task, list_tasks, pause_task, resume_task in Engine class
 * [x] All new methods have async variants
 * [x] All methods use _try_grpc_with_fallback pattern
-* [x] Python import works: `from ultimate_coders import Engine`
+* [x] Python import works: `from ultimate_agents import Engine`
 
 ## Out of Scope
 

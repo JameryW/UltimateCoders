@@ -11,7 +11,7 @@
 //! semantics.
 //!
 //! Instead every governance entity is a **JSON document with a namespace, a key
-//! and a CAS version**, which is exactly the shape `python/ultimate_coders/
+//! and a CAS version**, which is exactly the shape `python/ultimate_agents/
 //! runtime_state.py` uses (SQLite and PostgreSQL interchangeable). The stores in
 //! this module layer typed access on top; the SQL is one table.
 //!

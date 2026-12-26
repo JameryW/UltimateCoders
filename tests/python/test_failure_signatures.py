@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.knowledge.signatures import (
+from ultimate_agents.knowledge.signatures import (
     MAX_SIGNATURE_CHARS,
     normalize_failure_signature,
 )

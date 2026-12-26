@@ -8,8 +8,8 @@ all. `threshold_provenance(kind)` exposes `manifest` / `unverified`.
 
 **Blocked by:** D12 (same decision; this closes its enablement edge)
 
-**Status:** implemented (`python/ultimate_coders/agent/typed_review_thresholds.py`,
-`python/ultimate_coders/agent/typed_review.py`; tests in
+**Status:** implemented (`python/ultimate_agents/agent/typed_review_thresholds.py`,
+`python/ultimate_agents/agent/typed_review.py`; tests in
 `tests/python/test_review_labels.py`)
 
 - [x] Flag off: registration behaves exactly as before, recorded as `unverified`

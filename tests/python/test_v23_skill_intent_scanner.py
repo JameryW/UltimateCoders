@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.skill_intent_scanner import (
+from ultimate_agents.search.skill_intent_scanner import (
     SKILL_INTENT_SCANNER_ENV,
     EvidenceKind,
     SkillIntentScanner,

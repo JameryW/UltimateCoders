@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
-from ultimate_coders.inference import (
+from ultimate_agents.inference import (
     APPROX_EVAL_ARMED_ENV,
     APPROX_EVAL_ENFORCE_ENV,
     DEFAULT_SPEARMAN_THRESHOLD,
@@ -19,7 +19,7 @@ from ultimate_coders.inference import (
     disarm_approx_eval,
     evaluate_rank_agreement,
 )
-from ultimate_coders.inference.models import EVAL_ROLE_ENFORCE_ENV
+from ultimate_agents.inference.models import EVAL_ROLE_ENFORCE_ENV
 
 
 def _result(*, role: EvalRole = EvalRole.REPORT, tpot: float = 40.0) -> BenchmarkResult:

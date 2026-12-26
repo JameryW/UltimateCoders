@@ -10,9 +10,9 @@ the other owner's claim is untouched -- rather than as an exception mid-release.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceManager
-from ultimate_coders.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.agent.workspace import WorkspaceManager
+from ultimate_agents.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
+from ultimate_agents.runtime_state import RuntimeState
 
 BRANCH = "uc/subtask/abc123"
 HEAD = "a" * 40

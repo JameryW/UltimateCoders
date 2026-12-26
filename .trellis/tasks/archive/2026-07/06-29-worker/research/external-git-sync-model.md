@@ -7,7 +7,7 @@
 ## Current State (grounded from code)
 
 ### WorkspaceManager — LOCAL-ONLY worktree isolation
-`python/ultimate_coders/agent/workspace.py`
+`python/ultimate_agents/agent/workspace.py`
 
 - `acquire(subtask_id)` (L72): runs `git worktree add -b uc/subtask/<id> .uc/worktrees/<ws_id> <base_branch>` against the **local repo at `self._project_path`** (default `os.getcwd()`). On failure falls back to `shutil.copytree` of the project (L267 `_copy_project`).
 - `release(handle, merge=True)` (L142): `git log base..branch` → if commits exist, `git merge <branch> --no-edit` **into `self._base_branch` in the local repo** (L171). On conflict → `git merge --abort`, branch preserved (L177). On success → `git worktree remove` + `git branch -D`.
@@ -15,7 +15,7 @@
 - `__init__` takes `project_path`, `max_worktrees`, `base_branch`. No `remote_url`, no credential config.
 
 ### DistributedConflictDetector — assumes shared-local-FS coordination
-`python/ultimate_coders/agent/distributed_conflict.py`
+`python/ultimate_agents/agent/distributed_conflict.py`
 
 - `declare_intent` (L85): local ConflictDetector check → `_acquire_lock` (in-memory `dict[file_path, (owner, ts)]`, L210) → NATS broadcast of `edit_intent_declared` (L113).
 - `_acquire_lock` (L210): **optimistic, in-process** — claims the lock in local memory; the NATS request-reply comment (L217) is aspirational, not implemented (no actual request-reply round-trip; it only sets `self._file_locks[fp] = (self._worker_id, now)`).
@@ -23,13 +23,13 @@
 - The whole layer assumes workers see each others' edits via NATS intent broadcast **before** they hit git. With cross-host + per-worker clones, two workers editing the same file on different hosts will not actually conflict at the file-write level (separate worktrees), so the detector becomes advisory only — the real conflict surfaces at git merge/push time.
 
 ### File-change broadcast
-`python/ultimate_coders/agent/worker.py:_emit_file_changed` (L860): for each `result.modified_files`, publishes a `FileChangeEvent` to NATS subject `uc.file.changed` with `file_path`, `change_type`, `diff_summary` (first 200 chars of diff). Consumed by `nats_worker._handle_file_changed` (L1519) → `DistributedConflictDetector.receive_remote_intent`.
+`python/ultimate_agents/agent/worker.py:_emit_file_changed` (L860): for each `result.modified_files`, publishes a `FileChangeEvent` to NATS subject `uc.file.changed` with `file_path`, `change_type`, `diff_summary` (first 200 chars of diff). Consumed by `nats_worker._handle_file_changed` (L1519) → `DistributedConflictDetector.receive_remote_intent`.
 
 ### Repo config — remote_url exists but unused for sync
-`python/ultimate_coders/repo_config.py:RepoEntry` (L24): has `remote_url` field, but `RepoScanner._get_remote_url` (L272) only reads it via `git remote get-url origin` for **repo_id derivation** (`_derive_repo_id` L261). `index_repo` (engine.py) receives it but does not drive worker clone/fetch.
+`python/ultimate_agents/repo_config.py:RepoEntry` (L24): has `remote_url` field, but `RepoScanner._get_remote_url` (L272) only reads it via `git remote get-url origin` for **repo_id derivation** (`_derive_repo_id` L261). `index_repo` (engine.py) receives it but does not drive worker clone/fetch.
 
 ### Worker construction wiring
-`python/ultimate_coders/nats_worker.py` (L730-758):
+`python/ultimate_agents/nats_worker.py` (L730-758):
 - `WorkspaceManager(project_path=self._project_path or os.getcwd())` — no remote/credential args.
 - `DistributedConflictDetector(nats_publisher=self._publisher, worker_id="")` — wired to `worker.conflict_detector` (the local detector inside it).
 - `self._project_path = os.environ.get("UC_PROJECT_PATH", os.getcwd())` (L1959).
@@ -234,7 +234,7 @@ worker:
     GIT_ASKPASS: "/usr/local/bin/git-askpass.sh"           # NEW (bake into image)
   volumes:
     - worker_workspace:/workspace    # NEW: persist clone across restarts
-  command: ["python", "-m", "ultimate_coders.nats_worker", "--mode", "worker"]
+  command: ["python", "-m", "ultimate_agents.nats_worker", "--mode", "worker"]
 ```
 
 **`git-askpass.sh`** (bake into Dockerfile, reads token from env, never echoes to repo):
@@ -290,12 +290,12 @@ Or use docker compose `secrets:` for stricter handling.
 
 | File | Relevance |
 |---|---|
-| `python/ultimate_coders/agent/workspace.py` | WorkspaceManager — primary file to modify (acquire/release/ensure_clone) |
-| `python/ultimate_coders/agent/distributed_conflict.py` | DistributedConflictDetector — demote to advisory; MergeVerifier reused by gateway |
-| `python/ultimate_coders/agent/conflict.py` | ConflictDetector + ConflictResolver (4-tier) — reused by gateway merge arbiter |
-| `python/ultimate_coders/agent/worker.py` | Worker._emit_file_changed (L860), declare_edit_intent (L898), file_constraints throttling (L423) |
-| `python/ultimate_coders/nats_worker.py` | Worker construction (L730-758), _handle_file_changed (L1519), UC_PROJECT_PATH (L1959) — wire env into WorkspaceManager |
-| `python/ultimate_coders/repo_config.py` | RepoEntry.remote_url (L29) — source of UC_REPO_URL, currently only for repo_id |
+| `python/ultimate_agents/agent/workspace.py` | WorkspaceManager — primary file to modify (acquire/release/ensure_clone) |
+| `python/ultimate_agents/agent/distributed_conflict.py` | DistributedConflictDetector — demote to advisory; MergeVerifier reused by gateway |
+| `python/ultimate_agents/agent/conflict.py` | ConflictDetector + ConflictResolver (4-tier) — reused by gateway merge arbiter |
+| `python/ultimate_agents/agent/worker.py` | Worker._emit_file_changed (L860), declare_edit_intent (L898), file_constraints throttling (L423) |
+| `python/ultimate_agents/nats_worker.py` | Worker construction (L730-758), _handle_file_changed (L1519), UC_PROJECT_PATH (L1959) — wire env into WorkspaceManager |
+| `python/ultimate_agents/repo_config.py` | RepoEntry.remote_url (L29) — source of UC_REPO_URL, currently only for repo_id |
 | `docker/docker-compose.yml` | worker service (L182) — add volume + cred env |
 | `docker/Dockerfile` | runtime stage (L17) — add `git` (BLOCKER) |
 | `.trellis/spec/backend/worker-service-spec.md` | WorkerService gRPC registration — unchanged, but gateway merge arbiter is a new role |

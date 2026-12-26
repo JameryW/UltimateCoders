@@ -61,6 +61,6 @@ Approach A matches the "display-only, skip-broken" intent.
 
 ## Technical Notes
 
-* File: `python/ultimate_coders/nats_worker.py` lines ~738-754 (`_replay_missed_events`).
+* File: `python/ultimate_agents/nats_worker.py` lines ~738-754 (`_replay_missed_events`).
 * Test location: `tests/python/` — look for existing nats_worker replay test pattern.
 * Related: PR #349 (35328df4) — handler-level malformed-event skip; this is loop-level.

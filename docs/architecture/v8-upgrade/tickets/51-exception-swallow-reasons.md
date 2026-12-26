@@ -1,7 +1,7 @@
 # 51 — Broad silent handlers carry a written reason (T51)
 
 **What to build:** Audit `except Exception/BaseException/bare: pass` across
-`python/ultimate_coders` — an AST pass found **11** — annotate each with a
+`python/ultimate_agents` — an AST pass found **11** — annotate each with a
 `# best-effort: <reason>`, and turn the rule into a guard.
 
 The rule is deliberately **not** "never swallow": most of those 11 are legitimate

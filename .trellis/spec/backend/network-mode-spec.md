@@ -10,8 +10,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/network_mode.py`,
-`python/ultimate_coders/agent/sandbox.py` (`SandboxManager.__init__`,
+Modules: `python/ultimate_agents/agent/network_mode.py`,
+`python/ultimate_agents/agent/sandbox.py` (`SandboxManager.__init__`,
 `SandboxManager._execute_subprocess`, and the `execute_in_sandbox` bypass
 guard), construction helpers in `sandbox_dsec.py` / `nats_worker.py` /
 `worker.py` that call `resolve_network_default()`.

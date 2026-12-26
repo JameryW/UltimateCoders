@@ -67,7 +67,7 @@
 * 关键文件：
   - `crates/uc-types/src/agent.rs` — Subtask 定义
   - `crates/uc-grpc/src/server.rs` — NatsSubtaskExecute, publish_ready_subtasks, dispatch_ready_subtasks
-  - `python/ultimate_coders/agent/types.py` — Python Subtask
+  - `python/ultimate_agents/agent/types.py` — Python Subtask
   - `packages/uc-orchestrator/src/orchestrator/scheduler.ts` — SubtaskDef
   - `packages/uc-orchestrator/src/orchestrator/orchestrator.ts` — SubtaskResult
   - proto 文件：`crates/uc-grpc/proto/engine.proto`

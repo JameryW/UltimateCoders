@@ -954,7 +954,7 @@ coverage.
 
 ### Main Changes
 
-- `python/ultimate_coders/inference/oracle.py` — zero-baseline refusal in
+- `python/ultimate_agents/inference/oracle.py` — zero-baseline refusal in
   the objective branch.
 - `tests/python/test_inference_oracle.py` — two negative pins: a required
   relative improvement is refused, and the degenerate baseline is refused
@@ -1045,7 +1045,7 @@ called fixed.
 
 ### Main Changes
 
-- `python/ultimate_coders/inference/oracle.py` — zero-candidate refusal in
+- `python/ultimate_agents/inference/oracle.py` — zero-candidate refusal in
   the objective branch, symmetric to the zero-baseline guard.
 - `tests/python/test_inference_oracle.py` — three pins: an "infinite"
   improvement is refused, no percentage is quoted, and a zero memory reading
@@ -1129,9 +1129,9 @@ a unit test can disprove).
 
 ### Main Changes
 
-- `python/ultimate_coders/inference/oracle.py` — zero memory claim cannot
+- `python/ultimate_agents/inference/oracle.py` — zero memory claim cannot
   prove a memory bound.
-- `python/ultimate_coders/inference/benchmark.py` — `verify_harness` fails
+- `python/ultimate_agents/inference/benchmark.py` — `verify_harness` fails
   closed when never protected; `measure()` inherits the readable error.
 - Tests: 1 new oracle pin, 2 new benchmark pins (measure path, direct
   verify_harness path).
@@ -1401,9 +1401,9 @@ three fallback pins (dedupe, order, offset paging over one list) were added.
 
 ### Main Changes
 
-- `python/ultimate_coders/agent/event_emitter.py` — `get_recent_events`
+- `python/ultimate_agents/agent/event_emitter.py` — `get_recent_events`
   newest-first, `limit` = newest N.
-- `python/ultimate_coders/dashboard/app.py` —
+- `python/ultimate_agents/dashboard/app.py` —
   `_event_sort_key` / `_dedupe_event_key` / `_merge_event_sources`; endpoint
   docstring states the fallback contract; `total` = deduped count.
 - Tests: emitter ordering/limit/eviction pins rewritten; 3 fallback pins in

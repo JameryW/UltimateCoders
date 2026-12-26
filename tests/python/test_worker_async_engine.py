@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker
 
 
 def _make_worker(engine: object) -> Worker:
@@ -129,7 +129,7 @@ async def test_final_failure_event_error_is_truncated():
     max_payload. Both branches must cap consistently. The SubtaskResult keeps
     the full [-2000:] stderr_tail — only the EVENT payload is capped.
     """
-    from ultimate_coders.agent.types import Subtask
+    from ultimate_agents.agent.types import Subtask
 
     events: list[tuple[str, dict]] = []
 

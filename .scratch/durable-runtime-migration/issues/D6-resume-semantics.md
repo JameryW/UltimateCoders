@@ -1,6 +1,6 @@
 # D6-resume-semantics
 
-Status: decided 2026-09-11 (GitHub #635; full resolution in comment https://github.com/JameryW/UltimateCoders/issues/635#issuecomment-5634964673)
+Status: decided 2026-09-11 (GitHub #635; full resolution in comment https://github.com/JameryW/UltimateAgents/issues/635#issuecomment-5634964673)
 Blocks: T6
 
 ## Question

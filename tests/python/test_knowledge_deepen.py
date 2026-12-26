@@ -8,7 +8,7 @@ deepening instead of raising.
 
 from __future__ import annotations
 
-from ultimate_coders.knowledge.deepen import (
+from ultimate_agents.knowledge.deepen import (
     CommitInfo,
     FileChurn,
     GitDeepen,

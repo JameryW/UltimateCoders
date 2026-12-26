@@ -540,7 +540,7 @@ D11 #648 落地：_execute_subprocess 单点 deny-by-default 过滤（替换 dic
 
 ### Main Changes
 
-- `python/ultimate_coders/agent/sandbox.py`
+- `python/ultimate_agents/agent/sandbox.py`
   - 新增模块级清单：`BASE_ENV_ALLOWLIST`（PATH/HOME/USER/SHELL/TERM/LANG/LC_*/TMPDIR/PWD + Windows SYSTEMROOT/SYSTEMDRIVE/COMSPEC/PATHEXT/USERPROFILE/APPDATA/LOCALAPPDATA/PROGRAMFILES/USERNAME/COMPUTERNAME）、`SHARED_ENV_ALLOWLIST`（UC_* + HTTP(S)_PROXY/NO_PROXY 大小写两形）、`ADAPTER_ENV_ALLOWLIST`（grok-build / claude-code / claude-code-decompose / codex / deepseek-harness / local-harness）、`ENV_EXTRA_ENV_VAR`。
   - `SandboxConfig` 新方法：`env_extra_names()`、`child_env_allowlist(agent)`（别名经 registry 归一 + 并入 `api_key_env_for(agent)` 的插件凭据名）、`build_child_env(host_env, overlay, agent)`（精确名 + `*` 前缀，大小写无关；覆盖层在过滤后叠加）。
   - `_execute_subprocess` 新增 `agent` 形参，解析序 `agent` → `request["agent"]` → `self.config.agent`；env 构造改为 `self.config.build_child_env(...)`。
@@ -625,16 +625,16 @@ Rust 单测 9（placement 10 + worker_service 8 + server 5）。**零搁死**：
   `uc_grpc::placement::PER_WORKER_SUBJECT_WILDCARD`（NATS `>` 需再吃一个 token，**不会**
   覆盖共享 subject，故两者都要列）。
 - `crates/uc-grpc/src/client.rs` + `crates/uc-python/src/engine.rs`：心跳签名透传两个新字段。
-- `python/ultimate_coders/nats_worker.py`：per-worker subject/durable 常量与
+- `python/ultimate_agents/nats_worker.py`：per-worker subject/durable 常量与
   `_per_worker_subject()`/`_per_worker_durable()`（脏字符净化 + sha256 短摘要防碰撞，确定性）/
   `_transport_worker_id()`；`_bind_per_worker_consumer()`（add_consumer+filter_subject →
   pull_subscribe → 置 `_per_worker_topic=True` → 起第二条 fetch loop；**best-effort**，
   失败仅 warn 并保持 legacy）；`_subtask_fetch_loop` 参数化为 `_subtask_fetch_loop_for(pull_sub, label)`；
   `stop()` 先取消共享 loop、再取消 per-worker loop、最后清扫在飞执行；
   心跳带 `recent_files` + `per_worker_topic`（仅 worker 模式，否则空/False）。
-- `python/ultimate_coders/engine.py`：`worker_heartbeat_async(..., recent_files=None,
+- `python/ultimate_agents/engine.py`：`worker_heartbeat_async(..., recent_files=None,
   per_worker_topic=False)` 透传（空列表归一为 None）。
-- `python/ultimate_coders/agent/worker.py`：`MAX_RECENT_FILES=64`、`_recent_files`、
+- `python/ultimate_agents/agent/worker.py`：`MAX_RECENT_FILES=64`、`_recent_files`、
   `record_recent_files()`（移动插入式去重、有界、绝不抛）、`recent_files()`（返回副本）；
   `_execute_in_sandbox` 完成处记录 `file_constraints ∪ [fc.file_path ...]`。
 - `tests/python/test_affinity_placement.py`（新增 21 例）+ `test_nats_jetstream_subtask.py`
@@ -1052,7 +1052,7 @@ T16（#661）是 D14（#658，「review 是图上节点」）的实现票。开�
 
 **S1 图平面**（`crates/uc-engine/src/graph_store.rs`，+124/-5）：新增 `NODE_TYPE_SUBTASK` / `NODE_TYPE_REVIEW` / `REVIEW_CAPABILITY` 常量与 `node_type_for()`；`NodeRow` 增 `node_type`；`project_task`、`project_ts_task` 两条投影路径与两个 INSERT 变体（shadow 侧加 `type = EXCLUDED.type`）都补上 `type`，bind 链加 `.bind(&node.node_type)`。uc-engine lib 443 → 446（+3 单测）。
 
-**S3 独立性**（`python/ultimate_coders/agent/worker.py`）：`review` 移出默认能力表，改 `UC_CAP_REVIEW` opt-in，与 `UC_CAP_BROWSER` / `UC_CAP_DEBUG` 同形。pytest 1118 → 1120。
+**S3 独立性**（`python/ultimate_agents/agent/worker.py`）：`review` 移出默认能力表，改 `UC_CAP_REVIEW` opt-in，与 `UC_CAP_BROWSER` / `UC_CAP_DEBUG` 同形。pytest 1118 → 1120。
 
 **S4 结论通路**（跨 5 个文件面）：
 - `uc-types`：新 `SubtaskReview { approved, issues, suggestions }` + `SubtaskResult.review: Option<SubtaskReview>`（`skip_serializing_if` 缺省不序列化）+ `lib.rs` 根 re-export（本仓铁律）。uc-types 43 → 47。
@@ -1906,7 +1906,7 @@ T23 #675 切片 A：守卫此前只扫 path:line ⇒ 无行号的路径提及完
 `cross-layer-thinking-guide.md` 3、另四个各 2；**按前缀副轴** —— 裸 basename 26 / `tui/` 12 /
 `tests/` 4 / `python/` 3 / `new_module/` 1 / `crates/` 1。
 ⚠️ 两轴**不能相加**（`tui-grpc-spec.md` 的 27 处里 15 处写作裸名）—— 本票**首版就是这么写错的**，
-已在 issue #675 与 `prd.md` 更正并回读校验。已**实证**的真过期：`python/ultimate_coders/agent/scheduler.py`
+已在 issue #675 与 `prd.md` 更正并回读校验。已**实证**的真过期：`python/ultimate_agents/agent/scheduler.py`
 （`agent/` 下已无此文件；scheduler 现落在 Rust）、`local_worker.py` 与 `crates/uc-grpc/src/local_worker.rs`
 （子系统已移除，`local-worker-bridge-spec.md` 整篇在描述它）、`tests/python/test_agent.py`（无同名文件）。
 

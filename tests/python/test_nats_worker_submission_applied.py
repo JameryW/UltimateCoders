@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import json
 
-from ultimate_coders.governance_client import GovernanceClient
-from ultimate_coders.nats_worker import NatsWorker
+from ultimate_agents.governance_client import GovernanceClient
+from ultimate_agents.nats_worker import NatsWorker
 
 APPLIED_REPLY = {
     "ok": True,

@@ -12,11 +12,11 @@ authority, or a network service.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Out-of-order speculative execution | `crates/uc-engine/src/tomasu_ooo.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `RunAheadController` / `TraceIrValidator` exported from `uc-engine` | library only |
-| SWE-Shift mid-execution guard | `crates/uc-engine/src/shift_reconciler.rs`, `python/ultimate_coders/agent/shift_guard.py` | `UC_SHIFT_GUARD` | local harness write gate + fresh-observation recovery | wired (opt-in) |
-| LatentSift candidate filter | `python/ultimate_coders/acceptance/latent_sift.py` | `UC_LATENT_SIFT` | acceptance library; no worker caller yet | archived |
-| ANTE belief world model | `python/ultimate_coders/agent/ante_world_model.py` | `UC_ANTE_WORLD_MODEL` | harness run_command prediction/scoring | wired (opt-in) |
-| Rivet context shaper | `python/ultimate_coders/search/rivet_shaper.py` | `UC_RIVET_SHAPER` | worker `_build_search_context` after MemCredit / before rendering | wired |
-| Chronos PR evolution graph | `python/ultimate_coders/knowledge/chronos_pr_graph.py`, `python/ultimate_coders/agent/history_context.py` | `UC_CHRONOS_PR_GRAPH`, `UC_HISTORY_CONTEXT` | git-history cards appended to the local harness prompt | wired (opt-in) |
+| SWE-Shift mid-execution guard | `crates/uc-engine/src/shift_reconciler.rs`, `python/ultimate_agents/agent/shift_guard.py` | `UC_SHIFT_GUARD` | local harness write gate + fresh-observation recovery | wired (opt-in) |
+| LatentSift candidate filter | `python/ultimate_agents/acceptance/latent_sift.py` | `UC_LATENT_SIFT` | acceptance library; no worker caller yet | archived |
+| ANTE belief world model | `python/ultimate_agents/agent/ante_world_model.py` | `UC_ANTE_WORLD_MODEL` | harness run_command prediction/scoring | wired (opt-in) |
+| Rivet context shaper | `python/ultimate_agents/search/rivet_shaper.py` | `UC_RIVET_SHAPER` | worker `_build_search_context` after MemCredit / before rendering | wired |
+| Chronos PR evolution graph | `python/ultimate_agents/knowledge/chronos_pr_graph.py`, `python/ultimate_agents/agent/history_context.py` | `UC_CHRONOS_PR_GRAPH`, `UC_HISTORY_CONTEXT` | git-history cards appended to the local harness prompt | wired (opt-in) |
 
 ## TomasuLLM speculative execution (#25)
 
@@ -70,7 +70,7 @@ to re-read, and a `read_file` of each path clears the freeze. The final envelope
 reports the guard phase, the last five shift events, and the remaining
 observations.
 
-`python/ultimate_coders/agent/shift_guard.py` mirrors the protocol for worker
+`python/ultimate_agents/agent/shift_guard.py` mirrors the protocol for worker
 or local-harness use with the same five shift kinds and six phases. It accepts
 an epoch snapshot, classifies the dominant change (requirement revision takes
 precedence over tool rebind, interface change, and collaborator commit), and
@@ -81,7 +81,7 @@ until a caller supplies epoch snapshots and fresh-observation events.
 
 ## LatentSift zero-token filtering (#27)
 
-`python/ultimate_coders/acceptance/latent_sift.py` reuses hidden states that
+`python/ultimate_agents/acceptance/latent_sift.py` reuses hidden states that
 the generator already produced. `ChannelTrace` stores per-step vectors in the
 three channels `reasoning`, `observation`, and `function`, and
 `time_weighted_pool` weights later steps more heavily before mean pooling.
@@ -100,7 +100,7 @@ invokes it before Dockerless / SWE-Critix verification.
 
 ## ANTE belief world model (#28)
 
-`python/ultimate_coders/agent/ante_world_model.py` adds the ANTE
+`python/ultimate_agents/agent/ante_world_model.py` adds the ANTE
 anticipate-then-execute contract. Before an action the worker can emit an
 `ActionPrediction` with `predicted_exit_code`,
 `predicted_observation_digest`, and `confidence_decision` (`trust` or
@@ -120,7 +120,7 @@ schema. No harness prompt currently asks the model for these fields.
 
 ## Rivet context shaping (#29)
 
-`python/ultimate_coders/search/rivet_shaper.py` implements the three Rivet
+`python/ultimate_agents/search/rivet_shaper.py` implements the three Rivet
 stages. `extract_identifiers` pulls camelCase and snake_case identifiers from
 the task statement. `RivetShaper.signal_grounding` scores each `EvidenceItem`
 across four domains with weights path 1.6 / symbol 1.5 / sigdoc 1.2 / content
@@ -141,7 +141,7 @@ rather than inferred from a live repository index.
 
 ## Chronos PR evolution graph (#30)
 
-`python/ultimate_coders/knowledge/chronos_pr_graph.py` distils merged pull
+`python/ultimate_agents/knowledge/chronos_pr_graph.py` distils merged pull
 requests into `PRCard` records with the four ledger fields `summary`,
 `signals`, `motivation`, and `solution`, plus files, authors, reviewers,
 milestone, and timestamp. `ChronosPRGraph` stores cards and directed
@@ -160,7 +160,7 @@ of them using historical motivation/solution support; it never invents a third
 patch. The graph is in-memory and has no database or GitHub ingestion worker;
 callers supply cards and edges from their own history store.
 
-**Production wiring (local harness).** `python/ultimate_coders/agent/history_context.py`
+**Production wiring (local harness).** `python/ultimate_agents/agent/history_context.py`
 supplies the missing ingestion: `mine_history` walks `git log --name-only`,
 turns each commit into a card (id `#101` when the subject carries a pull-request
 reference, otherwise the short hash), extracts touched files as signals, and
@@ -187,11 +187,11 @@ Verification performed on 2026-11-23:
 # 34 passed, 3961 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/shift_guard.py \
-  python/ultimate_coders/acceptance/latent_sift.py \
-  python/ultimate_coders/agent/ante_world_model.py \
-  python/ultimate_coders/search/rivet_shaper.py \
-  python/ultimate_coders/knowledge/chronos_pr_graph.py \
+  python/ultimate_agents/agent/shift_guard.py \
+  python/ultimate_agents/acceptance/latent_sift.py \
+  python/ultimate_agents/agent/ante_world_model.py \
+  python/ultimate_agents/search/rivet_shaper.py \
+  python/ultimate_agents/knowledge/chronos_pr_graph.py \
   tests/python/test_v11_*.py
 # All checks passed
 

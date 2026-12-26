@@ -6,15 +6,15 @@
 
 ## Findings
 
-### Current Codebase State (UltimateCoders)
+### Current Codebase State (UltimateAgents)
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/llm.py` | LLMClient class — Anthropic-only, hard-coded |
-| `python/ultimate_coders/agent/worker.py` | Worker — uses LLMClient for tool-calling loop |
-| `python/ultimate_coders/agent/orchestrator.py` | Orchestrator — uses LLMClient for decomposition |
-| `python/ultimate_coders/config.py` | LlmConfig dataclass — provider field exists but only "anthropic" supported |
-| `python/ultimate_coders/agent/sandbox.py` | SandboxConfig — agent field ("claude-code"/"codex") maps API keys per agent |
+| `python/ultimate_agents/agent/llm.py` | LLMClient class — Anthropic-only, hard-coded |
+| `python/ultimate_agents/agent/worker.py` | Worker — uses LLMClient for tool-calling loop |
+| `python/ultimate_agents/agent/orchestrator.py` | Orchestrator — uses LLMClient for decomposition |
+| `python/ultimate_agents/config.py` | LlmConfig dataclass — provider field exists but only "anthropic" supported |
+| `python/ultimate_agents/agent/sandbox.py` | SandboxConfig — agent field ("claude-code"/"codex") maps API keys per agent |
 
 **Key coupling points in current code:**
 
@@ -232,7 +232,7 @@
 - Works with OpenAI, Anthropic, Google, Ollama, Groq, etc.
 - Uses litellm under the hood for multi-provider support
 
-**Relevance to UltimateCoders**: instructor is primarily for structured extraction, not for agent tool-calling loops. It could be useful for the Orchestrator's decomposition step (parsing JSON subtask arrays) but not for the Worker's tool-calling loop.
+**Relevance to UltimateAgents**: instructor is primarily for structured extraction, not for agent tool-calling loops. It could be useful for the Orchestrator's decomposition step (parsing JSON subtask arrays) but not for the Worker's tool-calling loop.
 
 ---
 
@@ -292,7 +292,7 @@ This is the core challenge for multi-provider support. The three major formats:
 | **Delegate to litellm** | Aider, OpenHands | Zero provider code to maintain; automatic new provider support; battle-tested | Dependency on litellm; less control over provider-specific features; litellm import overhead (~1.5s) |
 | **Abstract base class + per-provider subclass** | Continue.dev | Full control; can optimize per-provider; clear separation | More code to maintain; each new provider = new subclass; format conversion code duplicated |
 | **OpenAI-compatible adapter** | Continue.dev (secondary), many providers | Many providers already speak OpenAI format; single conversion target | Loses provider-specific features; some providers have incomplete OpenAI compatibility |
-| **Custom LLM wrapper** | UltimateCoders (current) | Simple; direct control | Hard-coded to one provider; not extensible |
+| **Custom LLM wrapper** | UltimateAgents (current) | Simple; direct control | Hard-coded to one provider; not extensible |
 
 ---
 

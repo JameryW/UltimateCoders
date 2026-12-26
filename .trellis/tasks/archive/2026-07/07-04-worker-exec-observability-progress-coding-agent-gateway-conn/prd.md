@@ -121,7 +121,7 @@ worker → NATS uc.task.event → Rust gRPC server `nats_event_to_agent_event`(s
 
 ## Technical Notes
 
-- 后端事件源：python/ultimate_coders/agent/worker.py:649-828, 1010-1110
+- 后端事件源：python/ultimate_agents/agent/worker.py:649-828, 1010-1110
 - dashboard 类型：dashboard/src/types/index.ts:43-70 (SubtaskSummary), 145-165 (DashboardEvent)
 - dashboard 组件：TaskDetail.tsx (SubtaskProgressBar:130), WorkersPanel.tsx, EventLogPanel.tsx
 - dashboard SSE：useDashboardGrpc.ts:388 (EventSource /dashboard/api/stream)

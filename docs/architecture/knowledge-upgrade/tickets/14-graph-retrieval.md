@@ -7,7 +7,7 @@
 
 **Blocked by:** T07（账本）、T08（门读取规则）、T10（编译器优先级）
 **Spec:** [spec-p3.md](../spec-p3.md)、[spec-p0.md](../spec-p0.md)（P5 切片）
-**Status:** implemented（`python/ultimate_coders/knowledge/retrieval.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/retrieval.py`；
 `rollout.retrieval_budget_tokens()` / `UC_KNOWLEDGE_RETRIEVAL_BUDGET_TOKENS` 默认
 500（clamp 128–4000）；worker `_knowledge_context_items`；
 `tests/python/test_knowledge_retrieval.py` 10 tests +

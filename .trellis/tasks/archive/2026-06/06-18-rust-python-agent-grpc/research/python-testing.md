@@ -10,11 +10,11 @@
 
 #### Current Pattern in Codebase
 
-The `Engine` class at `python/ultimate_coders/engine.py:15-19` uses a guarded import:
+The `Engine` class at `python/ultimate_agents/engine.py:15-19` uses a guarded import:
 
 ```python
 try:
-    from ultimate_coders._uc_core import PyEngine, PySearchQuery
+    from ultimate_agents._uc_core import PyEngine, PySearchQuery
 except ImportError:
     PyEngine = None  # Rust extension not built yet
     PySearchQuery = None
@@ -43,7 +43,7 @@ class EngineProtocol(Protocol):
 Skip entire test modules or classes when the Rust extension is unavailable:
 
 ```python
-pytest.importorskip("ultimate_coders._uc_core")
+pytest.importorskip("ultimate_agents._uc_core")
 ```
 
 This is used in the broader Python/PyO3 ecosystem (e.g., polars, pydantic-core). Tests that genuinely require the Rust extension are skipped rather than failing.
@@ -185,7 +185,7 @@ Note: The `mock_nc` fixture is sync but returns an object with `AsyncMock` attri
 
 **Patching async methods** -- `test_nats_worker.py:580-584`:
 ```python
-with patch("ultimate_coders.nats_worker.asyncio.sleep", side_effect=fake_sleep):
+with patch("ultimate_agents.nats_worker.asyncio.sleep", side_effect=fake_sleep):
     await worker._heartbeat_loop()
 ```
 
@@ -310,10 +310,10 @@ There is **no coverage configuration** in the codebase. No `pytest-cov`, `covera
 **For Python-side coverage:**
 ```toml
 [tool.pytest.ini_options]
-addopts = "--cov=ultimate_coders --cov-report=term-missing --cov-report=html"
+addopts = "--cov=ultimate_agents --cov-report=term-missing --cov-report=html"
 ```
 
-Use `pytest-cov` with `--cov=ultimate_coders`. This covers the Python ergonomic layer (orchestrator, worker, llm, sandbox, etc.) but not the Rust extension.
+Use `pytest-cov` with `--cov=ultimate_agents`. This covers the Python ergonomic layer (orchestrator, worker, llm, sandbox, etc.) but not the Rust extension.
 
 **For Rust-side coverage:**
 Use `cargo tarpaulin` or `cargo llvm-cov` for Rust code coverage:
@@ -322,7 +322,7 @@ cargo llvm-cov --html  # generates HTML coverage for Rust crates
 ```
 
 **Combined coverage approach:**
-1. Run `pytest --cov=ultimate_coders` for Python coverage
+1. Run `pytest --cov=ultimate_agents` for Python coverage
 2. Run `cargo llvm-cov` for Rust coverage
 3. Combine in CI reports (Codecov/Coveralls can merge multiple reports)
 
@@ -331,7 +331,7 @@ cargo llvm-cov --html  # generates HTML coverage for Rust crates
 ```ini
 [run]
 omit =
-    ultimate_coders/_uc_core*
+    ultimate_agents/_uc_core*
 ```
 
 to exclude the native extension from Python coverage reports.
@@ -349,11 +349,11 @@ to exclude the native extension from Python coverage reports.
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/engine.py` | Engine class with PyO3 guarded import, gRPC fallback, async methods |
-| `python/ultimate_coders/agent/orchestrator.py` | Orchestrator with async decompose/assign/monitor, night window, NATS |
-| `python/ultimate_coders/agent/worker.py` | Worker with LLM tool-calling loop, sandbox mode, codegraph tools |
-| `python/ultimate_coders/agent/llm.py` | LLMClient wrapping Anthropic AsyncAnthropic, retry logic |
-| `python/ultimate_coders/agent/sandbox.py` | SandboxManager, AgentAdapter, subprocess execution |
+| `python/ultimate_agents/engine.py` | Engine class with PyO3 guarded import, gRPC fallback, async methods |
+| `python/ultimate_agents/agent/orchestrator.py` | Orchestrator with async decompose/assign/monitor, night window, NATS |
+| `python/ultimate_agents/agent/worker.py` | Worker with LLM tool-calling loop, sandbox mode, codegraph tools |
+| `python/ultimate_agents/agent/llm.py` | LLMClient wrapping Anthropic AsyncAnthropic, retry logic |
+| `python/ultimate_agents/agent/sandbox.py` | SandboxManager, AgentAdapter, subprocess execution |
 | `pyproject.toml` | Maturin build config, pytest config (asyncio_mode=auto) |
 | `tests/python/test_agent.py` | Unit tests: Task/Subtask types, LLMClient, Memory wrappers, Orchestrator, Worker |
 | `tests/python/test_async_engine.py` | Integration tests requiring Rust extension: async Engine methods |
@@ -372,7 +372,7 @@ to exclude the native extension from Python coverage reports.
 **Guarded PyO3 import** (`engine.py:15-19`):
 ```python
 try:
-    from ultimate_coders._uc_core import PyEngine, PySearchQuery
+    from ultimate_agents._uc_core import PyEngine, PySearchQuery
 except ImportError:
     PyEngine = None
     PySearchQuery = None

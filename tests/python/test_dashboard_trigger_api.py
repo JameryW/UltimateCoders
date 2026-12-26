@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard import trigger_api
+from ultimate_agents.dashboard import trigger_api
 
 SECRET = "webhook-secret"
 TOKEN = "dashboard-token"

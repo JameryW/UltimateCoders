@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 
 import pytest
-from ultimate_coders.search.context_assembler import (
+from ultimate_agents.search.context_assembler import (
     CHECKPOINT,
     DECLARATIVE,
     OBSERVATION,

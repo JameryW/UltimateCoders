@@ -13,7 +13,7 @@ import json
 from typing import Any
 
 import pytest
-from ultimate_coders.governance_client import (
+from ultimate_agents.governance_client import (
     DEFAULT_TIMEOUT_SECONDS,
     GOVERNANCE_SUBJECT,
     GovernanceClient,

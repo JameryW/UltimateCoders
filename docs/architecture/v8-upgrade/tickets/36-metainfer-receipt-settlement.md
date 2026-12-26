@@ -8,8 +8,8 @@ retry is refused as "outcome unknown" even though quiescence was proven.
 
 **Blocked by:** D16 (same decision surface; this closes its reconciliation edge)
 
-**Status:** implemented (`python/ultimate_coders/inference/adapter.py`,
-`python/ultimate_coders/inference/reconcile.py`; tests in
+**Status:** implemented (`python/ultimate_agents/inference/adapter.py`,
+`python/ultimate_agents/inference/reconcile.py`; tests in
 `tests/python/test_metainfer_effect_settlement.py`)
 
 - [x] `settle_metainfer_effects_from_operator_evidence(...)` confirms open receipts from proof

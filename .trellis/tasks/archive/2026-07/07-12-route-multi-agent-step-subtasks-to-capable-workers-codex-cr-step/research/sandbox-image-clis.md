@@ -1,6 +1,6 @@
 # Research: Sandbox Image CLIs (claude + codex)
 
-- **Query**: Does `ultimate-coders/sandbox:latest` ship BOTH the `claude` and `codex` coding-agent CLIs? Where is the sandbox image Dockerfile? Does the worker probe for agent CLIs?
+- **Query**: Does `ultimate-agents/sandbox:latest` ship BOTH the `claude` and `codex` coding-agent CLIs? Where is the sandbox image Dockerfile? Does the worker probe for agent CLIs?
 - **Scope**: internal
 - **Date**: 2026-07-12
 
@@ -8,7 +8,7 @@
 
 ### Q1: Sandbox image Dockerfile location — DOES NOT EXIST
 
-There is **no Dockerfile that builds the `ultimate-coders/sandbox:latest` image**. The repo contains only two Dockerfiles:
+There is **no Dockerfile that builds the `ultimate-agents/sandbox:latest` image**. The repo contains only two Dockerfiles:
 
 | File Path | Builds | Description |
 |---|---|---|
@@ -19,9 +19,9 @@ Key evidence:
 - `find . -name "Dockerfile*"` (excluding vendor) returns only the two files above.
 - `docker/docker-compose.yml` has three `build:` sections (gateway → `Dockerfile.grpc`, orchestrator/worker/nats-worker → `Dockerfile`). None reference a sandbox image.
 - No build script (`run-cluster.sh`, `run-gateway.sh`, `run-omp.sh`) contains `docker build` for a sandbox image — `run-gateway.sh --build` only rebuilds the gateway image.
-- The README has no instructions for building `ultimate-coders/sandbox:latest`.
+- The README has no instructions for building `ultimate-agents/sandbox:latest`.
 
-The Rust constant `DEFAULT_SANDBOX_IMAGE` at `crates/uc-engine/src/sandbox/docker.rs:21` references `"ultimate-coders/sandbox:latest"`, but **no Dockerfile in the repo produces an image with that tag**.
+The Rust constant `DEFAULT_SANDBOX_IMAGE` at `crates/uc-engine/src/sandbox/docker.rs:21` references `"ultimate-agents/sandbox:latest"`, but **no Dockerfile in the repo produces an image with that tag**.
 
 ### Q2: Does the image install claude + codex CLIs? — NEITHER is installed
 
@@ -35,9 +35,9 @@ There is no `npm install -g @anthropic-ai/claude-code`, no `@openai/codex`, no b
 
 ### Q3: Worker host fallback — `_derive_capabilities` does NOT probe for agent CLIs
 
-`python/ultimate_coders/agent/worker.py:316` — `_derive_capabilities()` derives capabilities **purely from `SandboxConfig` fields** (tools, mcp_configs, agent_name, agents_json) and env-var opt-in flags. It does **not** call `shutil.which` for `claude` or `codex`.
+`python/ultimate_agents/agent/worker.py:316` — `_derive_capabilities()` derives capabilities **purely from `SandboxConfig` fields** (tools, mcp_configs, agent_name, agents_json) and env-var opt-in flags. It does **not** call `shutil.which` for `claude` or `codex`.
 
-The only `shutil.which` call in the entire `python/` tree is in `python/ultimate_coders/dashboard/app.py:920` (checking for the `script` binary for terminal recording — unrelated to agent CLIs).
+The only `shutil.which` call in the entire `python/` tree is in `python/ultimate_agents/dashboard/app.py:920` (checking for the `script` binary for terminal recording — unrelated to agent CLIs).
 
 Capabilities a worker currently advertises (always, unconditionally):
 ```
@@ -61,7 +61,7 @@ The `DockerSandbox::execute` method (line 143) builds a `docker run` command:
 - Sets working dir: `-w=/workspace`
 - Passes env vars via `-e`
 - Sets memory/CPU limits and network mode
-- Uses the image from `self.image` (default `ultimate-coders/sandbox:latest`)
+- Uses the image from `self.image` (default `ultimate-agents/sandbox:latest`)
 - Runs `request.command` (e.g. `"claude"` or `"codex"`) + args directly
 
 It does **not** mount or inject any CLIs into the container — it expects them **baked into the image**. Since no image is built, a `docker run` with `command: "claude"` would fail with `executable file not found`.
@@ -71,7 +71,7 @@ It does **not** mount or inject any CLIs into the container — it expects them 
 `DockerSandbox` is defined and tested but **never wired in**:
 - `crates/uc-engine/src/local.rs` — `LocalEngine` always uses `SubprocessSandbox::new()` (lines 157, 225, 286). The `set_sandbox()` method exists for runtime swap but is never called with a `DockerSandbox`.
 - `DockerSandbox::new()` / `with_image()` appear only in `docker.rs` tests, not in any production code path.
-- The Python worker always hardcodes `backend="subprocess"` (`python/ultimate_coders/nats_worker.py:834`).
+- The Python worker always hardcodes `backend="subprocess"` (`python/ultimate_agents/nats_worker.py:834`).
 
 #### `UC_SANDBOX_MODE` env var — set but never read
 
@@ -97,7 +97,7 @@ ExecRequest {
 }
 ```
 
-**Python `CodexAdapter`** (`python/ultimate_coders/agent/sandbox.py:1063`):
+**Python `CodexAdapter`** (`python/ultimate_agents/agent/sandbox.py:1063`):
 ```python
 return {
     "command": "codex",
@@ -106,7 +106,7 @@ return {
 }
 ```
 
-**Python `ClaudeCodeAdapter`** (`python/ultimate_coders/agent/sandbox.py:868`):
+**Python `ClaudeCodeAdapter`** (`python/ultimate_agents/agent/sandbox.py:868`):
 ```python
 return {
     "command": "claude",
@@ -128,6 +128,6 @@ All four adapters invoke the CLI by bare name (`"claude"` / `"codex"`) via `asyn
 
 ## Caveats / Not Found
 
-- **The sandbox image does not exist as a buildable artifact in this repo.** The `ultimate-coders/sandbox:latest` tag is a dangling reference — a default constant in Rust code that points to an image nobody builds. If it was previously built manually and pushed to a local Docker registry, there's no record of it in the repo (no build script, no docs, no CI config for it).
+- **The sandbox image does not exist as a buildable artifact in this repo.** The `ultimate-agents/sandbox:latest` tag is a dangling reference — a default constant in Rust code that points to an image nobody builds. If it was previously built manually and pushed to a local Docker registry, there's no record of it in the repo (no build script, no docs, no CI config for it).
 - Whether `claude` and/or `codex` CLIs are installed on the **host machine** (for subprocess-mode workers) is environment-dependent and cannot be determined from the repo alone — the worker does not probe for them.
 - The `UC_SANDBOX_MODE` env var appears to be a **dead config knob** — documented and set in compose, but never consumed by code.

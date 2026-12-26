@@ -15,8 +15,8 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import ontology as ontology_mod  # noqa: E402
-from ultimate_coders.agent.ontology import (  # noqa: E402
+from ultimate_agents.agent import ontology as ontology_mod  # noqa: E402
+from ultimate_agents.agent.ontology import (  # noqa: E402
     ONTOLOGY_MCP_ENV,
     OntologyTerm,
     list_terms,

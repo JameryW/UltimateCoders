@@ -1,4 +1,4 @@
-//! PyO3 Python binding for UltimateCoders engine.
+//! PyO3 Python binding for UltimateAgents engine.
 //!
 //! Exposes a single `Engine` class that switches between
 //! LocalEngine (PyO3 FFI) and GrpcEngineClient (tonic) at construction time.

@@ -15,9 +15,9 @@ from __future__ import annotations
 import socket
 
 import pytest
-from ultimate_coders.inference import reconcile as reconcile_module
-from ultimate_coders.inference.reconcile import RemoteJobs
-from ultimate_coders.runtime_state import RecordConflictError, RuntimeState
+from ultimate_agents.inference import reconcile as reconcile_module
+from ultimate_agents.inference.reconcile import RemoteJobs
+from ultimate_agents.runtime_state import RecordConflictError, RuntimeState
 
 WORKTREE = "/workspaces/wt-1"
 

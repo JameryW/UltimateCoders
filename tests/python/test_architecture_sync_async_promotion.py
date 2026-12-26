@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.sync_async_promotion import (
+from ultimate_agents.architecture.sync_async_promotion import (
     ConvergenceNotice,
     PendingDecision,
     SyncAsyncPromoter,

@@ -8,7 +8,7 @@
 
 ## Goal
 
-1. New small module (prefer `python/ultimate_coders/agent/stall_redispatch.py`):
+1. New small module (prefer `python/ultimate_agents/agent/stall_redispatch.py`):
    - `STALL_REDISPATCH_ENFORCE_ENV = "UC_STALL_REDISPATCH_ENFORCE"`
    - `stall_redispatch_enforce_enabled()` — truthy parser; **default off**
    - Frozen `StallSignal` (or equivalent) with stable fields: at least `loop_detected`, `stalled_streak`, `reason`, `error_signature` (and optional `subtask_id` / `contract_digest` when caller has them)

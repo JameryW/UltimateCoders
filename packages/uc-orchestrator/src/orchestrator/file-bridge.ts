@@ -20,7 +20,7 @@ export function registerFileTools(pi: ExtensionAPI, bridge: GrpcBridge): void {
 		name: "uc_file",
 		label: "UC File",
 		description:
-			"Browse and read files from UltimateCoders indexed repositories. " +
+			"Browse and read files from UltimateAgents indexed repositories. " +
 			"List directory contents or read file content from indexed codebases.",
 		parameters: fileSchema as never,
 		async execute(_id, params: unknown, _signal, _onUpdate, _ctx) {

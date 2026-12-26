@@ -19,20 +19,20 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent.harness_deepseek import (
+from ultimate_agents.agent.harness_deepseek import (
     CREDENTIALS_FORMAT_HINT,
     DeepSeekHarnessAdapter,
     credentials_format_hint,
     preflight_check,
 )
-from ultimate_coders.agent.registry import (
+from ultimate_agents.agent.registry import (
     AgentAdapterRegistry,
     AgentPluginSpec,
     discover_plugins,
     ensure_builtin_plugins,
     registry,
 )
-from ultimate_coders.agent.sandbox import (
+from ultimate_agents.agent.sandbox import (
     ExecResult,
     SandboxConfig,
     available_agents,
@@ -88,7 +88,7 @@ class TestRegistry:
         assert reg.create("x") is sentinel_b
 
     def test_api_key_env_lookup(self) -> None:
-        from ultimate_coders.agent.registry import api_key_env_for
+        from ultimate_agents.agent.registry import api_key_env_for
 
         assert api_key_env_for("deepseek-harness") == "DEEPSEEK_API_KEY"
         assert api_key_env_for("deepseek") == "DEEPSEEK_API_KEY"  # alias
@@ -125,8 +125,8 @@ class TestPluginDiscovery:
     def test_env_path_plugin(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         plugin = tmp_path / "my_probe_agent.py"
         plugin.write_text(
-            "from ultimate_coders.agent.registry import AgentPluginSpec, register_agent\n"
-            "from ultimate_coders.agent.sandbox import AgentAdapter, AgentOutput\n"
+            "from ultimate_agents.agent.registry import AgentPluginSpec, register_agent\n"
+            "from ultimate_agents.agent.sandbox import AgentAdapter, AgentOutput\n"
             "class ProbeAdapter(AgentAdapter):\n"
             "    def name(self): return 'probe-agent'\n"
             "    def build_request(self, prompt, working_dir, config, subtask_config=None):\n"
@@ -165,8 +165,8 @@ class TestPluginDiscovery:
         classes, trips the duplicate-registration guard, and warns."""
         plugin = tmp_path / "twice_probe_agent.py"
         plugin.write_text(
-            "from ultimate_coders.agent.registry import AgentPluginSpec, register_agent\n"
-            "from ultimate_coders.agent.sandbox import AgentAdapter, AgentOutput\n"
+            "from ultimate_agents.agent.registry import AgentPluginSpec, register_agent\n"
+            "from ultimate_agents.agent.sandbox import AgentAdapter, AgentOutput\n"
             "class TwiceAdapter(AgentAdapter):\n"
             "    def name(self): return 'twice-agent'\n"
             "    def build_request(self, prompt, working_dir, config, subtask_config=None):\n"
@@ -179,7 +179,7 @@ class TestPluginDiscovery:
         try:
             import logging as _logging
 
-            with caplog.at_level(_logging.WARNING, logger="ultimate_coders.agent.registry"):
+            with caplog.at_level(_logging.WARNING, logger="ultimate_agents.agent.registry"):
                 discover_plugins()  # first discovery: imports + registers
                 first = registry.get_spec("twice-agent")
                 create_adapter("twice-agent")  # internal discover_once() must no-op
@@ -288,7 +288,7 @@ class TestDeepSeekAdapterParse:
 
 class TestDeepSeekPreflight:
     def test_missing_binary(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr("ultimate_coders.agent.harness_deepseek.shutil.which", lambda _: None)
+        monkeypatch.setattr("ultimate_agents.agent.harness_deepseek.shutil.which", lambda _: None)
         ok, message = preflight_check()
         assert ok is False
         assert "npm install -g @deepseek-ai/dsh" in message
@@ -297,10 +297,10 @@ class TestDeepSeekPreflight:
         import subprocess
 
         monkeypatch.setattr(
-            "ultimate_coders.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
+            "ultimate_agents.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
         )
         monkeypatch.setattr(
-            "ultimate_coders.agent.harness_deepseek.subprocess.run",
+            "ultimate_agents.agent.harness_deepseek.subprocess.run",
             lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout="[]", stderr=""),
         )
         ok, message = preflight_check()
@@ -316,7 +316,7 @@ class TestDeepSeekPreflight:
             "version: 1\nrefs:\n  DEEPSEEK_API_KEY: sk-x\n", encoding="utf-8"
         )
         monkeypatch.setattr(
-            "ultimate_coders.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
+            "ultimate_agents.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
         )
 
         def _fail(*a: object, **k: object) -> subprocess.CompletedProcess[str]:
@@ -328,7 +328,7 @@ class TestDeepSeekPreflight:
                 "C:\\Users\\x\\.dsh\\.credentials.yaml must be a string",
             )
 
-        monkeypatch.setattr("ultimate_coders.agent.harness_deepseek.subprocess.run", _fail)
+        monkeypatch.setattr("ultimate_agents.agent.harness_deepseek.subprocess.run", _fail)
         ok, message = preflight_check()
         assert ok is False
         assert message == CREDENTIALS_FORMAT_HINT
@@ -338,10 +338,10 @@ class TestDeepSeekPreflight:
         import subprocess
 
         monkeypatch.setattr(
-            "ultimate_coders.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
+            "ultimate_agents.agent.harness_deepseek.shutil.which", lambda _: "/usr/bin/dsh"
         )
         monkeypatch.setattr(
-            "ultimate_coders.agent.harness_deepseek.subprocess.run",
+            "ultimate_agents.agent.harness_deepseek.subprocess.run",
             lambda *a, **k: subprocess.CompletedProcess(a, 1, stdout="", stderr="boom"),
         )
         ok, message = preflight_check()
@@ -393,7 +393,7 @@ class TestCapabilityAdvertising:
         assert "claude-code-decompose" not in names
 
     def test_worker_derive_capabilities_plugin_driven(self) -> None:
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         stub = SimpleNamespace(_sandbox_config=SandboxConfig(agent="deepseek-harness"))
         caps = Worker._derive_capabilities(stub)

@@ -15,14 +15,14 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from ultimate_coders.agent import workspace as workspace_module
-from ultimate_coders.agent.workspace import (
+from ultimate_agents.agent import workspace as workspace_module
+from ultimate_agents.agent.workspace import (
     WorkspaceHandle,
     WorkspaceManager,
     subtask_branch,
 )
-from ultimate_coders.effect_ledger import EffectLedger, EffectStatus
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.effect_ledger import EffectLedger, EffectStatus
+from ultimate_agents.runtime_state import RuntimeState
 
 HEAD = "a" * 40
 BRANCH = subtask_branch("subtask-timeout-1")

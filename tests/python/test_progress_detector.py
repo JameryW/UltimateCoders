@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.progress import (
+from ultimate_agents.agent.progress import (
     AttemptEvidence,
     ProgressTracker,
     signature,
 )
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker
 
 
 def _failure(error: str, files: tuple[str, ...] = (), attempt: int = 0) -> AttemptEvidence:

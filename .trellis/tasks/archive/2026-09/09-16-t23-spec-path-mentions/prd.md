@@ -31,9 +31,9 @@
 - **按路径前缀**（副轴）：裸 basename 26 · `tui/` 12 · `tests/` 4 · `python/` 3 · `new_module/` 1 · `crates/` 1（合计 47）。
 - ⚠️ 两轴**重叠**：`tui-grpc-spec.md` 那 27 处里多数写作裸名 ⇒ 前缀轴只数出 12 个 `tui/`。
   **不能相加** —— 本票首版就是这么写错的（见 `research/notes.md` §F 第 7 条）。
-- 其中**已实证的真过期**：`python/ultimate_coders/agent/scheduler.py`（`agent/` 下已无此文件，
+- 其中**已实证的真过期**：`python/ultimate_agents/agent/scheduler.py`（`agent/` 下已无此文件，
   scheduler 现落在 Rust：`crates/uc-engine/src/scheduler/`、`crates/uc-python/src/scheduler.rs`）、
-  `python/ultimate_coders/local_worker.py` 与 `crates/uc-grpc/src/local_worker.rs`（子系统已移除，
+  `python/ultimate_agents/local_worker.py` 与 `crates/uc-grpc/src/local_worker.rs`（子系统已移除，
   `local-worker-bridge-spec.md` 整篇在描述它）、`tests/python/test_agent.py`（无同名测试文件）。
 
 **C. 因此不能直接门禁。** 47 里含：运行时由用户提供的配置（`uc.scheduler.yaml`）、

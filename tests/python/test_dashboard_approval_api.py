@@ -24,9 +24,9 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from ultimate_coders.architecture.sync_async_promotion import SyncAsyncPromoter
-from ultimate_coders.dashboard import approval_api
-from ultimate_coders.dashboard.approval_api import (
+from ultimate_agents.architecture.sync_async_promotion import SyncAsyncPromoter
+from ultimate_agents.dashboard import approval_api
+from ultimate_agents.dashboard.approval_api import (
     OP_APPROVAL_DECIDE,
     OP_APPROVAL_LIST,
     OP_APPROVAL_REQUEST,

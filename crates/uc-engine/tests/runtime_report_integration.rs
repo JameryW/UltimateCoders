@@ -8,7 +8,7 @@ use uc_engine::GraphStore;
 #[ignore = "requires a real PostgreSQL database with permission to run graph migrations"]
 async fn postgres_runtime_report_uses_one_graph_and_never_counts_step_usage_twice() {
     let url = std::env::var("UC_PG_URL_TEST").unwrap_or_else(|_| {
-        "postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders".into()
+        "postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents".into()
     });
     let store = GraphStore::connect(&url)
         .await

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Implement the user's supplied four-step plan as an optional inference domain in UltimateCoders. UC owns planning, worktree isolation, result acceptance and shared memory. An external MetaInfer service supplies specialized execution; no source vendoring or WebUI integration.
+Implement the user's supplied four-step plan as an optional inference domain in UltimateAgents. UC owns planning, worktree isolation, result acceptance and shared memory. An external MetaInfer service supplies specialized execution; no source vendoring or WebUI integration.
 
 ## Decisions
 

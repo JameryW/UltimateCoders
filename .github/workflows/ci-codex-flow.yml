@@ -6,7 +6,7 @@ name: Codex Issue-Flow CI
 # workflow: the 14 `.agents/skills/*/SKILL.md` directories exist and their `name:`
 # frontmatter matches, 6 required files exist (`AGENTS.md`, 4 under `docs/agents/`, and
 # `docs/workflows/codex-issue-flow.md`), `AGENTS.md` points at
-# `$ultimatecoders-issue-flow`, the entry skill carries no `[TODO` and references six
+# `$ultimateagents-issue-flow`, the entry skill carries no `[TODO` and references six
 # named things, and its `agents/openai.yaml` declares `default_prompt:`. That is 21
 # asserted paths over a 50-file tracked surface.
 #

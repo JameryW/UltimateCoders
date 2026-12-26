@@ -76,9 +76,9 @@
 - `crates/uc-engine/src/task_store.rs` — decompose_task, submit_task
 - `crates/uc-types/src/agent.rs` — AgentEventType variants (SubtaskCompleted needs result field)
 - `proto/engine.proto` — DashboardSnapshot, SubtaskProto, TaskEvent
-- `python/ultimate_coders/agent/orchestrator.py` — handle_subtask_result, _publish_event
-- `python/ultimate_coders/local_worker.py` — JSON-RPC worker bridge
-- `python/ultimate_coders/nats_worker.py` — NATS worker subscriber
+- `python/ultimate_agents/agent/orchestrator.py` — handle_subtask_result, _publish_event
+- `python/ultimate_agents/local_worker.py` — JSON-RPC worker bridge
+- `python/ultimate_agents/nats_worker.py` — NATS worker subscriber
 - `dashboard/src/hooks/useDashboardGrpc.ts` — WatchDashboard 消费
 - `dashboard/src/hooks/useDashboard.ts` — handleTaskEvent
 - `dashboard/src/types/dashboard.ts` — SubtaskSummary, DashboardSnapshot

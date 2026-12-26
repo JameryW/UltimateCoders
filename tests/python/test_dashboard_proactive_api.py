@@ -23,13 +23,13 @@ import pytest
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
-from ultimate_coders import governance_client as transport
-from ultimate_coders.dashboard import proactive_api
-from ultimate_coders.dashboard.proactive_api import GovernanceUnavailable, build_router
-from ultimate_coders.governance_client import GovernanceError
-from ultimate_coders.proactive.watchdog_input import apply_verdict
+from ultimate_agents import governance_client as transport
+from ultimate_agents.dashboard import proactive_api
+from ultimate_agents.dashboard.proactive_api import GovernanceUnavailable, build_router
+from ultimate_agents.governance_client import GovernanceError
+from ultimate_agents.proactive.watchdog_input import apply_verdict
 
-_API_LOGGER = "ultimate_coders.dashboard.proactive_api"
+_API_LOGGER = "ultimate_agents.dashboard.proactive_api"
 
 _ENDPOINTS: list[tuple[str, str, dict[str, Any] | None]] = [
     ("get", "/api/proactive/state", None),

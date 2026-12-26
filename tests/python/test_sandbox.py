@@ -8,7 +8,7 @@ import shutil
 import tempfile
 
 import pytest
-from ultimate_coders.agent.sandbox import (
+from ultimate_agents.agent.sandbox import (
     AgentOutput,
     ClaudeCodeAdapter,
     CodexAdapter,
@@ -29,7 +29,7 @@ from ultimate_coders.agent.sandbox import (
     subtask_usage_from_token_usage,
     truncate_str,
 )
-from ultimate_coders.agent.types import ChangeType, FileChange, Subtask, SubtaskUsage, Task
+from ultimate_agents.agent.types import ChangeType, FileChange, Subtask, SubtaskUsage, Task
 
 # ── SandboxConfig tests ─────────────────────────────────────────
 
@@ -780,7 +780,7 @@ class TestWorkerSandboxMode:
     """Tests for Worker sandbox execution (always sandbox)."""
 
     def test_worker_init_with_sandbox_config(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(
             agent="claude-code",
@@ -793,7 +793,7 @@ class TestWorkerSandboxMode:
         assert worker._sandbox_manager is not None
 
     def test_worker_init_default_sandbox(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         worker = Worker(worker_id="w-default")
         assert worker._sandbox_manager is not None
@@ -816,7 +816,7 @@ class TestWorkerDeriveCapabilitiesLegacy:
         seed, and dedup preserves order, so the seed stays at the front. See
         .trellis/spec/backend/agent-capability-spec.md section 2.
         """
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         seed = ["code", "search", "memory", "test", "decompose"]
         worker = Worker(worker_id="w-caps-default")
@@ -832,42 +832,42 @@ class TestWorkerDeriveCapabilitiesLegacy:
         assert "review" not in worker.capabilities
 
     def test_mcp_capability_when_mcp_configs_set(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(mcp_configs=["/etc/mcp/codegraph.json"])
         worker = Worker(worker_id="w-caps-mcp", sandbox_config=config)
         assert "mcp" in worker.capabilities
 
     def test_no_mcp_capability_without_mcp_configs(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig()
         worker = Worker(worker_id="w-caps-no-mcp", sandbox_config=config)
         assert "mcp" not in worker.capabilities
 
     def test_codegraph_capability_when_tool_present(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(tools=["default", "mcp__codegraph__*"])
         worker = Worker(worker_id="w-caps-cg", sandbox_config=config)
         assert "codegraph" in worker.capabilities
 
     def test_no_codegraph_capability_without_tool(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(tools=["default"])
         worker = Worker(worker_id="w-caps-no-cg", sandbox_config=config)
         assert "codegraph" not in worker.capabilities
 
     def test_agent_name_capability(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(agent_name="reviewer")
         worker = Worker(worker_id="w-caps-agent", sandbox_config=config)
         assert "agent:reviewer" in worker.capabilities
 
     def test_explicit_capabilities_override_derived(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         config = SandboxConfig(mcp_configs=["/a.json"])
         worker = Worker(
@@ -1130,7 +1130,7 @@ class TestNatsDispatchAgentConfig:
         """Verify _dispatch_remote includes agent_config in the NATS message."""
         import json
 
-        from ultimate_coders.agent.types import Subtask, SubtaskStatus
+        from ultimate_agents.agent.types import Subtask, SubtaskStatus
 
         subtask = Subtask(
             id="st-1",
@@ -1170,7 +1170,7 @@ class TestNatsDispatchAgentConfig:
         """Verify empty agent_config is handled (backward compat)."""
         import json
 
-        from ultimate_coders.agent.types import Subtask
+        from ultimate_agents.agent.types import Subtask
 
         subtask = Subtask(description="Fix bug")
 
@@ -1187,7 +1187,7 @@ class TestNatsDispatchAgentConfig:
 
     def test_handle_subtask_reconstructs_agent_config(self):
         """Verify _handle_subtask_execute reconstructs Subtask with agent_config."""
-        from ultimate_coders.agent.types import DispatchMode, Subtask, SubtaskStatus
+        from ultimate_agents.agent.types import DispatchMode, Subtask, SubtaskStatus
 
         # Simulate the incoming NATS message data
         data = {
@@ -1226,7 +1226,7 @@ class TestNatsDispatchAgentConfig:
 
     def test_handle_subtask_missing_agent_config_defaults_empty(self):
         """Backward compat: messages without agent_config default to {}."""
-        from ultimate_coders.agent.types import Subtask, SubtaskStatus
+        from ultimate_agents.agent.types import Subtask, SubtaskStatus
 
         data = {
             "task_id": "t-1",
@@ -1250,7 +1250,7 @@ class TestOrchestratorAgentConfig:
 
     @pytest.mark.asyncio
     async def test_submit_task_passes_agent_config_to_subtasks(self):
-        from ultimate_coders.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.orchestrator import Orchestrator
 
         orch = Orchestrator()
         task = await orch.submit_task(
@@ -1263,7 +1263,7 @@ class TestOrchestratorAgentConfig:
 
     @pytest.mark.asyncio
     async def test_submit_task_no_agent_config_defaults_empty(self):
-        from ultimate_coders.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.orchestrator import Orchestrator
 
         orch = Orchestrator()
         task = await orch.submit_task("Fix bug")
@@ -1456,7 +1456,7 @@ class TestWorkerDeriveCapabilities:
     """Tests for Worker._derive_capabilities enhancement."""
 
     def test_base_capabilities(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         caps = w.capabilities
@@ -1465,7 +1465,7 @@ class TestWorkerDeriveCapabilities:
         assert "memory" in caps
 
     def test_mcp_configs_add_per_server_caps(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         mcp_inline = {"codegraph": {"command": "npx"}, "pencil": {"url": "https://x.com"}}
         cfg = SandboxConfig(mcp_configs=[mcp_inline])
@@ -1474,14 +1474,14 @@ class TestWorkerDeriveCapabilities:
         assert "mcp:pencil" in w.capabilities
 
     def test_mcp_file_path_extracts_name(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         cfg = SandboxConfig(mcp_configs=["/etc/mcp/codegraph.json"])
         w = Worker(sandbox_config=cfg)
         assert "mcp:codegraph" in w.capabilities
 
     def test_tools_mcp_prefix_extracts_server(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         cfg = SandboxConfig(tools=["default", "mcp__codegraph__*", "mcp__pencil__*"])
         w = Worker(sandbox_config=cfg)
@@ -1489,7 +1489,7 @@ class TestWorkerDeriveCapabilities:
         assert "mcp:pencil" in w.capabilities
 
     def test_agents_json_parses_names(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         agents_json = json.dumps(
             {
@@ -1503,7 +1503,7 @@ class TestWorkerDeriveCapabilities:
         assert "agent:writer" in w.capabilities
 
     def test_no_duplicate_caps(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         cfg = SandboxConfig(
             tools=["default", "mcp__codegraph__*"],
@@ -1522,7 +1522,7 @@ class TestWorkerResolveAgentConfig:
     """Tests for Worker._resolve_agent_config."""
 
     def test_explicit_agent_config_preserved(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1533,7 +1533,7 @@ class TestWorkerResolveAgentConfig:
         assert result == {"tools": ["mcp__codegraph__*"]}
 
     def test_capability_match_review(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1545,7 +1545,7 @@ class TestWorkerResolveAgentConfig:
         assert "Edit" in result["disallowed_tools"]
 
     def test_description_heuristic_review(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Review the auth module for security issues")
@@ -1553,7 +1553,7 @@ class TestWorkerResolveAgentConfig:
         assert "disallowed_tools" in result
 
     def test_description_heuristic_search(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Find all usages of deprecated API")
@@ -1562,7 +1562,7 @@ class TestWorkerResolveAgentConfig:
         assert "mcp__codegraph__*" in result["tools"]
 
     def test_capability_overrides_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         # "review" capability + "search" in description → capability wins
@@ -1575,7 +1575,7 @@ class TestWorkerResolveAgentConfig:
         assert "disallowed_tools" in result
 
     def test_no_match_returns_empty(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Implement the new feature")
@@ -1583,7 +1583,7 @@ class TestWorkerResolveAgentConfig:
         assert result == {}
 
     def test_empty_agent_config_treated_as_not_set(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1605,7 +1605,7 @@ class TestAgentConfigPipeline:
     """
 
     def test_review_subtask_produces_disallowed_tools_flag(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1622,7 +1622,7 @@ class TestAgentConfigPipeline:
         assert "Edit" in args
 
     def test_codegraph_search_subtask_produces_tools_flag(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1638,7 +1638,7 @@ class TestAgentConfigPipeline:
         assert "mcp__codegraph__*" in args[idx + 1 :]
 
     def test_codex_adapter_with_review_subtask(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(
@@ -1658,7 +1658,7 @@ class TestAgentConfigPipeline:
             os.unlink(p)
 
     def test_explicit_config_bypasses_derivation(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         # User explicitly sets tools — should NOT be overridden by review template
@@ -1684,7 +1684,7 @@ class TestWorkerRetry:
         """Failed subtask retries up to MAX_RETRIES times."""
         from unittest.mock import AsyncMock, patch
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
 
@@ -1710,7 +1710,7 @@ class TestWorkerRetry:
         """Subtask succeeds on retry."""
         from unittest.mock import AsyncMock, patch
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         call_count = 0
@@ -1737,7 +1737,7 @@ class TestWorkerRetry:
         """Successful subtask is not retried."""
         from unittest.mock import AsyncMock, patch
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         call_count = 0
@@ -1765,7 +1765,7 @@ class TestWorkerProgress:
         """Progress events are emitted at key phases."""
         from unittest.mock import patch
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         events = []
@@ -1793,7 +1793,7 @@ class TestNewTemplates:
     """Tests for expanded AGENT_PROFILES and SUBTASK_TEMPLATES."""
 
     def test_fix_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Fix the null pointer exception in auth")
@@ -1802,7 +1802,7 @@ class TestNewTemplates:
         assert "minimal" in result["append_system_prompt"].lower()
 
     def test_test_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Write unit tests for the parser")
@@ -1810,7 +1810,7 @@ class TestNewTemplates:
         assert "append_system_prompt" in result
 
     def test_refactor_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Refactor the database connection pool")
@@ -1820,7 +1820,7 @@ class TestNewTemplates:
         assert "mcp__codegraph__*" in result["tools"]
 
     def test_deploy_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Deploy to staging environment")
@@ -1828,7 +1828,7 @@ class TestNewTemplates:
         assert "disallowed_tools" in result
 
     def test_docs_template(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(description="Document the API endpoints")
@@ -1836,7 +1836,7 @@ class TestNewTemplates:
         assert "append_system_prompt" in result
 
     def test_fix_capability_profile(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(required_capabilities=["fix"])
@@ -1844,7 +1844,7 @@ class TestNewTemplates:
         assert "append_system_prompt" in result
 
     def test_test_capability_profile(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(required_capabilities=["test"])
@@ -1852,7 +1852,7 @@ class TestNewTemplates:
         assert "append_system_prompt" in result
 
     def test_refactor_capability_profile(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(required_capabilities=["refactor"])
@@ -1860,7 +1860,7 @@ class TestNewTemplates:
         assert "tools" in result
 
     def test_deploy_capability_profile(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(required_capabilities=["deploy"])
@@ -1868,7 +1868,7 @@ class TestNewTemplates:
         assert "disallowed_tools" in result
 
     def test_retry_adapter_selection_is_opt_in(self, monkeypatch):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         monkeypatch.delenv("UC_ADAPTIVE_ADAPTER_ROUTING", raising=False)
         w = Worker()
@@ -1889,7 +1889,7 @@ class TestNewTemplates:
         assert st.agent_config["agent"] == "beta"
 
     def test_docs_capability_profile(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(required_capabilities=["docs"])
@@ -1903,7 +1903,7 @@ class TestProjectIdPropagation:
     @pytest.mark.asyncio
     async def test_subtask_project_id_reaches_orchestrator(self):
         """Orchestrator passes project_id to created Subtask objects."""
-        from ultimate_coders.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.orchestrator import Orchestrator
 
         orch = Orchestrator()
         task = await orch.submit_task("fix auth\nadd tests", project_id="my-project")
@@ -1916,7 +1916,7 @@ class TestProjectIdPropagation:
         """_build_search_context injects search results when engine returns data."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         engine = MagicMock()
         item = MagicMock()
@@ -1942,7 +1942,7 @@ class TestProjectIdPropagation:
         """MemCredit drops an overlapping hit instead of sending both snippets."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         monkeypatch.setenv("UC_MEMCREDIT", "1")
         snippets = [
@@ -1983,7 +1983,7 @@ class TestProjectIdPropagation:
         """_build_search_context produces formatted context with search results."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         engine = MagicMock()
         item = MagicMock()
@@ -2012,34 +2012,34 @@ class TestSearchCache:
     """Tests for WorkerLocalCache LRU + TTL search caching."""
 
     def test_cache_miss_returns_none(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         cache = WorkerLocalCache()
         assert cache.get_search("nonexistent") is None
 
     def test_cache_put_and_get(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         cache = WorkerLocalCache()
         cache.put_search("key1", ["result1"])
         assert cache.get_search("key1") == ["result1"]
 
     def test_cache_key_deterministic(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         key1 = WorkerLocalCache.search_key("auth", ["backend"], ["hybrid"], 10)
         key2 = WorkerLocalCache.search_key("auth", ["backend"], ["hybrid"], 10)
         assert key1 == key2
 
     def test_cache_key_different_queries(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         key1 = WorkerLocalCache.search_key("auth", ["backend"], ["hybrid"], 10)
         key2 = WorkerLocalCache.search_key("search", ["backend"], ["hybrid"], 10)
         assert key1 != key2
 
     def test_repo_cache(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         cache = WorkerLocalCache()
         assert cache.get_repos() is None
@@ -2049,7 +2049,7 @@ class TestSearchCache:
         assert len(result) == 1
 
     def test_cache_invalidate(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         cache = WorkerLocalCache()
         cache.put_search("key1", "val1")
@@ -2059,7 +2059,7 @@ class TestSearchCache:
         assert cache.get_search("key2") is None
 
     def test_cache_lru_eviction(self):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
 
         cache = WorkerLocalCache(max_search_entries=3)
         cache.put_search("a", 1)
@@ -2085,7 +2085,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_search_across_repos_no_engine(self):
         """search_across_repos returns None when engine is unavailable."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=None)
         result = await w.search_across_repos("authentication")
@@ -2093,7 +2093,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_build_search_context_no_engine(self):
         """_build_search_context returns None when engine is unavailable."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=None)
         st = Subtask(id="s1", description="fix auth")
@@ -2102,7 +2102,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_build_search_context_no_description(self):
         """_build_search_context returns None for empty description."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker()
         st = Subtask(id="s1", description="")
@@ -2111,7 +2111,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_read_shared_memory_no_engine(self):
         """read_shared_memory returns None when engine is unavailable."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=None)
         result = await w.read_shared_memory("architecture")
@@ -2119,7 +2119,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_write_shared_memory_no_engine(self):
         """write_shared_memory returns None when engine is unavailable."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=None)
         result = await w.write_shared_memory("architecture", "Use microservices")
@@ -2127,7 +2127,7 @@ class TestCrossRepoSearchAndMemorySharing:
 
     async def test_delete_shared_memory_no_engine(self):
         """delete_shared_memory returns False when engine is unavailable."""
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=None)
         assert await w.delete_shared_memory("architecture") is False
@@ -2136,7 +2136,7 @@ class TestCrossRepoSearchAndMemorySharing:
         """SearchQuery.in_all_repos() populates repo_ids from engine."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.search.query import SearchQuery
+        from ultimate_agents.search.query import SearchQuery
 
         engine = MagicMock()
         repo1 = MagicMock()
@@ -2153,7 +2153,7 @@ class TestCrossRepoSearchAndMemorySharing:
         """SearchQuery.in_all_repos() gracefully handles engine failure."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.search.query import SearchQuery
+        from ultimate_agents.search.query import SearchQuery
 
         engine = MagicMock()
         engine.list_repos.side_effect = RuntimeError("connection failed")
@@ -2172,8 +2172,8 @@ class TestCrossRepoSearchAndSharedMemory:
     """
 
     def _make_worker(self, engine=None, nats_publisher=None):
-        from ultimate_coders.agent.search_cache import WorkerLocalCache
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.search_cache import WorkerLocalCache
+        from ultimate_agents.agent.worker import Worker
 
         w = Worker(engine=engine, nats_publisher=nats_publisher)
         # ponytail: default cache is a process singleton — give each test an
@@ -2392,7 +2392,7 @@ class TestCrossRepoSearchAndSharedMemory:
         from types import SimpleNamespace
         from unittest.mock import MagicMock
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         worker = MagicMock()
@@ -2423,7 +2423,7 @@ class TestCrossRepoSearchAndSharedMemory:
         from types import SimpleNamespace
         from unittest.mock import MagicMock
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         worker = MagicMock()
@@ -2453,7 +2453,7 @@ class TestCrossRepoSearchAndSharedMemory:
         from types import SimpleNamespace
         from unittest.mock import MagicMock
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         worker = MagicMock()
@@ -2475,7 +2475,7 @@ class TestCrossRepoSearchAndSharedMemory:
         from types import SimpleNamespace
         from unittest.mock import MagicMock
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         worker = MagicMock()
@@ -2501,7 +2501,7 @@ class TestNatsWorkerBgTaskHolding:
     def test_spawn_bg_holds_and_releases_task(self):
         import asyncio
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         async def run():
             nw = NatsWorker()
@@ -2524,7 +2524,7 @@ class TestNatsWorkerBgTaskHolding:
     def test_stop_cancels_in_flight_bg_tasks(self):
         import asyncio
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         async def run():
             nw = NatsWorker()
@@ -2560,8 +2560,8 @@ class TestNatsWorkerRemoteResults:
     600s heartbeat timeout (OMP session interruption)."""
 
     def _make_worker_with_orchestrator(self):
-        from ultimate_coders.agent.orchestrator import Orchestrator
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.agent.orchestrator import Orchestrator
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         nw._orchestrator = Orchestrator()
@@ -2577,7 +2577,7 @@ class TestNatsWorkerRemoteResults:
         import json
         from types import SimpleNamespace
 
-        from ultimate_coders.agent.types import SubtaskStatus
+        from ultimate_agents.agent.types import SubtaskStatus
 
         async def run():
             nw = self._make_worker_with_orchestrator()
@@ -2614,7 +2614,7 @@ class TestNatsWorkerRemoteResults:
     def test_remote_result_no_longer_gated_on_current_task_id(self):
         """_current_task_id was removed; confirm the field is gone and the
         handler runs regardless of any 'current task' notion."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         nw = NatsWorker()
         assert not hasattr(nw, "_current_task_id"), "dead _current_task_id should be removed"
@@ -2630,7 +2630,7 @@ class TestNatsWorkerRemoteResults:
         from datetime import datetime, timedelta, timezone
         from unittest.mock import patch
 
-        from ultimate_coders.agent.types import SubtaskStatus
+        from ultimate_agents.agent.types import SubtaskStatus
 
         nw = self._make_worker_with_orchestrator()
         orch = nw._orchestrator
@@ -2664,7 +2664,7 @@ class TestNatsWorkerRemoteResults:
                 if slept["n"] >= 2:
                     nw._running = False
 
-            with patch("ultimate_coders.nats_worker.asyncio.sleep", fake_sleep):
+            with patch("ultimate_agents.nats_worker.asyncio.sleep", fake_sleep):
                 await nw._stale_worker_cleanup_loop()
 
             # Both tasks' subtasks must be reassigned to PENDING — proves the fix
@@ -2691,8 +2691,8 @@ class TestNatsWorkerConnectOptions:
         import asyncio
         from unittest.mock import MagicMock
 
-        from ultimate_coders import nats_worker as nw_module
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents import nats_worker as nw_module
+        from ultimate_agents.nats_worker import NatsWorker
 
         captured: dict = {}
 
@@ -2731,14 +2731,14 @@ class TestNatsWorkerExecuteSubtasksLoop:
         import asyncio
         from unittest.mock import AsyncMock, MagicMock
 
-        from ultimate_coders.agent.types import (
+        from ultimate_agents.agent.types import (
             Subtask,
             SubtaskResult,
             SubtaskStatus,
             Task,
             TaskStatus,
         )
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         async def run():
             nw = NatsWorker()
@@ -2834,8 +2834,8 @@ class TestOrchestratorTaskEviction:
     def test_evict_keeps_map_under_cap(self):
         import asyncio
 
-        from ultimate_coders.agent.orchestrator import Orchestrator
-        from ultimate_coders.agent.types import SubtaskResult, TaskStatus
+        from ultimate_agents.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.types import SubtaskResult, TaskStatus
 
         orch = Orchestrator()
         # Submit MAX_RETAINED_TASKS + 50 tasks; complete each so they're terminal.
@@ -2869,7 +2869,7 @@ class TestOrchestratorTaskEviction:
             )
 
     def test_evict_noop_under_cap(self):
-        from ultimate_coders.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.orchestrator import Orchestrator
 
         orch = Orchestrator()
         # No tasks — evict is a no-op, returns 0.
@@ -2889,8 +2889,8 @@ class TestNatsWorkerSubtaskConcurrency:
         import json
         from unittest.mock import AsyncMock, MagicMock
 
-        from ultimate_coders.agent.types import SubtaskResult
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.agent.types import SubtaskResult
+        from ultimate_agents.nats_worker import NatsWorker
 
         async def run():
             nw = NatsWorker()
@@ -2988,7 +2988,7 @@ class TestNatsWorkerGatewayRegistrationRetry:
         import asyncio
         from unittest.mock import AsyncMock, MagicMock, patch
 
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         async def run():
             nw = NatsWorker(grpc_endpoint="http://gateway:50051")
@@ -3037,7 +3037,7 @@ class TestNatsWorkerGatewayRegistrationRetry:
                 if sleep_count["n"] >= 1:
                     nw._running = False
 
-            with patch("ultimate_coders.nats_worker.asyncio.sleep", fast_sleep):
+            with patch("ultimate_agents.nats_worker.asyncio.sleep", fast_sleep):
                 await nw._heartbeat_loop()
 
             assert register_called["n"] >= 1, "heartbeat did not retry registration"
@@ -3145,7 +3145,7 @@ class TestProcessReviewIntegration:
     async def test_deleted_assertion_is_rejected(self, tmp_path, monkeypatch):
         import subprocess
 
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         repo = tmp_path / "repo"
         repo.mkdir()

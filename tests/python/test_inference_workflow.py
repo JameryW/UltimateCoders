@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.inference import MetaInferResult, MetaInferTask, Oracle, OraclePolicy
-from ultimate_coders.inference.benchmark import BenchmarkRunner, BenchmarkSpec
-from ultimate_coders.inference.workflow import OptimizationWorkflow
+from ultimate_agents.inference import MetaInferResult, MetaInferTask, Oracle, OraclePolicy
+from ultimate_agents.inference.benchmark import BenchmarkRunner, BenchmarkSpec
+from ultimate_agents.inference.workflow import OptimizationWorkflow
 
 
 def _make_repository(tmp_path):
@@ -198,7 +198,7 @@ async def test_rollback_restores_path_types(tmp_path, replacement):
 
 @pytest.mark.asyncio
 async def test_command_timeout_terminates_descendants_before_return(tmp_path):
-    from ultimate_coders.inference.benchmark import run_command
+    from ultimate_agents.inference.benchmark import run_command
 
     marker = tmp_path / "orphan.txt"
     child = (
@@ -221,10 +221,10 @@ async def test_command_timeout_terminates_descendants_before_return(tmp_path):
 async def test_forced_sandbox_stop_terminates_nested_command_sessions(tmp_path, monkeypatch):
     import os
 
-    from ultimate_coders.agent.sandbox import SandboxConfig, SandboxManager
-    from ultimate_coders.inference.process import spawn_command
+    from ultimate_agents.agent.sandbox import SandboxConfig, SandboxManager
+    from ultimate_agents.inference.process import spawn_command
 
-    monkeypatch.setattr("ultimate_coders.agent.sandbox.INFERENCE_CANCEL_GRACE_SECONDS", 0.2)
+    monkeypatch.setattr("ultimate_agents.agent.sandbox.INFERENCE_CANCEL_GRACE_SECONDS", 0.2)
     registry = tmp_path / "control"
     registry.mkdir()
     child = (
@@ -232,7 +232,7 @@ async def test_forced_sandbox_stop_terminates_nested_command_sessions(tmp_path, 
         "time.sleep(1.5); Path('leaked').write_text('yes')"
     )
     parent = (
-        "import asyncio,os,sys; from ultimate_coders.inference.benchmark import run_command; "
+        "import asyncio,os,sys; from ultimate_agents.inference.benchmark import run_command; "
         "os.environ.setdefault('UC_INFERENCE_OWNER_PID',str(os.getpid())); "
         "asyncio.run(run_command([sys.executable,'-c',sys.argv[1]],os.getcwd()))"
     )

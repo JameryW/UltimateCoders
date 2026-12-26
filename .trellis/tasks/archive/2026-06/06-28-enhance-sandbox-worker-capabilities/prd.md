@@ -122,9 +122,9 @@ The Rust `SandboxConfig` and `ExecRequest` structs need matching fields for the 
 
 | File | Change |
 |------|--------|
-| `python/ultimate_coders/agent/sandbox.py` | Add fields to `SandboxConfig`, update `ClaudeCodeAdapter.build_request` |
-| `python/ultimate_coders/agent/types.py` | Add `agent_config` to `Subtask`, update `to_dict`/`from_dict` |
-| `python/ultimate_coders/agent/worker.py` | Pass `subtask.agent_config` to sandbox, derive capabilities |
+| `python/ultimate_agents/agent/sandbox.py` | Add fields to `SandboxConfig`, update `ClaudeCodeAdapter.build_request` |
+| `python/ultimate_agents/agent/types.py` | Add `agent_config` to `Subtask`, update `to_dict`/`from_dict` |
+| `python/ultimate_agents/agent/worker.py` | Pass `subtask.agent_config` to sandbox, derive capabilities |
 | `tests/python/test_sandbox.py` | Test new config fields, CLI arg generation |
 
 ## Acceptance Criteria

@@ -10,12 +10,12 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Instruction-level skill evolution | `python/ultimate_coders/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | archived |
+| Instruction-level skill evolution | `python/ultimate_agents/knowledge/skill_plumber.py` | `UC_SKILL_PLUMBER` | skill curriculum; no caller yet | archived |
 | Prefix-cache metastability budget | `crates/uc-engine/src/scheduler/kv_metastability_budgeter.rs`, `crates/uc-python/src/kv_metastability.rs` | `UC_KV_METASTABILITY`, `UC_KV_CAPACITY_MB`, `UC_KV_SAFETY_RATIO` | parallel workflow KV admission gate | wired (opt-in) |
-| Scoped memory and risk fence | `python/ultimate_coders/memory/mixua_scope_guard.py`, `crates/uc-engine/src/memory/mod.rs` | `UC_MIXUA_SCOPE_GUARD` | MCP read shadow + enforce flag; OMP search tag filter; Rust engine recall filter | wired (opt-in) |
+| Scoped memory and risk fence | `python/ultimate_agents/memory/mixua_scope_guard.py`, `crates/uc-engine/src/memory/mod.rs` | `UC_MIXUA_SCOPE_GUARD` | MCP read shadow + enforce flag; OMP search tag filter; Rust engine recall filter | wired (opt-in) |
 | Hard/soft rule audit and propagation | `crates/uc-engine/src/governance/dual_rule_auditor.rs`, `crates/uc-python/src/dual_rule.rs` | `UC_DUAL_RULE_AUDIT`, `UC_DUAL_RULE_RULES_JSON` | MCP dispatch hard/soft rule audit gate | wired (opt-in) |
-| Serving and compression benchmark | `python/ultimate_coders/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | archived |
-| Certificate and formal-proof audit | `python/ultimate_coders/acceptance/certclaim_audit.py` | `UC_CERTCLAIM_AUDIT` | acceptance review; no caller yet | archived |
+| Serving and compression benchmark | `python/ultimate_agents/inference/server_compression_bench.py` | `UC_SERVER_COMPRESSION_BENCH` | benchmark runner; no caller yet | archived |
+| Certificate and formal-proof audit | `python/ultimate_agents/acceptance/certclaim_audit.py` | `UC_CERTCLAIM_AUDIT` | acceptance review; no caller yet | archived |
 
 ## Instruction-level skill evolution (#127)
 
@@ -113,10 +113,10 @@ Verification performed on 2026-11-24:
 # 42 passed, 4504 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/knowledge/skill_plumber.py \
-  python/ultimate_coders/memory/mixua_scope_guard.py \
-  python/ultimate_coders/inference/server_compression_bench.py \
-  python/ultimate_coders/acceptance/certclaim_audit.py \
+  python/ultimate_agents/knowledge/skill_plumber.py \
+  python/ultimate_agents/memory/mixua_scope_guard.py \
+  python/ultimate_agents/inference/server_compression_bench.py \
+  python/ultimate_agents/acceptance/certclaim_audit.py \
   tests/python/test_v28_*.py
 # All checks passed
 

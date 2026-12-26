@@ -20,9 +20,9 @@ aborting the whole chain.
 - `packages/uc-orchestrator/src/orchestrator/scheduler.ts:534-542` — routes
   subtasks to workers by `requiredCapabilities` (ALL must match). No derivation
   from `steps[].agent`.
-- `python/ultimate_coders/agent/worker.py:1102` — `_execute_steps` calls
+- `python/ultimate_agents/agent/worker.py:1102` — `_execute_steps` calls
   `self._sandbox_manager.execute(..., agent=step.agent)` per step.
-- `python/ultimate_coders/agent/sandbox.py:198-205` — `_create_adapter(agent)`
+- `python/ultimate_agents/agent/sandbox.py:198-205` — `_create_adapter(agent)`
   returns `ClaudeCodeAdapter()`/`CodexAdapter()` by name; raises `ValueError`
   only for UNKNOWN agents (not for missing CLI). Adapter creation succeeds even
   if the CLI isn't installed.
@@ -30,7 +30,7 @@ aborting the whole chain.
   If `codex` CLI absent in the execution sandbox, the subprocess fails.
 - Execution backend: Python sandbox delegates to Rust `DockerSandbox`
   (`engine.execute_in_sandbox`) which runs agent commands in
-  `ultimate-coders/sandbox:latest` containers. So the CLI must exist in the
+  `ultimate-agents/sandbox:latest` containers. So the CLI must exist in the
   **sandbox image**, not the worker host.
 
 ## The gap (two layers)
@@ -46,7 +46,7 @@ aborting the whole chain.
 ## Open Questions (RESOLVED by research)
 
 Research (research/sandbox-image-clis.md) confirmed:
-- **Q1: NO sandbox image exists.** `ultimate-coders/sandbox:latest` is a hardcoded
+- **Q1: NO sandbox image exists.** `ultimate-agents/sandbox:latest` is a hardcoded
   Rust constant (docker.rs:21) that nobody builds. No Dockerfile produces it.
 - **Q2: DockerSandbox is dead code.** Production always uses `SubprocessSandbox`
   (Python worker hardcodes `backend="subprocess"` at nats_worker.py:834;
@@ -73,7 +73,7 @@ scheduler can't tell because workers don't advertise agent-CLI presence.
   `"codex"` capabilities when present. This makes D1's requirements matchable.
 - **D3**: capability names standardize on the adapter names (`claude-code`,
   `codex`) — matching `step.agent` values and `_create_adapter`'s accepted names.
-- **Out of scope**: building the dead `ultimate-coders/sandbox:latest` image;
+- **Out of scope**: building the dead `ultimate-agents/sandbox:latest` image;
   reviving DockerSandbox; removing the dead `UC_SANDBOX_MODE` knob (separate cleanup).
 
 ## Acceptance Criteria

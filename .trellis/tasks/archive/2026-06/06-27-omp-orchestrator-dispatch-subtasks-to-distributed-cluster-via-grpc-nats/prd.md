@@ -96,7 +96,7 @@ private async executeSubtaskRemote(def, task, ctx): Promise<SubtaskResult> {
 ## Technical Notes
 
 * `crates/uc-grpc/src/server.rs:522` — update_task 需要添加 dispatch_ready_subtasks() 调用
-* `python/ultimate_coders/nats_worker.py` — NatsWorker 已监听 uc.subtask.execute
+* `python/ultimate_agents/nats_worker.py` — NatsWorker 已监听 uc.subtask.execute
 * `packages/uc-orchestrator/src/orchestrator/orchestrator.ts` — executeSubtask 改为远程
 * `packages/uc-orchestrator/src/orchestrator/control-signal-subscriber.ts` — 已有轮询机制
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as h
-from ultimate_coders.agent import wiring_status
+from ultimate_agents.agent import harness_local_loop as h
+from ultimate_agents.agent import wiring_status
 
 PTC_ENV = "UC_STATEFUL_PTC"
 EXEC_ENV = "UC_STATEFUL_PTC_EXEC"

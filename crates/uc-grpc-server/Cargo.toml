@@ -15,16 +15,19 @@ path = "src/main.rs"
 # feature opt-in for library consumers, while ensuring the documented
 # `cargo build -p uc-grpc-server` and Docker/launcher builds actually fire
 # configured cron and one-shot jobs.
-default = ["storage", "indexing", "messaging", "scheduler"]
+default = ["storage", "indexing", "messaging", "scheduler", "media"]
 storage = ["uc-engine/storage"]
 indexing = ["uc-engine/indexing"]
 messaging = ["uc-grpc/messaging", "async-nats"]
 scheduler = ["uc-engine/scheduler"]
+# Realtime full-duplex audio/video/data gateway (`POST /realtime/sd`).
+media = ["dep:uc-media"]
 
 [dependencies]
 uc-types = { path = "../uc-types" }
 uc-engine = { path = "../uc-engine" }
 uc-grpc = { path = "../uc-grpc", features = ["messaging"] }
+uc-media = { path = "../uc-media", optional = true }
 tokio = { workspace = true }
 tokio-stream = { version = "0.1", features = ["net"] }
 tonic = { workspace = true }

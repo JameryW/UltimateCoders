@@ -2,11 +2,11 @@
 
 ## Goal
 
-重构 UltimateCoders TUI 界面，参考 Claude Code CLI 的设计风格，打造更专业、更沉浸的终端交互体验，并设计专属 Logo 作为品牌标识。
+重构 UltimateAgents TUI 界面，参考 Claude Code CLI 的设计风格，打造更专业、更沉浸的终端交互体验，并设计专属 Logo 作为品牌标识。
 
 ## Requirements
 
-* 设计 UltimateCoders 专属 Logo：组合式（2-3行紧凑 ASCII art "UC" + 名称 + 版本号）
+* 设计 UltimateAgents 专属 Logo：组合式（2-3行紧凑 ASCII art "UC" + 名称 + 版本号）
 * 重构 Header 区域：展示 Logo + 版本号，极简风格
 * 改为对话式交互：用户输入和系统输出交替出现在主区域，底部 `>` 提示符输入
 * 布局：主区域对话流（左，宽）+ 右侧 SubtaskTree 面板（窄）
@@ -15,7 +15,7 @@
 
 ## Acceptance Criteria
 
-* [ ] Logo 在终端中清晰可辨，组合式 ASCII "UC" + "UltimateCoders" + 版本号
+* [ ] Logo 在终端中清晰可辨，组合式 ASCII "UC" + "UltimateAgents" + 版本号
 * [ ] Header 区域展示 Logo + 版本号，2-3行高度
 * [ ] 主区域为对话式交互：用户输入以 `>` 前缀显示，系统输出紧跟其后
 * [ ] 右侧面板保留 SubtaskTree，实时状态更新正常
@@ -37,7 +37,7 @@
 ```
 ┌─ Header (Logo + Version) ─────────────────────────────┐
 │  ╔═╗╦ ╦╔═╗╔═╗                                        │
-│  ║  ╚╦╝║╣ ╚═╗   UltimateCoders v0.1.0               │
+│  ║  ╚╦╝║╣ ╚═╗   UltimateAgents v0.1.0               │
 │  ╚═╝ ╩ ╚═╝╚═╝                                       │
 ├──────────────────────────────┬────────────────────────┤
 │ ChatLog (对话流)              │ SubtaskTree            │
@@ -64,7 +64,7 @@
 
 ### Logo 设计
 - ASCII art "UC" 缩写（2-3行紧凑版）
-- 右侧 "UltimateCoders" + 版本号
+- 右侧 "UltimateAgents" + 版本号
 - 使用 Rich 库渲染，支持颜色
 
 ## Decision (ADR-lite)
@@ -89,8 +89,8 @@
 
 ## Technical Notes
 
-* 关键文件：`python/ultimate_coders/tui/app.py`, `python/ultimate_coders/tui/widgets.py`
+* 关键文件：`python/ultimate_agents/tui/app.py`, `python/ultimate_agents/tui/widgets.py`
 * Textual CSS 用于样式控制
 * Rich 库用于 Logo 渲染和颜色
-* 版本号从 `ultimate_coders.__version__` 读取
+* 版本号从 `ultimate_agents.__version__` 读取
 * Claude Code 使用 Ink（React CLI），我们用 Textual，风格借鉴但实现不同

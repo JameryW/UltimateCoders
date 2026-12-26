@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.dashboard.governance_routes import GOVERNANCE_ROUTER_MODULES
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.governance_routes import GOVERNANCE_ROUTER_MODULES
 
 
 @pytest.fixture()
@@ -27,12 +27,12 @@ def dashboard() -> DashboardApp:
 
 def test_all_four_governance_routers_are_importable() -> None:
     assert GOVERNANCE_ROUTER_MODULES == (
-        "ultimate_coders.dashboard.trigger_api",
-        "ultimate_coders.dashboard.attention_api",
-        "ultimate_coders.dashboard.proactive_api",
-        "ultimate_coders.dashboard.approval_api",
+        "ultimate_agents.dashboard.trigger_api",
+        "ultimate_agents.dashboard.attention_api",
+        "ultimate_agents.dashboard.proactive_api",
+        "ultimate_agents.dashboard.approval_api",
     )
-    from ultimate_coders.dashboard.governance_routes import governance_routers
+    from ultimate_agents.dashboard.governance_routes import governance_routers
 
     routers = governance_routers()
     assert len(routers) == 4, "a governance router failed to import or expose `router`"

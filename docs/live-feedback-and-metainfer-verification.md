@@ -41,7 +41,7 @@ Start the source Dashboard in another terminal, from the repository root:
 
 ```powershell
 $env:PYTHONPATH = (Resolve-Path python).Path
-.venv/Scripts/python.exe -m ultimate_coders.dashboard --host 127.0.0.1 --port 48080 --nats-url nats://127.0.0.1:44222
+.venv/Scripts/python.exe -m ultimate_agents.dashboard --host 127.0.0.1 --port 48080 --nats-url nats://127.0.0.1:44222
 ```
 
 Run both traffic patterns:

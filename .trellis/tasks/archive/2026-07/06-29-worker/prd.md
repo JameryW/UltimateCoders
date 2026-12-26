@@ -86,9 +86,9 @@ push 回中心仓库，由中心仓库统一管理 + 合并仲裁。使 PR #192 
 
 ## Technical Notes
 
-- `python/ultimate_coders/agent/workspace.py` — WorkspaceManager git worktree（纯本地，需扩展远程同步）
-- `python/ultimate_coders/agent/distributed_conflict.py` — DistributedConflictDetector
-- `python/ultimate_coders/nats_worker.py` — file_changed / memory_changed 订阅
-- `python/ultimate_coders/repo_config.py` — remote_url 概念（仅 repo_id 派生）
+- `python/ultimate_agents/agent/workspace.py` — WorkspaceManager git worktree（纯本地，需扩展远程同步）
+- `python/ultimate_agents/agent/distributed_conflict.py` — DistributedConflictDetector
+- `python/ultimate_agents/nats_worker.py` — file_changed / memory_changed 订阅
+- `python/ultimate_agents/repo_config.py` — remote_url 概念（仅 repo_id 派生）
 - `docker/docker-compose.yml` — worker 服务（无 volume，待补）
 - PR #192 — ScaleWorkers（依赖容器化 worker）

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.camp2_file_memory_opd import (
+from ultimate_agents.agent.camp2_file_memory_opd import (
     CAMP2_FILE_MEMORY_OPD_ENV,
     CONTINUATION_PATH,
     NOTES_PATH,

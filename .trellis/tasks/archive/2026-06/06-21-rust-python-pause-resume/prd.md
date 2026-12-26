@@ -73,8 +73,8 @@
 ### 关键文件
 
 * `crates/uc-grpc/src/server.rs` — gRPC handler + NATS subscriber + NatsTaskEvent
-* `python/ultimate_coders/nats_worker.py` — NatsWorker (订阅) + NatsPublisher (发布)
-* `python/ultimate_coders/agent/orchestrator.py` — Orchestrator.pause_task()/resume_task()
+* `python/ultimate_agents/nats_worker.py` — NatsWorker (订阅) + NatsPublisher (发布)
+* `python/ultimate_agents/agent/orchestrator.py` — Orchestrator.pause_task()/resume_task()
 
 ### 循环防护方案
 

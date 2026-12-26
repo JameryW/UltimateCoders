@@ -7,7 +7,7 @@ import sys
 import types
 
 import pytest
-from ultimate_coders.agent import engine_mcp
+from ultimate_agents.agent import engine_mcp
 
 RULES_ENV = "UC_DUAL_RULE_RULES_JSON"
 AUDIT_ENV = "UC_DUAL_RULE_AUDIT"
@@ -52,9 +52,9 @@ def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyDualRuleAuditor = _FakeAuditor  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 def test_flag_off_allows_without_rules(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -123,7 +123,7 @@ def test_malformed_configuration_fails_closed(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_pyo3_binding_enforces_hard_rules_and_verifies_chain() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     auditor_cls = getattr(core, "PyDualRuleAuditor", None)
     if auditor_cls is None:
         pytest.skip("PyO3 dual rule auditor binding not built in this environment")

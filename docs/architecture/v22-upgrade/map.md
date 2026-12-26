@@ -10,12 +10,12 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Parallel conflict mesh | `python/ultimate_coders/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | orchestrator write-scope dispatch gate | wired (opt-in) |
+| Parallel conflict mesh | `python/ultimate_agents/agent/parallact_mesh.py` | `UC_PARALLACT_MESH` | orchestrator write-scope dispatch gate | wired (opt-in) |
 | Cooperative swarm RL | `packages/uc-orchestrator/src/rl/s3_swarm_rl.ts` | n/a (library) | explicit `/uc swarm <swarm.json>` command | wired (command) |
-| Append-only personal memory | `python/ultimate_coders/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
-| Security-guard context | `python/ultimate_coders/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | worker retrieval context (guard prelude) | wired (opt-in) |
+| Append-only personal memory | `python/ultimate_agents/search/reglos_memory.py` | `UC_REGLOS_MEMORY` | harness remember/forget tool + prompt | wired (opt-in) |
+| Security-guard context | `python/ultimate_agents/search/case_safeguard_ctx.py` | `UC_CASE_SAFEGUARD_CTX` | worker retrieval context (guard prelude) | wired (opt-in) |
 | Monitor firewall | `crates/uc-engine/src/monitor_firewall.rs`, `crates/uc-python/src/monitor_firewall.rs` | `UC_MONITOR_FIREWALL`, `UC_MONITOR_FIREWALL_ENFORCE` | worker structured-evidence monitor gate | wired (opt-in) |
-| Loop planner and repository rubric | `python/ultimate_coders/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | superseded by #138 |
+| Loop planner and repository rubric | `python/ultimate_agents/acceptance/repo_rubric_eval.py` | `UC_REPO_RUBRIC_EVAL` | acceptance; no caller yet | superseded by #138 |
 
 ## Parallel conflict mesh (#91)
 
@@ -91,10 +91,10 @@ Verification performed on 2026-11-24:
 # 40 passed, 4322 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/parallact_mesh.py \
-  python/ultimate_coders/search/reglos_memory.py \
-  python/ultimate_coders/search/case_safeguard_ctx.py \
-  python/ultimate_coders/acceptance/repo_rubric_eval.py \
+  python/ultimate_agents/agent/parallact_mesh.py \
+  python/ultimate_agents/search/reglos_memory.py \
+  python/ultimate_agents/search/case_safeguard_ctx.py \
+  python/ultimate_agents/acceptance/repo_rubric_eval.py \
   tests/python/test_v22_*.py
 # All checks passed
 

@@ -18,7 +18,7 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 GUARD = REPO / "scripts" / "check-async-task-hygiene.py"
-TARGET = REPO / "python" / "ultimate_coders"
+TARGET = REPO / "python" / "ultimate_agents"
 
 
 def _load_guard():
@@ -148,4 +148,4 @@ def test_the_real_repository_is_clean():
 
 def test_the_guard_actually_walks_the_package():
     modules = sorted(TARGET.rglob("*.py"))
-    assert len(modules) >= 100, f"only {len(modules)} module(s) found under python/ultimate_coders"
+    assert len(modules) >= 100, f"only {len(modules)} module(s) found under python/ultimate_agents"

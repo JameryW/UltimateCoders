@@ -23,7 +23,7 @@ T17 is that deferred FS slice. No Seam H network AC changes required beyond
 
 ## 2. NetworkMode wire pattern to mirror
 
-### Module (`python/ultimate_coders/agent/network_mode.py`)
+### Module (`python/ultimate_agents/agent/network_mode.py`)
 
 | Piece | Role |
 |-------|------|
@@ -161,7 +161,7 @@ Tests:
 
 **Approach A: `landlock.py` + argv helper + injectable applicator** (Recommended)
 
-* How: New `python/ultimate_coders/agent/landlock.py` with
+* How: New `python/ultimate_agents/agent/landlock.py` with
   `UC_LANDLOCK_ENFORCE`, `LandlockApplyPlan`, `plan_landlock`,
   `apply_landlock_argv`, `LandlockError`, `set_landlock_applicator`,
   `platform_supports_landlock`, plus a tiny `__main__` / `landlock_exec`
@@ -208,9 +208,9 @@ Tests:
 
 ## 10. Key files
 
-- `python/ultimate_coders/agent/network_mode.py` (pattern)
-- `python/ultimate_coders/agent/sandbox.py` (`_execute_subprocess`, engine bypass)
-- New: `python/ultimate_coders/agent/landlock.py` (+ exec entry)
+- `python/ultimate_agents/agent/network_mode.py` (pattern)
+- `python/ultimate_agents/agent/sandbox.py` (`_execute_subprocess`, engine bypass)
+- New: `python/ultimate_agents/agent/landlock.py` (+ exec entry)
 - Tests: `tests/python/test_landlock_enforce.py` (new); keep
   `test_network_mode_enforce.py` / `test_network_allowlist.py` green
 - Spec: new `.trellis/spec/backend/landlock-fs-spec.md` (or short section

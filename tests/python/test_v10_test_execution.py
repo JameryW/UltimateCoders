@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.acceptance.test_execution import (
+from ultimate_agents.acceptance.test_execution import (
     TestDelta,
     TestExecutionError,
     TestRun,
@@ -15,7 +15,7 @@ from ultimate_coders.acceptance.test_execution import (
     run_test_delta,
     run_test_run,
 )
-from ultimate_coders.acceptance.test_execution import (
+from ultimate_agents.acceptance.test_execution import (
     test_execution_enabled as execution_enabled,
 )
 

@@ -6,7 +6,7 @@
 
 ## 1. Scope / Trigger
 
-Two namespaces share the product home `ultimate_coders.agent.contract`:
+Two namespaces share the product home `ultimate_agents.agent.contract`:
 
 | Namespace | Responsibility | Module |
 |---|---|---|
@@ -57,8 +57,8 @@ def completion_gate(
 
 Imports may use either:
 
-- `from ultimate_coders.agent.contract import evaluate_completion_conditions, ...`
-- `from ultimate_coders.agent.completion_conditions import ...`
+- `from ultimate_agents.agent.contract import evaluate_completion_conditions, ...`
+- `from ultimate_agents.agent.completion_conditions import ...`
 
 ---
 
@@ -77,7 +77,7 @@ Imports may use either:
    is True`. The caller runs the command elsewhere and supplies the boolean;
    optional `params["cmd"]` is diagnostics-only and must not itself execute.
 7. **`step_condition` adapter.** `params={"expr": "<grammar>"}` evaluates via
-   `ultimate_coders.agent.step_condition.evaluate` against `evidence["prev"]`
+   `ultimate_agents.agent.step_condition.evaluate` against `evidence["prev"]`
    (an `AgentOutput` or `None`). Parse/eval errors → fail closed. Empty expr
    string follows step_condition semantics (always true).
 8. **`independent_reeval` condition.** Passes iff evidence carries a passing

@@ -33,7 +33,7 @@ file keep growing", so no PID liveness probing is needed. Killed via `_kill_proc
 Linux CI exercises the POSIX branch of the same test (already group-killed), which is the
 no-regression half.
 
-**Status:** implemented (`python/ultimate_coders/agent/sandbox.py`,
+**Status:** implemented (`python/ultimate_agents/agent/sandbox.py`,
 `tests/python/test_sandbox_process_tree.py`)
 
 **Boundary:** `taskkill` runs synchronously (≈50 ms in practice, bounded at 10 s) because

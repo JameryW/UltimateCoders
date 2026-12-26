@@ -10,14 +10,14 @@ parsing, no new dependency.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.worker import (
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.worker import (
     Worker,
     _guard_kind_name,
     _mentions_symbol,
     _with_prelude,
 )
-from ultimate_coders.search.case_safeguard_ctx import CASE_SAFEGUARD_CTX_ENV
+from ultimate_agents.search.case_safeguard_ctx import CASE_SAFEGUARD_CTX_ENV
 
 Entries = list[tuple[str, str, str, str, float]]
 

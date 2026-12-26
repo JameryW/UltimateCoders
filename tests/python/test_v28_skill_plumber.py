@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ultimate_coders.knowledge.skill_plumber import (
+from ultimate_agents.knowledge.skill_plumber import (
     CoverageMatrix,
     Instruction,
     InstructionStatus,

@@ -1,6 +1,6 @@
 # Inference infrastructure with MetaInfer
 
-UltimateCoders retains the global planner, distributed dispatch, worktree ownership and result acceptance. MetaInfer is an optional external execution service. The integration adds typed tools, a shared BenchmarkRunner and Oracle, an InferenceInfraAgent, and an execution/adaptation graph stored with experiment history and accepted project memory.
+UltimateAgents retains the global planner, distributed dispatch, worktree ownership and result acceptance. MetaInfer is an optional external execution service. The integration adds typed tools, a shared BenchmarkRunner and Oracle, an InferenceInfraAgent, and an execution/adaptation graph stored with experiment history and accepted project memory.
 
 ## Configure a service
 
@@ -78,7 +78,7 @@ An optional `UC_INFERENCE_TASK_JSON` contains the same `agent_config` object as 
 
 Runtime's default plugin **generates a purpose-built runtime**. For optimization of an existing vLLM/SGLang runtime, configure an appropriate service plugin with `inference_task.upstream_type` and its actual `parameters`. An unavailable plugin fails explicitly; it never silently runs another task type. Kernel/runtime generation stores outputs in a service workspace rather than necessarily changing the input repo. Supply an `apply_command` to import the selected output into the assigned worktree. Its environment includes `UC_METAINFER_WORKSPACE` and `UC_METAINFER_TASK_ID`. UC never guesses which generated file is the winning kernel or automatically executes a returned shell string.
 
-Programmatic tools are `MetaInferAdapter.port_model`, `optimize_kernel`, `optimize_runtime`, `analyze_trace` and `benchmark`, with typed `MetaInferTask` / `MetaInferResult` contracts exported from `ultimate_coders.inference`. Direct service-tool completion only means the backend finished. Patch-producing runs should use `OptimizationWorkflow` to obtain UC acceptance.
+Programmatic tools are `MetaInferAdapter.port_model`, `optimize_kernel`, `optimize_runtime`, `analyze_trace` and `benchmark`, with typed `MetaInferTask` / `MetaInferResult` contracts exported from `ultimate_agents.inference`. Direct service-tool completion only means the backend finished. Patch-producing runs should use `OptimizationWorkflow` to obtain UC acceptance.
 
 ## Benchmark and Oracle protocol
 
@@ -135,10 +135,10 @@ For quarantined operations, inspect the experiment/remote-job record and remote 
 Version-checked operator recovery is available from the worker environment:
 
 ```powershell
-python -m ultimate_coders.inference.reconcile inspect <operation-id>
-python -m ultimate_coders.inference.reconcile attach <operation-id> --remote-id <id> --expected-version <n> --actor <operator>
-python -m ultimate_coders.inference.reconcile confirm_stop <operation-id> --expected-version <n> --actor <operator>
-python -m ultimate_coders.inference.reconcile recover_workspace <lease-key> --expected-version <n> --actor <operator>
+python -m ultimate_agents.inference.reconcile inspect <operation-id>
+python -m ultimate_agents.inference.reconcile attach <operation-id> --remote-id <id> --expected-version <n> --actor <operator>
+python -m ultimate_agents.inference.reconcile confirm_stop <operation-id> --expected-version <n> --actor <operator>
+python -m ultimate_agents.inference.reconcile recover_workspace <lease-key> --expected-version <n> --actor <operator>
 ```
 
 `attach` and `confirm_stop` settle the matching EffectLedger receipt from the same proof and print the ids under `settled_effects`: a reconciled `remote_jobs` record whose `metainfer-create`/`metainfer-kill` receipt stayed `IN_FLIGHT`/`UNKNOWN` would otherwise keep showing up as unreconciled and keep refusing a retry. A receipt recorded as `FAILED` is left alone — operator evidence never rewrites a definite failure into a success.

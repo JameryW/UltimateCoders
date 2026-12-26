@@ -1,4 +1,4 @@
-//! # UltimateCoders - Shared Types
+//! # UltimateAgents - Shared Types
 //!
 //! Core type definitions shared across all crates.
 //! No I/O, no framework dependencies — just data types and the EngineApi trait.

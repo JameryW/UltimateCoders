@@ -75,7 +75,7 @@ export const Header = memo(function Header({ connected, grpcState, grpcExhausted
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-surface)]/80 backdrop-blur-md px-6 py-3">
       <div className="max-w-[1440px] mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <h1 className="text-xl font-bold text-[var(--text-primary)]">UltimateCoders</h1>
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">UltimateAgents</h1>
           <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--bg-surface-alt)] text-[var(--text-secondary)]">Dashboard</span>
         </div>
         {/* Nav links — desktop */}

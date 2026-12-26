@@ -18,7 +18,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.network_mode import (  # noqa: E402
+from ultimate_agents.agent.network_mode import (  # noqa: E402
     ALLOWLIST_PREFLIGHT_BACKEND,
     NETWORK_ALLOWLIST_ENV,
     NETWORK_DEFAULT_MODE_ENV,
@@ -36,16 +36,16 @@ from ultimate_coders.agent.network_mode import (  # noqa: E402
     resolve_network_default,
     set_restricted_applicator,
 )
-from ultimate_coders.agent.sandbox import (  # noqa: E402
+from ultimate_agents.agent.sandbox import (  # noqa: E402
     NetworkMode,
     SandboxConfig,
     SandboxManager,
 )
-from ultimate_coders.agent.sandbox_dsec import (  # noqa: E402
+from ultimate_agents.agent.sandbox_dsec import (  # noqa: E402
     DSEC_DEFAULTS,
     dsec_sandbox_config,
 )
-from ultimate_coders.agent.worker import Worker  # noqa: E402
+from ultimate_agents.agent.worker import Worker  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

@@ -4,13 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**UltimateCoders** — 通用分布式 Agent 运行时，分为 **Orchestrator/Gateway** 和 **Distributed Worker** 两个独立部署单元。默认工作负载是软件交付，同时通过 `agent_kind` 支持 Personal、Research 与 Automation Agent。Gateway 以 OMP Extension + Rust gRPC Server 为核心，Worker 以 Python 为执行引擎，通过 NATS 消息 + gRPC WorkerService 通信，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
+**UltimateAgents** — 通用分布式 Agent 运行时，分为 **Orchestrator/Gateway** 和 **Distributed Worker** 两个独立部署单元。默认工作负载是软件交付，同时通过 `agent_kind` 支持 Personal、Research 与 Automation Agent。Gateway 以 OMP Extension + Rust gRPC Server 为核心，Worker 以 Python 为执行引擎，通过 NATS 消息 + gRPC WorkerService 通信，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
 
 ## Architecture
 
 - **Orchestrator/Gateway** (独立部署):
   - **OMP Extension** (TypeScript): UC Orchestrator — 任务编排 + UI 组件 + LLM tools + Coding Agent
+  - **Rust gRPC Server** (6 crates): uc-types, uc-engine, uc-grpc, uc-grpc-server, uc-media, uc-python
     - EngineService / TaskService / DashboardService / **WorkerService**
+    - Realtime media gateway (`crates/uc-media`, feature `media`): Skydive-shaped full-duplex WebRTC audio/video + ordered JSON data channel, HTTP signaling `POST /realtime/sd` on `UC_MEDIA_ADDR` (default `:50052`). Decision agent `HttpDecisionAgent` calls the local `Valen-Team/Valen-CUA-Preview` service (`scripts/run-decision-service.ps1`, `UC_MEDIA_AGENT=decision`, default `http://127.0.0.1:8088/v1/decide`). See `crates/uc-media/README.md`.
     - Governance plane (PR01–PR06): CaseService / TriggerService / AttentionService / ProactiveService / ApprovalService
       + a NATS JSON bridge; docs in `docs/governance/`
     - WorkerRegistry — 能力感知调度（capabilities + load matching）
@@ -18,12 +20,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - **Python Worker/Sandbox**: gRPC WorkerService 注册 + NATS subtask 执行
 - **桥接**: PyO3 FFI (本地) + gRPC-Web (OMP→Rust) + gRPC WorkerService (Worker→Gateway) + NATS (subtask dispatch)
 - **存储**: TiKV (短期 Memory) + Qdrant (长期 Memory + 语义检索) + PostgreSQL (结构化元数据)
-- **Agent modes**: 产品层 `agent_kind`（`coding` 默认、`personal`、`research`、`automation`）与底层 adapter 分离；Profile 目录在 `python/ultimate_coders/agent/agent_kinds.py`，契约见 `docs/architecture/agent-modes.md`。
+- **Agent modes**: 产品层 `agent_kind`（`coding` 默认、`personal`、`research`、`automation`）与底层 adapter 分离；Profile 目录在 `python/ultimate_agents/agent/agent_kinds.py`，契约见 `docs/architecture/agent-modes.md`。
 
 ## Repository Structure
 
 ```
-ultimate-coders/
+ultimate-agents/
 ├── run-omp.sh               # Start OMP with UC extension (primary entry point)
 ├── run-gateway.sh           # Manage standalone containerized gateway
 ├── run-cluster.sh           # Start local distributed cluster (NATS + workers)
@@ -34,6 +36,7 @@ ultimate-coders/
 │   ├── uc-engine/            #   LocalEngine + sandbox + scheduler
 │   ├── uc-grpc/              #   gRPC server/client + proto + broadcast + WorkerRegistry
 │   ├── uc-grpc-server/       #   Standalone gRPC server binary
+│   ├── uc-media/             #   Realtime WebRTC audio/video/data media gateway
 │   └── uc-python/            #   PyO3 Python binding
 ├── packages/
 │   └── uc-orchestrator/     # OMP extension (TypeScript)
@@ -42,7 +45,7 @@ ultimate-coders/
 │           ├── orchestrator/ #   Core logic + events + bridges
 │           ├── ui/           #   pi-tui components
 │           └── agents/       #   LLM role prompts
-├── python/ultimate_coders/  # Python layer (Worker)
+├── python/ultimate_agents/  # Python layer (Worker)
 │   ├── agent/               #   Worker, Sandbox, Scheduler
 │   ├── dashboard/           #   FastAPI metrics + SSE
 │   ├── search/              #   SearchQuery builder
@@ -224,8 +227,10 @@ is used).
 - `MemoryKey/MemoryEntry` (uc-types/src/memory.rs) — layered memory
 - `Task/Subtask/AgentEvent` (uc-types/src/agent.rs) — orchestration
 - `WorkerRegistry/RegisteredWorker` (uc-grpc/src/worker_service.rs) — worker registration + capability discovery
+- `MediaGateway` / `SessionCore` / `CommandAgent` / `HttpDecisionAgent` (uc-media) — Skydive-shaped full-duplex realtime sessions: `POST /realtime/sd`, Opus/H.264 tracks with STIME frame timing, ordered JSON data channel, frame-linked commands, safety gating, and asynchronous Valen-CUA-Preview decisions over `/v1/decide`
+- `ValenDecisionEngine` / `build_decision` (python/ultimate_agents/realtime) — local Hugging Face Valen-CUA-Preview 4B decision service (4-bit NF4 on 8 GB GPUs, PyAV H.264 decoding, allowlisted click/label policy)
 
 ## Repository
 
-- **Remote:** https://github.com/JameryW/UltimateCoders
+- **Remote:** https://github.com/JameryW/UltimateAgents
 - **Default branch:** main

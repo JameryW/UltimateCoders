@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
-from ultimate_coders.agent.speculative_uncertainty import (
+from ultimate_agents.agent.speculative_uncertainty import (
     UC_SPECULATIVE_UNCERTAINTY,
     SpanKind,
     SpanLikelihood,

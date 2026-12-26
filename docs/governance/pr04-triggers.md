@@ -2,8 +2,8 @@
 
 代码：`crates/uc-types/src/governance/trigger.rs`（事件身份、去重键、订阅匹配）、
 `crates/uc-engine/src/governance/trigger_inbox.rs`（幂等入库 + 扇出）；Python 侧
-`python/ultimate_coders/trigger/{__init__,github_webhook,github_poller}.py`（验签、载荷规范化、
-轮询对账）与 `python/ultimate_coders/dashboard/trigger_api.py`（HTTP 门）。
+`python/ultimate_agents/trigger/{__init__,github_webhook,github_poller}.py`（验签、载荷规范化、
+轮询对账）与 `python/ultimate_agents/dashboard/trigger_api.py`（HTTP 门）。
 proto：`crates/uc-grpc/proto/engine.proto:1200-1293`（`TriggerService`）。
 
 ## 1. 一句话模型
@@ -142,7 +142,7 @@ kind（否则 `push` 会被压成 `owner/repo#0`，把多个 commit 折叠成一
 
 ## 5. GitHub：webhook 与轮询必须收敛
 
-### 5.1 webhook 侧（`python/ultimate_coders/trigger/github_webhook.py`）
+### 5.1 webhook 侧（`python/ultimate_agents/trigger/github_webhook.py`）
 
 纯函数、无 I/O，负责三件事：
 
@@ -160,7 +160,7 @@ kind（否则 `push` 会被压成 `owner/repo#0`，把多个 commit 折叠成一
 （忽略），**没有映射的 kind 表现为缺口而不是被误标**；完整 delivery body 不保留，需要审计的调用方
 必须自行在解析前落盘。
 
-### 5.2 轮询侧（`python/ultimate_coders/trigger/github_poller.py`）
+### 5.2 轮询侧（`python/ultimate_agents/trigger/github_poller.py`）
 
 `GitHubReconciler` 是「webhook 至少一次、且可能全丢」的兜底对账器。它的核心不变量是：
 **被轮询到的事件，在去重键涉及的每个字段上，必须与它的 webhook 孪生完全相同**。因此它
@@ -185,7 +185,7 @@ kind（否则 `push` 会被压成 `owner/repo#0`，把多个 commit 折叠成一
 > **未实现**：非 GitHub 的签名方案。`SourceKind` 有 `ci` / `lark`，但仓库里只有 GitHub 的
 > `sha256=` HMAC 校验；各 provider 算法不同，猜一个比说「不支持」更危险。
 
-## 6. HTTP 门（`python/ultimate_coders/dashboard/trigger_api.py`）
+## 6. HTTP 门（`python/ultimate_agents/dashboard/trigger_api.py`）
 
 | 端点 | 认证 | 行为 |
 | --- | --- | --- |

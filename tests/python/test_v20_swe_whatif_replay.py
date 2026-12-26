@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.swe_whatif_replay import (
+from ultimate_agents.acceptance.swe_whatif_replay import (
     SWE_WHATIF_REPLAY_ENV,
     CounterfactualReplay,
     OrganizationRole,

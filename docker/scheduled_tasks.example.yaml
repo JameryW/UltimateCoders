@@ -1,4 +1,4 @@
-# Scheduled tasks configuration for UltimateCoders
+# Scheduled tasks configuration for UltimateAgents
 #
 # This file defines system maintenance tasks that are loaded at startup.
 # Tasks are scheduled using cron expressions and executed within the

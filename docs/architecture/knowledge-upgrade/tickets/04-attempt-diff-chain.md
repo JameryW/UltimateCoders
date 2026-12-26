@@ -5,7 +5,7 @@
 
 **Blocked by:** D3（补丁轮次身份与不可变语义）
 **Spec:** [spec-p1.md](../spec-p1.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/attempt_chain.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/attempt_chain.py`；
 focused cases in `tests/python/test_attempt_chain.py`）
 
 **Implementation**

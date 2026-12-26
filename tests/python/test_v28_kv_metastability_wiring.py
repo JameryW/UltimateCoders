@@ -8,7 +8,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_KV_METASTABILITY"
 CAPACITY_ENV = "UC_KV_CAPACITY_MB"
@@ -79,9 +79,9 @@ class _FakeBudgeter:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyKvMetastabilityBudgeter = _FakeBudgeter  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -224,7 +224,7 @@ def test_env_capacity_and_safety_ratio(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_missing_binding_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(ENV, "1")
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", None)
     worker = object.__new__(worker_module.Worker)
     subtask, group = _group([(30, 0, 1), (20, 0, 1)])
     allowed, event = worker._kv_metastability_gate(subtask, group)
@@ -252,7 +252,7 @@ def test_planning_exception_fails_closed(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_pyo3_binding_suspends_and_rejects() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     budgeter_cls = getattr(core, "PyKvMetastabilityBudgeter", None)
     if budgeter_cls is None:
         pytest.skip("PyO3 KV metastability binding not built in this environment")

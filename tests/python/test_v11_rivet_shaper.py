@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.rivet_shaper import (
+from ultimate_agents.search.rivet_shaper import (
     UC_RIVET_SHAPER,
     EvidenceItem,
     Representation,

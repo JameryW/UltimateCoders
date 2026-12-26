@@ -18,13 +18,13 @@ import json
 from typing import Any
 
 import pytest
-from ultimate_coders.runtime_state import RuntimeState
-from ultimate_coders.trigger.github_poller import (
+from ultimate_agents.runtime_state import RuntimeState
+from ultimate_agents.trigger.github_poller import (
     CURSOR_NAMESPACE,
     GitHubReconciler,
     InvalidPollPageError,
 )
-from ultimate_coders.trigger.github_webhook import (
+from ultimate_agents.trigger.github_webhook import (
     ParsedEvent,
     canonical_payload_json,
     ingest_payload,

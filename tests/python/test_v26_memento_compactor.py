@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.memento_compactor import (
+from ultimate_agents.agent.memento_compactor import (
     MEMENTO_COMPACTOR_ENV,
     MementoCompactor,
     MementoError,

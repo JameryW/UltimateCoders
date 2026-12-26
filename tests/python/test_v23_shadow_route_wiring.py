@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("mcp", reason="the MCP adapter is optional")
 
-from ultimate_coders.agent import engine_mcp, wiring_status
+from ultimate_agents.agent import engine_mcp, wiring_status
 
 ENV = "UC_SHADOW_MCP_ROUTER"
 ENFORCE = "UC_SHADOW_MCP_ROUTER_ENFORCE"

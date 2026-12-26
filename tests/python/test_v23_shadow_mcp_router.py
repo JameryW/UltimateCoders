@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.shadow_mcp_router import (
+from ultimate_agents.agent.shadow_mcp_router import (
     SHADOW_MCP_ROUTER_ENV,
     PollingGuard,
     ShadowMcpRouter,

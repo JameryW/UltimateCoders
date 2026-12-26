@@ -8,7 +8,7 @@ gRPC fallback 期间本地写入不回灌、worker 实时编辑不反映到中�
 
 ## What I already know
 
-来自代码勘察（crates/uc-engine, python/ultimate_coders）：
+来自代码勘察（crates/uc-engine, python/ultimate_agents）：
 
 **记忆块现状（已集中，有断点）**
 - worker 的 `read/write/delete/search_memory` 全走 gRPC 到 gateway 单 `LocalEngine`，
@@ -16,7 +16,7 @@ gRPC fallback 期间本地写入不回灌、worker 实时编辑不反映到中�
   `crates/uc-engine/src/memory/{mod,short_term,long_term}.rs`
 - gRPC server 是薄 pass-through：`crates/uc-grpc/src/server.rs:2558-2650`
 - 跨 worker 失效已有：写/删时 NATS 广播 `uc.memory.changed`，其余 worker 清搜索缓存。
-  `python/ultimate_coders/agent/worker.py:1199-1222`, `nats_worker.py:1728-1760`
+  `python/ultimate_agents/agent/worker.py:1199-1222`, `nats_worker.py:1728-1760`
 - **断点 1**：`Engine._try_grpc_with_fallback` 在 gRPC 故障时切到本地 in-process
   `LocalEngine`（`engine.py:222-265`）。fallback 期间的写入落进**孤立进程内** TiKV/Qdrant
   fallback（`new_fallback` 的 Vec/HashMap），恢复 gRPC 后**不回灌**。

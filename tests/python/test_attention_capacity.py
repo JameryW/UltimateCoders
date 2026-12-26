@@ -14,14 +14,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import pytest
-from ultimate_coders.attention.capacity import (
+from ultimate_agents.attention.capacity import (
     DEFAULT_HUMAN_RESERVE,
     HUMAN_RESERVE_ENV,
     CapacityTracker,
     human_reserve_from_env,
     slots_from_registry,
 )
-from ultimate_coders.attention.model import AttentionItem, AttentionKind
+from ultimate_agents.attention.model import AttentionItem, AttentionKind
 
 NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.inference import (
+from ultimate_agents.inference import (
     BenchmarkResult,
     EvalRole,
     Oracle,
@@ -12,7 +12,7 @@ from ultimate_coders.inference import (
     assert_report_identity,
     require_report_role,
 )
-from ultimate_coders.inference.models import EVAL_ROLE_ENFORCE_ENV, eval_role_enforce_enabled
+from ultimate_agents.inference.models import EVAL_ROLE_ENFORCE_ENV, eval_role_enforce_enabled
 
 
 def _result(**overrides) -> BenchmarkResult:
@@ -173,28 +173,28 @@ def test_invalid_eval_role_rejected():
 
 
 def test_benchmark_spec_declares_select_by_default():
-    from ultimate_coders.inference.benchmark import BenchmarkSpec
+    from ultimate_agents.inference.benchmark import BenchmarkSpec
 
     spec = BenchmarkSpec(["true"], "fixed")
     assert spec.eval_role is EvalRole.SELECT
 
 
 def test_benchmark_spec_accepts_an_explicit_report_role():
-    from ultimate_coders.inference.benchmark import BenchmarkSpec
+    from ultimate_agents.inference.benchmark import BenchmarkSpec
 
     spec = BenchmarkSpec(["true"], "fixed", eval_role="report")
     assert spec.eval_role is EvalRole.REPORT
 
 
 def test_benchmark_spec_rejects_an_unknown_role():
-    from ultimate_coders.inference.benchmark import BenchmarkSpec
+    from ultimate_agents.inference.benchmark import BenchmarkSpec
 
     with pytest.raises(ValueError):
         BenchmarkSpec(["true"], "fixed", eval_role="holdout")
 
 
 def test_mint_report_from_select_is_refused_when_split_enforced(monkeypatch):
-    from ultimate_coders.inference.models import (
+    from ultimate_agents.inference.models import (
         EVAL_ROLE_SPLIT_ENFORCE_ENV,
         mint_report_result,
     )
@@ -207,7 +207,7 @@ def test_mint_report_from_select_is_refused_when_split_enforced(monkeypatch):
 
 
 def test_mint_report_from_report_is_a_no_op_when_split_enforced(monkeypatch):
-    from ultimate_coders.inference.models import (
+    from ultimate_agents.inference.models import (
         EVAL_ROLE_SPLIT_ENFORCE_ENV,
         mint_report_result,
     )
@@ -218,7 +218,7 @@ def test_mint_report_from_report_is_a_no_op_when_split_enforced(monkeypatch):
 
 
 def test_mint_report_is_allowed_when_split_enforcement_is_off(monkeypatch):
-    from ultimate_coders.inference.models import (
+    from ultimate_agents.inference.models import (
         EVAL_ROLE_SPLIT_ENFORCE_ENV,
         mint_report_result,
     )

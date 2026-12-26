@@ -34,7 +34,7 @@ existing handler already turns into `timed_out=True` with the process tree termi
 - `a_quiet_command_completes_normally` — a fast streaming command still exits 0 with its
   streamed line (no regression to the boundary logic).
 
-**Status:** implemented (`python/ultimate_coders/agent/sandbox.py`,
+**Status:** implemented (`python/ultimate_agents/agent/sandbox.py`,
 `tests/python/test_sandbox_stream_deadline.py`)
 
 **Boundary:** the streaming budget now matches the non-streaming one exactly; per-line

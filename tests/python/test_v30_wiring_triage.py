@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status as ws
-from ultimate_coders.agent import wiring_triage as wt
+from ultimate_agents.agent import wiring_status as ws
+from ultimate_agents.agent import wiring_triage as wt
 
 _OPEN_STATE = "module only"
 _WRITTEN_STATE = {

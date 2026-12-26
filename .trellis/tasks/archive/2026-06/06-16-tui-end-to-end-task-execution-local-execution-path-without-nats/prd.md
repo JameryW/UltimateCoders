@@ -60,7 +60,7 @@ gRPC server (Rust)
 ### Rust 端 (uc-grpc)
 
 1. **`LocalWorkerBridge`** — 管理 Python 子进程生命周期
-   - `new()` — spawn `python -m ultimate_coders.local_worker`，初始化 JSON-RPC
+   - `new()` — spawn `python -m ultimate_agents.local_worker`，初始化 JSON-RPC
    - `submit_task(description, project_id)` — 发 JSON-RPC request，等 response
    - `is_available()` — worker 是否健康
    - 崩溃检测 + 自动重启（监控 stdout stderr，进程 exit 时重启）
@@ -74,9 +74,9 @@ gRPC server (Rust)
 
 4. **Worker 状态暴露**：在 `HealthResponse` 中新增 `local_worker: ComponentHealthProto`
 
-### Python 端 (ultimate_coders)
+### Python 端 (ultimate_agents)
 
-1. **`local_worker.py`** — 新模块，入口 `python -m ultimate_coders.local_worker`
+1. **`local_worker.py`** — 新模块，入口 `python -m ultimate_agents.local_worker`
    - 从 stdin 读 JSON-RPC 2.0 messages
    - 处理 `submit_task` method → 调 `Orchestrator.submit_task()`
    - 通过 JSON-RPC notification 推送进度（subtask_started, subtask_completed 等）
@@ -114,8 +114,8 @@ gRPC server (Rust)
 ### Key files
 * `crates/uc-grpc/src/server.rs` — GrpcServer, submit_task, submit_task_local, GrpcServerInner
 * `crates/uc-grpc-server/src/main.rs` — standalone server binary
-* `python/ultimate_coders/nats_worker.py` — NATS consumer (参考模式)
-* `python/ultimate_coders/agent/orchestrator.py` — Orchestrator (被 local_worker 调用)
+* `python/ultimate_agents/nats_worker.py` — NATS consumer (参考模式)
+* `python/ultimate_agents/agent/orchestrator.py` — Orchestrator (被 local_worker 调用)
 * `tui/src/grpc/client.ts` — TS gRPC client (不需改)
 * `tui/src/hooks/useGrpcClient.ts` — React hook (不需改)
 * `tui/src/statusbar-utils.ts` — 状态栏显示逻辑 (可能加 local worker 状态)

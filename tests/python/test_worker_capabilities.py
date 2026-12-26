@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 
 # uc-fs MCP tools are plain async functions when imported directly (no stdio serve).
-from ultimate_coders.agent.fs_mcp import (
+from ultimate_agents.agent.fs_mcp import (
     _edit_file,
     _read_file,
     _resolve_workspace,
     _safe_path,
     _write_file,
 )
-from ultimate_coders.agent.sandbox import SandboxConfig
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker, _default_subtask_timeout_seconds
+from ultimate_agents.agent.sandbox import SandboxConfig
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker, _default_subtask_timeout_seconds
 
 # ── runtime defaults ───────────────────────────────────────────
 

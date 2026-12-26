@@ -9,7 +9,7 @@ from typing import Any
 
 import httpx
 import pytest
-from ultimate_coders.agent import deepseek_web as dw
+from ultimate_agents.agent import deepseek_web as dw
 
 
 def _public_resolver(host: str, port: int, *args: Any, **kwargs: Any):

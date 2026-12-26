@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ultimate_coders.knowledge.attempt_chain import AttemptChainLedger, AttemptRound
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.metrics import (
+from ultimate_agents.knowledge.attempt_chain import AttemptChainLedger, AttemptRound
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.metrics import (
     MAX_SIGNATURES,
     AttemptSample,
     collect_samples,
@@ -17,9 +17,9 @@ from ultimate_coders.knowledge.metrics import (
     main,
     signature_histogram,
 )
-from ultimate_coders.knowledge.model import AttemptRef, EvidenceKind
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.model import AttemptRef, EvidenceKind
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 
 def _state(tmp_path: Path, name: str = "state.db") -> RuntimeState:

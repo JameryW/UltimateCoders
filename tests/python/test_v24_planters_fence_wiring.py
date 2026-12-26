@@ -12,8 +12,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import engine_mcp, wiring_status
-from ultimate_coders.agent.planters_fence import (
+from ultimate_agents.agent import engine_mcp, wiring_status
+from ultimate_agents.agent.planters_fence import (
     APPROVAL_BUDGET_ENV,
     APPROVED_TOOL_ENV,
     INJECTABLE,
@@ -110,7 +110,7 @@ def test_missing_extension_uses_the_fail_closed_mirror(
 ) -> None:
     _clear_env(monkeypatch)
     monkeypatch.setattr(
-        "ultimate_coders.agent.planters_fence._rust_fence_class",
+        "ultimate_agents.agent.planters_fence._rust_fence_class",
         lambda: None,
     )
     fence = new_fence(3)
@@ -180,7 +180,7 @@ def test_gate_taints_only_on_untrusted_reads() -> None:
 
 def test_python_mirror_matches_the_rust_policy() -> None:
     try:
-        from ultimate_coders._uc_core import PyPlanterFence
+        from ultimate_agents._uc_core import PyPlanterFence
     except (ImportError, AttributeError):
         pytest.skip("PyPlanterFence is not exported by this build")
 

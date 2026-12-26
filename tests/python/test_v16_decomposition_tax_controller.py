@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.decomposition_tax_controller import (
+from ultimate_agents.agent.decomposition_tax_controller import (
     DECOMPOSITION_TAX_CONTROLLER_ENV,
     DecompositionError,
     DecompositionTaxController,

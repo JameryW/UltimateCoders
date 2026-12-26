@@ -77,8 +77,8 @@ Fix the `resumeFromWave` persistence bug and add task-level checkpoint snapshots
 
 ### Python 侧 reference
 
-* `python/ultimate_coders/agent/orchestrator.py` — checkpoint_task(), recover_task()
-* `python/ultimate_coders/agent/worker.py` — _save_checkpoint(), _load_checkpoint()
+* `python/ultimate_agents/agent/orchestrator.py` — checkpoint_task(), recover_task()
+* `python/ultimate_agents/agent/worker.py` — _save_checkpoint(), _load_checkpoint()
 
 ### Bug details
 

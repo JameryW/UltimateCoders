@@ -12,7 +12,7 @@ Blocked by: D3（已决定）。Builds on P0 的 `AttemptRef` / `rollout` 开关
 
 ## What to build
 
-1. **记录类型（`python/ultimate_coders/knowledge/attempt_chain.py`）**：
+1. **记录类型（`python/ultimate_agents/knowledge/attempt_chain.py`）**：
    - `SymbolChange(path, symbol="", kind="line", start_line=0, end_line=0)`；
    - `FilePatch(path, change_type="modified", old_path="", additions=0,
      deletions=0, diff="", truncated=False, symbols=())`（`summary()` 日志安全、

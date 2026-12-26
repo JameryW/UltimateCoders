@@ -15,7 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.coding_challenger import (  # noqa: E402
+from ultimate_agents.agent.coding_challenger import (  # noqa: E402
     CHALLENGER_EPISODE_KEY,
     CHALLENGER_META_KEY,
     CODING_CHALLENGER_AGENT_ENV,
@@ -30,9 +30,9 @@ from ultimate_coders.agent.coding_challenger import (  # noqa: E402
     load_challenger_episode,
     maybe_apply_coding_challenger,
 )
-from ultimate_coders.agent.contract import contract_digest  # noqa: E402
-from ultimate_coders.agent.orchestrator import Orchestrator  # noqa: E402
-from ultimate_coders.agent.types import (  # noqa: E402
+from ultimate_agents.agent.contract import contract_digest  # noqa: E402
+from ultimate_agents.agent.orchestrator import Orchestrator  # noqa: E402
+from ultimate_agents.agent.types import (  # noqa: E402
     Subtask,
     SubtaskResult,
     SubtaskStatus,
@@ -323,7 +323,7 @@ async def test_orchestrator_challenge_once_then_complete(
         return ["grok-build", "codex", "opencode"]
 
     monkeypatch.setattr(
-        "ultimate_coders.agent.registry.available_agents",
+        "ultimate_agents.agent.registry.available_agents",
         _agents,
     )
 
@@ -402,7 +402,7 @@ async def test_orchestrator_challenger_failure_keeps_champion_completed(
 
     orch.workers["w1"] = _Entry()  # type: ignore[assignment]
     monkeypatch.setattr(
-        "ultimate_coders.agent.registry.available_agents",
+        "ultimate_agents.agent.registry.available_agents",
         lambda: ["grok-build", "codex"],
     )
 
@@ -489,7 +489,7 @@ async def test_orchestrator_no_alternate_keeps_completed(
     orch.tasks[task.id] = task
     orch.workers["w1"] = type("W", (), {"current_load": 1})()  # type: ignore[assignment]
     monkeypatch.setattr(
-        "ultimate_coders.agent.registry.available_agents",
+        "ultimate_agents.agent.registry.available_agents",
         lambda: ["solo"],
     )
 
@@ -526,7 +526,7 @@ async def test_orchestrator_failure_does_not_challenge(
     orch.tasks[task.id] = task
     orch.workers["w1"] = type("W", (), {"current_load": 1})()  # type: ignore[assignment]
     monkeypatch.setattr(
-        "ultimate_coders.agent.registry.available_agents",
+        "ultimate_agents.agent.registry.available_agents",
         lambda: ["grok-build", "codex"],
     )
 

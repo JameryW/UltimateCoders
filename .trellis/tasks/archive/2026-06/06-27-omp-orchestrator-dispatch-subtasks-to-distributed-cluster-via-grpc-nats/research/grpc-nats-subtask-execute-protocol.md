@@ -27,7 +27,7 @@
 | `uc.dashboard.>` | Dashboard -> Python | NATS request-reply for DashboardService passthrough |
 | `uc.dashboard.snapshot` | Python -> gRPC | Periodic dashboard snapshot (5s interval) |
 
-Defined in `crates/uc-grpc/src/server.rs` lines 34-46 and mirrored in `python/ultimate_coders/nats_worker.py` lines 50-54.
+Defined in `crates/uc-grpc/src/server.rs` lines 34-46 and mirrored in `python/ultimate_agents/nats_worker.py` lines 50-54.
 
 ### NatsSubtaskExecute Payload
 

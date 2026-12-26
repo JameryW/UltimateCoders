@@ -6,7 +6,7 @@ import sys
 import types
 
 import pytest
-from ultimate_coders.agent import germline_gate
+from ultimate_agents.agent import germline_gate
 
 ENV = germline_gate.GERMLINE_MCP_ENV
 POLICY_ENV = germline_gate.GERMLINE_MCP_POLICY_ENV
@@ -64,9 +64,9 @@ class _FakePool:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyGermlinePool = _FakePool  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -156,7 +156,7 @@ def test_missing_policy_and_pool_exhaustion_fail_closed(
 
 
 def test_pyo3_binding_filters_labels_and_releases() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     pool_cls = getattr(core, "PyGermlinePool", None)
     if pool_cls is None:
         pytest.skip("PyO3 germline MCP binding not built in this environment")

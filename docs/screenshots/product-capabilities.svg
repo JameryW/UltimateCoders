@@ -16,7 +16,7 @@
   <rect width="1600" height="900" fill="url(#bg)"/>
   <circle cx="1410" cy="-30" r="310" fill="#2b796b" opacity=".11"/>
   <circle cx="1500" cy="80" r="170" fill="#79f29b" opacity=".06"/>
-  <text x="78" y="82" fill="#79f29b" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="18" font-weight="700" letter-spacing="5">ULTIMATECODERS · PRODUCT CAPABILITIES</text>
+  <text x="78" y="82" fill="#79f29b" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="18" font-weight="700" letter-spacing="5">ULTIMATEAGENTS · PRODUCT CAPABILITIES</text>
   <text x="78" y="148" fill="#edf4ff" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="46" font-weight="700">从自然语言任务到可观测的分布式执行</text>
   <text x="78" y="190" fill="#a9b8cc" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="20">OMP 交互入口 · Rust Gateway 控制中枢 · Python Worker 执行层 · Hybrid Search + Layered Memory</text>
   <rect x="78" y="222" width="1444" height="2" fill="url(#line)"/>

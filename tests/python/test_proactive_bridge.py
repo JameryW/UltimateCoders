@@ -18,13 +18,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.proactive_bridge import (
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.proactive_bridge import (
     OP_PROPOSAL_SUBMIT,
     evaluation_context,
     propose_on_stall,
 )
-from ultimate_coders.proactive.modes import ProactiveMode
+from ultimate_agents.proactive.modes import ProactiveMode
 
 
 class FakeClient:

@@ -19,7 +19,7 @@ use sha2::{Digest, Sha256};
 /// Current execution contract version. Bumped only on breaking wire-contract
 /// changes; mixed-version deployments fail loudly (register refused / no
 /// dispatch), never silently. Mirrored by `CONTRACT_VERSION` in
-/// `python/ultimate_coders/nats_worker.py` — bump both together.
+/// `python/ultimate_agents/nats_worker.py` — bump both together.
 pub const CONTRACT_VERSION: &str = "v1";
 
 /// Number of leading hex characters of the sha256 digest used as the

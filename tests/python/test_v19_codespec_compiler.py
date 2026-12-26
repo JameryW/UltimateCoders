@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.codespec_compiler import (
+from ultimate_agents.agent.codespec_compiler import (
     CODESPEC_COMPILER_ENV,
     CodeSpecCompiler,
     ComponentEvidence,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.swe_ci_loop import (
+from ultimate_agents.acceptance.swe_ci_loop import (
     ArchitectAgent,
     CiCommit,
     ProgrammerAgent,

@@ -44,7 +44,7 @@
 | spec 最后修改 | `git log -1 --format='%h %ad' --date=short -- .trellis/spec/frontend/tui-grpc-spec.md` | `b897a7d` **2026-06-23**（**早于**删除的 06-25/06-26） |
 
 `local-worker-bridge-spec.md` 同理：`a368371`（2026-06-27）删掉 `crates/uc-grpc/src/local_worker.rs`
-与 `python/ultimate_coders/local_worker.py`（**同一提交**），理由 *"replace hand-rolled JSON/gRPC with
+与 `python/ultimate_agents/local_worker.py`（**同一提交**），理由 *"replace hand-rolled JSON/gRPC with
 connectrpc gRPC-Web client (#171)"*。
 
 ⇒ 两篇 spec 描述的都是**已从本仓删除**的子系统。**处置从「豁免」改为「加状态横幅」** ——
@@ -91,7 +91,7 @@ connectrpc gRPC-Web client (#171)"*。
 
 ### 类 2
 - `backend/local-worker-bridge-spec.md:17`  `crates/uc-grpc/src/local_worker.rs`
-- `backend/local-worker-bridge-spec.md:47`  `python/ultimate_coders/local_worker.py`
+- `backend/local-worker-bridge-spec.md:47`  `python/ultimate_agents/local_worker.py`
 
 ### 类 3
 - `backend/scheduler-spec.md:327`  `uc.scheduler.yaml`
@@ -116,8 +116,8 @@ connectrpc gRPC-Web client (#171)"*。
 - `frontend/quality-guidelines.md:9`  `tests/python/test_agent.py`
 
 ### 类 7
-- `backend/dashboard-spec.md:116`  `python/ultimate_coders/agent/scheduler.py`
-- `backend/scheduler-spec.md:100`  `python/ultimate_coders/agent/scheduler.py`
+- `backend/dashboard-spec.md:116`  `python/ultimate_agents/agent/scheduler.py`
+- `backend/scheduler-spec.md:100`  `python/ultimate_agents/agent/scheduler.py`
 
 ### 4.2 每类的证据与处置
 
@@ -147,7 +147,7 @@ connectrpc gRPC-Web client (#171)"*。
 实测 `PySchedulerService`（`crates/uc-python/src/scheduler.rs:315`，`#[pymethods]` 在 `:319`）的方法集是
 `new / create_cron_job / create_one_shot_job / cancel_job / list_jobs / get_job / get_execution_history /
 set_night_window / clear_night_window / start / stop / is_running`（各带 `_async` 变体）—— **没有 `trigger_job`**。
-且 `python/ultimate_coders/agent/orchestrator.py:143` 写着 `self.scheduler = None`（**永为 None**），
+且 `python/ultimate_agents/agent/orchestrator.py:143` 写着 `self.scheduler = None`（**永为 None**），
 而 `dashboard/app.py:664` 的 `/dashboard/api/scheduler/jobs/{id}/trigger` 端点依赖 `orch.scheduler.trigger_job(...)`
 ⇒ **该端点恒返回 503 "Scheduler not available"**。
 ⇒ 处置：把该小节标注为**已移除**，并写清现居地（Rust）与端点的真实行为；**不把** `trigger_job` 说成还在。

@@ -11,16 +11,16 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from ultimate_coders.agent.sandbox import AgentOutput, TokenUsage
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.sandbox import AgentOutput, TokenUsage
+from ultimate_agents.agent.types import (
     Subtask,
     SubtaskStatus,
     Task,
     WorkflowStep,
     _resolve_agent_config_field,
 )
-from ultimate_coders.agent.worker import Worker, _step_usage
-from ultimate_coders.nats_worker import _dispatch_mode_from_payload
+from ultimate_agents.agent.worker import Worker, _step_usage
+from ultimate_agents.nats_worker import _dispatch_mode_from_payload
 
 
 def _make_worker() -> Worker:
@@ -54,7 +54,7 @@ def test_render_step0_no_prev_resolves_empty():
 
 def test_render_threads_prev_summary_and_files():
     w = _make_worker()
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     prev = AgentOutput(
         summary="wrote main.rs",
@@ -125,7 +125,7 @@ def test_render_prev_outputs_json_contains_full_artifact():
     """{{prev_outputs_json}} serializes summary, success, file_changes,
     stderr_tail, tool_calls — everything the next agent needs."""
     w = _make_worker()
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     prev = AgentOutput(
         summary="wrote main.rs",
@@ -176,7 +176,7 @@ def test_render_prev_outputs_json_contains_full_artifact():
 def test_render_step_n_outputs_json_references_earlier_step():
     """{{step0.outputs_json}} serializes step 0's full AgentOutput."""
     w = _make_worker()
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     step0 = AgentOutput(
         summary="wrote main.rs",
@@ -212,7 +212,7 @@ def test_render_step_n_outputs_json_references_earlier_step():
 def test_render_prev_outputs_json_truncates_large_fields():
     """Truncation keeps the JSON blob from blowing the agent's context window."""
     w = _make_worker()
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     big_summary = "x" * 5000
     big_diff = "d" * 5000
@@ -251,7 +251,7 @@ def test_render_prev_outputs_json_truncates_large_fields():
 def test_render_prev_outputs_json_omits_token_usage():
     """token_usage (cost/billing) is irrelevant to the next agent — omit it."""
     w = _make_worker()
-    from ultimate_coders.agent.sandbox import TokenUsage
+    from ultimate_agents.agent.sandbox import TokenUsage
 
     prev = AgentOutput(
         summary="ok",
@@ -275,7 +275,7 @@ def test_render_prev_outputs_json_omits_token_usage():
 def test_render_existing_vars_still_work_alongside_json():
     """Backward compat: {{prev_summary}} / {{prev_files}} coexist with JSON."""
     w = _make_worker()
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     prev = AgentOutput(
         summary="wrote main.rs",
@@ -399,7 +399,7 @@ async def test_execute_steps_continues_when_abort_on_failure_false():
 
 @pytest.mark.asyncio
 async def test_execute_steps_accumulates_file_changes_across_chain():
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     w = _make_worker()
     seq = [
@@ -668,7 +668,7 @@ def test_nats_payload_empty_steps_yields_empty_list():
 
 
 def test_dispatch_mode_from_payload_accepts_rust_pascalcase():
-    from ultimate_coders.agent.types import DispatchMode
+    from ultimate_agents.agent.types import DispatchMode
 
     assert _dispatch_mode_from_payload("PreferRemote") is DispatchMode.PREFER_REMOTE
     assert _dispatch_mode_from_payload("Remote") is DispatchMode.REMOTE
@@ -678,14 +678,14 @@ def test_dispatch_mode_from_payload_accepts_rust_pascalcase():
 
 
 def test_dispatch_mode_from_payload_accepts_python_lowercase():
-    from ultimate_coders.agent.types import DispatchMode
+    from ultimate_agents.agent.types import DispatchMode
 
     assert _dispatch_mode_from_payload("prefer_remote") is DispatchMode.PREFER_REMOTE
     assert _dispatch_mode_from_payload("remote") is DispatchMode.REMOTE
 
 
 def test_dispatch_mode_from_payload_defaults_on_bad_or_missing():
-    from ultimate_coders.agent.types import DispatchMode
+    from ultimate_agents.agent.types import DispatchMode
 
     assert _dispatch_mode_from_payload(None) is DispatchMode.PREFER_REMOTE
     assert _dispatch_mode_from_payload("") is DispatchMode.PREFER_REMOTE
@@ -702,8 +702,8 @@ def test_pending_task_count_counts_in_progress_not_created():
     Regression: the old filter counted TaskStatus.CREATED (always 0),
     so the dashboard reported zero pending tasks forever.
     """
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import TaskStatus
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import TaskStatus
 
     orch = Orchestrator()
     # No tasks → 0.
@@ -893,7 +893,7 @@ def test_workflow_step_condition_defaults_empty():
 @pytest.mark.asyncio
 async def test_execute_steps_condition_false_skips_step():
     """A step with condition=false is skipped — sandbox NOT called for it."""
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     w = _make_worker()
     w._publish_event = AsyncMock()
@@ -1063,7 +1063,7 @@ async def test_execute_steps_condition_step0_prev_none():
 @pytest.mark.asyncio
 async def test_execute_steps_condition_skipped_does_not_accumulate_files():
     """A skipped step does NOT contribute file_changes to the chain."""
-    from ultimate_coders.agent.types import ChangeType, FileChange
+    from ultimate_agents.agent.types import ChangeType, FileChange
 
     w = _make_worker()
     w._publish_event = AsyncMock()

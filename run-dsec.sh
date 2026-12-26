@@ -3,7 +3,7 @@ set -euo pipefail
 
 # dsec sandbox environment — stack launcher.
 #
-# Runs the full UltimateCoders stack with every coding-agent slot pinned to
+# Runs the full UltimateAgents stack with every coding-agent slot pinned to
 # the DeepSeek sandbox environment (UC_CODING_AGENT=dsec → dsh --profile
 # headless). See docs/dsec-sandbox.md.
 #
@@ -107,7 +107,7 @@ case "$ACTION" in
     echo ">>> dsec doctor (boot diagnosis inside the worker image)..."
     docker compose "${COMPOSE_ARGS[@]}" run --rm --no-deps --build \
       -e DEEPSEEK_API_KEY -e DEEPSEEK_BASE_URL \
-      worker python -m ultimate_coders.agent.sandbox_dsec --check
+      worker python -m ultimate_agents.agent.sandbox_dsec --check
     ;;
   down)
     echo ">>> Stopping stack..."

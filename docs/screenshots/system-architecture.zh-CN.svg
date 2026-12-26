@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1140" viewBox="0 0 1440 1140" preserveAspectRatio="xMidYMid meet" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
-  <title id="title">UltimateCoders · 系统架构</title>
-  <desc id="desc">UltimateCoders 服务架构：Dashboard 和可选 OMP 连接 Rust Gateway；Dashboard API、Python 规划器通过 NATS 交换消息。Gateway 经 JetStream 派发就绪节点，Worker 经 gRPC 注册。共享服务提供检索、记忆、持久化和模型 API。可选 MetaInfer 生成推理候选，UC 负责基准测试、验收和回滚。</desc>
+  <title id="title">UltimateAgents · 系统架构</title>
+  <desc id="desc">UltimateAgents 服务架构：Dashboard 和可选 OMP 连接 Rust Gateway；Dashboard API、Python 规划器通过 NATS 交换消息。Gateway 经 JetStream 派发就绪节点，Worker 经 gRPC 注册。共享服务提供检索、记忆、持久化和模型 API。可选 MetaInfer 生成推理候选，UC 负责基准测试、验收和回滚。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="M1 1 L9 5 L1 9 Z" fill="#60758c"/>
@@ -14,7 +14,7 @@
     </style>
   </defs>
   <rect width="1440" height="1140" fill="#ffffff"/>
-  <text x="40" y="48" font-size="16" class="section muted" text-anchor="start">ULTIMATECODERS</text>
+  <text x="40" y="48" font-size="16" class="section muted" text-anchor="start">ULTIMATEAGENTS</text>
   <text x="40" y="98" font-size="38" class="heading" text-anchor="start">系统架构</text>
   <text x="40" y="136" font-size="21" class="muted" text-anchor="start">Python 规划 · Rust 调度 · Worker 执行</text>
   <path d="M1080 82 H1112" class="connector" marker-end="url(#arrow)"/>

@@ -48,9 +48,9 @@
 * 关键文件：
   - `crates/uc-types/src/agent.rs` — Subtask + WorkerInfo
   - `crates/uc-grpc/src/server.rs` — NatsSubtaskExecute
-  - `python/ultimate_coders/agent/types.py` — Python Subtask
-  - `python/ultimate_coders/nats_worker.py` — _handle_subtask_execute
-  - `python/ultimate_coders/agent/orchestrator.py` — select_next_subtask
+  - `python/ultimate_agents/agent/types.py` — Python Subtask
+  - `python/ultimate_agents/nats_worker.py` — _handle_subtask_execute
+  - `python/ultimate_agents/agent/orchestrator.py` — select_next_subtask
   - `packages/uc-orchestrator/src/orchestrator/scheduler.ts` — SubtaskDef
 * NATS queue group `"workers"` 订阅 `uc.subtask.execute` — 竞争消费模式
 * Worker NACK 后 NATS 自动重新投递

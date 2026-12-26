@@ -14,9 +14,9 @@ import asyncio
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
-from ultimate_coders.agent.aggregator import AggregatedResult, AggregationStatus
-from ultimate_coders.agent.orchestrator import Orchestrator, WorkerEntry
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.aggregator import AggregatedResult, AggregationStatus
+from ultimate_agents.agent.orchestrator import Orchestrator, WorkerEntry
+from ultimate_agents.agent.types import (
     ChangeType,
     FileChange,
     Subtask,
@@ -25,7 +25,7 @@ from ultimate_coders.agent.types import (
     Task,
     TaskStatus,
 )
-from ultimate_coders.nats_worker import NatsPublisher
+from ultimate_agents.nats_worker import NatsPublisher
 
 
 def _make_task(task_id: str, subtask_ids: list[str]) -> Task:
@@ -80,7 +80,7 @@ class TestTaskTimestampLifecycle:
             datetime(2026, 1, 1, 0, 0, 1, tzinfo=timezone.utc),
             datetime(2026, 1, 1, 0, 0, 2, tzinfo=timezone.utc),
         ]
-        monkeypatch.setattr("ultimate_coders.agent.types.datetime", clock)
+        monkeypatch.setattr("ultimate_agents.agent.types.datetime", clock)
 
     async def test_assign_subtask_refreshes_parent_timestamp(self):
         orch = Orchestrator()

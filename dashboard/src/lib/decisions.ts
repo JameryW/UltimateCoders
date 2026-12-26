@@ -2,7 +2,7 @@
  * Decision Record trail helpers.
  *
  * The runtime records one attempt-scoped audit join under the key
- * `task:subtask:attempt` (python/ultimate_coders/decision_record.py): the route
+ * `task:subtask:attempt` (python/ultimate_agents/decision_record.py): the route
  * choice, a pointer at the context manifest, the terminal verdict, and -- since
  * V8 P7 -- the attempt's local effects as `terminal.workspace`. The record
  * carries no prompt content, no diffs and no tool output, so every formatter

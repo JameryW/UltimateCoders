@@ -2,7 +2,7 @@
 
 ## Goal
 
-优化 UltimateCoders 任务调度与实时反馈全链路：8 个优化点全部实现。
+优化 UltimateAgents 任务调度与实时反馈全链路：8 个优化点全部实现。
 
 ## Requirements
 
@@ -18,7 +18,7 @@
 ## Acceptance Criteria
 
 * [x] local_worker._execute_subtasks 并行执行多个 ready subtasks
-      — 不再适用：`python/ultimate_coders/local_worker.py` 已于 #171
+      — 不再适用：`python/ultimate_agents/local_worker.py` 已于 #171
       （a368371，2026-06-27）随手写式 JSON-RPC 桥一并删除，改为 connectrpc
       gRPC-Web。目标模块不存在，此项按「失效」结案，而非「未做」。
 * [x] SSE 事件推送替换轮询；本机 NATS → HTTP SSE 实测 < 200ms
@@ -42,7 +42,7 @@
 * [x] Dashboard 增量事件驱动（非纯轮询）
       — `dashboard/app.py` 周期全量快照为 incremental-first，事件流已驱动。
 * [x] Worker 按子任务类型动态调并发
-      — `python/ultimate_coders/agent/worker.py` `_dynamic_capacity(subtask)`，
+      — `python/ultimate_agents/agent/worker.py` `_dynamic_capacity(subtask)`，
       由 `nats_worker.py` 消费。
 * [x] 子任务 checkpoint 持久化 + 恢复
       — `crates/uc-engine/src/checkpoint.rs` `CheckpointManager` +

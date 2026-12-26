@@ -799,7 +799,7 @@ mod tests {
     fn code_edit_mandate() -> Mandate {
         human_mandate(vec![
             MandateScope::Repo {
-                pattern: "JameryW/UltimateCoders".to_string(),
+                pattern: "JameryW/UltimateAgents".to_string(),
             },
             MandateScope::Branch {
                 pattern: "uc/case-*".to_string(),
@@ -944,7 +944,7 @@ mod tests {
             MandateOrigin::CaseDelegated,
             vec![
                 MandateScope::Repo {
-                    pattern: "JameryW/UltimateCoders".to_string(),
+                    pattern: "JameryW/UltimateAgents".to_string(),
                 },
                 MandateScope::Path {
                     pattern: "crates/uc-engine/src/lib.rs".to_string(),

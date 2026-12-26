@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.mutation_augment import (
+from ultimate_agents.acceptance.mutation_augment import (
     Mutation,
     MutationBatch,
     MutationKind,

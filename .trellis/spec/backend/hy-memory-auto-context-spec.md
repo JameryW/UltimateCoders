@@ -7,9 +7,9 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/hy_memory.py` (flag helpers +
-`build_hy_memory_context_block`), `python/ultimate_coders/agent/context_compiler.py`
-(`from_hy_memory_block`), `python/ultimate_coders/agent/worker.py` (gateway and
+Modules: `python/ultimate_agents/agent/hy_memory.py` (flag helpers +
+`build_hy_memory_context_block`), `python/ultimate_agents/agent/context_compiler.py`
+(`from_hy_memory_block`), `python/ultimate_agents/agent/worker.py` (gateway and
 local context assembly).
 
 Trigger: any change to `UC_HY_MEMORY_AUTO_CONTEXT`, auto-inject formatting, or

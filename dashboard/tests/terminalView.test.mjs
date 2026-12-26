@@ -13,12 +13,14 @@ test("dashboard hash maps to a view and back", () => {
   assert.equal(viewFromHash("/dashboard"), "overview");
   assert.equal(viewFromHash("#/dashboard/tasks"), "tasks");
   assert.equal(viewFromHash("#/dashboard/inference"), "inference");
+  assert.equal(viewFromHash("#/dashboard/realtime"), "realtime");
   assert.equal(viewFromHash("#/dashboard/tasks/"), "tasks");
   assert.equal(viewFromHash("#/dashboard/effects"), "effects");
 
   assert.equal(hashForView("overview"), "#/dashboard");
   assert.equal(hashForView("tasks"), "#/dashboard/tasks");
   assert.equal(hashForView("inference"), "#/dashboard/inference");
+  assert.equal(hashForView("realtime"), "#/dashboard/realtime");
   assert.equal(hashForView("effects"), "#/dashboard/effects");
 });
 

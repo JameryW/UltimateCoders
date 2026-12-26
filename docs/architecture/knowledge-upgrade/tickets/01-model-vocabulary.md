@@ -6,7 +6,7 @@ scope、修订绑定，以及确定性 id / 日志安全文本工具。
 
 **Blocked by:** 无（D1 / D4 已决定存储与三类记录的语义）
 **Spec:** [spec-p0.md](../spec-p0.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/model.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/model.py`；
 `tests/python/test_knowledge_model.py`，另由 `test_attempt_chain.py` /
 `test_recovery_view.py` / `test_epistemic_gate.py` 间接覆盖 `AttemptRef` 等身份）
 

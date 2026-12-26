@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.agentpro_compiler import (
+from ultimate_agents.agent.agentpro_compiler import (
     AGENTPRO_COMPILER_ENV,
     AgentProCompiler,
     AgentProError,

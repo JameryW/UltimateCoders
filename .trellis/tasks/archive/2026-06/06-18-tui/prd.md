@@ -33,7 +33,7 @@
 14. **Expand all messages** — 添加 `Ctrl+E` 展开/折叠所有消息
 15. **日志导出** — `/export [path]` 将 ChatLog 写入文件（JSON + plain text）
 16. **命令自动补全增强** — Tab 循环所有匹配项，不只取第一个
-17. **命令历史持久化** — inputHistory 写入 ~/.ultimate-coders/history.json，重启保留
+17. **命令历史持久化** — inputHistory 写入 ~/.ultimate-agents/history.json，重启保留
 
 ### R5: 代码质量 (P2)
 

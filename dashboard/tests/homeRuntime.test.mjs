@@ -99,11 +99,11 @@ test("every runtime mode has a distinct badge and a non-empty status label", () 
   for (const badge of badges) assert.equal(typeof badge, "string");
   for (const label of labels) assert.ok(label.length > 4, `label too short: ${label}`);
   // A preview must not claim a connection.
-  assert.match(runtimeStatusLabel("preview"), /preview/i);
+  assert.match(runtimeStatusLabel("preview"), /静态预览/);
   // A stalled Gateway is its own verdict, not "SYNCING" forever.
-  assert.equal(runtimeBadge("stalled"), "OFFLINE");
-  assert.match(runtimeStatusLabel("stalled"), /stopped answering/i);
-  assert.doesNotMatch(runtimeStatusLabel("stalled"), /connecting/i);
+  assert.equal(runtimeBadge("stalled"), "离线");
+  assert.match(runtimeStatusLabel("stalled"), /停止响应/);
+  assert.doesNotMatch(runtimeStatusLabel("stalled"), /正在连接/);
 });
 
 test("the poll loop runs only in the modes that claim a transport", () => {
@@ -130,7 +130,7 @@ test("the poll loop runs only in the modes that claim a transport", () => {
 
 test("every transport state has a label", () => {
   for (const state of ["connected", "connecting", "reconnecting", "error", "disconnected"]) {
-    assert.match(transportLabel(state), /Gateway/);
+    assert.match(transportLabel(state), /网关/);
   }
 });
 
@@ -161,19 +161,20 @@ test("polling stops at the failure threshold, never before it", () => {
 
 test("sync age is human readable and survives a backwards clock", () => {
   const now = 1_700_000_000_000;
-  assert.equal(formatSyncAge(null, now), "waiting for first sync");
-  assert.equal(formatSyncAge(now, now), "just now");
-  assert.equal(formatSyncAge(now - 3_000, now), "just now");
-  assert.equal(formatSyncAge(now + 5_000, now), "just now", "future timestamp clamps");
-  assert.equal(formatSyncAge(now - 12_000, now), "12s ago");
-  assert.equal(formatSyncAge(now - 59_000, now), "59s ago");
-  assert.equal(formatSyncAge(now - 65_000, now), "1m ago");
-  assert.equal(formatSyncAge(now - 3_700_000, now), "1h ago");
+  assert.equal(formatSyncAge(null, now), "等待首次同步");
+  assert.equal(formatSyncAge(now, now), "刚刚");
+  assert.equal(formatSyncAge(now - 3_000, now), "刚刚");
+  assert.equal(formatSyncAge(now + 5_000, now), "刚刚", "future timestamp clamps");
+  assert.equal(formatSyncAge(now - 12_000, now), "12 秒前");
+  assert.equal(formatSyncAge(now - 59_000, now), "59 秒前");
+  assert.equal(formatSyncAge(now - 65_000, now), "1 分钟前");
+  assert.equal(formatSyncAge(now - 3_700_000, now), "1 小时前");
 });
 
 test("the overview owns the document title while it is mounted", () => {
-  assert.match(HOME_DOCUMENT_TITLE, /UltimateCoders/);
-  assert.notEqual(HOME_DOCUMENT_TITLE, "UltimateCoders Dashboard", "that title names the operations shell");
+  assert.match(HOME_DOCUMENT_TITLE, /UltimateAgents/);
+  assert.match(HOME_DOCUMENT_TITLE, /通用智能体运行时/);
+  assert.notEqual(HOME_DOCUMENT_TITLE, "UltimateAgents Dashboard", "that title names the operations shell");
 });
 
 test("the primary action never promises a dashboard this host cannot serve", () => {
@@ -183,19 +184,19 @@ test("the primary action never promises a dashboard this host cannot serve", () 
   for (const mode of ["live", "connecting"]) {
     const cta = showcasePrimaryCta(mode);
     assert.equal(cta.href, DASHBOARD_HREF, `${mode} must open the dashboard`);
-    assert.match(cta.label, /dashboard/i, `${mode} label must name the dashboard`);
+    assert.match(cta.label, /运营面板/, `${mode} label must name the dashboard`);
     assert.ok(cta.note.length > 0, `${mode} still needs a one-line note`);
-    assert.doesNotMatch(cta.note, /No Gateway/, `${mode} has a Gateway and must not claim otherwise`);
+    assert.doesNotMatch(cta.note, /未连接网关/, `${mode} has a Gateway and must not claim otherwise`);
   }
   for (const mode of ["checking", "preview"]) {
     const cta = showcasePrimaryCta(mode);
     assert.equal(cta.href, WORKFLOW_HREF, `${mode} must not send the visitor to a dead shell`);
     assert.notEqual(cta.label, "", `${mode} needs a label`);
-    assert.match(cta.note, /Gateway/, `${mode} must say why there is no dashboard`);
-    assert.match(cta.note, /deployment/i, `${mode} must point at the deployment that does have one`);
+    assert.match(cta.note, /网关/, `${mode} must say why there is no dashboard`);
+    assert.match(cta.note, /部署/, `${mode} must point at the deployment that does have one`);
   }
   const preview = showcasePrimaryCta("preview");
-  assert.notEqual(preview.label, "Open operations dashboard");
+  assert.notEqual(preview.label, "打开运营面板");
   assert.notEqual(preview.href, DASHBOARD_HREF);
 
   // Stalled is not the no-Gateway case: this host answered the probe, so the
@@ -203,8 +204,8 @@ test("the primary action never promises a dashboard this host cannot serve", () 
   // "connected" claim while nothing answers.
   const stalled = showcasePrimaryCta("stalled");
   assert.equal(stalled.href, DASHBOARD_HREF);
-  assert.match(stalled.note, /stopped answering/i);
-  assert.doesNotMatch(stalled.note, /No Gateway/);
+  assert.match(stalled.note, /停止响应/);
+  assert.doesNotMatch(stalled.note, /未连接网关/);
   assert.notEqual(stalled.note, showcasePrimaryCta("live").note);
   assert.notEqual(stalled.note, showcasePrimaryCta("connecting").note);
 });
@@ -254,18 +255,16 @@ test("the summary numbers follow the workflow array", () => {
   );
   assert.deepEqual(
     five.map((metric) => metric.label),
-    ["orchestration layer", "execution stages", "worker scale path", "event visibility"],
+    ["编排层", "执行阶段", "工作节点扩展", "事件可观测性"],
   );
   // Adding a stage must move the summary with it, not leave `05` behind.
   assert.equal(showcaseMetrics(6)[1].value, "06");
   assert.equal(showcaseMetrics(10)[1].value, "10");
   // Only the countable slot moves: the other three are not rendered-item counts.
-  assert.deepEqual(showcaseMetrics(7)[0], { value: "01", label: "orchestration layer" });
-  assert.deepEqual(showcaseMetrics(7)[2], { value: "∞", label: "worker scale path" });
-  assert.deepEqual(showcaseMetrics(7)[3], { value: "24/7", label: "event visibility" });
+  assert.deepEqual(showcaseMetrics(7)[0], { value: "01", label: "编排层" });
+  assert.deepEqual(showcaseMetrics(7)[2], { value: "∞", label: "工作节点扩展" });
+  assert.deepEqual(showcaseMetrics(7)[3], { value: "24/7", label: "事件可观测性" });
   for (const bad of [0, -3, 2.5, Number.NaN]) {
     assert.throws(() => showcaseMetrics(bad), RangeError, `showcaseMetrics(${bad})`);
   }
 });
-
-

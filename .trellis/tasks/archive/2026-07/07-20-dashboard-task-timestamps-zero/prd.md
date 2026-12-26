@@ -6,7 +6,7 @@
 
 ## What I already know
 
-* Bug site: `python/ultimate_coders/nats_worker.py:2371` — `"created_at": 0, "updated_at": 0`.
+* Bug site: `python/ultimate_agents/nats_worker.py:2371` — `"created_at": 0, "updated_at": 0`.
 * `Task.created_at`/`Task.updated_at` are `datetime` (default `datetime.now(timezone.utc)`, never None).
 * Rust consumer: `json_to_task_proto` reads `as_i64().unwrap_or(0)` — expects Unix epoch seconds.
 * Verified no key-name mismatch in full audit (memory: grpc-json-to-key-mismatch-pattern round 40).

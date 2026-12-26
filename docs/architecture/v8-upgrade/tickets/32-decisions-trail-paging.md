@@ -7,7 +7,7 @@
 
 **Blocked by:** D20
 
-**Status:** implemented (`python/ultimate_coders/dashboard/app.py`,
+**Status:** implemented (`python/ultimate_agents/dashboard/app.py`,
 `dashboard/src/lib/decisions.ts`,
 `dashboard/src/components/panels/DecisionRecordPanel.tsx`; tests in
 `tests/python/test_dashboard_decisions.py` and `dashboard/tests/decisions.test.mjs`)

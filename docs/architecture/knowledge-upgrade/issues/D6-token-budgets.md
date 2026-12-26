@@ -15,7 +15,7 @@ Decided: 2026-11-15
 constant / env 派生，文档只引用，不复述成「新默认」。**
 
 1. **worker 单次编译**：`UC_CONTEXT_BUDGET_TOKENS`，默认 2000
-   （`python/ultimate_coders/agent/worker.py::_context_budget_tokens`）；实验区间
+   （`python/ultimate_agents/agent/worker.py::_context_budget_tokens`）；实验区间
    2000–2500。P2 证据层与 P0 策略层受 `_RESERVED_TIERS` / risk 预留保护，**不得**
    为省 token 先砍证据层。
 2. **planner 规划视图**：1500–1800 是起点；planner 侧视图由 Rust gateway 组装的

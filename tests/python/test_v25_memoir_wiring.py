@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.memory import memoir_tracker
-from ultimate_coders.memory.memory import LongTermMemory, MemoryEntry
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.memory import memoir_tracker
+from ultimate_agents.memory.memory import LongTermMemory, MemoryEntry
 
 ENV = "UC_MEMOIR_LIFECYCLE"
 EMBEDDING = [1.0, 0.0, 0.0, 0.0]

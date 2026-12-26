@@ -5,7 +5,7 @@
 
 **Blocked by:** D23
 
-**Status:** implemented (`python/ultimate_coders/dashboard/app.py`; tests in
+**Status:** implemented (`python/ultimate_agents/dashboard/app.py`; tests in
 `tests/python/test_dashboard_effects.py`)
 
 - [x] Auth via the shared check; `status` default `UNKNOWN`; `limit` 1–1000

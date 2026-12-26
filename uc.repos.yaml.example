@@ -1,4 +1,4 @@
-# UltimateCoders workspace config — a working directory is a collection of repos.
+# UltimateAgents workspace config — a working directory is a collection of repos.
 # A repo can be local (local_path set) or remote-only (only remote_url —
 # worker clones it to ~/.uc-cache/repos/<workspace_id>/<repo_id> on startup).
 #

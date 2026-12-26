@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.dsl_skill_compiler import (
+from ultimate_agents.agent.dsl_skill_compiler import (
     CompileResult,
     DslSkillCompiler,
     DslSkillError,

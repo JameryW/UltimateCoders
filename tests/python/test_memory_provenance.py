@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.memory.memory import LongTermMemory, ShortTermMemory
-from ultimate_coders.memory.provenance import (
+from ultimate_agents.memory.memory import LongTermMemory, ShortTermMemory
+from ultimate_agents.memory.provenance import (
     AGENT_ID_ENV,
     FLAG_ENV,
     RISK_ENV,

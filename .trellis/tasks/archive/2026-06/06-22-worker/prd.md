@@ -105,9 +105,9 @@ Worker 崩溃 → 心跳超时 → Rust 重分配 subtask
 
 * `crates/uc-grpc/src/server.rs` — 调度逻辑：分解完成后发布 subtask，收到 update 后推进
 * `crates/uc-engine/src/task_store.rs` — 依赖解析 + ready subtask 计算
-* `python/ultimate_coders/nats_worker.py` — Worker 模式：queue group 消费 + 执行 + 汇报
-* `python/ultimate_coders/agent/worker.py` — execute_subtask（可能需要适配无 Orchestrator 的场景）
-* `python/ultimate_coders/agent/conflict_detector.py` — EditIntent 检查
+* `python/ultimate_agents/nats_worker.py` — Worker 模式：queue group 消费 + 执行 + 汇报
+* `python/ultimate_agents/agent/worker.py` — execute_subtask（可能需要适配无 Orchestrator 的场景）
+* `python/ultimate_agents/agent/conflict_detector.py` — EditIntent 检查
 * `crates/uc-types/src/agent.rs` — 新增 subtask execute payload 类型
 
 ### 实现计划（子任务拆分）

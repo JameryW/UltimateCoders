@@ -1,4 +1,4 @@
-# Research: DeepSeek Harness web Search/Fetch vs UltimateCoders wiring
+# Research: DeepSeek Harness web Search/Fetch vs UltimateAgents wiring
 
 - **Query**: How DeepSeek Harness (`@deepseek-ai/dsh` / deepseek-ai/deepseek-harness) exposes Search/Fetch today, and how UC currently wires dsh; gaps vs Responses API `web_search`
 - **Scope**: mixed (internal UC code + upstream dsh docs/API)
@@ -10,10 +10,10 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/harness_deepseek.py` | In-tree `DeepSeekHarnessAdapter`: `dsh --profile headless`, env forward, `dsh_profile` override |
-| `python/ultimate_coders/agent/sandbox.py` | `ADAPTER_ENV_ALLOWLIST["deepseek-harness"]` = `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`; OMP/MiMo tool name maps include `web_search` / `webfetch` (not dsh-specific) |
-| `python/ultimate_coders/agent/registry.py` | Loads/registers `harness_deepseek` as builtin plugin |
-| `python/ultimate_coders/agent/llm.py` | DeepSeek as LiteLLM chat fallback (`DEEPSEEK_BASE_URL` → `https://api.deepseek.com`); no Responses/`web_search` client |
+| `python/ultimate_agents/agent/harness_deepseek.py` | In-tree `DeepSeekHarnessAdapter`: `dsh --profile headless`, env forward, `dsh_profile` override |
+| `python/ultimate_agents/agent/sandbox.py` | `ADAPTER_ENV_ALLOWLIST["deepseek-harness"]` = `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`; OMP/MiMo tool name maps include `web_search` / `webfetch` (not dsh-specific) |
+| `python/ultimate_agents/agent/registry.py` | Loads/registers `harness_deepseek` as builtin plugin |
+| `python/ultimate_agents/agent/llm.py` | DeepSeek as LiteLLM chat fallback (`DEEPSEEK_BASE_URL` → `https://api.deepseek.com`); no Responses/`web_search` client |
 | `docker/Dockerfile` | Pins `npm install -g @deepseek-ai/dsh@0.2.0-rc.2` |
 | `docker/docker-compose.yml` | Worker/orchestrator env: `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL` only |
 | `docker/.env.example` | Documents deepseek-harness agent + those two vars |
@@ -117,11 +117,11 @@ So the **default product composition already enables model tools `web_search` + 
 | Profile / `--patch` / `$DSH_HOME/profiles/.../cordis.patch.yml` | Compose or override web package rows |
 | Web UI “Use the new Web Search API” | Selects both `deepseek-search-api` + `deepseek-fetch-api` (GUI path) |
 
-### 2. What UltimateCoders already does
+### 2. What UltimateAgents already does
 
 #### Adapter (`harness_deepseek.py`)
 
-```44:46:python/ultimate_coders/agent/harness_deepseek.py
+```44:46:python/ultimate_agents/agent/harness_deepseek.py
 AGENT_NAME = "deepseek-harness"
 AGENT_ALIASES = ("deepseek",)
 DEFAULT_PROFILE = "headless"
@@ -159,7 +159,7 @@ No `DEEPSEEK_SEARCH_BASE_URL`, `DSH_WEB_SEARCH_PROVIDER`, `DSH_WEB_FETCH_PROVIDE
 
 #### Sandbox allowlists
 
-```106:106:python/ultimate_coders/agent/sandbox.py
+```106:106:python/ultimate_agents/agent/sandbox.py
     "deepseek-harness": ("DEEPSEEK_API_KEY", "DEEPSEEK_BASE_URL"),
 ```
 
@@ -171,7 +171,7 @@ Appear in OMP builtin tool sets and MiMo/OpenCode tool alias maps (`sandbox.py` 
 
 #### LLM layer
 
-`llm.py` routes DeepSeek as an OpenAI-compatible chat provider for planning/fallback. There is no `client.responses.create(..., tools=[{"type":"web_search"}])` (or `/v1/tools/search|fetch`) usage in `python/ultimate_coders/`.
+`llm.py` routes DeepSeek as an OpenAI-compatible chat provider for planning/fallback. There is no `client.responses.create(..., tools=[{"type":"web_search"}])` (or `/v1/tools/search|fetch`) usage in `python/ultimate_agents/`.
 
 ### 3. Gaps: does UC enable web search/fetch for dsh?
 

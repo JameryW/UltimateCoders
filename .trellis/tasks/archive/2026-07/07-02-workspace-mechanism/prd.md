@@ -2,7 +2,7 @@
 
 ## Goal
 
-为 UltimateCoders 增加统一的"工作目录"概念：一个工作目录是一个**仓库集合**，可以是
+为 UltimateAgents 增加统一的"工作目录"概念：一个工作目录是一个**仓库集合**，可以是
 本地的（多个本地 checkout）也可以是远程的（多个 git remote URL，按需 clone）。让 worker
 启动时按工作目录定义加载仓库集、注册到 gateway、索引，search/subtask 按工作目录 scope。
 

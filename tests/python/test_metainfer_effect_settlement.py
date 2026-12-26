@@ -10,11 +10,11 @@ from __future__ import annotations
 import hashlib
 
 import pytest
-from ultimate_coders.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
-from ultimate_coders.inference import adapter as adapter_module
-from ultimate_coders.inference.adapter import settle_metainfer_effects_from_operator_evidence
-from ultimate_coders.inference.reconcile import RemoteJobs
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
+from ultimate_agents.inference import adapter as adapter_module
+from ultimate_agents.inference.adapter import settle_metainfer_effects_from_operator_evidence
+from ultimate_agents.inference.reconcile import RemoteJobs
+from ultimate_agents.runtime_state import RuntimeState
 
 _BACKEND = "metainfer:test"
 _OPERATION = "op-1"

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.probe_recovery import (
+from ultimate_agents.agent.probe_recovery import (
     Diagnosis,
     Evidence,
     Guidance,

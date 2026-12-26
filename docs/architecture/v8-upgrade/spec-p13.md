@@ -4,7 +4,7 @@ Blocked by: D23 (decided). Read-only; no new storage, no mutations.
 
 ## What to build
 
-1. `GET /dashboard/api/effects` in `python/ultimate_coders/dashboard/app.py`:
+1. `GET /dashboard/api/effects` in `python/ultimate_agents/dashboard/app.py`:
    - auth via the existing `_check_auth`;
    - `status` ∈ `PREPARED | IN_FLIGHT | UNKNOWN | RECONCILING | CONFIRMED | FAILED`,
      default `UNKNOWN`;

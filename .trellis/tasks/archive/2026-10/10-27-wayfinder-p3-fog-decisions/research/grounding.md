@@ -223,7 +223,7 @@ Standing prefs already say new modules default **flags off**; for a **docs guard
 - Style refs: `docs/architecture/agent-trust-eval/issues/D7-stall-replan-ownership.md`, `D8-sandbox-isolation-target.md`
 - Domain pointer: `docs/agents/domain.md`
 - Entity prose: `docs/agent-os-architecture.md`
-- MCP: `python/ultimate_coders/agent/engine_mcp.py`
+- MCP: `python/ultimate_agents/agent/engine_mcp.py`
 - Codegraph spec: `.trellis/spec/backend/codegraph-integration.md`
 - README claims: `README.md`, `README.zh-CN.md`, `docs/live-feedback-and-metainfer-verification.md`
 - Guards / measure: `scripts/check-readme-ci-table.py`, `scripts/check-spec-refs.py`, `scripts/verify-sse-latency.py`

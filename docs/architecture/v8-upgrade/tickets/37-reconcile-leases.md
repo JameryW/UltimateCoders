@@ -8,7 +8,7 @@ clears the lease, and `reconciling()` lists the state so ops can see who holds w
 
 **Blocked by:** D7 / spec-p1 (the ledger's documented "soft lease for crash detection")
 
-**Status:** implemented (`python/ultimate_coders/effect_ledger.py`; tests in
+**Status:** implemented (`python/ultimate_agents/effect_ledger.py`; tests in
 `tests/python/test_effect_ledger.py`)
 
 - [x] `begin_reconcile` takes a lease and refuses a live one

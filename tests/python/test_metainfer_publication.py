@@ -17,8 +17,8 @@ pytestmark = pytest.mark.skipif(os.name != "posix", reason="Linux OCI filesystem
 def test_launcher_negotiates_publication_inside_owned_job(tmp_path, monkeypatch, publisher, label):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from ultimate_coders.metainfer_service.app import ServiceConfig, add_contract_routes
-    from ultimate_coders.metainfer_service.upstream import UpstreamLauncher
+    from ultimate_agents.metainfer_service.app import ServiceConfig, add_contract_routes
+    from ultimate_agents.metainfer_service.upstream import UpstreamLauncher
 
     origin, workspace = tmp_path / "origin", tmp_path / "worktrees/job"
 
@@ -81,7 +81,7 @@ def test_launcher_negotiates_publication_inside_owned_job(tmp_path, monkeypatch,
     else:
         assert "submission_identity" not in calls[0][1]
     if publisher:
-        assert command[2] == "ultimate_coders.metainfer_service.execution"
+        assert command[2] == "ultimate_agents.metainfer_service.execution"
         assert command[command.index("--repository") + 1] == str(workspace)
     else:
         assert command[2] == "metainfer.tasks.evolve_kernel.orchestrator.cli"
@@ -95,7 +95,7 @@ def test_launcher_negotiates_publication_inside_owned_job(tmp_path, monkeypatch,
 @pytest.mark.parametrize("workers", ["gpu-remote", ["gpu-remote"]])
 @pytest.mark.parametrize("layout", ["flat", "form", "answers"])
 def test_remote_workers_are_refused_before_workspace_claim(tmp_path, monkeypatch, workers, layout):
-    from ultimate_coders.metainfer_service.upstream import UpstreamLauncher
+    from ultimate_agents.metainfer_service.upstream import UpstreamLauncher
 
     state, generated = tmp_path / "state", tmp_path / "generated"
     monkeypatch.setitem(
@@ -136,7 +136,7 @@ def publication_fixture(tmp_path):
 
 
 def test_ranked_generated_kernel_reaches_repository_as_an_unaccepted_candidate(tmp_path):
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository, state, generated, kernel = publication_fixture(tmp_path)
     receipt = publish_kernel(repository, state, generated, kernel)
@@ -151,7 +151,7 @@ def test_ranked_generated_kernel_reaches_repository_as_an_unaccepted_candidate(t
 def test_execution_cli_propagates_failed_publication_without_false_success(
     tmp_path, monkeypatch, caplog, failure
 ):
-    from ultimate_coders.metainfer_service import execution
+    from ultimate_agents.metainfer_service import execution
 
     repository, state, generated, kernel = publication_fixture(tmp_path)
     requirements = state / "requirements.json"
@@ -190,7 +190,7 @@ def test_execution_cli_propagates_failed_publication_without_false_success(
 
 @pytest.mark.parametrize("status", ["running", "failed"])
 def test_incomplete_or_failed_upstream_run_cannot_publish_code(tmp_path, status):
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository, state, generated, kernel = publication_fixture(tmp_path)
     (state / "run.json").write_text(
@@ -203,7 +203,7 @@ def test_incomplete_or_failed_upstream_run_cannot_publish_code(tmp_path, status)
 
 @pytest.mark.parametrize("value", [0, -1, float("nan"), float("inf"), True])
 def test_unmeasured_or_invalid_library_entry_cannot_publish(tmp_path, value):
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository, state, generated, kernel = publication_fixture(tmp_path)
     (generated / "kernel_library.json").write_text(
@@ -216,7 +216,7 @@ def test_unmeasured_or_invalid_library_entry_cannot_publish(tmp_path, value):
 
 @pytest.mark.parametrize("kind", ["outside", "git", "leaf_symlink", "parent_symlink"])
 def test_publication_cannot_overwrite_protected_or_redirected_paths(tmp_path, kind):
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository, state, generated, _ = publication_fixture(tmp_path)
     private = tmp_path / "private"

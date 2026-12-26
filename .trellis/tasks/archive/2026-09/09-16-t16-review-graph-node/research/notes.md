@@ -9,7 +9,7 @@
 | 侧 | 定义位置 | 有 `review`？ |
 |---|---|---|
 | Rust `SubtaskResult` | `crates/uc-types/src/agent.rs:210-232` | ❌ 无 |
-| Python `SubtaskResult` | `python/ultimate_coders/agent/types.py:153-174` | ❌ 无 |
+| Python `SubtaskResult` | `python/ultimate_agents/agent/types.py:153-174` | ❌ 无 |
 | TS `SubtaskDef` | `packages/uc-orchestrator/src/orchestrator/orchestrator.ts:106-110` | ✅ 有 |
 
 TS 侧字段注释原文（`orchestrator.ts:106-110`）：
@@ -86,7 +86,7 @@ D14 假设"独立性由派发约束保证"。实测**派发侧没有排除原语
 
 ## §4 worker 侧已有的 review 资产（不要重复造）
 
-`python/ultimate_coders/agent/worker.py`：
+`python/ultimate_agents/agent/worker.py`：
 
 - `:399` 默认能力清单含 `"review"`（**本票要摘掉**）；
 - `:479-484` `AGENT_PROFILES["review"]`：`disallowed_tools: ["Edit","Write","NotebookEdit"]`

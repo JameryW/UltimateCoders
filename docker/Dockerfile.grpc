@@ -18,10 +18,11 @@ COPY crates/uc-types/Cargo.toml      crates/uc-types/Cargo.toml
 COPY crates/uc-engine/Cargo.toml     crates/uc-engine/Cargo.toml
 COPY crates/uc-grpc/Cargo.toml       crates/uc-grpc/Cargo.toml
 COPY crates/uc-grpc-server/Cargo.toml crates/uc-grpc-server/Cargo.toml
+COPY crates/uc-media/Cargo.toml      crates/uc-media/Cargo.toml
 COPY crates/uc-python/Cargo.toml     crates/uc-python/Cargo.toml
 
 RUN set -e; \
-    for d in uc-types uc-engine uc-grpc uc-grpc-server uc-python; do \
+    for d in uc-types uc-engine uc-grpc uc-grpc-server uc-media uc-python; do \
       mkdir -p crates/$d/src; \
       case $d in \
         uc-grpc-server) echo 'fn main() {}' > crates/$d/src/main.rs ;; \
@@ -59,6 +60,6 @@ COPY --from=docker/compose-bin:v2.29.2 /docker-compose /usr/libexec/docker/cli-p
 COPY --from=builder /app/target/release/uc-grpc-server /usr/local/bin/uc-grpc-server
 
 ENV RUST_LOG=info
-EXPOSE 50051
+EXPOSE 50051 50052
 
 ENTRYPOINT ["uc-grpc-server"]

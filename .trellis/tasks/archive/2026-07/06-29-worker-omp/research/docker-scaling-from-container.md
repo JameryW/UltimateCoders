@@ -52,7 +52,7 @@ worker:
     UC_GRPC_ENDPOINT: "http://gateway:50051"
     UC_SANDBOX_MODE: "subprocess"
     UC_PROJECT_PATH: "/workspace"
-  command: ["python", "-m", "ultimate_coders.nats_worker", "--mode", "worker"]
+  command: ["python", "-m", "ultimate_agents.nats_worker", "--mode", "worker"]
 ```
 
 Key facts for scaling:
@@ -134,13 +134,13 @@ container itself issues this command, Compose would otherwise try to (re)create/
 that is the one issuing the command). `--no-deps` skips dependency reconciliation.
 
 **Scale-down behavior**: Compose sends SIGTERM to the removed `worker-N` container. The
-worker's Python entrypoint (`ultimate_coders.nats_worker`) must trap SIGTERM, finish/drain
+worker's Python entrypoint (`ultimate_agents.nats_worker`) must trap SIGTERM, finish/drain
 in-flight NATS subtasks, call `DeregisterWorker`, then exit. This already aligns with the
 existing `DeregisterWorker` RPC path — no new worker-side code needed for scale-down, only
 a signal handler (verify one exists; see Caveats).
 
 **Scale-up behavior**: new `worker-N` container starts → runs
-`python -m ultimate_coders.nats_worker --mode worker` → connects NATS → calls
+`python -m ultimate_agents.nats_worker --mode worker` → connects NATS → calls
 `RegisterWorker` → registry gains the worker. Also uses the existing RPC path. **The
 gateway does NOT need to "add" workers to the registry; they self-register.** The scale RPC
 only needs to ask Compose for N replicas and then *optionally* wait until registry
@@ -243,7 +243,7 @@ deliberate choice.
 
 ### Mitigation options (ranked by pragmatism for this project)
 
-| Option | What it does | Fit for UltimateCoders |
+| Option | What it does | Fit for UltimateAgents |
 |---|---|---|
 | **1. Raw socket mount (status quo approach)** | Full trust; gateway can do anything Docker can | **OK for dev/internal-only** behind a trusted network. Document the risk. Simplest path to a working ScaleWorker RPC. |
 | **2. `tecnativa/docker-socket-proxy`** | Sidecar container exposing the Engine API over HTTP with per-endpoint allow/deny (e.g. allow `/containers` POST, deny `/exec`, deny `/images`). Gateway talks HTTP to proxy, never raw socket. | **Recommended hardening** if this ever leaves the dev box. Adds one sidecar container + an env-var-configured HTTP client in Rust. Blocks the most dangerous escape vectors (`/exec`, `attach`, privileged create). The downside: `docker compose` CLI cannot speak to the proxy (it needs the raw socket) — so a proxy forces Approach B (Bollard + raw Engine API), losing Compose semantics. **This re-opens the §3 problem.** |
@@ -386,9 +386,9 @@ docker compose --project-name docker -f /compose/docker-compose.yml --profile wo
   `docker compose version` reports `v5.1.4` — possibly a Docker Desktop / custom build.
   Re-test the exact `ps --format json` output shape on this version before parsing it in
   Rust.
-- **Worker SIGTERM handler**: this research assumes `ultimate_coders.nats_worker` traps
+- **Worker SIGTERM handler**: this research assumes `ultimate_agents.nats_worker` traps
   SIGTERM and calls `DeregisterWorker` before exit. **NOT verified** — a grep for signal
-  handlers in `python/ultimate_coders/` was not run. If no handler exists, scale-down will
+  handlers in `python/ultimate_agents/` was not run. If no handler exists, scale-down will
   leave stale registry entries until the 60s heartbeat timeout. The implementer must confirm
   or add one.
 - **`depends_on` cycle with `--no-deps`**: `--no-deps` is the documented escape hatch, but

@@ -44,5 +44,5 @@
 
 ## Technical Notes
 
-- 关键文件: `python/ultimate_coders/nats_worker.py` (_stale_worker_cleanup_loop, _execute_subtasks), `python/ultimate_coders/agent/orchestrator.py`
+- 关键文件: `python/ultimate_agents/nats_worker.py` (_stale_worker_cleanup_loop, _execute_subtasks), `python/ultimate_agents/agent/orchestrator.py`
 - Rust 侧 failover 已完整，本次只补 Python 侧

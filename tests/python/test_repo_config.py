@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from ultimate_coders.repo_config import (
+from ultimate_agents.repo_config import (
     RepoConfig,
     RepoConfigWatcher,
     RepoEntry,

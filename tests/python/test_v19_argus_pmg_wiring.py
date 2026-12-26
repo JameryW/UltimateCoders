@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_ARGUS_PMG"
 ENFORCE = "UC_ARGUS_PMG_ENFORCE"
@@ -101,10 +101,10 @@ class _FakeGuard:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyArgusRuntime = _FakeRuntime  # type: ignore[attr-defined]
     module.PyPmgGuard = _FakeGuard  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -249,7 +249,7 @@ def test_missing_token_usage_does_not_record_a_wave(
 
 
 def test_pyo3_binding_records_strategy_waves_and_authorizes() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     runtime_cls = getattr(core, "PyArgusRuntime", None)
     guard_cls = getattr(core, "PyPmgGuard", None)
     if runtime_cls is None or guard_cls is None:

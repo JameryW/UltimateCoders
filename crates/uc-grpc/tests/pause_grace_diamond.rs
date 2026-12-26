@@ -8,7 +8,7 @@
 //! real `GraphStore` as its shadow. Skips visibly (no `#[ignore]` needed to
 //! keep the default `cargo test -p uc-grpc --all-features` run green on
 //! machines without PG, but the run DOES assert when PG is reachable —
-//! gate by `UC_PG_URL_TEST`, default `127.0.0.1:5432/ultimate_coders`).
+//! gate by `UC_PG_URL_TEST`, default `127.0.0.1:5432/ultimate_agents`).
 //!
 //! Run explicitly: `cargo test -p uc-grpc --all-features --test pause_grace_diamond -- --ignored`
 //! (the `#[ignore]` keeps it out of the unit-count baseline; running it is
@@ -27,7 +27,7 @@ use uc_types::{DispatchMode, EffectClass, Subtask, SubtaskStatus, TaskId};
 /// PG URL for the shared test instance (uc-engine convention).
 fn pg_test_url() -> String {
     std::env::var("UC_PG_URL_TEST").unwrap_or_else(|_| {
-        "postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders".to_string()
+        "postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents".to_string()
     })
 }
 

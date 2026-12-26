@@ -102,7 +102,7 @@ Make `NetworkMode` (`none` / `restricted` / `full`) real at **agent-subprocess**
 
 ## Technical Approach (recommended)
 
-1. Module `python/ultimate_coders/agent/network_mode.py`: flag helper, normalize, `plan_network_mode`, `apply_network_argv`, injectable applicator, `platform_supports_unshare_netns`.
+1. Module `python/ultimate_agents/agent/network_mode.py`: flag helper, normalize, `plan_network_mode`, `apply_network_argv`, injectable applicator, `platform_supports_unshare_netns`.
 2. Wire in `_execute_subprocess` after `build_child_env`; close `execute_in_sandbox` bypass when enforce on (force Python path or pass mode into Rust).
 3. Tests: `tests/python/test_network_mode.py` — flag matrix + mock applicator + optional live None probe with skip.
 

@@ -10,10 +10,10 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.sandbox import SandboxConfig
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.agent.workspace import WorkspaceManager
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.sandbox import SandboxConfig
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.agent.workspace import WorkspaceManager
 
 from .metainfer_fixture import contract_response
 
@@ -176,7 +176,7 @@ async def test_inference_allocation_failure_never_executes_shared_code(inference
 async def test_file_task_allocation_failure_never_executes_in_shared_checkout(
     inference_repository,
 ):
-    from ultimate_coders.agent.types import Subtask
+    from ultimate_agents.agent.types import Subtask
 
     manager = WorkspaceManager(str(inference_repository))
     manager.acquire = AsyncMock(return_value=None)
@@ -213,7 +213,7 @@ async def test_strict_worktree_head_fallback_sets_its_path(inference_repository)
 
 @pytest.mark.asyncio
 async def test_delivery_recovery_does_not_reexecute_after_removed_worktree(inference_repository):
-    from ultimate_coders.agent.types import SubtaskResult
+    from ultimate_agents.agent.types import SubtaskResult
 
     manager = WorkspaceManager(str(inference_repository))
     worker = Worker(
@@ -289,8 +289,8 @@ async def test_runner_start_and_workspace_takeover_share_lease_transaction(
     monkeypatch,
     tmp_path,
 ):
-    from ultimate_coders.inference.adapter import RemoteStateUncertainError
-    from ultimate_coders.inference.runner import run_inference
+    from ultimate_agents.inference.adapter import RemoteStateUncertainError
+    from ultimate_agents.inference.runner import run_inference
 
     manager = WorkspaceManager(str(inference_repository))
     handle = await manager.acquire("spawn-boundary", require_worktree=True)
@@ -298,7 +298,7 @@ async def test_runner_start_and_workspace_takeover_share_lease_transaction(
     monkeypatch.setenv("UC_RUNTIME_STATE_DIR", str(manager._state.path.parent))
     monkeypatch.setenv("UC_INFERENCE_ARTIFACT_DIR", str(tmp_path / "artifacts"))
     execute = AsyncMock(return_value={"success": True})
-    monkeypatch.setattr("ultimate_coders.inference.runner._execute_inference", execute)
+    monkeypatch.setattr("ultimate_agents.inference.runner._execute_inference", execute)
     request = {"cwd": handle.worktree_path, "config": {}, "workspace_owner": owner}
     await run_inference(request)
     manager._state.mutate(
@@ -319,8 +319,8 @@ async def test_stale_child_cannot_execute_after_worktree_takeover(
     monkeypatch,
     tmp_path,
 ):
-    from ultimate_coders.inference.adapter import RemoteStateUncertainError
-    from ultimate_coders.inference.runner import run_inference
+    from ultimate_agents.inference.adapter import RemoteStateUncertainError
+    from ultimate_agents.inference.runner import run_inference
 
     manager = WorkspaceManager(str(inference_repository))
     handle = await manager.acquire("delayed-child", require_worktree=True)
@@ -333,7 +333,7 @@ async def test_stale_child_cannot_execute_after_worktree_takeover(
     monkeypatch.setenv("UC_RUNTIME_STATE_DIR", str(manager._state.path.parent))
     monkeypatch.setenv("UC_INFERENCE_ARTIFACT_DIR", str(tmp_path / "artifacts"))
     execute = AsyncMock()
-    monkeypatch.setattr("ultimate_coders.inference.runner._execute_inference", execute)
+    monkeypatch.setattr("ultimate_agents.inference.runner._execute_inference", execute)
     with pytest.raises(RemoteStateUncertainError):
         await run_inference({"cwd": handle.worktree_path, "config": {}, "workspace_owner": owner})
     execute.assert_not_awaited()

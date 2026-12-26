@@ -1,4 +1,4 @@
-//! # UltimateCoders - Core Engine
+//! # UltimateAgents - Core Engine
 //!
 //! Implements the `EngineApi` trait with local (in-process) components.
 //! Depends on uc-types for the trait and data definitions.

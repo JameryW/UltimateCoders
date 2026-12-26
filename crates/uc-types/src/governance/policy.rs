@@ -907,7 +907,7 @@ impl SandboxSecurityProfile {
     /// network, non-root, seccomp default, bounded resources.
     pub fn hardened_worker() -> Self {
         Self {
-            image: "ultimatecoders-worker:local".to_string(),
+            image: "ultimateagents-worker:local".to_string(),
             privileged: false,
             network_mode: "bridge".to_string(),
             docker_socket_mounted: false,

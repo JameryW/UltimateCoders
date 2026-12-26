@@ -26,7 +26,7 @@ REQUIRED_SKILLS = {
     "tdd": "tdd",
     "code-review": "code-review",
     "grilling": "grilling",
-    "ultimatecoders-issue-flow": "ultimatecoders-issue-flow",
+    "ultimateagents-issue-flow": "ultimateagents-issue-flow",
 }
 REQUIRED_FILES = (
     ROOT / "docs" / "agents" / "issue-tracker.md",
@@ -68,10 +68,10 @@ def main() -> int:
 
     if (ROOT / "AGENTS.md").is_file():
         agents_text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        if "$ultimatecoders-issue-flow" not in agents_text:
-            failures.append("AGENTS.md does not point to $ultimatecoders-issue-flow")
+        if "$ultimateagents-issue-flow" not in agents_text:
+            failures.append("AGENTS.md does not point to $ultimateagents-issue-flow")
 
-    entry_skill = SKILLS_DIR / "ultimatecoders-issue-flow" / "SKILL.md"
+    entry_skill = SKILLS_DIR / "ultimateagents-issue-flow" / "SKILL.md"
     if entry_skill.is_file():
         entry_text = entry_skill.read_text(encoding="utf-8")
         if "[TODO" in entry_text:
@@ -87,7 +87,7 @@ def main() -> int:
             if reference not in entry_text:
                 failures.append(f"entry skill is missing reference: {reference}")
 
-    entry_metadata = SKILLS_DIR / "ultimatecoders-issue-flow" / "agents" / "openai.yaml"
+    entry_metadata = SKILLS_DIR / "ultimateagents-issue-flow" / "agents" / "openai.yaml"
     if not entry_metadata.is_file():
         failures.append("entry skill is missing agents/openai.yaml")
     elif "default_prompt:" not in entry_metadata.read_text(encoding="utf-8"):

@@ -16,13 +16,13 @@
   "base_branch": "cursor/t11-hy-memory-supersede-7c92",
   "worktree_path": null,
   "commit": "9fa7fc4f",
-  "pr_url": "https://github.com/JameryW/UltimateCoders/pull/789",
+  "pr_url": "https://github.com/JameryW/UltimateAgents/pull/789",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "python/ultimate_coders/agent/hy_memory.py",
-    "python/ultimate_coders/agent/engine_mcp.py",
+    "python/ultimate_agents/agent/hy_memory.py",
+    "python/ultimate_agents/agent/engine_mcp.py",
     "tests/python/test_hy_memory_supersede.py",
     ".trellis/spec/backend/hy-memory-supersede-spec.md"
   ],

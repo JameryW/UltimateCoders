@@ -4,7 +4,7 @@
 
 **Blocked by:** None.
 
-**Status:** **implemented** (`UC_ONTOLOGY_MCP` + `python/ultimate_coders/agent/ontology.py` + root `CONTEXT.md`; soft-empty; no MCP registration)
+**Status:** **implemented** (`UC_ONTOLOGY_MCP` + `python/ultimate_agents/agent/ontology.py` + root `CONTEXT.md`; soft-empty; no MCP registration)
 
 - [x] `UC_ONTOLOGY_MCP` exists and defaults off
 - [x] Loader returns empty / soft-skip when flag off or CONTEXT absent
@@ -16,7 +16,7 @@
 
 ## Implementation notes
 
-- Module: `python/ultimate_coders/agent/ontology.py`
+- Module: `python/ultimate_agents/agent/ontology.py`
 - Spec: `.trellis/spec/backend/ontology-loader-spec.md`
 - Tests: `tests/python/test_ontology_loader.py`
 - Seed glossary: root `CONTEXT.md` (Gateway, Worker, Task, Subtask, Attempt, ExecutionEnvelope, CONTRACT_VERSION)

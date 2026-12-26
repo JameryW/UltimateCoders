@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import token_heat
+from ultimate_agents.agent import token_heat
 
 ENV = "UC_TOKEN_HEAT"
 THRESHOLD_ENV = "UC_TOKEN_HEAT_THRESHOLD"
@@ -47,9 +47,9 @@ class _FakeTelemetry:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyTokenHeatTelemetry = _FakeTelemetry  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -136,7 +136,7 @@ def test_missing_usage_or_epoch_skips_sample(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_pyo3_binding_aggregates_and_resets() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     telemetry_cls = getattr(core, "PyTokenHeatTelemetry", None)
     if telemetry_cls is None:
         pytest.skip("PyO3 token heat binding not built in this environment")

@@ -15,9 +15,9 @@ Covers the recursive-descent parser in step_condition.py:
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.step_condition import ConditionError, evaluate
-from ultimate_coders.agent.types import ChangeType, FileChange
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.step_condition import ConditionError, evaluate
+from ultimate_agents.agent.types import ChangeType, FileChange
 
 
 def _prev_success(summary="ok", files=None) -> AgentOutput:

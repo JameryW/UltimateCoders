@@ -7,9 +7,9 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/proactive/evaluator.py`,
-`python/ultimate_coders/agent/proactive_bridge.py`,
-`python/ultimate_coders/agent/orchestrator.py`,
+Modules: `python/ultimate_agents/proactive/evaluator.py`,
+`python/ultimate_agents/agent/proactive_bridge.py`,
+`python/ultimate_agents/agent/orchestrator.py`,
 `crates/uc-types/src/governance/proactive.rs`,
 `crates/uc-grpc/src/governance/proactive_service.rs`.
 

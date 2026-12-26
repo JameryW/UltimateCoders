@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import token_cast
+from ultimate_agents.agent import token_cast
 
 ENV = "UC_TOKENCAST_BUDGETER"
 BUDGET_ENV = "UC_TOKENCAST_BUDGET_TOKENS"
@@ -58,9 +58,9 @@ class _FakeBudgeter:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyTokenCastBudgeter = _FakeBudgeter  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -115,7 +115,7 @@ def test_zero_usage_and_missing_usage_are_ignored(
 
 
 def test_pyo3_binding_forecasts_and_decides() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     budgeter_cls = getattr(core, "PyTokenCastBudgeter", None)
     if budgeter_cls is None:
         pytest.skip("PyO3 TokenCast binding not built in this environment")

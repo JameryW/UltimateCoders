@@ -151,8 +151,8 @@ React SPA (5173) ──Vite proxy──> FastAPI (8080)
 ## Technical Notes
 
 - v1 代码位置:
-  - 后端: `python/ultimate_coders/dashboard/app.py`
-  - 前端: `python/ultimate_coders/dashboard/templates/index.html` + `static/dashboard.js`
+  - 后端: `python/ultimate_agents/dashboard/app.py`
+  - 前端: `python/ultimate_agents/dashboard/templates/index.html` + `static/dashboard.js`
   - Spec: `.trellis/spec/backend/dashboard-spec.md`
 - API 端点完整列表见 dashboard-spec.md（10 GET + 6 POST + 1 SSE）
 - SSE 两种事件类型: `task_event`（实时）+ `update`（5s 快照）

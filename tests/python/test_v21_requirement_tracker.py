@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.requirement_tracker import (
+from ultimate_agents.agent.requirement_tracker import (
     FailureTrace,
     RequirementTracker,
     RequirementTrackerError,

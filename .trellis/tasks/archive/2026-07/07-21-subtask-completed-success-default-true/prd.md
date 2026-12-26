@@ -27,7 +27,7 @@ only the gRPC-client `From<TaskEventProto>` path is broken.
 ## What I already know
 
 - `proto.data: serde_json::Map<String, serde_json::Value>` (server.rs:117).
-- Writer: `python/ultimate_coders/agent/worker.py:931` → `"success": result.success` (JSON bool).
+- Writer: `python/ultimate_agents/agent/worker.py:931` → `"success": result.success` (JSON bool).
 - Reader (broken): `conversions.rs:1465`, called via `client.rs:121`.
 - Reader (correct, different path): `server.rs:2580` `json_bool_or_default`.
 - `json_bool_or_default` (server.rs:241-251) is the correct pattern: match
@@ -69,4 +69,4 @@ only the gRPC-client `From<TaskEventProto>` path is broken.
 - `crates/uc-grpc/src/conversions.rs:1462-1469` (From impl, subtask_completed branch).
 - `crates/uc-grpc/src/server.rs:241-251` (json_bool_or_default — reference pattern).
 - `crates/uc-grpc/src/client.rs:121` (caller of From<TaskEventProto>).
-- `python/ultimate_coders/agent/worker.py:931` (success writer, JSON bool).
+- `python/ultimate_agents/agent/worker.py:931` (success writer, JSON bool).

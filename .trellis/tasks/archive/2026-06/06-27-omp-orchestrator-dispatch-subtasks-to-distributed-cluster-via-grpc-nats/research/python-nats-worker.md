@@ -10,10 +10,10 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/nats_worker.py` | Main NatsWorker + NatsPublisher (1641 lines) |
-| `python/ultimate_coders/agent/worker.py` | Worker class (sandbox execution, checkpoint, heartbeat) |
-| `python/ultimate_coders/agent/orchestrator.py` | Minimal Orchestrator (task CRUD, worker registration, subtask selection) |
-| `python/ultimate_coders/agent/types.py` | Task/Subtask/SubtaskResult/WorkerInfo types |
+| `python/ultimate_agents/nats_worker.py` | Main NatsWorker + NatsPublisher (1641 lines) |
+| `python/ultimate_agents/agent/worker.py` | Worker class (sandbox execution, checkpoint, heartbeat) |
+| `python/ultimate_agents/agent/orchestrator.py` | Minimal Orchestrator (task CRUD, worker registration, subtask selection) |
+| `python/ultimate_agents/agent/types.py` | Task/Subtask/SubtaskResult/WorkerInfo types |
 
 ### NatsWorker Modes
 

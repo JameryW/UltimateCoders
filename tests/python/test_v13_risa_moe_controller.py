@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.risa_moe_controller import (
+from ultimate_agents.agent.risa_moe_controller import (
     RISA_MOE_ENABLED_ENV,
     AttemptRoute,
     RisaMoEController,

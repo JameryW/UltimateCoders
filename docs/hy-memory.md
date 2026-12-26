@@ -1,7 +1,7 @@
 # Hy-Memory 认知记忆后端
 
 Hy-Memory（腾讯混元，Apache-2.0，<https://github.com/Tencent-Hunyuan/Hy-Memory>，PyPI: `hy-memory`）
-是 UltimateCoders 的**认知记忆后端**：它从编码 Agent 的工具调用轨迹中自动抽取
+是 UltimateAgents 的**认知记忆后端**：它从编码 Agent 的工具调用轨迹中自动抽取
 事实与可复用经验，并在 `coding` 场景下维护一条**代码版本演化链**（diff chain）——
 “最终保留了哪个实现”这类问题可以跨会话回答。
 
@@ -9,7 +9,7 @@ Hy-Memory（腾讯混元，Apache-2.0，<https://github.com/Tencent-Hunyuan/Hy-M
 
 | 层 | 存放内容 | 写入方式 |
 |---|---|---|
-| `ultimate_coders.memory`（ShortTerm / LongTerm） | Agent **显式写入**的 KV 与语义检索 | `engine.read_memory/write_memory/search_memory` |
+| `ultimate_agents.memory`（ShortTerm / LongTerm） | Agent **显式写入**的 KV 与语义检索 | `engine.read_memory/write_memory/search_memory` |
 | **Hy-Memory（本文档）** | 从轨迹**自动抽取**的 facts / experiences + 版本演化链 | `CodingMemory.remember()` / MCP 工具 |
 
 ## 概念表
@@ -21,7 +21,7 @@ Hy-Memory（腾讯混元，Apache-2.0，<https://github.com/Tencent-Hunyuan/Hy-M
 | 默认模式 | `pro`（LLM 抽取 + reconcile；`lite` 忽略 scene 只存原文，`ultra` 强制开图） |
 | 场景 | `coding`（软件工程：facts + experiences + 版本链） |
 | 隔离坐标 | `user_id`（一级）/ `workspace_id`（仓库，建议 git remote 规范化）/ `branch` |
-| 来源标记 | 所有写入带 `source="ultimate-coders"`，召回可按来源过滤 |
+| 来源标记 | 所有写入带 `source="ultimate-agents"`，召回可按来源过滤 |
 | 存储 | ChromaDB 向量（默认）+ 本地 SQLite 元数据；图库可选（Kuzu / Neo4j） |
 | LLM / Embedding | OpenAI 兼容协议——DeepSeek / DashScope / OpenAI 均可 |
 
@@ -61,11 +61,11 @@ export MEMORY_DATA_DIR="/data/hy-memory"                    # 本地存储根
 ## 进程内使用
 
 ```python
-from ultimate_coders.agent.hy_memory import CodingMemory
+from ultimate_agents.agent.hy_memory import CodingMemory
 
 mem = CodingMemory(
     user_id="jameryw",
-    workspace_id="github.com/JameryW/UltimateCoders",
+    workspace_id="github.com/JameryW/UltimateAgents",
     branch="feat/hy-memory",
 )
 
@@ -125,7 +125,7 @@ export UC_HY_MEMORY_AUTO_CONTEXT=1   # 仅在合规 egress 审查通过后开启
 
 ## MCP 工具（沙箱内 Agent）
 
-`ultimate_coders.agent.engine_mcp` 在 hy-memory 可用时额外暴露两个工具
+`ultimate_agents.agent.engine_mcp` 在 hy-memory 可用时额外暴露两个工具
 （`mcp` 包或 `hy-memory` 包缺失时自动隐藏）：
 
 | 工具 | 用途 |
@@ -134,14 +134,14 @@ export UC_HY_MEMORY_AUTO_CONTEXT=1   # 仅在合规 egress 审查通过后开启
 | `remember_coding_memory` | 写入一条含工具调用的消息轨迹；可选 `supersede_fact_ids`（标记取代，不删除） |
 
 沙箱内的 MCP 子进程通过 `SHARED_ENV_ALLOWLIST` 拿到 `MEMORY_*` 变量
-（与 `UC_*` 控制面同级，见 `python/ultimate_coders/agent/sandbox.py` 的
+（与 `UC_*` 控制面同级，见 `python/ultimate_agents/agent/sandbox.py` 的
 `_HY_MEMORY_ENV_ALLOWLIST` 单例化元组）。
 
 ## Doctor（启动诊断，无 API 费用）
 
 ```bash
-python -m ultimate_coders.agent.hy_memory --check     # 人读
-python -m ultimate_coders.agent.hy_memory --json      # 机读（密钥脱敏）
+python -m ultimate_agents.agent.hy_memory --check     # 人读
+python -m ultimate_agents.agent.hy_memory --json      # 机读（密钥脱敏）
 ```
 
 检查链：包已安装 → 版本 ≥ 2.0.0 → LLM/Embedder 端点已配置 → 客户端可构造并关闭。

@@ -1,6 +1,6 @@
 # Research: Codebase Patterns
 
-- **Query**: Analyze UltimateCoders codebase to discover real patterns for filling .trellis/spec/ guidelines
+- **Query**: Analyze UltimateAgents codebase to discover real patterns for filling .trellis/spec/ guidelines
 - **Scope**: Internal
 - **Date**: 2026-06-11
 
@@ -192,7 +192,7 @@ pub async fn read(&self, key: &MemoryKey) -> Result<...> {
 ### Frontend (Python Agent Layer): Directory Structure
 
 ```
-python/ultimate_coders/
+python/ultimate_agents/
     __init__.py           # Top-level exports (Engine, Orchestrator, Worker, Memory types)
     config.py             # Configuration dataclasses (EngineConfig, StorageConfig, etc.)
     engine.py             # Engine factory — switches between local/gRPC mode

@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.review_labels import SCHEMA_VERSION, load_label_manifest
-from ultimate_coders.agent.typed_review import (
+from ultimate_agents.agent.review_labels import SCHEMA_VERSION, load_label_manifest
+from ultimate_agents.agent.typed_review import (
     REVIEWER_LABEL_PROVENANCE_ENV,
     clear_thresholds,
     load_threshold_artifact,

@@ -35,7 +35,7 @@ Root cause (verified live):
 
 - `config.rs`: read `UC_TIKV_PD_ENDPOINTS` (canonical), fall back to
   `UC_TIKV_ENDPOINT` (legacy alias), then default `127.0.0.1:2379`.
-- `python/ultimate_coders/config.py`: same canonical name + legacy alias.
+- `python/ultimate_agents/config.py`: same canonical name + legacy alias.
 - `docker-compose.yml`: PD `--advertise-client-urls=http://pd:2379` only
   (drop `127.0.0.1`).
 

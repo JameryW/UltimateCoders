@@ -1,8 +1,8 @@
-# Distributed AI Coding System (UltimateCoders)
+# Distributed AI Coding System (UltimateAgents)
 
 ## Goal
 
-设计并实现一个分布式 AI Coding 系统（UltimateCoders），支持多个 coding agent 以 Orchestrator-Worker 模式协同工作，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。让多个 AI Agent 像开发团队一样协作完成编码任务。
+设计并实现一个分布式 AI Coding 系统（UltimateAgents），支持多个 coding agent 以 Orchestrator-Worker 模式协同工作，共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。让多个 AI Agent 像开发团队一样协作完成编码任务。
 
 ## Requirements
 
@@ -85,7 +85,7 @@
 ### 项目结构
 
 ```
-ultimate-coders/
+ultimate-agents/
 ├── Cargo.toml                    # Workspace root
 ├── pyproject.toml                # Maturin build config
 ├── crates/
@@ -95,7 +95,7 @@ ultimate-coders/
 │   ├── uc-grpc-server/           # 独立 gRPC server 二进制
 │   └── uc-python/                # PyO3 Python binding
 ├── python/
-│   └── ultimate_coders/          # Python 人体工学层
+│   └── ultimate_agents/          # Python 人体工学层
 │       ├── engine.py             # create_engine() 工厂
 │       ├── agent/
 │       │   ├── orchestrator.py   # Orchestrator（LLM 分解/聚合）

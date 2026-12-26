@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.evolution import (
+from ultimate_agents.architecture.evolution import (
     EVOLUTION_ENABLED_ENV,
     MAX_STORED_CHAINS,
     AttemptEvolutionStore,

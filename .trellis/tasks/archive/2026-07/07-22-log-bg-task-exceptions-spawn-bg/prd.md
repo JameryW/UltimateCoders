@@ -62,5 +62,5 @@ def _on_bg_done(self, task: asyncio.Task[Any]) -> None:
 
 ## Technical Notes
 
-* File: `python/ultimate_coders/nats_worker.py` ~lines 1060-1070.
+* File: `python/ultimate_agents/nats_worker.py` ~lines 1060-1070.
 * Test: `tests/python/test_nats_worker_helpers.py` (follow existing `_make_worker` pattern).

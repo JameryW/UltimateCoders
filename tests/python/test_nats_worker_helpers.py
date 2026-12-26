@@ -21,9 +21,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.radio import RADIO_INBOX_DIR_ENV, RadioFileInbox
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.radio import RADIO_INBOX_DIR_ENV, RadioFileInbox
+from ultimate_agents.agent.types import (
     ChangeType,
     FileChange,
     StepUsage,
@@ -35,12 +35,12 @@ from ultimate_coders.agent.types import (
     TaskStatus,
     WorkflowStep,
 )
-from ultimate_coders.nats_worker import (
+from ultimate_agents.nats_worker import (
     NatsPublisher,
     _make_task_event_payload,
     _make_task_update_payload,
 )
-from ultimate_coders.nats_worker import NatsWorker as _NatsWorker
+from ultimate_agents.nats_worker import NatsWorker as _NatsWorker
 
 
 def _make_worker() -> _NatsWorker:
@@ -519,7 +519,7 @@ def test_load_js_seq_returns_zero_on_missing_key():
 
 def test_reset_subtask_to_pending_resets_assigned_subtask():
     """A dispatch-rejected subtask was ASSIGNED; must reset to PENDING."""
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     nw = _make_worker()
     nw._orchestrator = Orchestrator()
@@ -544,7 +544,7 @@ def test_reset_subtask_to_pending_resets_assigned_subtask():
 
 def test_reset_subtask_to_pending_skips_non_assigned():
     """Only ASSIGNED subtasks reset; a PENDING/COMPLETED one is untouched."""
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     nw = _make_worker()
     nw._orchestrator = Orchestrator()
@@ -564,7 +564,7 @@ def test_reset_subtask_to_pending_skips_non_assigned():
 
 
 def test_reset_subtask_to_pending_unknown_id_returns_false():
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     nw = _make_worker()
     nw._orchestrator = Orchestrator()
@@ -684,7 +684,7 @@ async def test_worker_send_heartbeat_refreshes_timestamp():
     """The liveness stamp must actually advance."""
     import asyncio
 
-    from ultimate_coders.agent.worker import Worker
+    from ultimate_agents.agent.worker import Worker
 
     w = Worker(worker_id="test-w")
     original = w._last_heartbeat_at
@@ -854,8 +854,8 @@ async def test_reclaim_timed_out_remote_subtasks():
     import asyncio
     from datetime import datetime, timedelta, timezone
 
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import (
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import (
         Subtask,
         SubtaskStatus,
         Task,
@@ -899,7 +899,7 @@ async def test_reclaim_timed_out_remote_subtasks():
 @pytest.mark.asyncio
 async def test_max_retry_failure_updates_task_timestamp():
     """A pending subtask at the retry limit must advance its parent snapshot."""
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     nw = _make_worker()
     orch = Orchestrator()
@@ -934,7 +934,7 @@ async def test_local_worker_stall_updates_parent_task_timestamp():
     """Stall recovery must update the parent task along with subtask state."""
     from datetime import timedelta
 
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     nw = _make_worker()
     orch = Orchestrator()
@@ -966,7 +966,7 @@ async def test_local_worker_stall_updates_parent_task_timestamp():
     async def stop_after_tick(_seconds: float) -> None:
         nw._running = False
 
-    with patch("ultimate_coders.nats_worker.asyncio.sleep", stop_after_tick):
+    with patch("ultimate_agents.nats_worker.asyncio.sleep", stop_after_tick):
         await nw._stale_worker_cleanup_loop()
 
     assert st.status == SubtaskStatus.PENDING
@@ -980,8 +980,8 @@ async def test_dispatch_remote_publish_failure_resets_to_pending():
     """A failed NATS publish must not leave the subtask ASSIGNED to 'remote'
     forever — reset to PENDING so it gets re-selected.
     """
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import (
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import (
         Subtask,
         SubtaskStatus,
         Task,
@@ -1019,8 +1019,8 @@ async def test_dashboard_worker_snapshot_includes_known_remote_workers():
     """
     from datetime import datetime, timezone
 
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import WorkerInfo
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import WorkerInfo
 
     nw = _make_worker()
     orch = Orchestrator()
@@ -1157,8 +1157,8 @@ async def test_stop_reports_in_progress_subtask_no_attrerror():
     AttributeError aborted the shutdown reporting loop, leaving in-flight
     subtasks IN_PROGRESS forever. Regression: IN_PROGRESS subtasks owned by
     this worker must be reported as failed on shutdown, no AttributeError."""
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import TaskStatus
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import TaskStatus
 
     nw = _make_worker()
     nw._orchestrator = Orchestrator()
@@ -1247,7 +1247,7 @@ async def test_handle_remote_subtask_result_reads_nested_payload():
 
 async def test_handle_remote_subtask_result_publishes_parent_terminal_snapshot():
     """Remote result handling publishes the Orchestrator's full task state."""
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     publisher = MagicMock()
     publisher.publish_update = AsyncMock()
@@ -1415,7 +1415,7 @@ def test_spawn_bg_logs_failed_task_exception(caplog: pytest.LogCaptureFixture) -
         async def _boom() -> None:
             raise ValueError("dispatch exploded")
 
-        caplog.set_level(logging.WARNING, logger="ultimate_coders.nats_worker")
+        caplog.set_level(logging.WARNING, logger="ultimate_agents.nats_worker")
         task = nw._spawn_bg(_boom())
         try:
             await task
@@ -1442,7 +1442,7 @@ def test_spawn_bg_cancelled_task_not_logged(caplog: pytest.LogCaptureFixture) ->
         async def _hang() -> None:
             await asyncio.sleep(60)
 
-        caplog.set_level(logging.WARNING, logger="ultimate_coders.nats_worker")
+        caplog.set_level(logging.WARNING, logger="ultimate_agents.nats_worker")
         task = nw._spawn_bg(_hang())
         await asyncio.sleep(0)
         task.cancel()
@@ -1525,7 +1525,7 @@ def test_registration_metadata_carries_contract_version():
     """The registration metadata (stable keys, additive) must echo the
     execution contract the worker speaks so ListWorkers consumers can see
     per-worker versions during a lockstep upgrade."""
-    from ultimate_coders.nats_worker import CONTRACT_VERSION
+    from ultimate_agents.nats_worker import CONTRACT_VERSION
 
     assert CONTRACT_VERSION == "v1"  # mirrors uc_types::CONTRACT_VERSION
     meta = json.loads(_make_worker()._registration_metadata())
@@ -1535,7 +1535,7 @@ def test_registration_metadata_carries_contract_version():
 def test_gateway_registration_sends_contract_version():
     """_register_with_gateway must hand the handshake version to the
     WorkerService RPC (explicit proto field, not metadata-only)."""
-    from ultimate_coders import nats_worker as nw_mod
+    from ultimate_agents import nats_worker as nw_mod
 
     nw = _make_worker()
     nw._mode = "worker"
@@ -1599,7 +1599,7 @@ async def test_heartbeat_w_info_and_grpc_hb_carry_contract_version():
     except asyncio.CancelledError:
         pass
 
-    from ultimate_coders.nats_worker import CONTRACT_VERSION
+    from ultimate_agents.nats_worker import CONTRACT_VERSION
 
     args, _kwargs = nw._publisher.publish_heartbeat.await_args
     w_info = args[1]
@@ -1795,7 +1795,7 @@ def test_execution_envelope_matches_rust_golden():
     (crates/uc-types/src/envelope.rs pins sha256("g-1:n-1:0") hex[:32] as
     ``394e2a22ec4c60361079d90a62b8a9b7``). If either side changes the preimage
     format or truncation, this test and the Rust one fail together."""
-    from ultimate_coders.nats_worker import _execution_envelope
+    from ultimate_agents.nats_worker import _execution_envelope
 
     env = _execution_envelope("g-1", "n-1", 0)
     assert env["idempotency_key"] == "394e2a22ec4c60361079d90a62b8a9b7"
@@ -1843,7 +1843,7 @@ def test_dispatch_remote_publishes_execution_envelope():
     nw._nc = FakeNc()  # type: ignore[assignment]
     nw._publisher = MagicMock()
 
-    from ultimate_coders.nats_worker import _execution_envelope
+    from ultimate_agents.nats_worker import _execution_envelope
 
     subtask = Subtask(
         id="st-9",
@@ -2094,7 +2094,7 @@ def test_task_update_payload_emits_review_only_when_a_verdict_exists() -> None:
     must produce NO key — the UI distinguishes "not reviewed" from "rejected"
     by presence, exactly like `usage_reported` does for cost/tokens.
     """
-    from ultimate_coders.agent.types import SubtaskReview
+    from ultimate_agents.agent.types import SubtaskReview
 
     reviewed = Task(
         id="t-review",

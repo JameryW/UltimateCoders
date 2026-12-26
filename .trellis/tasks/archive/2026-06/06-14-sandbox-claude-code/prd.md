@@ -2,7 +2,7 @@
 
 ## Goal
 
-在本地部署 UltimateCoders 系统，使用 sandbox 模式（Claude Code 作为统一执行引擎），Orchestrator 分解 + Worker 执行均通过 `claude` CLI，无需 Python 层 LLMClient。
+在本地部署 UltimateAgents 系统，使用 sandbox 模式（Claude Code 作为统一执行引擎），Orchestrator 分解 + Worker 执行均通过 `claude` CLI，无需 Python 层 LLMClient。
 
 ## What I already know
 
@@ -117,9 +117,9 @@
 ## Technical Notes
 
 * 关键文件：
-  - `python/ultimate_coders/agent/sandbox.py` — SandboxManager + ClaudeCodeAdapter（新增 DecomposeAdapter）
-  - `python/ultimate_coders/agent/orchestrator.py` — decompose_task()（新增 sandbox 路径）
-  - `python/ultimate_coders/agent/worker.py` — Worker._execute_in_sandbox()（已就绪）
+  - `python/ultimate_agents/agent/sandbox.py` — SandboxManager + ClaudeCodeAdapter（新增 DecomposeAdapter）
+  - `python/ultimate_agents/agent/orchestrator.py` — decompose_task()（新增 sandbox 路径）
+  - `python/ultimate_agents/agent/worker.py` — Worker._execute_in_sandbox()（已就绪）
   - `scripts/run_dashboard.py` — 参考模板
   - `scripts/run_sandbox.py` — 新建入口脚本
 * Claude CLI 已安装：v2.1.177 at `/Users/jameryw/.local/bin/claude`

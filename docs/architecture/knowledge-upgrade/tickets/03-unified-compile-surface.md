@@ -6,8 +6,8 @@
 
 **Blocked by:** 无（D2 已决定）；词汇来自 T01。
 **Spec:** [spec-p0.md](../spec-p0.md)
-**Status:** implemented（`python/ultimate_coders/agent/context_compiler.py`、
-`python/ultimate_coders/agent/worker.py::_execute_subtask`；focused cases in
+**Status:** implemented（`python/ultimate_agents/agent/context_compiler.py`、
+`python/ultimate_agents/agent/worker.py::_execute_subtask`；focused cases in
 `tests/python/test_context_compiler.py`、`tests/python/test_context_block.py`、
 `tests/python/test_context_outbox.py`）
 

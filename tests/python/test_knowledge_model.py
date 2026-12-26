@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 
 import pytest
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.model import (
     DEFAULT_EVIDENCE_TRUST,
     VERIFIED_EVIDENCE_KINDS,
     AttemptRef,

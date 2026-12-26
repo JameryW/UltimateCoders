@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.agent_kinds import (
+from ultimate_agents.agent.agent_kinds import (
     AGENT_PROFILES,
     GENERAL_TASK_TEMPLATE,
     AgentKind,
@@ -12,9 +12,9 @@ from ultimate_coders.agent.agent_kinds import (
     list_agent_profiles,
     normalize_agent_kind,
 )
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.types import Subtask, Task, WorkflowStep
-from ultimate_coders.agent.worker import _SUBTASK_USER_TEMPLATE, Worker
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.types import Subtask, Task, WorkflowStep
+from ultimate_agents.agent.worker import _SUBTASK_USER_TEMPLATE, Worker
 
 
 def test_builtin_catalogue_covers_coding_personal_research_and_automation():

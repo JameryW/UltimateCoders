@@ -15,7 +15,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.hy_memory import (  # noqa: E402
+from ultimate_agents.agent.hy_memory import (  # noqa: E402
     SUPERSEDED_REMOVED_KEY,
     SUPERSEDES_METADATA_KEY,
     CodingMemory,

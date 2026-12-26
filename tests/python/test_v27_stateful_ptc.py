@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.stateful_ptc import (
+from ultimate_agents.agent.stateful_ptc import (
     STATEFUL_PTC_ENV,
     DeterministicPlan,
     ProgrammaticSession,

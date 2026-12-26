@@ -14,8 +14,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as hll
-from ultimate_coders.agent.state_ledger import (
+from ultimate_agents.agent import harness_local_loop as hll
+from ultimate_agents.agent.state_ledger import (
     MAX_RENDER_CHARS,
     STATE_LEDGER_ENV,
     THRASH_THRESHOLD,
@@ -23,7 +23,7 @@ from ultimate_coders.agent.state_ledger import (
     ThrashWarning,
     state_ledger_enabled,
 )
-from ultimate_coders.search.state_filter import STATE_FILTER_ENV
+from ultimate_agents.search.state_filter import STATE_FILTER_ENV
 
 
 def _resp(tool_calls: list[tuple[str, dict]], text: str = "") -> SimpleNamespace:

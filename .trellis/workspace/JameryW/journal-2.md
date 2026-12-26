@@ -889,7 +889,7 @@ PR #204 merged. uc-lsp auto-falls-back to codegraph (same-process CodegraphClien
 修复 11 处 bug：override 不自动加载、volume 路径错、:? 注释矛盾、冗余 env、遗留注释、dev.yml UC_PG_URL、dev.yml Qdrant 端口、.env 误导、注释精准、--help 补全、CLAUDE.md 措辞。known limitation: Colima forwarder 不匹配（文档化）。
 
 ### Verification
-- ./run-gateway.sh up --docker: gateway Up (healthy), 索引走通 (UltimateCoders 4909 files 等)
+- ./run-gateway.sh up --docker: gateway Up (healthy), 索引走通 (UltimateAgents 4909 files 等)
 - compose override volumes merge = append
 - :? 空 + override 存在时报清晰错误
 - bash -n 通过, compose config 校验通过

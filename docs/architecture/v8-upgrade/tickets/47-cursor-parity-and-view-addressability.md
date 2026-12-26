@@ -12,7 +12,7 @@
 
 **Blocked by:** D23 (cursor rule), D24 (view)
 
-**Status:** implemented (`python/ultimate_coders/dashboard/app.py`,
+**Status:** implemented (`python/ultimate_agents/dashboard/app.py`,
 `dashboard/tests/terminalView.test.mjs`; tests in `tests/python/test_dashboard_effects.py`)
 
 - [x] Unknown `after` → 400 with the same message family as decisions

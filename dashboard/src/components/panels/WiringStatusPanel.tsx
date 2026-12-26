@@ -81,7 +81,7 @@ export function WiringStatusList({ data }: { data: WiringResponse }) {
 /**
  * Read-only execution-wiring inventory: which ledger upgrades have live
  * callers, the flags that arm them, and why a flag is blocked.  Same payload
- * as `python -m ultimate_coders.agent.wiring_status` / GET
+ * as `python -m ultimate_agents.agent.wiring_status` / GET
  * `/dashboard/api/wiring`; a failed fetch says so instead of inventing state.
  */
 export function WiringStatusPanel() {

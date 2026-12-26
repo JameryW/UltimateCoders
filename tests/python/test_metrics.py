@@ -8,7 +8,7 @@ import time
 from unittest.mock import patch
 
 import pytest
-from ultimate_coders.dashboard.metrics import (
+from ultimate_agents.dashboard.metrics import (
     MAX_EVENT_WINDOW,
     WINDOW_SECONDS,
     MetricsAggregator,
@@ -22,7 +22,7 @@ from ultimate_coders.dashboard.metrics import (
 @pytest.fixture(autouse=True)
 def _isolate_db(tmp_path):
     """Ensure MetricsAggregator tests use a temp db, not the real one."""
-    import ultimate_coders.dashboard.metrics as _m
+    import ultimate_agents.dashboard.metrics as _m
 
     _original = _m._ALERTS_DB_PATH
     _m._ALERTS_DB_PATH = str(tmp_path / "test.db")
@@ -78,7 +78,7 @@ class TestMetricsAggregator:
     def test_expired_events_are_purged_even_without_a_snapshot(self, monkeypatch) -> None:
         clock = [100.0]
         monkeypatch.setattr(
-            "ultimate_coders.dashboard.metrics.time.monotonic", lambda: clock[0]
+            "ultimate_agents.dashboard.metrics.time.monotonic", lambda: clock[0]
         )
         agg = MetricsAggregator()
         for _ in range(3):
@@ -202,7 +202,7 @@ class TestMetricsAggregator:
     def test_events_per_minute(self) -> None:
         agg = MetricsAggregator()
         # Ten events over one second give 600/min, independent of clock precision.
-        with patch("ultimate_coders.dashboard.metrics.time.monotonic", return_value=1000) as clock:
+        with patch("ultimate_agents.dashboard.metrics.time.monotonic", return_value=1000) as clock:
             for _ in range(10):
                 agg.record_event("task_completed", {"duration_ms": 1000})
             clock.return_value = 1001

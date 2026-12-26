@@ -5,8 +5,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import rubric_audit as ra
-from ultimate_coders.agent.rubric_audit import (
+from ultimate_agents.agent import rubric_audit as ra
+from ultimate_agents.agent.rubric_audit import (
     RubricChecks,
     audit_attempt,
     build_rubric,
@@ -221,7 +221,7 @@ class TestAudit:
 
 class TestWorkerWiring:
     def _worker(self):
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         return Worker.__new__(Worker)
 

@@ -28,8 +28,8 @@ case 记录**为什么这份工作存在**（来源 trigger）、**在什么授�
 | `project_id` | 执行范围 | case 的每次 run 都被限制在该范围内 |
 | `status: CaseStatus` | 治理状态 | 9 态，见 §3 |
 | `origin: CaseOrigin` | 来源 | `source` + `external_ref` + `thread_key` + `trigger_id`；`manual()` 表示人直接开 |
-| `contract_digest` | 原始人类请求的规范化摘要 | 与 worker 侧 `python/ultimate_coders/agent/contract.py` 的摘要对齐 |
-| `completion_conditions` | 完成条件的**不透明 JSON** | 求值归执行面（`python/ultimate_coders/agent/completion_conditions.py`） |
+| `contract_digest` | 原始人类请求的规范化摘要 | 与 worker 侧 `python/ultimate_agents/agent/contract.py` 的摘要对齐 |
+| `completion_conditions` | 完成条件的**不透明 JSON** | 求值归执行面（`python/ultimate_agents/agent/completion_conditions.py`） |
 | `mandate_id` | 当前有效授权 | `None` = **该 case 不得执行任何东西** |
 | `subscriptions` | 喂这个 case 的事件订阅 | PR04 |
 | `runs: Vec<CaseRun>` | 只追加的运行历史，上限 `MAX_RUN_HISTORY = 64` | `compacted_runs` 记被压缩掉的数量 |
@@ -208,8 +208,8 @@ to verify*），`finish_run` 把它映射到 `Verifying`，而不是 `Completed`
 
 | 层 | 谁拥有 | 在 case 里怎么体现 |
 | --- | --- | --- |
-| 请求契约 `contract_digest` | worker 侧 `python/ultimate_coders/agent/contract.py` 的规范化摘要 | 作为 `WorkCase.contract_digest` 保存，用于判断「case 的人类意图是否变了」 |
-| 完成条件 `completion_conditions` | 执行面 `python/ultimate_coders/agent/completion_conditions.py`（默认不强制，`UC_COMPLETION_CONDITIONS_ENFORCE` 关闭） | case 只存**不透明 JSON**，求值仍在执行面 |
+| 请求契约 `contract_digest` | worker 侧 `python/ultimate_agents/agent/contract.py` 的规范化摘要 | 作为 `WorkCase.contract_digest` 保存，用于判断「case 的人类意图是否变了」 |
+| 完成条件 `completion_conditions` | 执行面 `python/ultimate_agents/agent/completion_conditions.py`（默认不强制，`UC_COMPLETION_CONDITIONS_ENFORCE` 关闭） | case 只存**不透明 JSON**，求值仍在执行面 |
 | 运行结果 | 执行面 `TaskStore`/`GraphStore` | `CaseRun.outcome` 只是摘要；细节去执行面查 |
 | 授权 | 治理层 mandate | 执行面每次动工具/写路径前的判定（PR03） |
 

@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 import httpx
-from ultimate_coders.inference.service_contract import (
+from ultimate_agents.inference.service_contract import (
     DeploymentContractError,
     verify_hardware,
     verify_workspace,

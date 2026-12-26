@@ -17,7 +17,7 @@ import shutil
 import subprocess
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceHandle, WorkspaceManager
+from ultimate_agents.agent.workspace import WorkspaceHandle, WorkspaceManager
 
 GIT_TIMEOUT = 60
 

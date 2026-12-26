@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 
 import pytest
-from ultimate_coders.architecture.trajectory_export import (
+from ultimate_agents.architecture.trajectory_export import (
     TITOToken,
     TrajectoryExporter,
     TrajectoryRecord,

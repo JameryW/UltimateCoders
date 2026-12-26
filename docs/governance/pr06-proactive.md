@@ -2,8 +2,8 @@
 
 代码：`crates/uc-types/src/governance/proactive.rs`（模式、提案、gate、审计、watchdog 决策，纯函数）、
 `crates/uc-engine/src/governance/{proactive,watchdog}.rs`（`ProactiveGate`、`Watchdog` 的持久化）、
-`python/ultimate_coders/proactive/{__init__,modes,evaluator,watchdog_input}.py`（求值、模式解析、
-停滞信号与动作映射）、`python/ultimate_coders/dashboard/proactive_api.py`（HTTP 面）。
+`python/ultimate_agents/proactive/{__init__,modes,evaluator,watchdog_input}.py`（求值、模式解析、
+停滞信号与动作映射）、`python/ultimate_agents/dashboard/proactive_api.py`（HTTP 面）。
 proto：`crates/uc-grpc/proto/engine.proto:1384-1545`（`ProactiveService`，含 `ReportStall`/`ListAudit`）。
 
 ## 1. 一条硬规则，两处落地
@@ -31,7 +31,7 @@ Rust 侧不会自己想出建议。两侧通过 `proactive.proposal.submit` / `w
 
 `from_str_lossy` 把 `off`/`disabled`/空串都归到 `off`，其余不认识的返回 `None`
 （`proactive.rs:61-69`）——**不猜**。Python 侧的 `parse_proactive_mode` 遇到未知值回退 `off` 并打
-warning（`python/ultimate_coders/proactive/modes.py`），原则写在注释里：*A typo must never turn
+warning（`python/ultimate_agents/proactive/modes.py`），原则写在注释里：*A typo must never turn
 autonomy on* ——操作者必须察觉到功能**没**开，而不是它悄悄开了。
 
 `observe` 是唯一可以「不开审批就打开」的模式：它是有测量意义的档位（记录建议但不呈现、不执行）。
@@ -117,7 +117,7 @@ durable 路径（不发明 case）。仍**不** bump digest / **不**改 DAG / *
 一个细节值得记录：拒绝时提案**仍会被存下来**（`Observe` 模式下状态置为 `observed`），条件是
 `mode.evaluates()` 为真。理由写在注释里——让之后的审计能区分「我们看见了但没说」和「我们压根没看见」。
 
-HTTP 面（`python/ultimate_coders/dashboard/proactive_api.py`）刻意**不重复**这条规则：
+HTTP 面（`python/ultimate_agents/dashboard/proactive_api.py`）刻意**不重复**这条规则：
 空的 `evidence` 会被照原样转发，由网关拒绝并回 `deny_code`/`deny_detail`。理由：本地也判一次会让两处
 规则漂移，而投影层**不允许与控制面意见不一致**。被拒绝的提案返回 `200` + `accepted: false`
 ——请求成功了，答案是「不行」。
@@ -126,9 +126,9 @@ HTTP 面（`python/ultimate_coders/dashboard/proactive_api.py`）刻意**不重�
 
 ### 6.1 分工
 
-- **检测**（`python/ultimate_coders/agent/progress.py`）：归一化错误签名、判断「同样的失败又发生了，
+- **检测**（`python/ultimate_agents/agent/progress.py`）：归一化错误签名、判断「同样的失败又发生了，
   文件也没变」。`UC_PROGRESS_STALL_LIMIT`（默认 2）在这一侧。
-- **信号**（`python/ultimate_coders/proactive/watchdog_input.py` 的 `build_stall_signal`）：把检测器
+- **信号**（`python/ultimate_agents/proactive/watchdog_input.py` 的 `build_stall_signal`）：把检测器
   结论、尝试/重规划计数、已确认外部效果 id（`effect_ledger`）拼成
   `watchdog.stall.report` 载荷。**每个数字都是抄来的，不发明**。
 - **处置**（Rust `WatchdogConfig::decide`）：决定 continue / retry / replan / escalate / stop。
@@ -197,7 +197,7 @@ key 为 `"{task_id}:{now_ms}"`，落在 `watchdog_decision` 命名空间
 这条记录回答的是运维最常问的问题：**「当时为什么重规划了？」**——答案在 `no_progress_count` 与
 剩余预算里，而不是「模型觉得该重规划」。
 
-## 8. HTTP 面（`python/ultimate_coders/dashboard/proactive_api.py`）
+## 8. HTTP 面（`python/ultimate_agents/dashboard/proactive_api.py`）
 
 | 端点 | 对应 op |
 | --- | --- |

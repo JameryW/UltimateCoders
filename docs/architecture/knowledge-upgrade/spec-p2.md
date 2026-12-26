@@ -12,7 +12,7 @@ Blocked by: D4（已决定）、D1（权威存储已决定）。Builds on P1 的
 
 ## What to build
 
-1. **证据账本（`python/ultimate_coders/knowledge/evidence.py`）**，命名空间
+1. **证据账本（`python/ultimate_agents/knowledge/evidence.py`）**，命名空间
    `knowledge_evidence` / `knowledge_claims`：
    - `record_evidence(*, attempt, kind, payload=None, scope=None,
      visibility=Visibility.ATTEMPT, revision=None, summary="", trust_class=None,
@@ -41,7 +41,7 @@ Blocked by: D4（已决定）、D1（权威存储已决定）。Builds on P1 的
      min_visibility=Visibility.ATTEMPT, limit=50)`：`visible()` 只返回
      `VALIDATED`/`PROMOTED`，按 可见性 rank 降序 → confidence 降序 → id 升序
      稳定排序。
-2. **认知门（`python/ultimate_coders/knowledge/gate.py`）**：
+2. **认知门（`python/ultimate_agents/knowledge/gate.py`）**：
    - `EpistemicGate.can_read(*, record_visibility, record_scope,
      reader_visibility=None, reader_scope=None, binding=None,
      reader_revision="", same_chain=False) -> GateDecision`：

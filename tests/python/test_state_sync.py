@@ -7,7 +7,7 @@ network dependency.
 
 from __future__ import annotations
 
-from ultimate_coders.agent.state_sync import (
+from ultimate_agents.agent.state_sync import (
     ContextInjector,
     FileChangeEvent,
     FileChangeEventType,

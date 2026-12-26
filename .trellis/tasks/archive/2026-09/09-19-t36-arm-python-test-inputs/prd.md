@@ -35,8 +35,8 @@
 | 闭包推导 | `crates/uc-python/Cargo.toml` `[dependencies]` | `uc-types`、`uc-engine`（`default-features=false, features=["storage","indexing"]`）、`uc-grpc` |
 | 反向确认 | 同文件：**无** `uc-grpc-server` | `uc-grpc-server` 是独立 binary crate ⇒ 不在闭包内 |
 | 其他根级构建配置 | `git ls-files 'rust-toolchain*' '.cargo/**' 'clippy.toml' 'rustfmt.toml' '**/build.rs'` | 只有 `crates/uc-grpc/build.rs`（**在** `crates/uc-grpc/**` 内）⇒ 闭包无遗漏项 |
-| Python 侧是否真消费 | `python/ultimate_coders/engine.py:17` | `from ultimate_coders._uc_core import PyEngine, PySearchQuery`（`try/except ImportError` 兜底 `None`） |
-| 谁在测它 | `git grep -ln 'ultimate_coders.engine\|PyEngine\|_uc_core' -- tests` | **2** 个文件：`test_async_engine.py`（25 条，本地 **25 passed in 0.61s**，**不在** 8 个 skipped 里）、`test_affinity_placement.py` |
+| Python 侧是否真消费 | `python/ultimate_agents/engine.py:17` | `from ultimate_agents._uc_core import PyEngine, PySearchQuery`（`try/except ImportError` 兜底 `None`） |
+| 谁在测它 | `git grep -ln 'ultimate_agents.engine\|PyEngine\|_uc_core' -- tests` | **2** 个文件：`test_async_engine.py`（25 条，本地 **25 passed in 0.61s**，**不在** 8 个 skipped 里）、`test_affinity_placement.py` |
 | 暴露面大小 | `git grep -c '#\[pyclass\]\|#\[pymethods\]' -- crates/uc-python` | `engine.rs` / `scheduler.rs` / `types.rs` 三文件 + `lib.rs` 的 `#[pymodule]`，合计 **30+ 处**装饰器 |
 
 ---

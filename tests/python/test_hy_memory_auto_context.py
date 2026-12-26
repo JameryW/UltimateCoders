@@ -15,13 +15,13 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.context_compiler import (  # noqa: E402
+from ultimate_agents.agent.context_compiler import (  # noqa: E402
     Tier,
     compile_context,
     from_hy_memory_block,
     from_search_block,
 )
-from ultimate_coders.agent.hy_memory import (  # noqa: E402
+from ultimate_agents.agent.hy_memory import (  # noqa: E402
     HY_MEMORY_AUTO_CONTEXT_ENV,
     CodingMemory,
     build_hy_memory_context_block,
@@ -89,7 +89,7 @@ def test_build_block_injects_when_enabled(monkeypatch: pytest.MonkeyPatch) -> No
 def test_build_block_soft_skips_when_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(HY_MEMORY_AUTO_CONTEXT_ENV, "1")
     monkeypatch.setattr(
-        "ultimate_coders.agent.hy_memory.hy_memory_available",
+        "ultimate_agents.agent.hy_memory.hy_memory_available",
         lambda: False,
     )
     assert build_hy_memory_context_block("timeout") is None

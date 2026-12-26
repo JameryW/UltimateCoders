@@ -7,9 +7,9 @@ with runner stamping, `mint_report_result` cross-role refusal, and
 
 **Blocked by:** D11
 
-**Status:** implemented (`python/ultimate_coders/inference/models.py`,
-`python/ultimate_coders/inference/benchmark.py`,
-`python/ultimate_coders/inference/workflow.py`; tests in
+**Status:** implemented (`python/ultimate_agents/inference/models.py`,
+`python/ultimate_agents/inference/benchmark.py`,
+`python/ultimate_agents/inference/workflow.py`; tests in
 `tests/python/test_eval_role.py` and `tests/python/test_report_uplift.py`)
 
 - [x] `BenchmarkSpec.eval_role` (default select) and runner stamping (success + early return)

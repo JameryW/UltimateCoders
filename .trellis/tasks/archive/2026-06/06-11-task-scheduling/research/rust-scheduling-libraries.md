@@ -1,6 +1,6 @@
 # Research: Rust Scheduling Libraries
 
-- **Query**: Compare tokio-cron-scheduler, apalis, fang, and custom tokio::time solutions for scheduling in UltimateCoders
+- **Query**: Compare tokio-cron-scheduler, apalis, fang, and custom tokio::time solutions for scheduling in UltimateAgents
 - **Scope**: Mixed (internal codebase + external libraries)
 - **Date**: 2026-06-11
 
@@ -120,7 +120,7 @@ Key observations from codebase:
 | Production readiness | Good | Pre-release (RC) | RC version | Custom code |
 | Integration effort | Low | Medium-High | Medium | High (for cron) |
 
-### Integration Considerations for UltimateCoders
+### Integration Considerations for UltimateAgents
 
 1. **tokio-cron-scheduler** aligns most closely with the project's needs because:
    - It supports both cron expressions and one-shot/interval scheduling

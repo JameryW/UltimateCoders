@@ -6,7 +6,7 @@ unretrieved exception, `_nats_client` was already set so nothing retried, and th
 silently stopped receiving NATS events — the only trace was a GC warning. The publisher it
 had just created also stayed bound to the closed client.
 
-**Status:** implemented (`python/ultimate_coders/dashboard/app.py`; tests in
+**Status:** implemented (`python/ultimate_agents/dashboard/app.py`; tests in
 `tests/python/test_dashboard_nats_binding.py`)
 
 - [x] `_retry_connect_once()` claims success only after subscribe; on failure it drops and

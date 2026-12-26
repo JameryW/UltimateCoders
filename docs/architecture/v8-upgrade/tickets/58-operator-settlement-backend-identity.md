@@ -24,7 +24,7 @@ with no warning to say why.
 - `test_a_confirmed_receipt_is_not_reported_twice` — a settled receipt is not a new
   settlement.
 
-**Status:** implemented (`python/ultimate_coders/inference/reconcile.py`,
+**Status:** implemented (`python/ultimate_agents/inference/reconcile.py`,
 `tests/python/test_metainfer_effect_settlement.py`)
 
 **Boundary:** only the identity resolution changed; what counts as evidence (the remote

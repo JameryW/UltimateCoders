@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 
 def _make_request(host: str = "10.0.0.1", query: bytes = b"") -> Request:

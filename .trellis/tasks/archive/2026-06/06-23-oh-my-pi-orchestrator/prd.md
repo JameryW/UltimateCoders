@@ -9,7 +9,7 @@
 > `task.py list` 一直把它算作 **0 个活动任务**；本文件也已随目录从 `.trellis/tasks/` 移入
 > `archive/2026-06/`。判断「升级/里程碑是否全部完成」时，**不要把它读成欠账**。
 
-# PRD: 基于 oh-my-pi 构建 UltimateCoders Orchestrator
+# PRD: 基于 oh-my-pi 构建 UltimateAgents Orchestrator
 
 ## 1. 背景与动机
 

@@ -79,7 +79,7 @@ scripts/check-codex-issue-flow.py
 
 | 突变 | 期望失败行 | 实测 |
 |---|---|---|
-| M1 `AGENTS.md` 丢 `$ultimatecoders-issue-flow` 指针 | `AGENTS.md does not point to …` | rc 1 ✓ |
+| M1 `AGENTS.md` 丢 `$ultimateagents-issue-flow` 指针 | `AGENTS.md does not point to …` | rc 1 ✓ |
 | M2 某技能 `name:` 漂移（`tdd` → `tdd-renamed`） | `skill name mismatch: …` | rc 1 ✓ |
 | M3 入口技能插入 `[TODO` | `entry skill contains an unfinished TODO` | rc 1 ✓ |
 | M4 `agents/openai.yaml` 去掉 `default_prompt:` | `entry skill metadata is missing a default prompt` | rc 1 ✓ |

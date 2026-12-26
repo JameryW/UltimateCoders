@@ -1,6 +1,6 @@
 # V9 Architecture Upgrade Map
 
-This map records the six opt-in upgrades in `python/ultimate_coders/architecture/`.
+This map records the six opt-in upgrades in `python/ultimate_agents/architecture/`.
 Every component is independently flag-gated, defaults to off, and is safe to
 import when its flag is unset. The package does not create a second scheduler,
 a second knowledge authority, or a second mandate store.
@@ -131,7 +131,7 @@ Verification:
 
 ```bash
 .venv/Scripts/python.exe -m pytest tests/python/test_architecture_*.py -q
-.venv/Scripts/python.exe -m ruff check python/ultimate_coders/architecture
+.venv/Scripts/python.exe -m ruff check python/ultimate_agents/architecture
 ```
 
 ## Non-goals

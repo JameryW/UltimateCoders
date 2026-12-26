@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.knowledge.claims import (
+from ultimate_agents.knowledge.claims import (
     ACCEPTED_MERGE_STATUSES,
     MAX_SIGNATURE_CHARS,
     attempt_scope,
@@ -23,17 +23,17 @@ from ultimate_coders.knowledge.claims import (
     record_failure_claim,
     validate_and_promote_delivery,
 )
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.gate import REASON_ATTEMPT_STALE, REASON_GRAPH_SCOPE_MISSING
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.gate import REASON_ATTEMPT_STALE, REASON_GRAPH_SCOPE_MISSING
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     ClaimStatus,
     EvidenceKind,
     KnowledgeScope,
     Visibility,
 )
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 REVISION = "a" * 40
 

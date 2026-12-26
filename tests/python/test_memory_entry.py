@@ -13,7 +13,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.memory.memory import MemoryEntry, MemoryKey
+from ultimate_agents.memory.memory import MemoryEntry, MemoryKey
 
 
 def _py_entry(**overrides):
@@ -140,7 +140,7 @@ class TestF61ImportanceAndSearch:
         """Engine returning None (unavailable) must not raise TypeError."""
         from unittest.mock import MagicMock
 
-        from ultimate_coders.memory.memory import LongTermMemory
+        from ultimate_agents.memory.memory import LongTermMemory
 
         engine = MagicMock()
         engine.search_memory = MagicMock(return_value=None)

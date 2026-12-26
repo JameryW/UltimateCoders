@@ -51,7 +51,7 @@ export function registerSchedulerTools(pi: ExtensionAPI, bridge: GrpcBridge): vo
 		name: "uc_scheduler",
 		label: "UC Scheduler",
 		description:
-			"Manage the UltimateCoders cron scheduler. " +
+			"Manage the UltimateAgents cron scheduler. " +
 			"Get scheduler status (running flag, night window, jobs, execution history), " +
 			"trigger a job to run immediately, add a new cron job, remove a job, or " +
 			"pause/resume a job (pausing keeps the job and its execution history, " +

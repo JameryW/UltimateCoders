@@ -16,16 +16,16 @@ arbiter can. These tests pin that second observation point:
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.merge_arbiter import MergeArbiter
-from ultimate_coders.knowledge.gate import REASON_PUSH_UNKNOWN
-from ultimate_coders.knowledge.integration import (
+from ultimate_agents.agent.merge_arbiter import MergeArbiter
+from ultimate_agents.knowledge.gate import REASON_PUSH_UNKNOWN
+from ultimate_agents.knowledge.integration import (
     INTEGRATION_STRATEGY,
     integration_attempt,
     integration_binding,
     record_integration,
 )
-from ultimate_coders.knowledge.model import ClaimStatus, EvidenceKind, KnowledgeScope, Visibility
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.model import ClaimStatus, EvidenceKind, KnowledgeScope, Visibility
+from ultimate_agents.runtime_state import RuntimeState
 
 SHA = "e" * 40
 
@@ -224,7 +224,7 @@ class TestRecordIntegration:
                 raise RuntimeError("page projection broke")
 
         monkeypatch.setattr(
-            "ultimate_coders.knowledge.integration.KnowledgePages", _BrokenPages
+            "ultimate_agents.knowledge.integration.KnowledgePages", _BrokenPages
         )
         summary = record_integration(
             state,
@@ -315,7 +315,7 @@ class TestArbiterWiring:
         assert _pages(state)[0]["scope"]["branch"] == "main"
 
     async def test_orchestrator_passes_task_graph_scope_to_arbiter(tmp_path):
-        from ultimate_coders.agent.orchestrator import Orchestrator
+        from ultimate_agents.agent.orchestrator import Orchestrator
 
         scopes = []
 

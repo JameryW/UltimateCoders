@@ -106,7 +106,7 @@ The Orchestrator uses internal method callbacks rather than external callback re
 
 ### Error Handling in Callbacks
 
-Memory persistence failures are logged but do not fail the operation (`python/ultimate_coders/agent/worker.py:3007-3067`, `_save_checkpoint`):
+Memory persistence failures are logged but do not fail the operation (`python/ultimate_agents/agent/worker.py:3007-3067`, `_save_checkpoint`):
 
 ```python
 if self.engine is None:
@@ -128,9 +128,9 @@ not a template for new handlers.
 The `EditIntent` event type enables conflict detection. Workers declare their intent to edit a file/region before making changes:
 
 ```python
-# Python-side: ultimate_coders.agent.conflict owns the detector, and
+# Python-side: ultimate_agents.agent.conflict owns the detector, and
 # nats_worker._execute_subtask_with_context declares/releases around each run
-from ultimate_coders.agent.conflict import ConflictDetector, EditIntent, EditType, LineRange
+from ultimate_agents.agent.conflict import ConflictDetector, EditIntent, EditType, LineRange
 
 detector = ConflictDetector()
 intent = EditIntent(

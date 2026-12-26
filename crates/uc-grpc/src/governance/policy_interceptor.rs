@@ -39,7 +39,7 @@
 
 // `tonic::Status` is the crate-wide transport error type and the generated service
 // traits return it by value; newer Clippy flags it as a large `Err` variant. The
-// crate already allows this for the generated code (see `crate::ultimate_coders`),
+// crate already allows this for the generated code (see `crate::ultimate_agents`),
 // and these helpers exist to produce exactly that type.
 #![allow(clippy::result_large_err)]
 

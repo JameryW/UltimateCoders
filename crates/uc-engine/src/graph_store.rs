@@ -3336,7 +3336,7 @@ mod tests {
 
     #[test]
     fn graph_scope_validation_accepts_concrete_scope() {
-        assert!(graph_scope_is_valid("ultimate-coders"));
+        assert!(graph_scope_is_valid("ultimate-agents"));
         assert!(graph_scope_is_valid(" p1 "), "non-blank passes");
     }
 

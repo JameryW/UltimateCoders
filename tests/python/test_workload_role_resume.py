@@ -17,9 +17,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.inference import MetaInferResult, MetaInferTask, Oracle, OraclePolicy
-from ultimate_coders.inference.benchmark import BenchmarkRunner, BenchmarkSpec
-from ultimate_coders.inference.workflow import OptimizationWorkflow
+from ultimate_agents.inference import MetaInferResult, MetaInferTask, Oracle, OraclePolicy
+from ultimate_agents.inference.benchmark import BenchmarkRunner, BenchmarkSpec
+from ultimate_agents.inference.workflow import OptimizationWorkflow
 
 
 def _make_repository(tmp_path: Path) -> Path:

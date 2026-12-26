@@ -42,7 +42,7 @@ export function registerWorkerTools(pi: ExtensionAPI, bridge: GrpcBridge): void 
 		name: "uc_worker",
 		label: "UC Worker",
 		description:
-			"Manage UltimateCoders workers. " +
+			"Manage UltimateAgents workers. " +
 			"List all connected workers with load/capabilities/heartbeat, " +
 			"check a specific worker's availability (worker_id supports prefix matching), " +
 			"scale the worker cluster to a target count (docker compose; workers self-register/deregister), " +

@@ -12,8 +12,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.memory.grepmem_memorix import GREPMEM_MEMORIX_ENV
-from ultimate_coders.memory.memory import (
+from ultimate_agents.memory.grepmem_memorix import GREPMEM_MEMORIX_ENV
+from ultimate_agents.memory.memory import (
     LongTermMemory,
     MemoryEntry,
     MemoryKey,

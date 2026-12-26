@@ -19,9 +19,9 @@ import asyncio
 from unittest.mock import patch
 
 import pytest
-from ultimate_coders.agent.context_compiler import compile_context
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.routing import (
+from ultimate_agents.agent.context_compiler import compile_context
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.routing import (
     DEFAULT_REPAIR_SCALE,
     ENV_ROUTE_TABLE,
     FailureKind,
@@ -33,9 +33,9 @@ from ultimate_coders.agent.routing import (
     classify_failure,
     derive_risk,
 )
-from ultimate_coders.agent.sandbox import SandboxConfig
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import SandboxConfig
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker
 
 
 def _subtask(description: str, files: tuple[str, ...] = (), caps: tuple[str, ...] = ()) -> Subtask:
@@ -437,7 +437,7 @@ def _run_with_recorder(worker: Worker, subtask: Subtask, error: str):
 
     worker._publish_event = _record  # type: ignore[assignment]
     with patch.object(worker, "_execute_in_sandbox", side_effect=_failing_sandbox(error, counter)):
-        with patch("ultimate_coders.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
+        with patch("ultimate_agents.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
             result = asyncio.run(worker.execute_subtask(subtask))
     return counter[0], events, result
 
@@ -521,7 +521,7 @@ class TestWorkerFailureActions:
 
         worker._publish_event = _record  # type: ignore[assignment]
         with patch.object(worker, "_execute_in_sandbox", side_effect=_boom):
-            with patch("ultimate_coders.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
+            with patch("ultimate_agents.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
                 result = asyncio.run(worker.execute_subtask(subtask))
         assert result.success is False
         assert not any(t == "subtask_retry" for t, _ in events)
@@ -558,8 +558,8 @@ class TestWorkerContextRiskRouting:
 
         worker._publish_event = _record  # type: ignore[assignment]
         with patch.object(worker, "_execute_in_sandbox", side_effect=_ok):
-            with patch("ultimate_coders.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
-                with patch("ultimate_coders.agent.worker.compile_context", side_effect=_capture):
+            with patch("ultimate_agents.agent.worker.asyncio.sleep", side_effect=_instant_sleep):
+                with patch("ultimate_agents.agent.worker.compile_context", side_effect=_capture):
                     asyncio.run(worker.execute_subtask(subtask))
         return captured
 

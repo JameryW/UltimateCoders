@@ -2,7 +2,7 @@
 
 ## Goal
 
-为 UltimateCoders 增加任务调度能力，支持夜间任务编排，让系统可以在低负载时段自动执行批量任务（如代码审查、索引重建、知识库整理等），最大化资源利用率。
+为 UltimateAgents 增加任务调度能力，支持夜间任务编排，让系统可以在低负载时段自动执行批量任务（如代码审查、索引重建、知识库整理等），最大化资源利用率。
 
 ## Requirements
 
@@ -99,7 +99,7 @@
    - 类型定义：ScheduledTask（id, description, cron, execute_after, night_window, enabled...）
    - ExecutionHistory（id, scheduled_task_id, started_at, completed_at, status, result_summary）
 
-4. **Python: `Scheduler`** (`python/ultimate_coders/agent/scheduler.py`)
+4. **Python: `Scheduler`** (`python/ultimate_agents/agent/scheduler.py`)
    - PyO3 桥接 Rust SchedulerService
    - `create_job()`, `list_jobs()`, `cancel_job()`, `get_execution_history()`
    - `load_config(path)`: 解析 YAML 并调用 create_job 加载系统维护任务
@@ -120,7 +120,7 @@
 
 ## Decision (ADR-lite)
 
-**Context**: 需要为 UltimateCoders 增加任务调度能力，支持夜间任务编排。需选择调度引擎和夜间执行模式。
+**Context**: 需要为 UltimateAgents 增加任务调度能力，支持夜间任务编排。需选择调度引擎和夜间执行模式。
 **Decision**: 方案 A — Time-Window Guard + tokio-cron-scheduler
 - Rust 侧用 `tokio-cron-scheduler` 实现 cron 触发 + 持久化（PostgreSQL/NATS 后端）
 - 执行前检查 Time-Window Guard，窗口外延迟到下一个窗口
@@ -144,8 +144,8 @@
 
 ### 相关文件
 * `crates/uc-engine/src/scheduler/` — 已有 placeholder，需实现
-* `python/ultimate_coders/agent/orchestrator.py` — Orchestrator 实现，需集成调度触发
-* `python/ultimate_coders/agent/types.py` — Task/Subtask 类型定义
+* `python/ultimate_agents/agent/orchestrator.py` — Orchestrator 实现，需集成调度触发
+* `python/ultimate_agents/agent/types.py` — Task/Subtask 类型定义
 * `crates/uc-types/src/engine.rs` — EngineApi trait，可能需扩展调度方法
 * `crates/uc-engine/src/local.rs` — LocalEngine，需集成 SchedulerService
 * `crates/uc-python/src/lib.rs` — PyO3 暴露，需暴露调度 API

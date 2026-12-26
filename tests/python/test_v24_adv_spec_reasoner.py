@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.adv_spec_reasoner import (
+from ultimate_agents.agent.adv_spec_reasoner import (
     ADV_SPEC_REASONER_ENV,
     AdversarialSpeculativeReasoner,
     DraftModel,

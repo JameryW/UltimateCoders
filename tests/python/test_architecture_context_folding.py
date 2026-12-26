@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.architecture.context_folding import (
+from ultimate_agents.architecture.context_folding import (
     ACPFolder,
     FoldCheckpoint,
     ReadLedger,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.foresight_residual_auditor import (
+from ultimate_agents.acceptance.foresight_residual_auditor import (
     FORESIGHT_RESIDUAL_AUDITOR_ENV,
     UNVERIFIED_RESIDUAL_TAINT,
     BoundaryKind,

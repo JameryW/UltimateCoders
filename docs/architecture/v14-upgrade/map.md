@@ -13,10 +13,10 @@ second scheduler, a model service, or a second knowledge authority.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | HerAgent setup blocks | `crates/uc-engine/src/her_block_checkpoint.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `HerBlockController` exported from `uc-engine` | library only |
-| CAMP-II file memory distillation | `python/ultimate_coders/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
-| Foresight / residual audit | `python/ultimate_coders/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
+| CAMP-II file memory distillation | `python/ultimate_agents/agent/camp2_file_memory_opd.py` | `UC_CAMP2_FILE_MEMORY_OPD` | harness `.uc_memory` prompt refresh | wired (opt-in) |
+| Foresight / residual audit | `python/ultimate_agents/acceptance/foresight_residual_auditor.py` | `UC_FORESIGHT_RESIDUAL_AUDITOR` | worker inherited-workspace audit | wired (opt-in) |
 | CrossSWE contract propagation | `crates/uc-engine/src/cross_repo_coordinator.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossRepoCoordinator` exported from `uc-engine` | library only |
-| RepoNorm compliance | `python/ultimate_coders/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude + worker patch audit (authored rules) | wired (opt-in) |
+| RepoNorm compliance | `python/ultimate_agents/search/reponorm_compliance.py` | `UC_REPONORM_COMPLIANCE` | harness norm prelude + worker patch audit (authored rules) | wired (opt-in) |
 | XRepoSkill evolution | `packages/uc-orchestrator/src/skills/xreposkill_distiller.ts` | n/a (library) | explicit `/uc xreposkill <traces.json>` command | wired (command) |
 | DiDPO / A2Agent credit | `packages/uc-orchestrator/src/rl/didpo_trainer.ts` | n/a (library) | explicit `/uc didpo <samples.json>` command | wired (command) |
 
@@ -40,7 +40,7 @@ checkpointed ids, patch-backs, and the replay flag.
 
 ## CAMP-II file-memory distillation (#44)
 
-`python/ultimate_coders/agent/camp2_file_memory_opd.py` uses the native file
+`python/ultimate_agents/agent/camp2_file_memory_opd.py` uses the native file
 interfaces `.uc_memory/notes.md` and `.uc_memory/continuation.md` instead of a
 dedicated memory tool. `validate_memory_path` rejects every path outside that
 allowlist. `FileMemorySession` appends structured writes with step, evidence,
@@ -54,7 +54,7 @@ it is a pure scorer and does not update weights.
 
 ## Foresight and residual audit (#45)
 
-`python/ultimate_coders/acceptance/foresight_residual_auditor.py` treats a
+`python/ultimate_agents/acceptance/foresight_residual_auditor.py` treats a
 workspace inherited from a failed attempt as untrusted. `ForesightAuditor`
 measures the dirty ratio, labels every pre-modified file
 `UNVERIFIED_RESIDUAL_TAINT`, and requires a zero-trust re-audit against the
@@ -82,7 +82,7 @@ the report. `topological_order` provides a deterministic provider-first order.
 
 ## RepoNorm compliance (#46)
 
-`python/ultimate_coders/search/reponorm_compliance.py` models the ledger's
+`python/ultimate_agents/search/reponorm_compliance.py` models the ledger's
 machine-checkable policy package. `RepoNormExtractor.extract` derives atomic
 rules from documentation and Git history using policy cues (must, never,
 required, forbidden, prefer) and assigns a category and severity. Each rule
@@ -140,9 +140,9 @@ Verification performed on 2026-11-23:
 # 30 passed, 4077 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/camp2_file_memory_opd.py \
-  python/ultimate_coders/acceptance/foresight_residual_auditor.py \
-  python/ultimate_coders/search/reponorm_compliance.py \
+  python/ultimate_agents/agent/camp2_file_memory_opd.py \
+  python/ultimate_agents/acceptance/foresight_residual_auditor.py \
+  python/ultimate_agents/search/reponorm_compliance.py \
   tests/python/test_v14_*.py
 # All checks passed
 

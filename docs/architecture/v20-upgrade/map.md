@@ -11,10 +11,10 @@ scheduler, or live route is introduced, and every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Harness awareness routing | `crates/uc-engine/src/harness_awareness.rs`, `crates/uc-python/src/harness_awareness.rs` | `UC_HARNESS_AWARENESS` | worker attempt-health telemetry + retry adapter selection | wired (opt-in) |
-| Rate-limited explicit state | `python/ultimate_coders/search/state_filter.py`, `python/ultimate_coders/agent/state_ledger.py` | `UC_STATE_FILTER`, `UC_STATE_LEDGER` | run-state snapshot and thrash signal per write/command | wired (opt-in) |
+| Rate-limited explicit state | `python/ultimate_agents/search/state_filter.py`, `python/ultimate_agents/agent/state_ledger.py` | `UC_STATE_FILTER`, `UC_STATE_LEDGER` | run-state snapshot and thrash signal per write/command | wired (opt-in) |
 | MemSidecar scheduling | `crates/uc-engine/src/mem_sidecar.rs`, `crates/uc-python/src/mem_sidecar.rs` | `UC_MEMSIDECAR`, `UC_MEMSIDECAR_CONFIDENCE` | long-term memory semantic/lexical route selection | wired (opt-in) |
-| EvoGroup shared harness | `python/ultimate_coders/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
-| SWE-WhatIf replay | `python/ultimate_coders/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | archived |
+| EvoGroup shared harness | `python/ultimate_agents/agent/evogroup_harness.py` | `UC_EVOGROUP_HARNESS` | group-agent harness; no orchestrator caller yet | archived |
+| SWE-WhatIf replay | `python/ultimate_agents/acceptance/swe_whatif_replay.py` | `UC_SWE_WHATIF_REPLAY` | evaluation; no acceptance caller yet | archived |
 | Behavioral fingerprint | `packages/uc-orchestrator/src/telemetry/behavior_fingerprint.ts` | n/a (library) | explicit `/uc behavior [task-id]` telemetry command | wired (command) |
 
 ## Harness awareness telemetry routing (#79)
@@ -136,9 +136,9 @@ Verification performed on 2026-11-24:
 # 30 passed, 4251 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/search/state_filter.py \
-  python/ultimate_coders/agent/evogroup_harness.py \
-  python/ultimate_coders/acceptance/swe_whatif_replay.py \
+  python/ultimate_agents/search/state_filter.py \
+  python/ultimate_agents/agent/evogroup_harness.py \
+  python/ultimate_agents/acceptance/swe_whatif_replay.py \
   tests/python/test_v20_*.py
 # All checks passed
 

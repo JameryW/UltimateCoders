@@ -1,7 +1,7 @@
 """Acceptance is evidence-based, not the backend's success string."""
 
 import pytest
-from ultimate_coders.inference import BenchmarkResult, Oracle, OraclePolicy
+from ultimate_agents.inference import BenchmarkResult, Oracle, OraclePolicy
 
 
 def test_correct_patch_with_slower_tpot_is_rejected():

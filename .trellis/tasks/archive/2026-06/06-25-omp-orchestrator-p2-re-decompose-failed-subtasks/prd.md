@@ -55,4 +55,4 @@ Add `tryRedecompose()` method to UCOrchestrator. Called from `executeWaves()` wh
 
 ### Python 侧 reference
 
-* `python/ultimate_coders/agent/orchestrator.py` lines 1803-1888 — _try_redecompose_failed()
+* `python/ultimate_agents/agent/orchestrator.py` lines 1803-1888 — _try_redecompose_failed()

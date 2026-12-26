@@ -20,7 +20,7 @@ client.
 The first and third were run against the unfixed file (`git stash` on `app.py`) and fail
 there — the tests catch the bug rather than describing the fix.
 
-**Status:** implemented (`python/ultimate_coders/dashboard/app.py`,
+**Status:** implemented (`python/ultimate_agents/dashboard/app.py`,
 `tests/python/test_dashboard_nats_binding.py`)
 
 **Boundary:** shutdown itself is unchanged (drain, then clear); nothing here reconnects on

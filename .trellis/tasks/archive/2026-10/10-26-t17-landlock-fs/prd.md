@@ -52,7 +52,7 @@ Must not regress NetworkMode; must not touch worker NATS/Gateway.
 ## Requirements (evolving)
 
 * Add `UC_LANDLOCK_ENFORCE` (default off; same truthy parser as other UC flags).
-* New module `python/ultimate_coders/agent/landlock.py`:
+* New module `python/ultimate_agents/agent/landlock.py`:
   `LandlockError`, `LandlockApplyPlan`, `landlock_enforce_enabled`,
   `platform_supports_landlock`, `plan_landlock`, `apply_landlock_argv`,
   `set_landlock_applicator` / reset helpers.

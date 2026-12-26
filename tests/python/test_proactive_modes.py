@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 
 import pytest
-from ultimate_coders.proactive.modes import (
+from ultimate_agents.proactive.modes import (
     DEFAULT_PROACTIVE_MODE,
     ENV_PROACTIVE_MODE,
     PROACTIVE_MODES,
@@ -20,7 +20,7 @@ from ultimate_coders.proactive.modes import (
     proactive_mode_from_env,
 )
 
-_MODES_LOGGER = "ultimate_coders.proactive.modes"
+_MODES_LOGGER = "ultimate_agents.proactive.modes"
 
 
 def test_default_is_off_and_evaluates_nothing(monkeypatch: pytest.MonkeyPatch) -> None:

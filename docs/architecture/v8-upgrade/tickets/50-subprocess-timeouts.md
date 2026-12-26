@@ -20,8 +20,8 @@
 (driver wedge) occupies a worker slot while every scheduler still sees it as working.
 Bounded calls turn that into a loud failure.
 
-**Status:** implemented (`python/ultimate_coders/inference/workflow.py`,
-`python/ultimate_coders/inference/runner.py`,
+**Status:** implemented (`python/ultimate_agents/inference/workflow.py`,
+`python/ultimate_agents/inference/runner.py`,
 `scripts/check-subprocess-timeouts.py`,
 `tests/python/test_check_subprocess_timeouts.py`, `.github/workflows/ci-scripts.yml`,
 `README.md`)

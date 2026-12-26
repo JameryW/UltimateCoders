@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 import pytest
-from ultimate_coders.agent.sandbox import (
+from ultimate_agents.agent.sandbox import (
     ADAPTER_ENV_ALLOWLIST,
     BASE_ENV_ALLOWLIST,
     ENV_EXTRA_ENV_VAR,
@@ -204,7 +204,7 @@ class TestAllowlistConstruction:
 
     def test_plugin_declared_key_env_is_honoured(self, monkeypatch):
         """A plugin's api_key_env is added without core-code changes."""
-        import ultimate_coders.agent.registry as registry_mod
+        import ultimate_agents.agent.registry as registry_mod
 
         monkeypatch.setattr(registry_mod, "api_key_env_for", lambda _agent: "PLUGIN_API_KEY")
         names = SandboxConfig(agent=UNKNOWN_AGENT).child_env_allowlist()

@@ -46,7 +46,7 @@
 
 ## Technical Notes
 
-* 关键文件: `python/ultimate_coders/agent/orchestrator.py`, `python/ultimate_coders/nats_worker.py`, `crates/uc-grpc/src/server.rs`, `crates/uc-grpc/src/local_worker.rs`
+* 关键文件: `python/ultimate_agents/agent/orchestrator.py`, `python/ultimate_agents/nats_worker.py`, `crates/uc-grpc/src/server.rs`, `crates/uc-grpc/src/local_worker.rs`
 * Engine.submit_task 签名需要扩展支持 task_id 参数
 * SandboxManager 需要暴露 public execute_decompose 或类似方法
 * broadcast channel 改为 lag detection + sync_required 通知模式

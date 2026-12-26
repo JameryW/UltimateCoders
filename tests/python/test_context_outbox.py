@@ -13,18 +13,18 @@ from __future__ import annotations
 import itertools
 
 import pytest
-from ultimate_coders.agent.context_compiler import (
+from ultimate_agents.agent.context_compiler import (
     ContextItem,
     Tier,
     compile_context,
 )
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.context_outbox import (
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.context_outbox import (
     ContextManifestOutbox,
     manifest_key,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture
@@ -100,7 +100,7 @@ def test_repeat_record_with_same_summary_is_a_no_op(state, monkeypatch):
     key = manifest_key("t", "s", 0)
     clock = itertools.count(1000.0)
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: next(clock)
+        "ultimate_agents.context_outbox.time.time", lambda: next(clock)
     )
     outbox.record(key, summary=summary)
 
@@ -132,7 +132,7 @@ def test_repeat_record_with_different_summary_moves_its_recorded_at(state, monke
     key = manifest_key("t", "s", 0)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     outbox.record(key, summary=_summary(budget=100))
     clock["now"] = 5000.0
@@ -152,7 +152,7 @@ def test_recent_surfaces_the_latest_recompile_as_the_newest(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     outbox.record(manifest_key("t", "s", 0), summary=_summary(budget=100))
     clock["now"] = 3000.0
@@ -192,7 +192,7 @@ def test_recent_is_a_time_window_not_a_key_window(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, budget, at in (("a", 100, 1000.0), ("m", 200, 2000.0), ("z", 300, 3000.0)):
         clock["now"] = at
@@ -230,11 +230,11 @@ def test_recent_scan_walks_past_one_query_page(state, monkeypatch):
     # to 2, five compiles whose newest record holds the last key require
     # three cursor pages; a single-page scan keeps only the first two keys
     # and misses the newest.
-    monkeypatch.setattr("ultimate_coders.context_outbox.SCAN_PAGE", 2)
+    monkeypatch.setattr("ultimate_agents.context_outbox.SCAN_PAGE", 2)
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, at in zip("abcde", (1000.0, 2000.0, 3000.0, 4000.0, 5000.0)):
         clock["now"] = at
@@ -247,7 +247,7 @@ def test_recent_scopes_subtasks_and_keeps_the_colon_boundary(state, monkeypatch)
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for key, budget, at in (
         (manifest_key("t", "s1", 0), 100, 1000.0),
@@ -290,7 +290,7 @@ def test_recent_before_cursor_walks_the_sorted_window_once(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, at in (
         ("d", 4000.0),
@@ -321,7 +321,7 @@ def test_recent_rejects_a_cursor_outside_the_scan_scope(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     outbox.record(manifest_key("t", "s1", 0), summary=_summary())
     outbox.record(manifest_key("other", "s1", 0), summary=_summary())
@@ -344,7 +344,7 @@ def test_history_limit_is_an_oldest_key_window(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for attempt, at in ((0, 1000.0), (1, 2000.0), (2, 3000.0)):
         clock["now"] = at
@@ -360,7 +360,7 @@ def test_task_history_limit_is_an_oldest_key_window(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for attempt, at in ((0, 1000.0), (1, 2000.0), (2, 3000.0)):
         clock["now"] = at
@@ -382,7 +382,7 @@ def test_total_counts_the_scan_not_the_window(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for i in range(101):
         clock["now"] = 1000.0 + i
@@ -397,11 +397,11 @@ def test_total_counts_the_scan_not_the_window(state, monkeypatch):
 def test_total_walks_past_one_query_page(state, monkeypatch):
     # One state.query page must not cap the count: SCAN_PAGE narrowed to 2
     # and five compiles mean a single-page count reports 2.
-    monkeypatch.setattr("ultimate_coders.context_outbox.SCAN_PAGE", 2)
+    monkeypatch.setattr("ultimate_agents.context_outbox.SCAN_PAGE", 2)
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, at in zip("abcde", (1000.0, 2000.0, 3000.0, 4000.0, 5000.0)):
         clock["now"] = at
@@ -417,7 +417,7 @@ def test_total_scopes_to_one_subtask(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for key, at in (
         (manifest_key("t", "sa", 0), 1000.0),
@@ -440,7 +440,7 @@ def test_total_keeps_the_colon_boundary(state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for key, at in (
         (manifest_key("task-1", "s1", 0), 1000.0),

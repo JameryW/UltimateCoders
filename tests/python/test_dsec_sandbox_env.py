@@ -30,14 +30,14 @@ from typing import Any
 
 import pytest
 import yaml
-from ultimate_coders.agent import harness_deepseek, sandbox_dsec
-from ultimate_coders.agent.registry import (
+from ultimate_agents.agent import harness_deepseek, sandbox_dsec
+from ultimate_agents.agent.registry import (
     api_key_env_for,
     create_adapter,
     ensure_builtin_plugins,
     registry,
 )
-from ultimate_coders.agent.sandbox import (
+from ultimate_agents.agent.sandbox import (
     ADAPTER_ENV_ALLOWLIST,
     SandboxManager,
 )

@@ -16,13 +16,13 @@
   "base_branch": "cursor/t8-approx-prune-autodisable-7c92",
   "worktree_path": null,
   "commit": "083d01ad",
-  "pr_url": "https://github.com/JameryW/UltimateCoders/pull/786",
+  "pr_url": "https://github.com/JameryW/UltimateAgents/pull/786",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "python/ultimate_coders/inference/approx_eval.py",
-    "python/ultimate_coders/metainfer_service/execution.py",
+    "python/ultimate_agents/inference/approx_eval.py",
+    "python/ultimate_agents/metainfer_service/execution.py",
     "tests/python/test_approx_prune.py"
   ],
   "notes": "Merged as #786; P1 T8 complete.",

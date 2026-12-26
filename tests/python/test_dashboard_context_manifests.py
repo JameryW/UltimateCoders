@@ -14,9 +14,9 @@ from unittest.mock import MagicMock
 
 import pytest
 from starlette.requests import Request
-from ultimate_coders.context_outbox import ContextManifestOutbox, manifest_key
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.context_outbox import ContextManifestOutbox, manifest_key
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.runtime_state import RuntimeState
 
 
 def _request(query: str = "", host: str = "127.0.0.1") -> Request:
@@ -181,7 +181,7 @@ async def test_total_is_the_scan_count_not_the_window(app_and_state, monkeypatch
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for attempt, at in ((0, 1000.0), (1, 2000.0), (2, 3000.0)):
         clock["now"] = at
@@ -203,7 +203,7 @@ async def test_total_respects_the_subtask_scope(app_and_state, monkeypatch):
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for key, at in (
         (manifest_key("t1", "s1", 0), 1000.0),
@@ -227,7 +227,7 @@ async def test_order_recent_is_a_time_window_not_a_key_window(app_and_state, mon
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, budget, at in (("a", 100, 1000.0), ("z", 300, 3000.0)):
         clock["now"] = at
@@ -249,7 +249,7 @@ async def test_order_recent_respects_the_subtask_scope(app_and_state, monkeypatc
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for key, budget, at in (
         (manifest_key("t1", "s1", 0), 100, 1000.0),
@@ -319,7 +319,7 @@ async def test_recent_pagination_returns_a_cursor_for_the_next_page(
     outbox = ContextManifestOutbox(state)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.context_outbox.time.time", lambda: clock["now"]
+        "ultimate_agents.context_outbox.time.time", lambda: clock["now"]
     )
     for subtask, at in (("a", 1000.0), ("b", 2000.0), ("c", 3000.0)):
         clock["now"] = at

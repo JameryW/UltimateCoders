@@ -7,8 +7,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/typed_review.py` and
-`python/ultimate_coders/agent/typed_review_thresholds.py`.
+Modules: `python/ultimate_agents/agent/typed_review.py` and
+`python/ultimate_agents/agent/typed_review_thresholds.py`.
 
 Trigger: any change to the typed-review flag, label registry, CV threshold
 loader/registry, `review_for_kind`, or mapping into completion
@@ -54,7 +54,7 @@ def completion_evidence_from_outcome(outcome: TypedReviewOutcome) -> dict: ...
 def apply_typed_review(kind: FailureKind | str, evidence: Mapping) -> dict: ...
 ```
 
-`FailureKind` is imported from `ultimate_coders.agent.routing` — no parallel enum.
+`FailureKind` is imported from `ultimate_agents.agent.routing` — no parallel enum.
 
 ---
 

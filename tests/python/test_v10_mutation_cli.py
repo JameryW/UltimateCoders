@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from ultimate_coders.acceptance.mutation_cli import main
+from ultimate_agents.acceptance.mutation_cli import main
 
 
 def _tree(root, files):

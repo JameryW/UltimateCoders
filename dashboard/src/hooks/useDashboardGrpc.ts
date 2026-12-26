@@ -299,6 +299,7 @@ export function useDashboardGrpc(opts: UseDashboardGrpcOptions) {
   const grpcFailureCountRef = useRef(0);
   const sseFailureCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enabled = opts.enabled !== false;
   const optsRef = useRef(opts);
   // eslint-disable-next-line react-hooks/refs -- stable-callback ref-mirror: synchronous to avoid one-frame race in reconnect timers
   optsRef.current = opts;
@@ -657,9 +658,14 @@ export function useDashboardGrpc(opts: UseDashboardGrpcOptions) {
   // ── Lifecycle ─────────────────────────────────────────────
 
   useEffect(() => {
+    if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- disconnect transport and clear state when the auth gate closes
+      disconnect();
+      return;
+    }
     connect();
     return disconnect;
-  }, [connect, disconnect]);
+  }, [connect, disconnect, enabled]);
 
   return {
     connectionState,

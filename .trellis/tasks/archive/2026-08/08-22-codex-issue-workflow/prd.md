@@ -14,7 +14,7 @@ Create a durable, issue-driven Codex workflow based on the supplied reference: a
 ## Requirements
 
 * Vendor the required Matt Pocock skills into the repository's `.agents/skills/` directory so a fresh Codex checkout discovers the full workflow without relying on a developer's global skill folder.
-* Create a project-local `ultimatecoders-issue-flow` skill as the single Codex entry point. It must route planning work to the Matt skills and route implementation work to a new Trellis task.
+* Create a project-local `ultimateagents-issue-flow` skill as the single Codex entry point. It must route planning work to the Matt skills and route implementation work to a new Trellis task.
 * Add concise repository configuration for the issue tracker, label vocabulary, and domain-document locations that the upstream skills expect.
 * Prefer GitHub Issues when the GitHub CLI is authenticated; otherwise use the upstream local Markdown ticket convention. The fallback must be deterministic and must not create or change remote GitHub state.
 * Keep one implementation ticket in one Trellis task and one fresh Codex context. Parallel work is permitted only for tickets with no unmet blockers and no overlapping file scope.
@@ -23,7 +23,7 @@ Create a durable, issue-driven Codex workflow based on the supplied reference: a
 
 ## Acceptance Criteria
 
-* [ ] A fresh checkout exposes the required workflow skills in `.agents/skills/` and exposes `$ultimatecoders-issue-flow` as the project entry point.
+* [ ] A fresh checkout exposes the required workflow skills in `.agents/skills/` and exposes `$ultimateagents-issue-flow` as the project entry point.
 * [ ] A contributor can follow the documented six-stage path from idea to reviewed ticket completion without needing undocumented global setup.
 * [ ] `docs/agents/` identifies the GitHub-preferred tracker, the local fallback, the label vocabulary, and the project domain-document locations.
 * [ ] The flow records a spec and ticket dependencies in the active tracker; tickets include their acceptance criteria and blockers.

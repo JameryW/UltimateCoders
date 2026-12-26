@@ -6,7 +6,7 @@ Worker 当前能力标签只声明 `[code,search,memory,test,decompose,review,mc
 
 ## What I already know
 
-* 能力标签硬编码在 `python/ultimate_coders/agent/worker.py:224` `_derive_capabilities()`：`["code","search","memory","test","decompose","review"]`，动态追加 `mcp` / `mcp:<server>`（如 `mcp:uc-engine`）/ 可选 `codegraph` / `agent:<name>`。
+* 能力标签硬编码在 `python/ultimate_agents/agent/worker.py:224` `_derive_capabilities()`：`["code","search","memory","test","decompose","review"]`，动态追加 `mcp` / `mcp:<server>`（如 `mcp:uc-engine`）/ 可选 `codegraph` / `agent:<name>`。
 * Worker 注册：`Worker.capabilities` → `get_info()` → `NatsWorker._register_with_gateway()` (nats_worker.py:1336) → gRPC `RegisterWorker` → Rust `WorkerRegistry::register` (worker_service.rs:187)。
 * Rust 能力匹配 `WorkerRegistry::workers_with_capabilities` (worker_service.rs:132) = 严格 AND-subset：worker 必须持有 ALL required caps，且心跳 < 60s。调度门控在 server.rs:1659 / 2182；Python 侧镜像在 nats_worker.py:1417。
 * Python worker 无自有 tool dispatcher，工具全靠 spawn 子进程（ClaudeCodeAdapter/CodexAdapter/DecomposeAdapter in sandbox.py），通过 `SandboxConfig.tools/allowed_tools/disallowed_tools/mcp_configs` 配置。
@@ -44,8 +44,8 @@ Worker 当前能力标签只声明 `[code,search,memory,test,decompose,review,mc
 ## Implementation Status
 
 完成。文件：
-- `python/ultimate_coders/agent/fs_mcp.py` — 新 uc-fs MCP server（read_file/write_file/edit_file，workspace 路径隔离）
-- `python/ultimate_coders/agent/worker.py` — 注册 uc-fs + `_derive_capabilities` 补 lsp/file-edit/browser/debug + AGENT_PROFILES `file-edit` profile
+- `python/ultimate_agents/agent/fs_mcp.py` — 新 uc-fs MCP server（read_file/write_file/edit_file，workspace 路径隔离）
+- `python/ultimate_agents/agent/worker.py` — 注册 uc-fs + `_derive_capabilities` 补 lsp/file-edit/browser/debug + AGENT_PROFILES `file-edit` profile
 - `tests/python/test_worker_capabilities.py` — 19 个新测试（路径安全 5 + 工具 8 + 能力派生 6）
 
 ## Definition of Done (team quality bar)
@@ -63,7 +63,7 @@ Worker 当前能力标签只声明 `[code,search,memory,test,decompose,review,mc
 
 ## Technical Approach
 
-1. **uc-fs MCP server** (`python/ultimate_coders/agent/fs_mcp.py`)：照 `engine_mcp.py` 模板，stdio server 名 `uc-fs`，工具：
+1. **uc-fs MCP server** (`python/ultimate_agents/agent/fs_mcp.py`)：照 `engine_mcp.py` 模板，stdio server 名 `uc-fs`，工具：
    - `write_file`（path/content/create_dirs）
    - `edit_file`（path/old_string/new_string/replace_all）—— 精确 str_replace
    - `read_file`（path/offset/limit）—— 配套只读

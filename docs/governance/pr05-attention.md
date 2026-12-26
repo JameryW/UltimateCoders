@@ -2,8 +2,8 @@
 
 代码：`crates/uc-types/src/governance/attention.rs`（种类分类、排序键、容量算术，纯函数）、
 `crates/uc-engine/src/governance/attention.rs`（`AttentionBoard`：持久化投影）、
-`python/ultimate_coders/attention/{model,capacity}.py`（Python 投影与人类预留策略）、
-`python/ultimate_coders/dashboard/attention_api.py`（HTTP 面）。
+`python/ultimate_agents/attention/{model,capacity}.py`（Python 投影与人类预留策略）、
+`python/ultimate_agents/dashboard/attention_api.py`（HTTP 面）。
 proto：`crates/uc-grpc/proto/engine.proto:1295-1382`（`AttentionService` + `CapacityProto`）。
 
 ## 1. 「少打扰」的两半
@@ -37,7 +37,7 @@ proto：`crates/uc-grpc/proto/engine.proto:1295-1382`（`AttentionService` + `Ca
 测试：`waiting_for_ci_never_holds_a_worker_slot`、`only_needs_human_interrupts_a_human`、
 `attention_kind_tokens_round_trip`。
 
-Python 侧把同一张表做成**按 kind 建键的字典**（`python/ultimate_coders/attention/model.py`）：
+Python 侧把同一张表做成**按 kind 建键的字典**（`python/ultimate_agents/attention/model.py`）：
 新增一个 kind 却忘了分类会直接 `KeyError`，而不是静默继承某个默认值——这比 Rust 的穷举 match
 更啰嗦，但同样 fail-closed。
 
@@ -87,7 +87,7 @@ gateway*），这样两个客户端同时请求也看到同一份清单。测试
 
 ## 5. 人类优先预留（`UC_ATTENTION_HUMAN_RESERVE`）
 
-策略在 `python/ultimate_coders/attention/capacity.py`，默认 `1`：
+策略在 `python/ultimate_agents/attention/capacity.py`，默认 `1`：
 
 ```
 无开放 needs_human 项            → worker_slots_reserved_human = 0
@@ -176,7 +176,7 @@ Python 侧 `tests/python/test_attention_capacity.py`）。
 `capacity_reflects_the_live_worker_registry`（两个容量 2 的 worker + 一个旧版 worker → total 4，
 空注册表回退到配置值）。
 
-## 7. HTTP 面（`python/ultimate_coders/dashboard/attention_api.py`）
+## 7. HTTP 面（`python/ultimate_agents/dashboard/attention_api.py`）
 
 | 端点 | 对应 op | 说明 |
 | --- | --- | --- |

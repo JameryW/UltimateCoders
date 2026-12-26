@@ -63,5 +63,5 @@ The ResultAggregator's `_verify(command)` (aggregator.py:263) runs a verificatio
 * `crates/uc-engine/src/scheduler/config.rs:46` — JobFile
 * `crates/uc-types/src/scheduler.rs` — ScheduledTask
 * `crates/uc-grpc/src/scheduler_dispatch.rs` — NatsSubmitDispatcher (#553)
-* `python/ultimate_coders/nats_worker.py:1281` — _handle_submit
+* `python/ultimate_agents/nats_worker.py:1281` — _handle_submit
 * #550 PRD — deferred verify_command

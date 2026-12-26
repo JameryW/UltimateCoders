@@ -6,9 +6,9 @@
 
 **Blocked by:** T07（账本）、T08（门的集成/推送条件）、D1（权威存储）
 **Spec:** [spec-p3.md](../spec-p3.md)
-**Status:** implemented（采集：`python/ultimate_coders/agent/worker.py::
+**Status:** implemented（采集：`python/ultimate_agents/agent/worker.py::
 _record_delivery_evidence`；orchestrator 角色的合并侧：
-`python/ultimate_coders/agent/merge_arbiter.py::_record_integration` →
+`python/ultimate_agents/agent/merge_arbiter.py::_record_integration` →
 `knowledge/integration.py::record_integration`。worker 以
 `visibility=attempt` 写 `MERGE_RECEIPT` / `PUSH_VERDICT`；arbiter 为每个合并分支
 以 `visibility=repository` 写收据，stage `canonical` 且有 graph scope 时校验 PASS

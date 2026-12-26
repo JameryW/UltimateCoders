@@ -6,8 +6,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     ClaimStatus,
     EvidenceKind,
@@ -15,15 +15,15 @@ from ultimate_coders.knowledge.model import (
     RevisionBinding,
     Visibility,
 )
-from ultimate_coders.knowledge.retrieval import (
+from ultimate_agents.knowledge.retrieval import (
     RETRIEVAL_SOURCE,
     _bitemporal_project,
     claims_to_context_items,
     knowledge_context_items,
     retrieve_claims,
 )
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 GRAPH_SCOPE = KnowledgeScope(graph_id="g1", branch="main")
 REVISION = "a" * 40

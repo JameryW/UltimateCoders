@@ -32,7 +32,7 @@ GOVERNANCE_README = GOVERNANCE_DIR / "README.md"
 ARCHITECTURE_DOC = REPO_ROOT / "docs" / "architecture.md"
 BRIDGE_RS = REPO_ROOT / "crates" / "uc-grpc" / "src" / "governance" / "bridge.rs"
 PROTO = REPO_ROOT / "crates" / "uc-grpc" / "proto" / "engine.proto"
-PYTHON_CLIENT_DIR = REPO_ROOT / "python" / "ultimate_coders"
+PYTHON_CLIENT_DIR = REPO_ROOT / "python" / "ultimate_agents"
 
 #: Backticked identifiers long enough to be a symbol name rather than prose.
 IDENTIFIER = re.compile(r"`([a-z][a-z0-9_]{9,})`")

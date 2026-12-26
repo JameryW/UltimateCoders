@@ -14,8 +14,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.nats_worker import MergeGate
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.nats_worker import MergeGate
 
 # ── Cross-language golden ───────────────────────────────────────
 

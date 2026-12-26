@@ -8,10 +8,10 @@ deterministic write-scope conflict detector; no reviewer or model is called.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.parallact_mesh import PARALLACT_MESH_ENV
-from ultimate_coders.agent.types import Subtask, SubtaskStatus, Task
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.parallact_mesh import PARALLACT_MESH_ENV
+from ultimate_agents.agent.types import Subtask, SubtaskStatus, Task
 
 
 def _subtask(

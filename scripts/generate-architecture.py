@@ -19,14 +19,14 @@ LABELS = {
         "Python 规划 · Rust 调度 · Worker 执行",
     ),
     "description": (
-        "Service overview of UltimateCoders. Dashboard and optional OMP "
+        "Service overview of UltimateAgents. Dashboard and optional OMP "
         "connect to the Rust Gateway; "
         "the Dashboard API and Python planner exchange messages through NATS. "
         "The Gateway dispatches "
         "ready nodes to Python Workers through JetStream; Workers register through gRPC. "
         "Shared services provide search, memory, persistence and model APIs. Optional MetaInfer "
         "produces inference candidates; UC benchmarks and accepts or rolls them back.",
-        "UltimateCoders 服务架构：Dashboard 和可选 OMP 连接 Rust Gateway；Dashboard API、Python "
+        "UltimateAgents 服务架构：Dashboard 和可选 OMP 连接 Rust Gateway；Dashboard API、Python "
         "规划器通过 NATS 交换消息。Gateway 经 JetStream 派发就绪节点，Worker 经 gRPC 注册。"
         "共享服务提供检索、记忆、持久化和模型 API。可选 MetaInfer 生成推理候选，"
         "UC 负责基准测试、验收和回滚。",
@@ -107,12 +107,12 @@ LABELS = {
         "默认：TaskStore + 持久事件 · Graph Attempt：UC_DATABASE_URL + UC_GRAPH_SHADOW=on。",
     ),
     "overview_description": (
-        "Overview of UltimateCoders: Dashboard and optional OMP submit tasks; "
+        "Overview of UltimateAgents: Dashboard and optional OMP submit tasks; "
         "Python plans DAGs and Rust owns task state and dispatch. NATS connects the control "
         "plane to scalable Workers in isolated Git worktrees. Workers also expose MCP tool "
         "servers (engine/fs/lsp) to their coding agents. Shared services supply search, "
         "memory and models. Optional MetaInfer supplies specialized GPU tools, with UC acceptance.",
-        "UltimateCoders 概览：Dashboard 和可选 OMP 提交任务；Python 规划 DAG，"
+        "UltimateAgents 概览：Dashboard 和可选 OMP 提交任务；Python 规划 DAG，"
         "Rust 管理任务状态与调度。NATS 连接控制层和隔离 worktree 中的可扩展 Worker。"
         "Worker 还向编程 Agent 暴露 MCP 工具服务（engine/fs/lsp）。"
         "共享服务提供检索、记忆和模型；可选 MetaInfer 提供 GPU 工具，UC 负责验收。",
@@ -152,7 +152,7 @@ class Diagram:
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
             f'viewBox="0 0 {width} {height}" preserveAspectRatio="xMidYMid meet" '
             f'xml:lang="{language}" role="img" aria-labelledby="title desc">',
-            f'  <title id="title">UltimateCoders · {escape(LABELS["title"][self.locale])}</title>',
+            f'  <title id="title">UltimateAgents · {escape(LABELS["title"][self.locale])}</title>',
             f'  <desc id="desc">{escape(LABELS[description][self.locale])}</desc>',
             "  <defs>",
             '    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
@@ -230,7 +230,7 @@ def render(language: str) -> str:
     text, rect, edge, card = diagram.text, diagram.rect, diagram.edge, diagram.card
 
     # Header and legend. No promotional headline competes with the diagram.
-    text("ULTIMATECODERS", 40, 48, 16, "section muted")
+    text("ULTIMATEAGENTS", 40, 48, 16, "section muted")
     text("title", 40, 98, 38, "heading")
     text("subtitle", 40, 136, 21, "muted")
     edge("M1080 82 H1112")
@@ -333,7 +333,7 @@ def render_overview(language: str, *, portrait: bool = False) -> str:
     width, height = (620, 1436) if portrait else (1200, 800)
     diagram = Diagram(language, width, height, "overview_description")
     text, rect, edge = diagram.text, diagram.rect, diagram.edge
-    text("ULTIMATECODERS", 32, 44, 16, "section muted")
+    text("ULTIMATEAGENTS", 32, 44, 16, "section muted")
     text("title", 32, 94, 36, "heading")
     text("subtitle", 32, 132, 21, "muted")
 

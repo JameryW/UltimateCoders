@@ -26,7 +26,7 @@ test("selecting a historical task renders persisted subtask state and result", a
         description: "Read the file",
         status: "completed",
         depends_on: [],
-        result: "# UltimateCoders",
+        result: "# UltimateAgents",
       }],
     };
     const html = renderToStaticMarkup(React.createElement(TasksPanel, {
@@ -37,7 +37,7 @@ test("selecting a historical task renders persisted subtask state and result", a
       onFlush: () => {},
     }));
     assert.match(html, /Task detail: Read README heading/);
-    assert.match(html, /# UltimateCoders/);
+    assert.match(html, /# UltimateAgents/);
     assert.match(html, /terminal-task-row[^"]*is-selected|is-selected[^"]*terminal-task-row/);
   } finally {
     await vite.close();

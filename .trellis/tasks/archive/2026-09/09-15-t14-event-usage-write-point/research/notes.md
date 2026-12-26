@@ -63,7 +63,7 @@ WHERE attempt_id = $1 AND status = 'RUNNING'
 
 ## 7. 集成测试的真跑与假通过判据
 
-- 命令（本地）：`UC_PG_URL_TEST=postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders`
+- 命令（本地）：`UC_PG_URL_TEST=postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents`
   `cargo test -p uc-engine --features storage --test graph_store_integration -- --ignored --nocapture --test-threads=1`
 - **必须带 `--nocapture`**：`connect_or_skip` 的 `SKIP` 走被 libtest 捕获的输出流，
   不带时日志里数不到 SKIP，于是 `0 skipped` 既可能是真跑也可能是全跳过。

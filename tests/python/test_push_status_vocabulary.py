@@ -18,19 +18,19 @@ import re
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.push_status import (
+from ultimate_agents.agent.push_status import (
     APPLIED_PUSH_STATUSES,
     PUSH_STATUSES,
     TRANSIENT_PUSH_STATUSES,
     UNCONFIRMED_PUSH_STATUSES,
 )
-from ultimate_coders.agent.worker import _delivery_verdict
+from ultimate_agents.agent.worker import _delivery_verdict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 #: Every module that writes ``result["push_status"]`` / ``result_info["push_status"]``.
 _PRODUCERS = (
-    _REPO_ROOT / "python" / "ultimate_coders" / "agent" / "workspace.py",
-    _REPO_ROOT / "python" / "ultimate_coders" / "agent" / "merge_arbiter.py",
+    _REPO_ROOT / "python" / "ultimate_agents" / "agent" / "workspace.py",
+    _REPO_ROOT / "python" / "ultimate_agents" / "agent" / "merge_arbiter.py",
 )
 _ASSIGNMENT = re.compile(r'push_status"\]\s*=\s*"([a-z_]+)"')
 

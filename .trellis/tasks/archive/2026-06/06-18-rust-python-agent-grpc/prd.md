@@ -2,7 +2,7 @@
 
 ## Goal
 
-补全 UltimateCoders 后端三大层的已知 gap、新增多 LLM provider 支持、TaskStore 持久化、Python 测试覆盖、EventStore 统一，使后端从"功能完整但 fragile"升级为"生产可用"。
+补全 UltimateAgents 后端三大层的已知 gap、新增多 LLM provider 支持、TaskStore 持久化、Python 测试覆盖、EventStore 统一，使后端从"功能完整但 fragile"升级为"生产可用"。
 
 ## Requirements
 

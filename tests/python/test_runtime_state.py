@@ -5,7 +5,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def locked_windows_checkpoint(tmp_path):
 def test_atomic_checkpoint_recovers_when_real_windows_reader_releases(
     locked_windows_checkpoint, monkeypatch
 ):
-    from ultimate_coders.runtime_state import atomic_write
+    from ultimate_agents.runtime_state import atomic_write
 
     path, release = locked_windows_checkpoint
     replace = os.replace
@@ -68,7 +68,7 @@ def test_atomic_checkpoint_recovers_when_real_windows_reader_releases(
 def test_atomic_checkpoint_preserves_old_bytes_when_windows_reader_stays_locked(
     locked_windows_checkpoint, monkeypatch
 ):
-    from ultimate_coders.runtime_state import atomic_write
+    from ultimate_agents.runtime_state import atomic_write
 
     path, _ = locked_windows_checkpoint
     replace = os.replace

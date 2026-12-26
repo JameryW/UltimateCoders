@@ -89,9 +89,9 @@ jobs:
       # Dashboard imports the runtime stack directly; install the same
       # dependencies declared by pyproject instead of relying on the runner.
       - run: pip install ruff fastapi uvicorn jinja2 sse-starlette nats-py httpx
-      - run: ruff check python/ultimate_coders/dashboard/
+      - run: ruff check python/ultimate_agents/dashboard/
       - name: Import check
-        run: PYTHONPATH=python python -c "from ultimate_coders.dashboard.app import DashboardApp; print('dashboard import OK')"
+        run: PYTHONPATH=python python -c "from ultimate_agents.dashboard.app import DashboardApp; print('dashboard import OK')"
 
   test:
     name: test (Python ${{ matrix.python-version }})

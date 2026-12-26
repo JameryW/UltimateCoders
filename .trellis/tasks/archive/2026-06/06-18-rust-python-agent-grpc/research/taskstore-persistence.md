@@ -174,7 +174,7 @@ Keep in-memory as primary, periodically sync to PostgreSQL in the background.
 - Reconciliation on startup: load from PostgreSQL, then accept new updates
 - Appropriate if write latency to PG is a concern (not the case here)
 
-**Recommendation for UltimateCoders**: Strategy A (swap-in replacement) aligns with existing patterns. The `EventStore` trait already demonstrates this approach works in this codebase. The `PostgresMetadataStore` shows the exact dual-path code structure to follow.
+**Recommendation for UltimateAgents**: Strategy A (swap-in replacement) aligns with existing patterns. The `EventStore` trait already demonstrates this approach works in this codebase. The `PostgresMetadataStore` shows the exact dual-path code structure to follow.
 
 #### Event Sourcing for Task Orchestration
 

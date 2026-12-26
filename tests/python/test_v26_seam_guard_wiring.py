@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_SEAM_GUARD"
 ENFORCE = "UC_SEAM_GUARD_ENFORCE"
@@ -67,9 +67,9 @@ class _FakeGuard:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PySeamGuard = _FakeGuard  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -178,7 +178,7 @@ def test_absent_entity_creates_no_observation(
 
 
 def test_pyo3_binding_requires_two_channels_and_sources() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     guard_cls = getattr(core, "PySeamGuard", None)
     if guard_cls is None:
         pytest.skip("PyO3 seam guard binding not built in this environment")

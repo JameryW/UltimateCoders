@@ -220,7 +220,7 @@ impl std::fmt::Display for CaseStatus {
 pub struct CaseOrigin {
     /// Trigger source kind (`github`, `ci`, `lark`, `dashboard`, `api`, `cron`).
     pub source: String,
-    /// Source-native reference (`JameryW/UltimateCoders#123`).
+    /// Source-native reference (`JameryW/UltimateAgents#123`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_ref: Option<String>,
     /// Normalized thread key used for subscription matching.
@@ -639,9 +639,9 @@ mod tests {
 
     #[test]
     fn deterministic_case_identity_converges_for_same_thread() {
-        let a = CaseId::from_parts("github", "JameryW/UltimateCoders#7");
-        let b = CaseId::from_parts("github", "JameryW/UltimateCoders#7");
-        let c = CaseId::from_parts("github", "JameryW/UltimateCoders#8");
+        let a = CaseId::from_parts("github", "JameryW/UltimateAgents#7");
+        let b = CaseId::from_parts("github", "JameryW/UltimateAgents#7");
+        let c = CaseId::from_parts("github", "JameryW/UltimateAgents#8");
         assert_eq!(a, b);
         assert_ne!(a, c);
         assert!(a.as_str().starts_with("case-"));

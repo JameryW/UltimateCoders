@@ -16,13 +16,13 @@
   "base_branch": "main",
   "worktree_path": null,
   "commit": "ecbde386",
-  "pr_url": "https://github.com/JameryW/UltimateCoders/pull/796",
+  "pr_url": "https://github.com/JameryW/UltimateAgents/pull/796",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "python/ultimate_coders/agent/network_mode.py",
-    "python/ultimate_coders/agent/sandbox.py",
+    "python/ultimate_agents/agent/network_mode.py",
+    "python/ultimate_agents/agent/sandbox.py",
     "docs/architecture/agent-trust-eval/tickets/17-landlock-fs-later.md"
   ],
   "notes": "Merged as #796; P2 MVP (T13–T17) complete. T18 remains deferred.",

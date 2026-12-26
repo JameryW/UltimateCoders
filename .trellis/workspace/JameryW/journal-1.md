@@ -108,7 +108,7 @@ Filled all 12 spec files in .trellis/spec/ based on actual code analysis. Backen
 
 ### Summary
 
-Implemented task scheduling with night-time orchestration for UltimateCoders. Rust core: ScheduledTask/ExecutionHistory types, NightWindow cross-midnight logic with timezone support, SchedulerService with tokio-cron-scheduler backend, ScheduleStore (InMemory+Postgres), OrchestratorDispatcher (NATS). PyO3 bridge: PySchedulerService. Python: Scheduler API, YAML config loading, Orchestrator night-window exclusive mode. PR created: #3. Tests: 284 Rust + 61 Python scheduler tests.
+Implemented task scheduling with night-time orchestration for UltimateAgents. Rust core: ScheduledTask/ExecutionHistory types, NightWindow cross-midnight logic with timezone support, SchedulerService with tokio-cron-scheduler backend, ScheduleStore (InMemory+Postgres), OrchestratorDispatcher (NATS). PyO3 bridge: PySchedulerService. Python: Scheduler API, YAML config loading, Orchestrator night-window exclusive mode. PR created: #3. Tests: 284 Rust + 61 Python scheduler tests.
 
 ### Main Changes
 
@@ -1520,7 +1520,7 @@ Completed optimize-realtime-feedback-and-smart-orchestration task (6/6 requireme
 
 ### Summary
 
-LocalWorkerBridge 默认用系统 python3 启动 Worker，找不到 ultimate_coders 模块。新增 resolve_python_bin() 从 CWD 向上查找 .venv/bin/python3，优先级：UC_WORKER_PYTHON env > .venv/bin/python3 > python3。修复 3 个环境敏感测试。PR #131。
+LocalWorkerBridge 默认用系统 python3 启动 Worker，找不到 ultimate_agents 模块。新增 resolve_python_bin() 从 CWD 向上查找 .venv/bin/python3，优先级：UC_WORKER_PYTHON env > .venv/bin/python3 > python3。修复 3 个环境敏感测试。PR #131。
 
 ### Main Changes
 
@@ -1563,7 +1563,7 @@ Implemented 9 full-pipeline optimizations across short/mid/long term:
 7. NATS JetStream Event Sourcing + v:1 version field
 8. Worker heartbeat timeout event publishing
 9. Dashboard SSE fallback (auto-degrade after 5 gRPC failures)
-PR: https://github.com/JameryW/UltimateCoders/pull/132
+PR: https://github.com/JameryW/UltimateAgents/pull/132
 
 ### Main Changes
 

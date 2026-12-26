@@ -794,7 +794,7 @@ All seven repository guards and diff check pass. Implementation code is
 unchanged in this continuation; its full test/CI delivery is PR #714 above.
 
 The reviewed evidence continuation is tracked by
-[PR #715](https://github.com/JameryW/UltimateCoders/pull/715). Its CI and merge
+[PR #715](https://github.com/JameryW/UltimateAgents/pull/715). Its CI and merge
 record does not close R8 or the user-deferred cross-host criterion.
 
 ## Native thinking and actual artifact completion (2026-10-14)
@@ -864,7 +864,7 @@ immutable v10 service on 48783; its previous pointer and raw trial metadata
 are preserved. Native WSL/Podman verification does not require Docker Desktop.
 
 Source commit `5f709265` has eleven successful CI checks on
-[PR #716](https://github.com/JameryW/UltimateCoders/pull/716). Final Spec/Evidence
+[PR #716](https://github.com/JameryW/UltimateAgents/pull/716). Final Spec/Evidence
 and Standards/Evidence reviews both PASS with no remaining actionable findings.
 Spec matched 192 descriptors, 83 raw reports, 163 scopes and 406 proof references;
 Standards also matched all prior evidence, 26 ownership databases and the live

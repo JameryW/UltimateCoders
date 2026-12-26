@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "ultimate-coders"
+name = "ultimate-agents"
 version = "0.2.1"
 description = "Distributed AI Coding System with shared memory and multi-repo retrieval"
 requires-python = ">=3.9"
@@ -50,7 +50,7 @@ mcp = [
 [tool.maturin]
 manifest-path = "crates/uc-python/Cargo.toml"
 features = ["pyo3/extension-module"]
-module-name = "ultimate_coders._uc_core"
+module-name = "ultimate_agents._uc_core"
 python-source = "python"
 
 [tool.pytest.ini_options]
@@ -60,12 +60,12 @@ asyncio_mode = "auto"
 markers = [
     "integration: marks tests requiring infrastructure (TiKV/Qdrant/PostgreSQL/NATS)",
 ]
-addopts = "--cov=ultimate_coders --cov-report=term-missing --cov-fail-under=0"
+addopts = "--cov=ultimate_agents --cov-report=term-missing --cov-fail-under=0"
 
 [tool.coverage.run]
-source = ["ultimate_coders"]
+source = ["ultimate_agents"]
 omit = [
-    "ultimate_coders/_uc_core*",
+    "ultimate_agents/_uc_core*",
 ]
 
 [tool.coverage.report]

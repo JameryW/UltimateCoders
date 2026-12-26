@@ -16,8 +16,8 @@ import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator, validate_decomposition
-from ultimate_coders.agent.types import SubtaskStatus, TaskStatus
+from ultimate_agents.agent.orchestrator import Orchestrator, validate_decomposition
+from ultimate_agents.agent.types import SubtaskStatus, TaskStatus
 
 
 def _llm_response(text: str) -> MagicMock:

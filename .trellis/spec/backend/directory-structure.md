@@ -164,7 +164,7 @@ Server::builder()...serve(addr).await?;            // 4. serve binds 50051
 
 | Condition | Consequence |
 |-----------|-------------|
-| `index_workspace_repos().await` before `serve` | Port 50051 never binds until indexing finishes. Full reindex of a large repo (UltimateCoders = 4905 files) takes minutes. |
+| `index_workspace_repos().await` before `serve` | Port 50051 never binds until indexing finishes. Full reindex of a large repo (UltimateAgents = 4905 files) takes minutes. |
 | Container unhealthy + `restart: unless-stopped` | **No restart.** `unless-stopped` only restarts *exited* containers, not unhealthy ones. Process is blocked in async (not exited) → permanent zombie. |
 | `LocalEngine` not `Clone` | Cannot hand a handle to the spawned indexing task; forces either blocking `.await` or an `Arc<LocalEngine>` refactor. |
 
@@ -176,7 +176,7 @@ Server::builder()...serve(addr).await?;            // 4. serve binds 50051
 
 **Cause**: `index_workspace_repos(&engine).await` ran synchronously before
 `Server::serve`. A SHA change triggered `falling back to full index` on
-UltimateCoders; the call blocked for minutes, so `serve` was never reached.
+UltimateAgents; the call blocked for minutes, so `serve` was never reached.
 Docker healthcheck (`start_period=15s, retries=5`) marked the container
 unhealthy after ~65s, but `restart: unless-stopped` does not restart
 unhealthy containers — only exited ones. The process never exits (blocked in

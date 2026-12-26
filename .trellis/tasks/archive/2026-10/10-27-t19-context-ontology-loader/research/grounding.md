@@ -10,7 +10,7 @@ Thoroughness: medium. Goal: pin authority, flag/loader shape, minimal seed vocab
 
 From `docs/agents/domain.md`:
 
-- UltimateCoders is a **single-context** repo.
+- UltimateAgents is a **single-context** repo.
 - When present, agents should read root `CONTEXT.md` for **canonical domain vocabulary**.
 - `CONTEXT.md` and `docs/adr/` are created **lazily** (domain-modeling / grill-with-docs): write only when a term is resolved or a hard-to-reverse trade-off is decided.
 - Keep implementation detail in specs/tasks — **not** in the glossary.
@@ -53,7 +53,7 @@ Rules that bind T19 parsing:
 
 ### 2.2 Flag + soft-empty peer: Hy-Memory auto-context (T12)
 
-`python/ultimate_coders/agent/hy_memory.py` is the closest product pattern:
+`python/ultimate_agents/agent/hy_memory.py` is the closest product pattern:
 
 - Env constant: `HY_MEMORY_AUTO_CONTEXT_ENV = "UC_HY_MEMORY_AUTO_CONTEXT"`.
 - Truthy set: `frozenset({"1", "true", "yes", "on"})` (case-normalized strip).
@@ -69,7 +69,7 @@ Landlock / NetworkMode use the same `_TRUTHY_ENV` convention. T19 should reuse t
 
 ### 2.4 Implication for T19
 
-- New module peer to `hy_memory.py` (recommended path: `python/ultimate_coders/agent/ontology.py`).
+- New module peer to `hy_memory.py` (recommended path: `python/ultimate_agents/agent/ontology.py`).
 - Flag default off; missing / unreadable CONTEXT → empty structure, no exception.
 - No imports from codegraph clients or Hy-Memory for glossary content.
 - No write / remember / delete / mutate APIs.
@@ -103,7 +103,7 @@ Authority path field on parsed terms: default `CONTEXT.md` (repo-relative); opti
 **Approach A (CONTEXT.md authority + in-process loader; MCP deferred):** matches D9 / ticket 19 / domain.md.
 
 ```text
-python/ultimate_coders/agent/ontology.py
+python/ultimate_agents/agent/ontology.py
 ├── ONTOLOGY_MCP_ENV = "UC_ONTOLOGY_MCP"
 ├── ontology_mcp_enabled() -> bool          # same truthy parser; default off
 ├── @dataclass OntologyTerm
@@ -162,6 +162,6 @@ Always “in sync” with typed enums. Pros: low drift vs FailureKind etc. Cons:
 - `docs/architecture/agent-trust-eval/tickets/19-context-ontology-loader.md`
 - `docs/architecture/agent-trust-eval/tickets/20-ontology-mcp-readonly.md`
 - `docs/architecture/agent-trust-eval/spec-p3.md`
-- `python/ultimate_coders/agent/hy_memory.py` (flag + soft-skip peer)
-- `python/ultimate_coders/agent/engine_mcp.py` (conditional tool advertising; T20 seam)
+- `python/ultimate_agents/agent/hy_memory.py` (flag + soft-skip peer)
+- `python/ultimate_agents/agent/engine_mcp.py` (conditional tool advertising; T20 seam)
 - `docs/agent-os-architecture.md` §3 (entity vocabulary for seed)

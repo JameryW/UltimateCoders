@@ -23,7 +23,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.landlock import (  # noqa: E402
+from ultimate_agents.agent.landlock import (  # noqa: E402
     LANDLOCK_ABI_BACKEND,
     LANDLOCK_ENFORCE_ENV,
     LandlockApplyPlan,
@@ -37,12 +37,12 @@ from ultimate_coders.agent.landlock import (  # noqa: E402
     resolve_landlock_paths,
     set_landlock_applicator,
 )
-from ultimate_coders.agent.network_mode import (  # noqa: E402
+from ultimate_agents.agent.network_mode import (  # noqa: E402
     NETWORK_MODE_ENFORCE_ENV,
     platform_supports_unshare_netns,
     reset_network_mode_state_for_tests,
 )
-from ultimate_coders.agent.sandbox import (  # noqa: E402
+from ultimate_agents.agent.sandbox import (  # noqa: E402
     NetworkMode,
     SandboxConfig,
     SandboxManager,
@@ -94,7 +94,7 @@ def test_plan_fail_closed_when_unsupported(
     tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: False,
     )
     with pytest.raises(LandlockError, match="Refusing start"):
@@ -105,7 +105,7 @@ def test_plan_fail_closed_on_empty_working_dir(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: True,
     )
     with pytest.raises(LandlockError, match="working_dir"):
@@ -117,7 +117,7 @@ def test_plan_fail_closed_on_missing_working_dir(
     tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: True,
     )
     missing = tmp_path / "does-not-exist"
@@ -130,11 +130,11 @@ def test_plan_uses_landlock_abi_when_supported(
     tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: True,
     )
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.landlock_abi_version",
+        "ultimate_agents.agent.landlock.landlock_abi_version",
         lambda: 6,
     )
     plan = plan_landlock(str(tmp_path), enforce=True)
@@ -152,7 +152,7 @@ def test_injected_applicator_overrides_builtin(
     tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: False,
     )
 
@@ -267,7 +267,7 @@ async def test_subprocess_fail_closed_when_unavailable(
 ) -> None:
     monkeypatch.setenv(LANDLOCK_ENFORCE_ENV, "1")
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: False,
     )
     manager = _manager(project_path=str(tmp_path))
@@ -292,8 +292,8 @@ async def test_subprocess_injected_wraps_after_network(
     seen: dict[str, object] = {}
     composed: dict[str, object] = {}
 
-    from ultimate_coders.agent import network_mode as net_mod
-    from ultimate_coders.agent.network_mode import NetworkApplyPlan
+    from ultimate_agents.agent import network_mode as net_mod
+    from ultimate_agents.agent.network_mode import NetworkApplyPlan
 
     def _net_app(mode: str) -> NetworkApplyPlan:
         seen["net_mode"] = mode
@@ -328,11 +328,11 @@ async def test_subprocess_injected_wraps_after_network(
         return out
 
     monkeypatch.setattr(
-        "ultimate_coders.agent.sandbox.apply_network_argv",
+        "ultimate_agents.agent.sandbox.apply_network_argv",
         _spy_net,
     )
     monkeypatch.setattr(
-        "ultimate_coders.agent.sandbox.apply_landlock_argv",
+        "ultimate_agents.agent.sandbox.apply_landlock_argv",
         _spy_ll,
     )
 
@@ -369,7 +369,7 @@ async def test_execute_skips_engine_sandbox_when_landlock_enforce_on(
 ) -> None:
     monkeypatch.setenv(LANDLOCK_ENFORCE_ENV, "1")
     monkeypatch.setattr(
-        "ultimate_coders.agent.landlock.platform_supports_landlock",
+        "ultimate_agents.agent.landlock.platform_supports_landlock",
         lambda: False,
     )
 
@@ -401,7 +401,7 @@ async def test_execute_skips_engine_sandbox_when_landlock_enforce_on(
             }
 
         def parse_output(self, result):
-            from ultimate_coders.agent.sandbox import AgentOutput
+            from ultimate_agents.agent.sandbox import AgentOutput
 
             return AgentOutput(
                 summary=result.stdout or result.stderr,
@@ -428,7 +428,7 @@ def test_network_mode_plan_still_independent(
     tmp_path: Path,
 ) -> None:
     """Landlock off must not change NetworkMode planning."""
-    from ultimate_coders.agent.network_mode import (
+    from ultimate_agents.agent.network_mode import (
         apply_network_argv,
         plan_network_mode,
     )
@@ -436,7 +436,7 @@ def test_network_mode_plan_still_independent(
     monkeypatch.delenv(LANDLOCK_ENFORCE_ENV, raising=False)
     monkeypatch.setenv(NETWORK_MODE_ENFORCE_ENV, "1")
     monkeypatch.setattr(
-        "ultimate_coders.agent.network_mode.platform_supports_unshare_netns",
+        "ultimate_agents.agent.network_mode.platform_supports_unshare_netns",
         lambda: True,
     )
     net = plan_network_mode("none", enforce=True)
@@ -591,7 +591,7 @@ def test_helpers_do_not_touch_worker_sockets() -> None:
     import ast
     import inspect
 
-    import ultimate_coders.agent.landlock as mod
+    import ultimate_agents.agent.landlock as mod
 
     src = inspect.getsource(mod)
     tree = ast.parse(src)

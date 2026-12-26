@@ -69,7 +69,7 @@ P4 (D11) — **identity layer merged** (#885) + **checkpoint provenance merged**
 P5 (D12) — **label boundary merged** (#886) + **registration provenance merged** (#888); corpus authoring stays ops:
 
 - Spec: [spec-p5.md](spec-p5.md)
-- [25 label corpus manifest](tickets/25-label-corpus-manifest.md) — **implemented** (`python/ultimate_coders/agent/review_labels.py`; human labeler + external URI + no `report` source role; artifact cross-check with the structural floor); was blocked by: D12
+- [25 label corpus manifest](tickets/25-label-corpus-manifest.md) — **implemented** (`python/ultimate_agents/agent/review_labels.py`; human labeler + external URI + no `report` source role; artifact cross-check with the structural floor); was blocked by: D12
 - [26 docs P5](tickets/26-docs-p5-label-boundary.md) — **implemented**; was blocked by: none
 - [28 label provenance at registration](tickets/28-label-provenance-registration.md) — **implemented** (`UC_REVIEWER_LABEL_PROVENANCE` default off; manifest required to open a kind; `threshold_provenance`); was blocked by: D12
 

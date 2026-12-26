@@ -3,9 +3,9 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange, Subtask, WorkflowStep
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange, Subtask, WorkflowStep
+from ultimate_agents.agent.worker import Worker
 
 
 async def test_explicit_rejection_is_not_a_successful_execution():

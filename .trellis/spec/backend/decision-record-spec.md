@@ -7,9 +7,9 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/decision_record.py`, Worker hooks in
-`python/ultimate_coders/agent/worker.py`, Dashboard
-`GET /dashboard/api/decisions` in `python/ultimate_coders/dashboard/app.py`.
+Modules: `python/ultimate_agents/decision_record.py`, Worker hooks in
+`python/ultimate_agents/agent/worker.py`, Dashboard
+`GET /dashboard/api/decisions` in `python/ultimate_agents/dashboard/app.py`.
 
 Trigger: any change to Decision Record keying, start/terminal merge semantics,
 digest algorithm, dashboard query contract, or worker call sites. Do **not**

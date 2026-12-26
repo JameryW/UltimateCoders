@@ -2,7 +2,7 @@
  * Governance attention ("todo" worklist) HTTP client.
  *
  * The dashboard HTTP surface for the governance plane is served by
- * `python/ultimate_coders/dashboard/attention_api.py` (`/api/...`, mounted
+ * `python/ultimate_agents/dashboard/attention_api.py` (`/api/...`, mounted
  * without a prefix):
  *
  *   GET  /api/attention                 → `{ items: […], capacity: {…} }`

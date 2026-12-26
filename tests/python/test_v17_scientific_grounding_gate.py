@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.scientific_grounding_gate import (
+from ultimate_agents.agent.scientific_grounding_gate import (
     SCIENTIFIC_GROUNDING_GATE_ENV,
     AlignmentReport,
     DomainClaim,

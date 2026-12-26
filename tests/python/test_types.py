@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.types import (
     AdaptationStrategy,
     ChangeType,
     DispatchMode,

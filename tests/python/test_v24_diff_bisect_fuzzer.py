@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.diff_bisect_fuzzer import (
+from ultimate_agents.acceptance.diff_bisect_fuzzer import (
     DIFF_BISECT_FUZZER_ENV,
     ComputationGraph,
     DifferentialBisector,

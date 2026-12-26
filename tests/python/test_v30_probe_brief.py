@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 
 import pytest
-from ultimate_coders.agent.probe_brief import (
+from ultimate_agents.agent.probe_brief import (
     MAX_ACTIONS,
     MAX_BRIEF_CHARS,
     FailureInputs,
@@ -15,9 +15,9 @@ from ultimate_coders.agent.probe_brief import (
     is_test_command,
     probe_brief_enabled,
 )
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange
+from ultimate_agents.agent.worker import Worker
 
 
 def _flags(monkeypatch: pytest.MonkeyPatch, *, brief: str = "1", recovery: str = "1") -> None:

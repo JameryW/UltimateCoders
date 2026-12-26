@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.behavior_router import (
+from ultimate_agents.architecture.behavior_router import (
     POSTGRES_DDL,
     AdapterBehaviorProfile,
     AdapterChoice,

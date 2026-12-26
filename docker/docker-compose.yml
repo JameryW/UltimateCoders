@@ -1,5 +1,5 @@
 
-# Development environment for UltimateCoders.
+# Development environment for UltimateAgents.
 # Starts all storage backends needed for the engine:
 #   TiKV (PD + KV)    — short-term memory, task state, snapshots
 #   Qdrant             — semantic vector search, long-term memory
@@ -87,14 +87,14 @@ services:
     ports:
       - "${UC_POSTGRES_HOST_PORT:-5432}:5432"
     environment:
-      POSTGRES_USER: ultimate_coders
-      POSTGRES_PASSWORD: ultimate_coders
-      POSTGRES_DB: ultimate_coders
+      POSTGRES_USER: ultimate_agents
+      POSTGRES_PASSWORD: ultimate_agents
+      POSTGRES_DB: ultimate_agents
     volumes:
       - pg_data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ultimate_coders"]
+      test: ["CMD-SHELL", "pg_isready -U ultimate_agents"]
       interval: 10s
       retries: 5
 
@@ -114,7 +114,7 @@ services:
       interval: 10s
       retries: 5
 
-  # ── UltimateCoders gRPC Gateway ──────────────────────────────────
+  # ── UltimateAgents gRPC Gateway ──────────────────────────────────
   # The gateway runs the Rust gRPC server (EngineService, TaskService,
   # DashboardService, WorkerService). Workers register with it via
   # gRPC WorkerService and receive subtask dispatch via NATS.
@@ -126,6 +126,7 @@ services:
     profiles: ["gateway", "app"]
     ports:
       - "50051:50051"  # gRPC + gRPC-Web
+      - "50052:50052"  # realtime WebRTC signaling + media gateway
     depends_on:
       pd:
         condition: service_healthy
@@ -162,7 +163,7 @@ services:
     environment:
       UC_TIKV_PD_ENDPOINTS: "pd:2379"
       UC_QDRANT_URL: "http://qdrant:6334"
-      UC_PG_URL: "postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders"
+      UC_PG_URL: "postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents"
       UC_NATS_URL: "nats://nats:4222"
       # Durable backends: events → NATS JetStream, tasks/scheduler jobs →
       # PostgreSQL. Each degrades gracefully (warn + in-memory) if unreachable,
@@ -170,7 +171,7 @@ services:
       UC_EVENT_BACKEND: "nats"
       UC_TASK_BACKEND: "postgres"
       UC_SCHEDULE_BACKEND: "postgres"
-      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders}"
+      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents}"
       # Optional Voyage AI key enables real semantic embeddings (without it
       # the BLAKE3 fallback only matches exact text). Set in docker/.env.
       UC_VOYAGE_API_KEY: "${UC_VOYAGE_API_KEY:-}"
@@ -179,10 +180,19 @@ services:
       # allowed, and deployments on real hostnames override UC_CORS_ORIGINS.
       UC_CORS_MODE: "${UC_CORS_MODE:-}"
       UC_CORS_ORIGINS: "${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+      # Realtime media gateway (Skydive-shaped full-duplex audio/video/data).
+      # Set UC_DASHBOARD_TOKEN to require Bearer auth on signaling/status.
       UC_DASHBOARD_TOKEN: "${UC_DASHBOARD_TOKEN:-}"
       # Optional separate credential for WorkerService RPCs (defaults to the
       # dashboard token when unset, preserving older deployments).
       UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-}"
+      UC_MEDIA_ADDR: "${UC_MEDIA_ADDR:-[::]:50052}"
+      UC_MEDIA_DISABLED: "${UC_MEDIA_DISABLED:-}"
+      UC_MEDIA_AGENT: "${UC_MEDIA_AGENT:-loopback}"
+      UC_MEDIA_MAX_SESSIONS: "${UC_MEDIA_MAX_SESSIONS:-64}"
+      UC_MEDIA_ICE_SERVERS: "${UC_MEDIA_ICE_SERVERS:-}"
+      UC_MEDIA_ICE_USERNAME: "${UC_MEDIA_ICE_USERNAME:-}"
+      UC_MEDIA_ICE_CREDENTIAL: "${UC_MEDIA_ICE_CREDENTIAL:-}"
       # Point the gateway at the workspace config (mounted via docker-compose-root).
       # The binary's CWD is /app, so the relative ./uc.repos.yaml lookup would miss it.
       UC_REPOS_CONFIG: "/app/docker-compose-root/uc.repos.yaml"
@@ -239,15 +249,18 @@ services:
       UC_INFERENCE_ARTIFACT_DIR: /artifacts/inference
       # Dashboard auth: empty values are ignored by the app. Task mutations
       # fail closed unless one of the secrets is set (see README).
+      DASHBOARD_USERNAME: "${DASHBOARD_USERNAME:-}"
       DASHBOARD_PASSWORD: "${DASHBOARD_PASSWORD:-}"
+      DASHBOARD_SESSION_TTL_SECONDS: "${DASHBOARD_SESSION_TTL_SECONDS:-}"
+      DASHBOARD_SESSION_SECRET: "${DASHBOARD_SESSION_SECRET:-}"
       UC_DASHBOARD_TOKEN: "${UC_DASHBOARD_TOKEN:-}"
       UC_DASHBOARD_TRUST_LOCALHOST: "${UC_DASHBOARD_TRUST_LOCALHOST:-0}"
       UC_DASHBOARD_ALLOW_OPEN_MUTATIONS: "${UC_DASHBOARD_ALLOW_OPEN_MUTATIONS:-0}"
-      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders}"
+      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents}"
       UC_RUNTIME_STATE_DIR: /artifacts/runtime
       UC_TIKV_PD_ENDPOINTS: "pd:2379"
       UC_QDRANT_URL: "http://qdrant:6334"
-      UC_PG_URL: "postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders"
+      UC_PG_URL: "postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents"
       UC_NATS_URL: "nats://nats:4222"
       # Use the source refreshed by Dockerfile.dashboard-api together with
       # the image's matching Linux native extension. A Windows source bind
@@ -257,23 +270,23 @@ services:
       # without this the /dashboard/api/repos file browser lists nothing
       # even though the gateway has the workspace indexed. The compose
       # volume above mounts the repo at this path.
-      UC_REPOS: "UltimateCoders=/workspace/UltimateCoders"
+      UC_REPOS: "UltimateAgents=/workspace/UltimateAgents"
     volumes:
       - worker_inference_artifacts:/artifacts/inference:ro
-      - ..:/workspace/UltimateCoders:rw
+      - ..:/workspace/UltimateAgents:rw
     # The host workspace is already writable by the image's unprivileged
     # runtime user. Starting as it bypasses the worker entrypoint's ownership
     # repair, which otherwise recursively traverses the full bind mount before
     # the Dashboard can listen on 8080.
     user: "ucworker"
     restart: unless-stopped
-    command: ["python", "-m", "ultimate_coders.dashboard", "--host", "0.0.0.0", "--port", "8080"]
+    command: ["python", "-m", "ultimate_agents.dashboard", "--host", "0.0.0.0", "--port", "8080"]
 
   # ── Dashboard frontend (nginx) ──────────────────────────────────
   # Serves the built React SPA and proxies /dashboard/api and gRPC-Web.
   # Access at http://localhost:8081.
   dashboard-ui:
-    image: ultimatecoders-dashboard-ui:local
+    image: ultimateagents-dashboard-ui:local
     build:
       context: ..
       dockerfile: docker/Dockerfile.dashboard
@@ -287,7 +300,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  # ── UltimateCoders Distributed Worker ────────────────────────────
+  # ── UltimateAgents Distributed Worker ────────────────────────────
   # Independent process that registers with the Gateway via gRPC
   # WorkerService, subscribes to NATS for subtask dispatch, and
   # executes subtasks via the Python Worker + Sandbox.
@@ -318,7 +331,7 @@ services:
         condition: service_healthy
         required: false
     environment:
-      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders}"
+      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents}"
       UC_RUNTIME_STATE_DIR: /artifacts/runtime
       # Remote workers start without a local Gateway; the process retries
       # NATS and Gateway connections after startup or later disruptions.
@@ -331,7 +344,7 @@ services:
       # grok-build (default), claude-code, codex. In-tree plugin:
       # deepseek-harness (official DeepSeek Harness CLI `dsh`, preinstalled
       # in the image; needs DEEPSEEK_API_KEY). External plugins:
-      # UC_AGENT_PLUGINS path or the ultimate_coders.agent_adapters group.
+      # UC_AGENT_PLUGINS path or the ultimate_agents.agent_adapters group.
       UC_CODING_AGENT: "${UC_CODING_AGENT:-grok-build}"
       XAI_API_KEY: "${XAI_API_KEY:-}"
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
@@ -391,9 +404,9 @@ services:
       - worker_workspace:/workspace
       - worker_inference_artifacts:/artifacts/inference
     restart: unless-stopped
-    command: ["python", "-m", "ultimate_coders.nats_worker", "--mode", "worker"]
+    command: ["python", "-m", "ultimate_agents.nats_worker", "--mode", "worker"]
 
-  # ── UltimateCoders NATS Worker (default mode: Orchestrator) ──────
+  # ── UltimateAgents NATS Worker (default mode: Orchestrator) ──────
   # Full Orchestrator mode — subscribes to uc.task.submit, decomposes
   # tasks via LLM, and dispatches subtasks to Workers.
   # Use: docker compose --profile app up
@@ -416,7 +429,7 @@ services:
       gateway:
         condition: service_healthy
     environment:
-      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders}"
+      UC_DATABASE_URL: "${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents}"
       UC_RUNTIME_STATE_DIR: /artifacts/runtime
       # The gateway consumes task snapshots and dispatches ready subtasks.
       # Prevent this Python coordinator from scheduling the same node locally.
@@ -424,7 +437,7 @@ services:
       UC_NATS_URL: "nats://nats:4222"
       UC_TIKV_PD_ENDPOINTS: "pd:2379"
       UC_QDRANT_URL: "http://qdrant:6334"
-      UC_PG_URL: "postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders"
+      UC_PG_URL: "postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents"
       UC_GRPC_ENDPOINT: "http://gateway:50051"
       UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-${UC_DASHBOARD_TOKEN:-}}"
       UC_PROJECT_PATH: "/workspace"
@@ -475,7 +488,7 @@ services:
       - worker_workspace:/workspace
       - worker_inference_artifacts:/artifacts/inference
     restart: unless-stopped
-    command: ["python", "-m", "ultimate_coders.nats_worker"]
+    command: ["python", "-m", "ultimate_agents.nats_worker"]
 
 volumes:
   pd_data:

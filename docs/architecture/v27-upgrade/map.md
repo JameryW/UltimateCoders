@@ -10,12 +10,12 @@ container runtime, or live route. Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| System-1 pointer routing | `python/ultimate_coders/architecture/anys1_router.py` | `UC_ANYS1_ROUTER` | behavior router; no caller yet | archived |
-| Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs`, `crates/uc-python/src/compaction_rules.rs`, `python/ultimate_coders/agent/compaction_rules.py` | `UC_COMPACTION_RULE_GUARD` | harness AutoCompact re-anchor + tool gate | wired (opt-in) |
-| Stateful programmatic tools | `python/ultimate_coders/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read/list/search) + run_python; write/command intentionally excluded | wired (opt-in) |
+| System-1 pointer routing | `python/ultimate_agents/architecture/anys1_router.py` | `UC_ANYS1_ROUTER` | behavior router; no caller yet | archived |
+| Compaction-immune mandates | `crates/uc-engine/src/governance/compaction_rule_guard.rs`, `crates/uc-python/src/compaction_rules.rs`, `python/ultimate_agents/agent/compaction_rules.py` | `UC_COMPACTION_RULE_GUARD` | harness AutoCompact re-anchor + tool gate | wired (opt-in) |
+| Stateful programmatic tools | `python/ultimate_agents/agent/stateful_ptc.py` | `UC_STATEFUL_PTC` | harness run_plan (read/list/search) + run_python; write/command intentionally excluded | wired (opt-in) |
 | Token-level communication and rubric credit | `packages/uc-orchestrator/src/rl/token_credit_opsd.ts` | n/a (library) | explicit `/uc tokencredit <facts.json>` command | wired (command) |
 | Token heat telemetry | `crates/uc-engine/src/runtime_metrics.rs`, `crates/uc-python/src/token_heat.rs` | `UC_TOKEN_HEAT`, `UC_TOKEN_HEAT_THRESHOLD` | local harness per-turn token heat events from workspace epochs | wired (opt-in) |
-| Decision-impact clarification | `python/ultimate_coders/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec checks + declared `clarification_parameters` inventory | wired (opt-in) |
+| Decision-impact clarification | `python/ultimate_agents/knowledge/decision_clarifier.py` | `UC_DECISION_CLARIFIER` | spec checks + declared `clarification_parameters` inventory | wired (opt-in) |
 
 ## System-1 pointer routing (#121)
 
@@ -100,9 +100,9 @@ Verification performed on 2026-11-24:
 # 30 passed, 4474 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/architecture/anys1_router.py \
-  python/ultimate_coders/agent/stateful_ptc.py \
-  python/ultimate_coders/knowledge/decision_clarifier.py \
+  python/ultimate_agents/architecture/anys1_router.py \
+  python/ultimate_agents/agent/stateful_ptc.py \
+  python/ultimate_agents/knowledge/decision_clarifier.py \
   tests/python/test_v27_*.py
 # All checks passed
 

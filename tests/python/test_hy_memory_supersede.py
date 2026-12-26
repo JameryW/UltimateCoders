@@ -17,8 +17,8 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import engine_mcp, hy_memory  # noqa: E402
-from ultimate_coders.agent.hy_memory import (  # noqa: E402
+from ultimate_agents.agent import engine_mcp, hy_memory  # noqa: E402
+from ultimate_agents.agent.hy_memory import (  # noqa: E402
     SUPERSEDE_POLICY_MARK_NOT_DELETE,
     SUPERSEDE_POLICY_METADATA_KEY,
     SUPERSEDES_METADATA_KEY,

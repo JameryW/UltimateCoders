@@ -9,11 +9,11 @@ audit, not a planner rewrite.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.codespec_compiler import CODESPEC_COMPILER_ENV
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange, Subtask
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.codespec_compiler import CODESPEC_COMPILER_ENV
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange, Subtask
+from ultimate_agents.agent.worker import Worker
 
 
 def _subtask(constraints: tuple[str, ...] = ("src/a.py",)) -> Subtask:

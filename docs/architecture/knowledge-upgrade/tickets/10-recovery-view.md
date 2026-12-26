@@ -6,7 +6,7 @@
 
 **Blocked by:** T04（补丁链）、D6（预算）、T02（预算默认值）
 **Spec:** [spec-p3.md](../spec-p3.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/recovery.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/recovery.py`；
 focused cases in `tests/python/test_recovery_view.py`，11 passed）
 
 **Implementation**

@@ -1,6 +1,6 @@
 # Research: Python Scheduling Libraries
 
-- **Query**: Compare APScheduler (v4), Celery Beat, and custom asyncio solutions for scheduling in UltimateCoders Python Agent layer
+- **Query**: Compare APScheduler (v4), Celery Beat, and custom asyncio solutions for scheduling in UltimateAgents Python Agent layer
 - **Scope**: Mixed (internal codebase + external libraries)
 - **Date**: 2026-06-11
 
@@ -10,11 +10,11 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/orchestrator.py` | Orchestrator class with `submit_task()`, `decompose_task()`, `assign_subtask()` |
-| `python/ultimate_coders/agent/worker.py` | Worker class for executing subtasks |
-| `python/ultimate_coders/agent/types.py` | Task/Subtask/WorkerInfo dataclasses, TaskStatus enum |
-| `python/ultimate_coders/agent/rate_limiter.py` | TokenBucket, RateLimiter, CircuitBreaker |
-| `python/ultimate_coders/agent/__init__.py` | Module exports (Orchestrator, Worker, sandbox, etc.) |
+| `python/ultimate_agents/agent/orchestrator.py` | Orchestrator class with `submit_task()`, `decompose_task()`, `assign_subtask()` |
+| `python/ultimate_agents/agent/worker.py` | Worker class for executing subtasks |
+| `python/ultimate_agents/agent/types.py` | Task/Subtask/WorkerInfo dataclasses, TaskStatus enum |
+| `python/ultimate_agents/agent/rate_limiter.py` | TokenBucket, RateLimiter, CircuitBreaker |
+| `python/ultimate_agents/agent/__init__.py` | Module exports (Orchestrator, Worker, sandbox, etc.) |
 | `pyproject.toml` | Maturin build, Python >=3.9, pytest with asyncio_mode="auto" |
 
 Key observations:
@@ -62,7 +62,7 @@ Key observations:
 - Timezone support via pytz/dateutil
 - **Limitation**: v3 is primarily designed for in-process scheduling, not distributed scheduling. The async support is a bolt-on rather than native.
 
-**Integration with UltimateCoders**:
+**Integration with UltimateAgents**:
 - APScheduler v4's PostgreSQL persistence aligns with the project's PostgreSQL metadata store.
 - v4's event brokers could coordinate multiple Orchestrator instances.
 - v4's combining triggers could implement night-window scheduling (e.g., cron trigger AND time-window guard).
@@ -86,14 +86,14 @@ Key observations:
 - **Distributed**: Designed for distributed task execution across multiple workers.
 - **Integration**: Requires a message broker (Redis, RabbitMQ). The project uses NATS JetStream, not a Celery-compatible broker.
 
-**Limitations for UltimateCoders**:
+**Limitations for UltimateAgents**:
 - **Broker incompatibility**: Celery requires Redis or RabbitMQ as a broker. The project uses NATS JetStream. Adding Redis/RabbitMQ just for Celery would be a significant infrastructure addition.
 - **Heavyweight**: Celery is a full distributed task queue. The project already has its own Orchestrator-Worker pattern. Adding Celery would create two parallel worker systems.
 - **Sync-first**: Celery workers are primarily synchronous. Async support exists via `gevent` or `eventlet` patches but is not native asyncio.
 - **Beat is a single process**: `celery-beat` is a single scheduler process. If it crashes, scheduled tasks are missed until restart (unless using a database-backed schedule with `django-celery-beat`).
 - **Python-only**: No Rust integration. Would not help with scheduling in the Rust engine.
 
-**Verdict**: Celery Beat is ill-suited for UltimateCoders because:
+**Verdict**: Celery Beat is ill-suited for UltimateAgents because:
 1. It requires a broker (Redis/RabbitMQ) that the project does not use
 2. It duplicates the existing Orchestrator-Worker pattern
 3. It is sync-first, not asyncio-native
@@ -182,7 +182,7 @@ class TaskScheduler:
 | Infrastructure overhead | Low (uses existing PG) | Low | High (needs broker) | None |
 | Integration effort | Medium | Medium | High | Medium |
 
-### Integration Considerations for UltimateCoders
+### Integration Considerations for UltimateAgents
 
 1. **APScheduler v4** is the most feature-complete Python scheduling library but is explicitly not production-ready. The project should not depend on alpha software for a core scheduling feature.
 

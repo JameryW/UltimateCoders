@@ -2,7 +2,7 @@
 set -eu
 
 OMP_ROOT="/opt/oh-my-pi"
-WORKSPACE="${UC_OMP_WORKSPACE:-/workspace/UltimateCoders}"
+WORKSPACE="${UC_OMP_WORKSPACE:-/workspace/UltimateAgents}"
 
 mkdir -p "$WORKSPACE/.omp" "$WORKSPACE/.claude"
 

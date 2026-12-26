@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.hi_sentinel import (
+from ultimate_agents.agent.hi_sentinel import (
     UC_HI_SENTINEL,
     ActionProposal,
     HiSentinel,

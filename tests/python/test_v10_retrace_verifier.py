@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.retrace_verifier import (
+from ultimate_agents.acceptance.retrace_verifier import (
     RETRACE_ENABLED_ENV,
     STATUS_AGREE,
     STATUS_CONTRADICTORY,

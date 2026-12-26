@@ -10,11 +10,11 @@
 
 | File Path | Description |
 |---|---|
-| python/ultimate_coders/agent/registry.py:69 | Adapter plugin spec and built-in registrations; carries CLI probe and optional API-key env mapping. |
-| python/ultimate_coders/agent/sandbox.py:912 | Adapter interface: name, request builder, and output parser. |
-| python/ultimate_coders/agent/sandbox.py:1539 | Claude CLI JSONL request/parser precedent. |
-| python/ultimate_coders/agent/sandbox.py:1740 | Codex CLI request/config precedent. |
-| python/ultimate_coders/nats_worker.py:1477 | Reads UC_CODING_AGENT and passes selection into sandbox configuration. |
+| python/ultimate_agents/agent/registry.py:69 | Adapter plugin spec and built-in registrations; carries CLI probe and optional API-key env mapping. |
+| python/ultimate_agents/agent/sandbox.py:912 | Adapter interface: name, request builder, and output parser. |
+| python/ultimate_agents/agent/sandbox.py:1539 | Claude CLI JSONL request/parser precedent. |
+| python/ultimate_agents/agent/sandbox.py:1740 | Codex CLI request/config precedent. |
+| python/ultimate_agents/nats_worker.py:1477 | Reads UC_CODING_AGENT and passes selection into sandbox configuration. |
 | .trellis/spec/backend/agent-capability-spec.md:260 | Existing contract for subtask-level tool restrictions, MCP, prompts, custom agents, and capability advertising. |
 
 ### Code Patterns

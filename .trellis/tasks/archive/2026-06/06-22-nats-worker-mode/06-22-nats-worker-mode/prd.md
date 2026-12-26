@@ -71,7 +71,7 @@
 
 ### R1: Worker 发现
 
-`python/ultimate_coders/nats_worker.py`:
+`python/ultimate_agents/nats_worker.py`:
 1. `_init_components()` 后，subscribe `uc.heartbeat`
 2. `_handle_heartbeat()`: 解析 heartbeat 消息，更新 `known_remote_workers`
 3. 新增 `_cleanup_stale_workers()`: 每 60s 检查，移除 90s 无 heartbeat 的 Worker
@@ -99,6 +99,6 @@
 
 ## Technical Notes
 
-* 关键文件: `python/ultimate_coders/nats_worker.py`, `python/ultimate_coders/agent/orchestrator.py`
+* 关键文件: `python/ultimate_agents/nats_worker.py`, `python/ultimate_agents/agent/orchestrator.py`
 * NATS subjects: `uc.heartbeat`, `uc.subtask.execute`, `uc.task.event`, `uc.task.update`
 * 不改 Rust 端 — 结果收集已通过 `apply_worker_event_to_store` + broadcast 实现

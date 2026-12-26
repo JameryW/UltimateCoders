@@ -9,11 +9,11 @@ curriculum is enabled.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.knowledge.skill_curriculum import SKILL_CURRICULUM_ENV
-from ultimate_coders.search.skill_intent_scanner import SKILL_INTENT_SCANNER_ENV
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.knowledge.skill_curriculum import SKILL_CURRICULUM_ENV
+from ultimate_agents.search.skill_intent_scanner import SKILL_INTENT_SCANNER_ENV
 
 _EVIDENCE = {"schema": True, "replay": True, "transfer": True, "safety": True}
 

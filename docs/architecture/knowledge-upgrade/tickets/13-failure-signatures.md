@@ -6,7 +6,7 @@ Traceback 取最后一行异常，无法归一化时诚实地返回空串而不�
 
 **Blocked by:** T07（证据账本）、T09（采集接线）
 **Spec:** [spec-p3.md](../spec-p3.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/signatures.py::
+**Status:** implemented（`python/ultimate_agents/knowledge/signatures.py::
 normalize_failure_signature`；worker 在失败路径写
 `payload={"signature": <归一化>, "excerpt": <原文 500>}`；
 `tests/python/test_failure_signatures.py` 9 tests）

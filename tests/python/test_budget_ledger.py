@@ -11,16 +11,16 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.types import Subtask, SubtaskResult, SubtaskUsage
-from ultimate_coders.budget import (
+from ultimate_agents.agent.types import Subtask, SubtaskResult, SubtaskUsage
+from ultimate_agents.budget import (
     ENV_COST_BUDGET,
     ENV_TIME_BUDGET,
     ENV_TOKEN_BUDGET,
     BudgetLimits,
     TaskBudgetLedger,
 )
-from ultimate_coders.nats_worker import NatsWorker
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.nats_worker import NatsWorker
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture

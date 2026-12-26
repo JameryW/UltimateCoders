@@ -4,7 +4,7 @@
 
 **Blocked by:** None.
 
-**Status:** implemented (branch `cursor/t15-networkmode-real-enforcement-7c92`; planner in `python/ultimate_coders/agent/network_mode.py`; wire in `python/ultimate_coders/agent/sandbox.py` `_execute_subprocess`; Restricted fail-closed until T16 applicator; engine `execute_in_sandbox` bypass closed when enforce on; flag default off; tests in `tests/python/test_network_mode_enforce.py`)
+**Status:** implemented (branch `cursor/t15-networkmode-real-enforcement-7c92`; planner in `python/ultimate_agents/agent/network_mode.py`; wire in `python/ultimate_agents/agent/sandbox.py` `_execute_subprocess`; Restricted fail-closed until T16 applicator; engine `execute_in_sandbox` bypass closed when enforce on; flag default off; tests in `tests/python/test_network_mode_enforce.py`)
 
 - [x] Agent child respects None / Restricted / Full when enforce is on
 - [x] Worker control-plane connectivity remains available

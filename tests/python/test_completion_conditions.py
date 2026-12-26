@@ -1,14 +1,14 @@
 """Structured completion_conditions (ticket 05 / D3): non-LLM evaluate seam.
 
 Digest / ContractRegistry stay goal-change only. Completion evaluation is a
-separate namespace exported from ``ultimate_coders.agent.contract``. Model
+separate namespace exported from ``ultimate_agents.agent.contract``. Model
 self-report keys alone cannot satisfy completion.
 """
 
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.contract import (
+from ultimate_agents.agent.contract import (
     COMPLETION_CONDITIONS_ENFORCE_ENV,
     CompletionCondition,
     CompletionVerdict,
@@ -19,7 +19,7 @@ from ultimate_coders.agent.contract import (
     contract_digest,
     evaluate_completion_conditions,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 # ── feature flag ───────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.knowledge.chronos_pr_graph import (
+from ultimate_agents.knowledge.chronos_pr_graph import (
     UC_CHRONOS_PR_GRAPH,
     ChronosPRGraph,
     EvolutionEdgeKind,

@@ -34,7 +34,7 @@
 
 ### 1. Python Backend — STUB methods
 
-#### `python/ultimate_coders/nats_worker.py`
+#### `python/ultimate_agents/nats_worker.py`
 
 | Line | Code | Classification |
 |---|---|---|
@@ -45,7 +45,7 @@
 
 The NATS dashboard RPC handler `_dash_*` methods are invoked via `nats_dashboard_request("GetCircuitBreakerStatus", ...)` / `nats_dashboard_request("ResetCircuitBreaker", ...)` from the Rust gRPC server (see `dashboard_service.rs:124,143`).
 
-#### `python/ultimate_coders/dashboard/app.py`
+#### `python/ultimate_agents/dashboard/app.py`
 
 | Line | Code | Classification |
 |---|---|---|
@@ -56,17 +56,17 @@ The NATS dashboard RPC handler `_dash_*` methods are invoked via `nats_dashboard
 | 1492-1520 | `_update_system_metrics()` calls `_get_circuit_breaker_data()`, extracts `cb_state` (always "unknown"), passes to `metrics.update_system_state(circuit_breaker_state=cb_state)` | **STUB → feeds dead metrics** |
 | 1150 | docstring mentions `circuit_breaker_reset` as an event type — but no code emits this event | **DEAD reference** |
 
-**Key finding**: `_get_circuit_breaker_data()` at line 1397 does `if hasattr(orch, "circuit_breaker") and orch.circuit_breaker is not None:` — the `Orchestrator` class (`python/ultimate_coders/agent/orchestrator.py`) does NOT import `rate_limiter` or define a `circuit_breaker` attribute (confirmed via grep — zero hits). So this branch is never taken; the method always returns `available: False`.
+**Key finding**: `_get_circuit_breaker_data()` at line 1397 does `if hasattr(orch, "circuit_breaker") and orch.circuit_breaker is not None:` — the `Orchestrator` class (`python/ultimate_agents/agent/orchestrator.py`) does NOT import `rate_limiter` or define a `circuit_breaker` attribute (confirmed via grep — zero hits). So this branch is never taken; the method always returns `available: False`.
 
 ### 2. Python `CircuitBreaker` class — DEAD
 
-#### `python/ultimate_coders/agent/rate_limiter.py:252-394`
+#### `python/ultimate_agents/agent/rate_limiter.py:252-394`
 
 The `CircuitBreaker` class is fully implemented (252 lines: `allow_request`, `record_success`, `record_failure`, `state`, `failure_count`, `total_calls`, `total_rejected`, `force_state`, `reset`). However:
 
-- **Zero construction sites**: `grep 'CircuitBreaker(' python/ultimate_coders/` outside `rate_limiter.py` returns **nothing**. No file imports and instantiates this class.
-- **Orchestrator does not use it**: `python/ultimate_coders/agent/orchestrator.py` does not import `rate_limiter` or reference `circuit_breaker` / `CircuitBreaker` at all.
-- **No agent file uses it**: `grep` across `python/ultimate_coders/agent/` (excluding `rate_limiter.py` itself) for `circuit_breaker` / `CircuitBreaker` returns **nothing**.
+- **Zero construction sites**: `grep 'CircuitBreaker(' python/ultimate_agents/` outside `rate_limiter.py` returns **nothing**. No file imports and instantiates this class.
+- **Orchestrator does not use it**: `python/ultimate_agents/agent/orchestrator.py` does not import `rate_limiter` or reference `circuit_breaker` / `CircuitBreaker` at all.
+- **No agent file uses it**: `grep` across `python/ultimate_agents/agent/` (excluding `rate_limiter.py` itself) for `circuit_breaker` / `CircuitBreaker` returns **nothing**.
 
 **Classification: DEAD** — the class exists but is never instantiated or imported.
 

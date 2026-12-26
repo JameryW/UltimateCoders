@@ -13,11 +13,11 @@ create a second scheduler, a model service, or a second knowledge authority.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | AsynCodeBench dependency checker | `crates/uc-engine/src/async_dep_checker.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `AsyncDependencyChecker` exported from `uc-engine` | library only |
-| Risa sparse-MoE routing | `python/ultimate_coders/agent/risa_moe_controller.py` | `UC_RISA_MOE` | agent library; no worker caller yet | archived |
-| RepoAtlas repository views | `python/ultimate_coders/search/repo_atlas_view.py` | `UC_REPO_ATLAS_VIEW` | worker search-hit source index | wired (opt-in) |
-| L3 independent review | `python/ultimate_coders/acceptance/independent_reviewer.py`, `python/ultimate_coders/agent/completion_review.py` | `UC_INDEPENDENT_REVIEWER`, `UC_COMPLETION_REVIEW` | local harness `done()` gate over the run diff + test exits | wired (opt-in) |
+| Risa sparse-MoE routing | `python/ultimate_agents/agent/risa_moe_controller.py` | `UC_RISA_MOE` | agent library; no worker caller yet | archived |
+| RepoAtlas repository views | `python/ultimate_agents/search/repo_atlas_view.py` | `UC_REPO_ATLAS_VIEW` | worker search-hit source index | wired (opt-in) |
+| L3 independent review | `python/ultimate_agents/acceptance/independent_reviewer.py`, `python/ultimate_agents/agent/completion_review.py` | `UC_INDEPENDENT_REVIEWER`, `UC_COMPLETION_REVIEW` | local harness `done()` gate over the run diff + test exits | wired (opt-in) |
 | ExLabel trajectory curation | `packages/uc-orchestrator/src/rl/exlabel_curator.ts` | n/a (library) | explicit `/uc exlabel <candidates.json>` command | wired (command) |
-| Clean regrade + ProjectGuard | `crates/uc-engine/src/clean_regrader.rs`, `python/ultimate_coders/agent/project_guard.py` | `UC_PROJECT_GUARD` (Python) | engine regrade policy; agent progressive-spec library | superseded by #89 |
+| Clean regrade + ProjectGuard | `crates/uc-engine/src/clean_regrader.rs`, `python/ultimate_agents/agent/project_guard.py` | `UC_PROJECT_GUARD` (Python) | engine regrade policy; agent progressive-spec library | superseded by #89 |
 
 ## AsynCodeBench dependency checker (#37)
 
@@ -39,7 +39,7 @@ rebase and re-probe.
 
 ## Risa sparse-MoE routing (#38)
 
-`python/ultimate_coders/agent/risa_moe_controller.py` turns native MoE router
+`python/ultimate_agents/agent/risa_moe_controller.py` turns native MoE router
 activations into a test-time scaling policy. `RisaMoEController.select` has two
 objectives. During exploration and localization it maximises the distance
 between a candidate route and the recent history centroid, so the agent does not
@@ -57,7 +57,7 @@ the policy consumes.
 
 ## RepoAtlas repository views (#39)
 
-`python/ultimate_coders/search/repo_atlas_view.py` implements the
+`python/ultimate_agents/search/repo_atlas_view.py` implements the
 Select-Project-Refresh loop. `RepoGraph` validates node ids, paths, and edges;
 `neighbors` performs bounded hop expansion. Before the first substantive edit,
 `RepoAtlasController.select` returns two projections: a topology view over the
@@ -73,7 +73,7 @@ rather than silently dropped.
 
 ## L3 independent review (#40)
 
-`python/ultimate_coders/acceptance/independent_reviewer.py` isolates the
+`python/ultimate_agents/acceptance/independent_reviewer.py` isolates the
 reviewer from the producing trajectory. `IndependentReviewer.review` accepts
 only a patch, a `TestReport`, and an optional `BoundaryView`; it never receives
 the agent's reasoning trace. A clean patch with passing, non-zero test evidence
@@ -85,7 +85,7 @@ rejected. A required path that the patch does not touch yields
 `build_brief` emits a bounded, trajectory-free brief for an external critic.
 `changed_paths` parses `+++ b/...` headers and ignores `/dev/null`.
 
-**Production wiring (local harness).** `python/ultimate_coders/agent/completion_review.py`
+**Production wiring (local harness).** `python/ultimate_agents/agent/completion_review.py`
 (`UC_COMPLETION_REVIEW`, default off) is the reviewer's first caller.
 `CompletionReviewGate` builds the run's own evidence — `workspace_diff` pins
 `git diff` to the base commit captured at run start and synthesizes new-file
@@ -129,7 +129,7 @@ non-allowlisted egress, a dirty container, or a mounted source workspace. An
 accepted report carries the grader id, task id, BLAKE3 patch digest, and no
 violations.
 
-`python/ultimate_coders/agent/project_guard.py` is the external state layer for
+`python/ultimate_agents/agent/project_guard.py` is the external state layer for
 progressive requirements. `disclose` accepts monotonic turns and converts each
 requirement, constraint, or acceptance criterion into an `AtomicComponent`
 with derived keywords and dependency ids. Re-disclosing the same id supersedes
@@ -152,10 +152,10 @@ Verification performed on 2026-11-23:
 # 46 passed, 4031 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/risa_moe_controller.py \
-  python/ultimate_coders/search/repo_atlas_view.py \
-  python/ultimate_coders/acceptance/independent_reviewer.py \
-  python/ultimate_coders/agent/project_guard.py \
+  python/ultimate_agents/agent/risa_moe_controller.py \
+  python/ultimate_agents/search/repo_atlas_view.py \
+  python/ultimate_agents/acceptance/independent_reviewer.py \
+  python/ultimate_agents/agent/project_guard.py \
   tests/python/test_v13_*.py
 # All checks passed
 

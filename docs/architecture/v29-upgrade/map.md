@@ -11,12 +11,12 @@ defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| GrepMem log and Memorix views | `python/ultimate_coders/memory/grepmem_memorix.py` | `UC_GREPMEM_MEMORIX` | `memory.py` write journal + lexical search fallback | wired (opt-in) |
+| GrepMem log and Memorix views | `python/ultimate_agents/memory/grepmem_memorix.py` | `UC_GREPMEM_MEMORIX` | `memory.py` write journal + lexical search fallback | wired (opt-in) |
 | TriGRPO sibling tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree_credit.ts` | n/a (library) | explicit `/uc trigrpo-sibling <branches.json>` command | wired (command) |
-| Focus resumption and behavior fingerprint | `python/ultimate_coders/architecture/focus_resumption.py`, `python/ultimate_coders/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
+| Focus resumption and behavior fingerprint | `python/ultimate_agents/architecture/focus_resumption.py`, `python/ultimate_agents/agent/focus_context.py` | `UC_FOCUS_RESUMPTION`, `UC_FOCUS_CONTEXT` | in-flight cards for sibling subtasks in the prompt | wired (opt-in) |
 | Weakest-subagent safety barrier | `crates/uc-engine/src/governance/subagent_safety_barrier.rs`, `crates/uc-python/src/subagent_safety_barrier.rs` | `UC_SUBAGENT_SAFETY_BARRIER` | worker parallel-workflow fan-out gate | wired (opt-in) |
 | OverServe polling and counter-evidence guard | `crates/uc-engine/src/scheduler/overserve_evidence_guard.rs` | n/a (library) | harness poll guard (Python counterpart); Rust scheduler manual-trigger throttle | wired (opt-in) |
-| Repository-grounded rubrics and collusion audit | `python/ultimate_coders/acceptance/repo_rubric_scorer.py`, `python/ultimate_coders/agent/rubric_audit.py` | `UC_REPO_RUBRIC_SCORER`, `UC_RUBRIC_AUDIT` | advisory per-attempt rubric event | wired (opt-in) |
+| Repository-grounded rubrics and collusion audit | `python/ultimate_agents/acceptance/repo_rubric_scorer.py`, `python/ultimate_agents/agent/rubric_audit.py` | `UC_REPO_RUBRIC_SCORER`, `UC_RUBRIC_AUDIT` | advisory per-attempt rubric event | wired (opt-in) |
 
 ## GrepMem log and Memorix views (#133)
 
@@ -65,7 +65,7 @@ without using task outcomes, token counts, or tool names; `drift_from` compares
 a live profile with a baseline. The module is deterministic bookkeeping and the
 caller supplies the events.
 
-**Production wiring (worker context).** `python/ultimate_coders/agent/focus_context.py` keeps a
+**Production wiring (worker context).** `python/ultimate_agents/agent/focus_context.py` keeps a
 process-local registry of the subtasks a task graph has in flight. A subtask
 registers its card before its prompt is assembled, a sibling of the same graph
 receives a relevance-filtered `focus-resumption` evidence item naming the other
@@ -122,7 +122,7 @@ signal when its AUROC is below 0.8, while `decision_monitor` scores actual
 approve/deny decisions. The module performs no model call and launches no
 container.
 
-**Production wiring (worker acceptance).** `python/ultimate_coders/agent/rubric_audit.py` is the
+**Production wiring (worker acceptance).** `python/ultimate_agents/agent/rubric_audit.py` is the
 missing adapter: it freezes one item per dimension (correctness required, then
 test coverage, compatibility, security, maintainability) and derives each
 feature from deterministic checks on the attempt's own evidence - added/removed
@@ -145,9 +145,9 @@ Verification performed on 2026-11-24:
 # 30 passed, 4546 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/memory/grepmem_memorix.py \
-  python/ultimate_coders/architecture/focus_resumption.py \
-  python/ultimate_coders/acceptance/repo_rubric_scorer.py \
+  python/ultimate_agents/memory/grepmem_memorix.py \
+  python/ultimate_agents/architecture/focus_resumption.py \
+  python/ultimate_agents/acceptance/repo_rubric_scorer.py \
   tests/python/test_v29_*.py
 # All checks passed
 

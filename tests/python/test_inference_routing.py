@@ -5,14 +5,14 @@ import sys
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.harness_metainfer import MetaInferAgentAdapter
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.sandbox import AgentOutput, ExecResult, SandboxConfig, SandboxManager
-from ultimate_coders.agent.types import Subtask, WorkflowStep
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.inference import InferenceInfraAgent
-from ultimate_coders.inference.runner import run_inference
-from ultimate_coders.nats_worker import NatsPublisher
+from ultimate_agents.agent.harness_metainfer import MetaInferAgentAdapter
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.sandbox import AgentOutput, ExecResult, SandboxConfig, SandboxManager
+from ultimate_agents.agent.types import Subtask, WorkflowStep
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.inference import InferenceInfraAgent
+from ultimate_agents.inference.runner import run_inference
+from ultimate_agents.nats_worker import NatsPublisher
 
 
 @pytest.mark.parametrize(
@@ -386,11 +386,11 @@ async def test_dashboard_submit_forwards_domain_config_and_rejects_wrong_shape(
     tmp_path, monkeypatch
 ):
     import httpx
-    from ultimate_coders.dashboard.app import DashboardApp
+    from ultimate_agents.dashboard.app import DashboardApp
 
     monkeypatch.setenv("UC_METRICS_DB", str(tmp_path / "metrics.db"))
     monkeypatch.setattr(
-        "ultimate_coders.dashboard.metrics._ALERTS_DB_PATH", str(tmp_path / "metrics.db")
+        "ultimate_agents.dashboard.metrics._ALERTS_DB_PATH", str(tmp_path / "metrics.db")
     )
     monkeypatch.delenv("DASHBOARD_PASSWORD", raising=False)
     # The dashboard's mutation routes fail closed without a secret; this test

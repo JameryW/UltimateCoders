@@ -7,7 +7,7 @@
 //!
 //! ```text
 //! docker compose -f docker/docker-compose.yml up -d --wait postgres
-//! UC_PG_URL_TEST=postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders \
+//! UC_PG_URL_TEST=postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents \
 //!   cargo test -p uc-engine --features storage -- --ignored --test-threads=1 graph
 //! ```
 //!
@@ -40,7 +40,7 @@ use uc_types::{
 
 fn pg_test_url() -> String {
     std::env::var("UC_PG_URL_TEST").unwrap_or_else(|_| {
-        "postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders".to_string()
+        "postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents".to_string()
     })
 }
 

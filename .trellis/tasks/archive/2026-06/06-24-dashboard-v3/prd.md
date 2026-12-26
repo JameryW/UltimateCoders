@@ -144,14 +144,14 @@ StatsBar 不再前端自行计算指标，全部从后端 `metrics` 字段获取
 
 ### 后端
 
-1. 新建 `python/ultimate_coders/dashboard/metrics.py` — `MetricsAggregator` 类
+1. 新建 `python/ultimate_agents/dashboard/metrics.py` — `MetricsAggregator` 类
    - 滑动窗口用 `collections.deque` + `time.monotonic()`，默认保留 1h 数据
    - `record_event(event_type, data)` — 每次事件调用，更新内部计数器/直方图
    - `snapshot() -> dict` — 返回当前聚合指标
    - 趋势采样：内部 `_sample_trend()` 每 60s 被 `snapshot()` 调用时检查，保留 60 个采样点
    - `ponytail: 全局锁，per-metric locks if throughput matters`
 
-2. 修改 `python/ultimate_coders/dashboard/app.py`:
+2. 修改 `python/ultimate_agents/dashboard/app.py`:
    - `__init__` 创建 `MetricsAggregator` 实例
    - `event_generator` 中每次收到 NATS event 调用 `metrics.record_event()`
    - `_get_full_snapshot()` 增加 `metrics` 字段
@@ -191,8 +191,8 @@ StatsBar 不再前端自行计算指标，全部从后端 `metrics` 字段获取
 ## Technical Notes
 
 * `DashboardSnapshot` proto 位于 `crates/uc-grpc/proto/engine.proto:519`
-* Python `_get_full_snapshot()` 在 `python/ultimate_coders/dashboard/app.py:1241`
+* Python `_get_full_snapshot()` 在 `python/ultimate_agents/dashboard/app.py:1241`
 * 前端 `useDashboard` hook 在 `dashboard/src/hooks/useDashboard.ts`
 * StatsBar 在 `dashboard/src/components/panels/StatsBar.tsx`
 * Event 数据通过 NATS → SSE/gRPC-Web 推送到前端
-* Python 端已有 `TaskEventEmitter` (`python/ultimate_coders/agent/event_emitter.py`) 管理 event ring buffer
+* Python 端已有 `TaskEventEmitter` (`python/ultimate_agents/agent/event_emitter.py`) 管理 event ring buffer

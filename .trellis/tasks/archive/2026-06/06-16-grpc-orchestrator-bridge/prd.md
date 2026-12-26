@@ -28,7 +28,7 @@
 ### D2: 独立 Python NATS consumer 进程
 
 - **Context**: NATS consumer 需要长期运行的 async event loop，且需要独立的 Orchestrator/Worker/Engine 实例
-- **Decision**: 新建 `python -m ultimate_coders.nats_worker` 入口，独立进程运行 NATS consumer + Orchestrator + Worker
+- **Decision**: 新建 `python -m ultimate_agents.nats_worker` 入口，独立进程运行 NATS consumer + Orchestrator + Worker
 - **Consequences**: 与 Dashboard 进程完全解耦；需要独立初始化 Engine/LLM client；需要进程管理（supervisor/docker）
 
 ### D3: Python 推送状态、gRPC 订阅更新 TaskStore
@@ -72,8 +72,8 @@
 
 ### AC3: Python NATS consumer 进程
 
-- 新建 `python/ultimate_coders/nats_worker.py` 模块
-- 入口 `python -m ultimate_coders.nats_worker`
+- 新建 `python/ultimate_agents/nats_worker.py` 模块
+- 入口 `python -m ultimate_agents.nats_worker`
 - 初始化：Engine + Orchestrator + Worker + NATS connection
 - 订阅 `uc.task.submit`，调用 `orchestrator.submit_task()`
 - Orchestrator 状态变更时 publish `uc.task.update` 和 `uc.task.event`
@@ -104,7 +104,7 @@
 - [ ] TUI submitTask → NATS → Python consumer 收到 → LLM 分解 → Worker 执行
 - [ ] TUI getTask 返回真实状态（Pending → Assigned → InProgress → Completed）
 - [ ] 任务完成后 TUI getTask 返回 result
-- [ ] `python -m ultimate_coders.nats_worker` 可独立启动
+- [ ] `python -m ultimate_agents.nats_worker` 可独立启动
 - [ ] NATS 不可用时 TUI submitTask 仍能工作（回退换行拆分）
 - [ ] Python consumer 崩溃后，超时任务标记为 Failed
 - [ ] Dashboard submit_task 通过 NATS 提交，状态与 TUI 一致
@@ -141,11 +141,11 @@
 
 ### PR2: Python NATS consumer + publisher
 
-1. 新建 `python/ultimate_coders/nats_worker.py`
+1. 新建 `python/ultimate_agents/nats_worker.py`
 2. NATS consumer：订阅 `uc.task.submit`，调用 Orchestrator
 3. NATS publisher：Orchestrator 状态变更时 publish `uc.task.update` / `uc.task.event`
 4. 心跳 publish
-5. 入口脚本 `python -m ultimate_coders.nats_worker`
+5. 入口脚本 `python -m ultimate_agents.nats_worker`
 6. 测试：consumer 消息解析、publisher emit
 
 ### PR3: Dashboard 适配 + 集成测试
@@ -160,10 +160,10 @@
 * 关键文件：
   - `crates/uc-grpc/src/server.rs` — gRPC server + TaskStore
   - `crates/uc-engine/src/scheduler/dispatcher.rs` — NATS OrchestratorDispatcher
-  - `python/ultimate_coders/agent/orchestrator.py` — Python Orchestrator
-  - `python/ultimate_coders/agent/worker.py` — Python Worker
-  - `python/ultimate_coders/engine.py` — Python Engine (初始化 LLM/存储)
-  - `python/ultimate_coders/dashboard/app.py` — Dashboard FastAPI
+  - `python/ultimate_agents/agent/orchestrator.py` — Python Orchestrator
+  - `python/ultimate_agents/agent/worker.py` — Python Worker
+  - `python/ultimate_agents/engine.py` — Python Engine (初始化 LLM/存储)
+  - `python/ultimate_agents/dashboard/app.py` — Dashboard FastAPI
   - `tui/src/hooks/useGrpcClient.ts` — TUI gRPC client hook
 * NATS subject 设计：
   - `uc.task.submit` — gRPC/Dashboard → Python（新任务）

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
-from ultimate_coders.acceptance.repo_rubric_scorer import (
+from ultimate_agents.acceptance.repo_rubric_scorer import (
     REPO_RUBRIC_SCORER_ENV,
     CollusionReport,
     DecisionSample,

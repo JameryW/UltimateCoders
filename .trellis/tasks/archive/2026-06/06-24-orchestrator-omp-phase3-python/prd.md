@@ -12,7 +12,7 @@
 - 缺口：SubtaskResult 的 modifiedFiles/recentToolCalls 声明但未填充，toPersisted() 丢弃这些字段
 - Phase 4 未动：IRC、advisor、动态容量、子任务级 checkpoint/resume
 
-### Python 侧 (python/ultimate_coders/agent/)
+### Python 侧 (python/ultimate_agents/agent/)
 - **关键 bug**：handle_subtask_result 不调用 schedule_ready_subtasks，DAG 执行在第一波后卡住
 - 事件去重：仅 NATS 消息级去重，无语义去重
 - SubtaskResult：NATS 更新只传 summary 字符串，丢失 modified_files/stderr/tool_calls

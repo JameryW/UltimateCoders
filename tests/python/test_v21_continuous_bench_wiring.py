@@ -9,8 +9,8 @@ from time import perf_counter
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.inference import benchmark, continuous_bench
-from ultimate_coders.inference.models import BenchmarkResult
+from ultimate_agents.inference import benchmark, continuous_bench
+from ultimate_agents.inference.models import BenchmarkResult
 
 ENV = continuous_bench.CONTINUOUS_BENCH_ENV
 SPEC_ENV = continuous_bench.CONTINUOUS_BENCH_SPEC_ENV
@@ -94,9 +94,9 @@ class _FakeBench:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyContinuousBench = _FakeBench  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -186,7 +186,7 @@ def test_invalid_spec_disables_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_pyo3_binding_fingerprints_records_and_calibrates() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     bench_cls = getattr(core, "PyContinuousBench", None)
     if bench_cls is None:
         pytest.skip("PyO3 ContinuousBench binding not built in this environment")

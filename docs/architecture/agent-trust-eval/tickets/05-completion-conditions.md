@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** implemented (`UC_COMPLETION_CONDITIONS_ENFORCE`; evaluate + `evidence_flag` in `ultimate_coders.agent.contract` / `completion_conditions.py`)
+**Status:** implemented (`UC_COMPLETION_CONDITIONS_ENFORCE`; evaluate + `evidence_flag` in `ultimate_agents.agent.contract` / `completion_conditions.py`)
 
 - [x] `completion_conditions` is a separate structure from contract digest / registry
-- [x] Evaluate API is exported from the `ultimate_coders.agent.contract` package
+- [x] Evaluate API is exported from the `ultimate_agents.agent.contract` package
 - [x] Digest behaviour and responsibility remain goal-change detection only
 - [x] Evaluate runs without an LLM; model self-report alone cannot pass
 - [x] Tests cover the contract-package seam (digest vs completion namespaces)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.xpu_store import (
+from ultimate_agents.search.xpu_store import (
     SetupEvidence,
     SetupXError,
     SetupXRunner,

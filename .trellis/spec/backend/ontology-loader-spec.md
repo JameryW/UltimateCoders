@@ -8,8 +8,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/ontology.py`, root `CONTEXT.md`.
-MCP splice (T20): `python/ultimate_coders/agent/engine_mcp.py`
+Modules: `python/ultimate_agents/agent/ontology.py`, root `CONTEXT.md`.
+MCP splice (T20): `python/ultimate_agents/agent/engine_mcp.py`
 (`_ontology_tools`, `list_ontology_terms`, `lookup_ontology_term`).
 
 Trigger: any change to `UC_ONTOLOGY_MCP`, `OntologyTerm`, CONTEXT Markdown

@@ -1,6 +1,6 @@
 # Issue Tracker
 
-The preferred tracker for UltimateCoders is GitHub Issues in `JameryW/UltimateCoders`. It is the source of truth for feature specifications, implementation tickets, acceptance criteria, and blocking dependencies.
+The preferred tracker for UltimateAgents is GitHub Issues in `JameryW/UltimateAgents`. It is the source of truth for feature specifications, implementation tickets, acceptance criteria, and blocking dependencies.
 
 ## Choose the active mode
 

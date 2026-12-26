@@ -82,7 +82,7 @@ python scripts/check-spec-refs.py --audit    # 悬空清单
 
 | 行 | 路径 |
 |---|---|
-| 116 | `python/ultimate_coders/agent/scheduler.py` |
+| 116 | `python/ultimate_agents/agent/scheduler.py` |
 
 **`directory-structure.md`** — 3 处
 
@@ -97,7 +97,7 @@ python scripts/check-spec-refs.py --audit    # 悬空清单
 | 行 | 路径 |
 |---|---|
 | 17 | `crates/uc-grpc/src/local_worker.rs` |
-| 47 | `python/ultimate_coders/local_worker.py` |
+| 47 | `python/ultimate_agents/local_worker.py` |
 
 **`nats-bridge-spec.md`** — 2 处
 
@@ -117,7 +117,7 @@ python scripts/check-spec-refs.py --audit    # 悬空清单
 
 | 行 | 路径 |
 |---|---|
-| 100 | `python/ultimate_coders/agent/scheduler.py` |
+| 100 | `python/ultimate_agents/agent/scheduler.py` |
 | 327 | `uc.scheduler.yaml` |
 | 329 | `uc.scheduler.yaml` |
 | 435 | `uc.scheduler.yaml` |

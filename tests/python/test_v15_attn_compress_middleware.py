@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.attn_compress_middleware import (
+from ultimate_agents.agent.attn_compress_middleware import (
     ATTN_COMPRESS_ENABLED,
     AttentionScorer,
     AttnCompressMiddleware,

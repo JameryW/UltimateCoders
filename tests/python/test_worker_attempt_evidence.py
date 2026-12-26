@@ -33,20 +33,20 @@ import json
 from typing import Any
 
 import pytest
-from ultimate_coders.agent.types import Subtask, SubtaskResult, SubtaskReview
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.agent.workspace import WorkspaceHandle
-from ultimate_coders.knowledge.attempt_chain import AttemptChainLedger
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.agent.types import Subtask, SubtaskResult, SubtaskReview
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.agent.workspace import WorkspaceHandle
+from ultimate_agents.knowledge.attempt_chain import AttemptChainLedger
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     EvidenceKind,
     KnowledgeScope,
     RevisionBinding,
     Visibility,
 )
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 SNAPSHOT = {
     "baseline": "base-sha",

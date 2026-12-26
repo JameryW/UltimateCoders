@@ -11,7 +11,7 @@
   - `--workers N`：启动 N 个 worker（默认 2）
   - `--no-omp`：只启动后端（NATS + gRPC server + workers），不启动 OMP
   - `--docker`：用 Docker Compose 启动存储后端（TiKV/Qdrant/PG/NATS），再本地跑 gRPC + workers
-  - `--build`：确保 `ultimate_coders` 已构建
+  - `--build`：确保 `ultimate_agents` 已构建
   - `--stop`：停止所有已启动的进程
 * 自动检测依赖（nats-server, python, cargo, bun）
 * 自动检测端口占用，避免冲突
@@ -36,8 +36,8 @@
 
 ## Technical Notes
 
-* NATS Worker: `python -m ultimate_coders.nats_worker`，需 `nats-py` 库
+* NATS Worker: `python -m ultimate_agents.nats_worker`，需 `nats-py` 库
 * gRPC Server: `cargo run -p uc-grpc-server`，连 NATS
 * NATS 默认端口 4222，gRPC 50051
 * docker-compose.yml 在 `docker/` 目录
-* Worker 依赖 `ultimate_coders` Python package（maturin develop）
+* Worker 依赖 `ultimate_agents` Python package（maturin develop）

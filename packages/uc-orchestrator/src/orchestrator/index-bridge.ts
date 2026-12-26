@@ -22,7 +22,7 @@ export function registerIndexTools(pi: ExtensionAPI, bridge: GrpcBridge): void {
 		name: "uc_index",
 		label: "UC Index",
 		description:
-			"Manage UltimateCoders code indexes. " +
+			"Manage UltimateAgents code indexes. " +
 			"Index a repository (text + semantic + AST), list indexed repos, " +
 			"check index state, or remove an index.",
 		parameters: indexSchema as never,

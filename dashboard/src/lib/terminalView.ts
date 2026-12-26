@@ -21,6 +21,7 @@ export type TerminalView =
   | "memory"
   | "logs"
   | "inference"
+  | "realtime"
   | "attention"
   | "approvals"
   | "effects";
@@ -33,6 +34,7 @@ export const TERMINAL_VIEWS: readonly TerminalView[] = [
   "memory",
   "logs",
   "inference",
+  "realtime",
   "attention",
   "approvals",
   "effects",
@@ -53,6 +55,7 @@ export const LETTER_VIEWS: Readonly<Record<string, TerminalView>> = {
   m: "memory",
   e: "logs",
   i: "inference",
+  r: "realtime",
   a: "approvals",
 };
 

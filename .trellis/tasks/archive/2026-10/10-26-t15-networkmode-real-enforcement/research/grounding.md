@@ -4,7 +4,7 @@ Medium thoroughness. Code + local probe on this VM (Ubuntu 24.04, uid 1000, kern
 
 ## 1. NetworkMode enum / defaults
 
-### Python — `python/ultimate_coders/agent/sandbox.py`
+### Python — `python/ultimate_agents/agent/sandbox.py`
 
 ```python
 class NetworkMode:
@@ -50,7 +50,7 @@ pub enum NetworkMode {
 Spawn mechanics inside `_execute_subprocess`:
 
 1. `env = self.config.build_child_env(os.environ, env_vars, agent=agent_name)` (T11).
-2. If `cancel_file`: `ultimate_coders.inference.process.spawn_command([...])` (wrapper child).
+2. If `cancel_file`: `ultimate_agents.inference.process.spawn_command([...])` (wrapper child).
 3. Else: `asyncio.create_subprocess_exec(command, *args, ..., env=env, start_new_session=(posix))`.
 
 **`self.config.network` is never read** on this path.
@@ -115,7 +115,7 @@ GitHub `ubuntu-latest` generally allows unprivileged user namespaces; still gate
 
 ### Recommended API shape (small module)
 
-New module e.g. `python/ultimate_coders/agent/network_mode.py` (mirror `typed_review.py` / `stall_redispatch.py`):
+New module e.g. `python/ultimate_agents/agent/network_mode.py` (mirror `typed_review.py` / `stall_redispatch.py`):
 
 ```text
 NETWORK_MODE_ENFORCE_ENV = "UC_NETWORK_MODE_ENFORCE"
@@ -189,9 +189,9 @@ Cons: not on runners today; ops dependency; Restricted still needs slirp/nft sto
 
 ## Key file index
 
-- `python/ultimate_coders/agent/sandbox.py` — `NetworkMode`, `SandboxConfig`, `build_child_env`, `_execute_subprocess`
-- `python/ultimate_coders/agent/sandbox_dsec.py` — dsec defaults Full
-- `python/ultimate_coders/inference/process.py` — `spawn_command` cancel wrapper
+- `python/ultimate_agents/agent/sandbox.py` — `NetworkMode`, `SandboxConfig`, `build_child_env`, `_execute_subprocess`
+- `python/ultimate_agents/agent/sandbox_dsec.py` — dsec defaults Full
+- `python/ultimate_agents/inference/process.py` — `spawn_command` cancel wrapper
 - `crates/uc-engine/src/sandbox/mod.rs` — Rust `NetworkMode`
 - `crates/uc-engine/src/sandbox/subprocess.rs` — no network isolation
 - `docs/architecture/agent-trust-eval/tickets/15-networkmode-real-enforcement.md`

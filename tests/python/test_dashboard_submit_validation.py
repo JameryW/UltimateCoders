@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 
 @pytest.mark.parametrize(
@@ -24,7 +24,7 @@ def test_invalid_submit_fields_return_bad_request_without_publishing(body, monke
     # This test exercises body validation, not auth. The default is fail-closed
     # for mutations, so opt into the explicit development hatch here.
     monkeypatch.setenv("UC_DASHBOARD_ALLOW_OPEN_MUTATIONS", "1")
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         dashboard = DashboardApp(None)
     publisher = AsyncMock()
     dashboard._nats_publisher = publisher
@@ -49,7 +49,7 @@ def test_invalid_submit_fields_return_bad_request_without_publishing(body, monke
 )
 def test_invalid_agent_kind_returns_bad_request_without_publishing(body, monkeypatch):
     monkeypatch.setenv("UC_DASHBOARD_ALLOW_OPEN_MUTATIONS", "1")
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         dashboard = DashboardApp(None)
     publisher = AsyncMock()
     dashboard._nats_publisher = publisher
@@ -62,7 +62,7 @@ def test_invalid_agent_kind_returns_bad_request_without_publishing(body, monkeyp
 
 def test_personal_submit_goes_through_nats_without_repository(monkeypatch):
     monkeypatch.setenv("UC_DASHBOARD_ALLOW_OPEN_MUTATIONS", "1")
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         dashboard = DashboardApp(None)
     publisher = AsyncMock()
     dashboard._nats_publisher = publisher
@@ -85,7 +85,7 @@ def test_personal_submit_goes_through_nats_without_repository(monkeypatch):
 
 
 def test_agent_kinds_catalogue_endpoint(monkeypatch):
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         dashboard = DashboardApp(None)
     with TestClient(dashboard._app, raise_server_exceptions=False) as client:
         response = client.get("/dashboard/api/agent-kinds")
@@ -96,7 +96,7 @@ def test_agent_kinds_catalogue_endpoint(monkeypatch):
 
 def test_dashboard_control_events_use_worker_canonical_names(monkeypatch):
     monkeypatch.setenv("UC_DASHBOARD_ALLOW_OPEN_MUTATIONS", "1")
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         dashboard = DashboardApp(None)
     publisher = AsyncMock()
     dashboard._nats_publisher = publisher

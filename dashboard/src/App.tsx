@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { viewFromHash } from "@/lib/terminalView";
 import { TerminalDashboard } from "@/components/terminal/TerminalDashboard";
+import { LoginScreen } from "@/components/auth/LoginScreen";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ToastContainer, showToast } from "@/components/ui/toast";
 import { confirmAction } from "@/components/ui/confirm-dialog";
@@ -20,64 +21,6 @@ initMermaid();
 function eventKey(ev: TaskEvent): string {
   const dataHash = ev.type === "sync_required" ? "" : JSON.stringify(ev.data).slice(0, 80);
   return `${ev.task_id}:${ev.subtask_id ?? ""}:${ev.type}:${dataHash}`;
-}
-
-/** Login modal shown when auth is required but user is not authenticated. */
-function LoginModal({ onLogin, loginError }: { onLogin: (password: string) => Promise<boolean>; loginError?: string | null }) {
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError("");
-    const ok = await onLogin(password);
-    if (!ok) {
-      setError("Invalid password");
-    }
-    setSubmitting(false);
-  };
-
-  // Show server-returned login error if present
-  const displayError = error || loginError;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Dashboard Login"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") return;
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        className="bg-[var(--bg-surface)] border border-[var(--border-color)] rounded-xl p-6 max-w-sm w-[90%] shadow-xl"
-      >
-        <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">Dashboard Login</h2>
-        <p className="text-sm text-[var(--text-secondary)] mb-4">Enter the dashboard password to continue.</p>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          autoFocus
-          className="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-md px-3 py-2 text-sm text-[var(--text-primary)] focus:border-blue-500 focus:outline-none mb-3"
-        />
-        {displayError && <p className="text-sm text-red-400 mb-2">{displayError}</p>}
-        <button
-          type="submit"
-          disabled={submitting || !password}
-          className="w-full px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
-        >
-          {submitting ? "Verifying..." : "Login"}
-        </button>
-        <p className="text-xs text-[var(--text-secondary)] mt-2 text-center">Login required to access dashboard</p>
-      </form>
-    </div>
-  );
 }
 
 function App() {
@@ -134,7 +77,7 @@ function App() {
       needsSyncCountRef.current += 1;
       dashboard.setNeedsSync(true);
     },
-    enabled: true,
+    enabled: auth.isAuthenticated || auth.connectionError,
   });
 
   const {
@@ -158,7 +101,7 @@ function App() {
       setLastUpdate(ev.timestamp);
     },
     mergeGrpcTasks: dashboard.mergeGrpcTasks,
-    enabled: true,
+    enabled: auth.isAuthenticated || auth.connectionError,
   });
 
   useEffect(() => {
@@ -444,9 +387,7 @@ function App() {
 
   if (!auth.isAuthenticated && !auth.connectionError) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)]">
-        <LoginModal onLogin={auth.login} loginError={auth.loginError} />
-      </div>
+      <LoginScreen onLogin={auth.login} loginError={auth.loginError} />
     );
   }
 

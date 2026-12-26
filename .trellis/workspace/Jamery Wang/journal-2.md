@@ -1067,7 +1067,7 @@ $ grep -n 'SPEC_DIR =' scripts/check-spec-refs.py
 ⚠️ **`2f88e44` 未推送**。`git push origin main` 两次失败：
 
 ```
-fatal: unable to access 'https://github.com/JameryW/UltimateCoders.git/':
+fatal: unable to access 'https://github.com/JameryW/UltimateAgents.git/':
 Failed to connect to github.com:443 over proxy 127.0.0.1 after 2048 ms
 ```
 
@@ -1314,7 +1314,7 @@ issue **#682** → 任务目录 `09-18-t32-env-allowlist-agent-derivation` → �
 ### 漂移面（实测）
 
 `tests/python/test_sandbox_env_allowlist.py:51` 的 `ALL_AGENTS` 是**手抄清单**，与
-`python/ultimate_coders/agent/sandbox.py:80` 的 `ADAPTER_ENV_ALLOWLIST` **平行维护**：
+`python/ultimate_agents/agent/sandbox.py:80` 的 `ADAPTER_ENV_ALLOWLIST` **平行维护**：
 allowlist **6** 个键（grok-build / claude-code / claude-code-decompose / codex /
 deepseek-harness / local-harness），测试清单 = 这 6 个 + `grok`（别名）+
 `some-external-plugin`（刻意未知）= **8**。
@@ -1662,7 +1662,7 @@ CI（`e6b2d03`）：**Scripts CI success**（含新 job `ruff lint (the whole sc
 
 | 突变 | 期望失败行 | 实测 |
 |---|---|---|
-| M1 `AGENTS.md` 丢 `$ultimatecoders-issue-flow` 指针 | `AGENTS.md does not point to …` | rc 1 ✓ |
+| M1 `AGENTS.md` 丢 `$ultimateagents-issue-flow` 指针 | `AGENTS.md does not point to …` | rc 1 ✓ |
 | M2 某技能 `name:` 漂移（`tdd` → `tdd-renamed`） | `skill name mismatch: …` | rc 1 ✓ |
 | M3 入口技能插入 `[TODO` | `entry skill contains an unfinished TODO` | rc 1 ✓ |
 | M4 `agents/openai.yaml` 去掉 `default_prompt:` | `entry skill metadata is missing a default prompt` | rc 1 ✓ |
@@ -1797,8 +1797,8 @@ CI（`e6b2d03`）：**Scripts CI success**（含新 job `ruff lint (the whole sc
 | 闭包推导 | `crates/uc-python/Cargo.toml` `[dependencies]` | `uc-types`、`uc-engine`（`default-features=false, features=["storage","indexing"]`）、`uc-grpc` |
 | 反向确认 | 同文件：**无** `uc-grpc-server` | 独立 binary crate ⇒ 不在闭包内 |
 | 其他根级构建配置 | `git ls-files 'rust-toolchain*' '.cargo/**' 'clippy.toml' 'rustfmt.toml' '**/build.rs'` | 只有 `crates/uc-grpc/build.rs`（**在** `crates/uc-grpc/**` 内）⇒ 闭包无遗漏项 |
-| Python 侧是否真消费 | `python/ultimate_coders/engine.py:17` | `from ultimate_coders._uc_core import PyEngine, PySearchQuery`（`try/except ImportError` 兜底 `None`） |
-| 谁在测它 | `git grep -ln 'ultimate_coders.engine\|PyEngine\|_uc_core' -- tests` | **2** 个文件：`test_async_engine.py`（25 条，本地 **25 passed in 0.61s**，**不在** 8 个 skipped 里）、`test_affinity_placement.py` |
+| Python 侧是否真消费 | `python/ultimate_agents/engine.py:17` | `from ultimate_agents._uc_core import PyEngine, PySearchQuery`（`try/except ImportError` 兜底 `None`） |
+| 谁在测它 | `git grep -ln 'ultimate_agents.engine\|PyEngine\|_uc_core' -- tests` | **2** 个文件：`test_async_engine.py`（25 条，本地 **25 passed in 0.61s**，**不在** 8 个 skipped 里）、`test_affinity_placement.py` |
 | 暴露面大小 | `git grep -c '#\[pyclass\]\|#\[pymethods\]' -- crates/uc-python` | `engine.rs` / `scheduler.rs` / `types.rs` + `lib.rs` 的 `#[pymodule]`，合计 **30+ 处**装饰器 |
 
 ## 历史语料消融（可复算；语料与索引同源）

@@ -13,16 +13,16 @@ import json
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.repo_norms_context import (
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.repo_norms_context import (
     MAX_RULES,
     REPO_NORMS_ENV,
     build_norms_block,
     repo_norms_context_enabled,
 )
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange, Subtask
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange, Subtask
+from ultimate_agents.agent.worker import Worker
 
 
 def _guidance(tmp_path: Path, text: str, name: str = "AGENTS.md") -> Path:

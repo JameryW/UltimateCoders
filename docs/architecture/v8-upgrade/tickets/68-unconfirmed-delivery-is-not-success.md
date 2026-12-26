@@ -39,7 +39,7 @@ retryable while the terminal ones are not. The helper is new, so the old code fa
 having it; the removed condition in the diff shows the behaviour it replaces (busy/unknown →
 `False` → success stayed `True`).
 
-**Status:** implemented (`python/ultimate_coders/agent/worker.py`,
+**Status:** implemented (`python/ultimate_agents/agent/worker.py`,
 `tests/python/test_worker_delivery_verdict.py`)
 
 **Boundary:** "not_found" (released twice) and "already delivered" stay successes. The change

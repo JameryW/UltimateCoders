@@ -86,13 +86,13 @@
 
 ### 主要修改文件
 
-- `python/ultimate_coders/agent/worker.py` — 删除 LLM 模式，简化为 sandbox-only
-- `python/ultimate_coders/agent/orchestrator.py` — 删除 llm_client/LLM 分支，精简检索
-- `python/ultimate_coders/nats_worker.py` — 删除 execution_mode 条件，sandbox-only
-- `python/ultimate_coders/local_worker.py` — 删除 LLM 相关逻辑
-- `python/ultimate_coders/nats_worker.py` (NatsPublisher) — 加 message_id
-- `python/ultimate_coders/agent/event_emitter.py` — 删除独立 queue，保留 ring buffer
-- `python/ultimate_coders/dashboard/app.py` — SSE 从 NATS 消费
+- `python/ultimate_agents/agent/worker.py` — 删除 LLM 模式，简化为 sandbox-only
+- `python/ultimate_agents/agent/orchestrator.py` — 删除 llm_client/LLM 分支，精简检索
+- `python/ultimate_agents/nats_worker.py` — 删除 execution_mode 条件，sandbox-only
+- `python/ultimate_agents/local_worker.py` — 删除 LLM 相关逻辑
+- `python/ultimate_agents/nats_worker.py` (NatsPublisher) — 加 message_id
+- `python/ultimate_agents/agent/event_emitter.py` — 删除独立 queue，保留 ring buffer
+- `python/ultimate_agents/dashboard/app.py` — SSE 从 NATS 消费
 - `crates/uc-grpc/src/server.rs` — apply_update/record_event 加去重
 - `tui/src/hooks/useTaskEvents.ts` — processEvent 加幂等
 

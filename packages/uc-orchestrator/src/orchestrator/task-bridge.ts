@@ -61,7 +61,7 @@ export function registerTaskTools(pi: ExtensionAPI, bridge: GrpcBridge, orchestr
 		name: "uc_task",
 		label: "UC Task",
 		description:
-			"Manage UltimateCoders distributed coding tasks. " +
+			"Manage UltimateAgents distributed coding tasks. " +
 			"Submit new tasks for orchestration (auto-decompose into DAG waves), " +
 			"cancel/pause/resume running tasks, or check task status with subtask details.",
 		parameters: taskSchema as never,

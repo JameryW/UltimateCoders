@@ -2,7 +2,7 @@
 
 ## Goal
 
-让 UltimateCoders 支持通过 YAML 配置文件声明多个代码仓库，自动发现本地 git 仓库，watchdog 热加载配置变更，并在 Dashboard 上提供可视化的仓库管理界面。
+让 UltimateAgents 支持通过 YAML 配置文件声明多个代码仓库，自动发现本地 git 仓库，watchdog 热加载配置变更，并在 Dashboard 上提供可视化的仓库管理界面。
 
 ## Requirements
 
@@ -46,9 +46,9 @@
 ```yaml
 # 显式声明仓库
 repos:
-  - repo_id: ultimate-coders
-    local_path: /home/user/projects/UltimateCoders
-    remote_url: https://github.com/JameryW/UltimateCoders
+  - repo_id: ultimate-agents
+    local_path: /home/user/projects/UltimateAgents
+    remote_url: https://github.com/JameryW/UltimateAgents
     default_branch: main
     tags: [core, rust]
 
@@ -108,7 +108,7 @@ scan_depth: 3
 ## Technical Approach
 
 ### Python 层
-1. `python/ultimate_coders/repo_config.py` — 新模块：加载 repos.yaml、自动发现、watchdog
+1. `python/ultimate_agents/repo_config.py` — 新模块：加载 repos.yaml、自动发现、watchdog
 2. `RepoConfig` dataclass + `RepoEntry` dataclass（repo_id, local_path, remote_url, default_branch, tags）
 3. `RepoScanner.discover(scan_dirs, scan_depth)` — 扫描 git 仓库
 4. `RepoConfigWatcher` — watchdog 热加载，回调 `on_config_changed`
@@ -139,7 +139,7 @@ scan_depth: 3
 
 - 配置类型: `RepoSpec` in `crates/uc-types/src/index.rs:7`
 - 索引入口: `IndexPipeline.index_repo()` in `crates/uc-engine/src/indexer/mod.rs:77`
-- Python 入口: `Engine.index_repo()` in `python/ultimate_coders/engine.py:322`
+- Python 入口: `Engine.index_repo()` in `python/ultimate_agents/engine.py:322`
 - Python 配置: `config.py` — 已支持 YAML/TOML 自动发现
 - 调度器配置: `scheduler_config.py` — YAML 加载的先例
 - gRPC proto: `EngineService` 已有 ListRepos/IndexRepo/GetIndexState/RemoveIndex RPCs

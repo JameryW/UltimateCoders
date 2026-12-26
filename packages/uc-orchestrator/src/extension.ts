@@ -1,5 +1,5 @@
 /**
- * UC Orchestrator Extension — Task orchestration for UltimateCoders.
+ * UC Orchestrator Extension — Task orchestration for UltimateAgents.
  *
  * Registers:
  * - /uc submit <description>     — Submit a task for orchestration
@@ -560,7 +560,7 @@ export default function ucOrchestratorExtension(pi: ExtensionAPI): void {
 	const SUBCOMMANDS = ["submit", "status", "cancel", "pause", "resume", "search", "schedule", "harness", "behavior", "harvest", "rise", "evolve", "xreposkill", "exlabel", "t1", "rst", "didpo", "lightning", "tokencredit", "pnp", "infrar", "swarm", "trigrpo", "trigrpo-sibling", "sinkflex", "harness-search", "help"];
 
 	pi.registerCommand("uc", {
-		description: "UltimateCoders task orchestration",
+		description: "UltimateAgents task orchestration",
 		getArgumentCompletions: (prefix: string) => {
 			// ponytail: F33 — past the first word, complete TASK IDS for the
 			// commands that take one (ids are long and only ever displayed

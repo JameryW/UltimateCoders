@@ -9,8 +9,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/coding_challenger.py`,
-`python/ultimate_coders/agent/orchestrator.py` (success→Pending wire +
+Modules: `python/ultimate_agents/agent/coding_challenger.py`,
+`python/ultimate_agents/agent/orchestrator.py` (success→Pending wire +
 observe-only finalize).
 
 Trigger: any change to the coding challenger flag, episode / decision

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import textwrap
 
-from ultimate_coders.knowledge.survey import (
+from ultimate_agents.knowledge.survey import (
     ModuleSurvey,
     SurveyReport,
     SurveyStats,

@@ -17,8 +17,8 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import engine_mcp  # noqa: E402
-from ultimate_coders.agent.ontology import (  # noqa: E402
+from ultimate_agents.agent import engine_mcp  # noqa: E402
+from ultimate_agents.agent.ontology import (  # noqa: E402
     ONTOLOGY_MCP_ENV,
     OntologyTerm,
 )
@@ -154,7 +154,7 @@ def test_lookup_ontology_handler_soft_not_found(
 
 def test_flag_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(ONTOLOGY_MCP_ENV, raising=False)
-    from ultimate_coders.agent.ontology import ontology_mcp_enabled
+    from ultimate_agents.agent.ontology import ontology_mcp_enabled
 
     assert ontology_mcp_enabled() is False
     assert engine_mcp._ontology_tools() == []

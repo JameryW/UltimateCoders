@@ -5,8 +5,8 @@ diff，并把它接进重试环，保证「sandbox 返回之后、release 之前
 
 **Blocked by:** D3；T04（账本）、T02（上限默认值）
 **Spec:** [spec-p1.md](../spec-p1.md)
-**Status:** implemented（`python/ultimate_coders/agent/workspace.py` 的
-`head_sha()` / `capture_diff()`、`python/ultimate_coders/agent/worker.py` 的
+**Status:** implemented（`python/ultimate_agents/agent/workspace.py` 的
+`head_sha()` / `capture_diff()`、`python/ultimate_agents/agent/worker.py` 的
 `_attempt_ref()` / `_record_attempt_round()` / `_worktree_source()`；focused
 cases in `tests/python/test_workspace_patch_capture.py`，4 passed）
 

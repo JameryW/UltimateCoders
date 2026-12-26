@@ -71,13 +71,13 @@
 
 ### PR1: Event-driven dispatch
 
-**Python SandboxTUI** (`python/ultimate_coders/tui/app.py`):
+**Python SandboxTUI** (`python/ultimate_agents/tui/app.py`):
 1. 添加 `self._dispatch_event = asyncio.Event()` 到 `__init__`
 2. `_listen_for_events()`: subtask_completed/subtask_failed 时调用 `self._dispatch_event.set()`
 3. `_auto_execute_loop()`: 用 `await self._dispatch_event.wait()` 替代 `await asyncio.sleep(2)`
 4. `_dispatch_event.set()` 后立即 clear，配合 30s 安全超时
 
-**Python NatsWorker** (`python/ultimate_coders/nats_worker.py`):
+**Python NatsWorker** (`python/ultimate_agents/nats_worker.py`):
 1. 添加 `self._dispatch_event = asyncio.Event()` 到 `__init__`
 2. `_execute_subtasks()` 内层 `asyncio.sleep(0.5)` → `self._dispatch_event.wait()` + 30s timeout
 3. Worker._publish_event → NATS → NatsWorker 消费 uc.task.event → set dispatch_event
@@ -91,7 +91,7 @@
 
 ### PR3: 失败上下文增强
 
-**Python Worker** (`python/ultimate_coders/agent/worker.py`):
+**Python Worker** (`python/ultimate_agents/agent/worker.py`):
 1. `SubtaskResult` 增加 `stderr_tail: str = ""` 和 `recent_tool_calls: list[str] = field(default_factory=list)`
 2. `_execute_in_sandbox()`: 从 sandbox output 提取 stderr tail
 3. `_publish_event()` subtask_failed: data 增加 `stderr_tail` 和 `recent_tools`
@@ -111,7 +111,7 @@
 
 ## Technical Notes
 
-* PR1 改动文件: `python/ultimate_coders/tui/app.py`, `python/ultimate_coders/nats_worker.py`
+* PR1 改动文件: `python/ultimate_agents/tui/app.py`, `python/ultimate_agents/nats_worker.py`
 * PR2 改动文件: `tui/src/hooks/useTaskEvents.ts`
-* PR3 改动文件: `python/ultimate_coders/agent/worker.py`, `python/ultimate_coders/agent/types.py`, `crates/uc-grpc/src/server.rs`, `tui/src/hooks/useTaskEvents.ts`, `tui/src/components/SubtaskTree.tsx`
+* PR3 改动文件: `python/ultimate_agents/agent/worker.py`, `python/ultimate_agents/agent/types.py`, `crates/uc-grpc/src/server.rs`, `tui/src/hooks/useTaskEvents.ts`, `tui/src/components/SubtaskTree.tsx`
 * 不改 proto 文件，不改 gRPC 服务定义

@@ -23,7 +23,7 @@ This is mandatory because:
 - It enables `X | Y` union syntax, which is the form this codebase actually uses
 - It prevents circular import issues with type hints
 
-**Real examples**: `python/ultimate_coders/agent/types.py`, `python/ultimate_coders/memory/memory.py`, `python/ultimate_coders/search/query.py`, `python/ultimate_coders/config.py`
+**Real examples**: `python/ultimate_agents/agent/types.py`, `python/ultimate_agents/memory/memory.py`, `python/ultimate_agents/search/query.py`, `python/ultimate_agents/config.py`
 
 ---
 
@@ -66,7 +66,7 @@ Measured on the live tree, 2026-10-04 (`rg -o` over the `python/` tree):
 > at runtime while Python 3.9 is supported.** That means FastAPI route
 > parameters and Pydantic model fields. Everywhere else -- ordinary methods,
 > helpers, `->` returns -- `X | None` is correct and preferred. All 21 routes
-> in `python/ultimate_coders/dashboard/app.py` were scanned on 2026-10-04 and
+> in `python/ultimate_agents/dashboard/app.py` were scanned on 2026-10-04 and
 > none carries a PEP 604 union; the tree is currently safe on 3.9 *because*
 > `events_api`'s `task_id` kept the `Optional[str]` spelling and suppressed the
 > lint that would "fix" it. Removing that suppression is a Python 3.9
@@ -92,9 +92,9 @@ The `engine` parameter is typed as `Any` throughout the codebase because it can 
 - `None` (when engine is unavailable)
 
 **Real examples**:
-- `python/ultimate_coders/memory/memory.py`: `class ShortTermMemory:` -- `engine: Any`
-- `python/ultimate_coders/memory/memory.py`: `class LongTermMemory:` -- `engine: Any`
-- `python/ultimate_coders/agent/orchestrator.py:95`: `engine: Optional[Any]`
+- `python/ultimate_agents/memory/memory.py`: `class ShortTermMemory:` -- `engine: Any`
+- `python/ultimate_agents/memory/memory.py`: `class LongTermMemory:` -- `engine: Any`
+- `python/ultimate_agents/agent/orchestrator.py:95`: `engine: Optional[Any]`
 
 The alternative of using a Protocol/ABC was considered but not adopted because the Rust extension object does not implement Python ABCs, and the mock would need to be cast.
 

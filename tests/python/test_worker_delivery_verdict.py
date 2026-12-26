@@ -11,7 +11,7 @@ could therefore never reach the remote, silently.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.worker import _delivery_verdict
+from ultimate_agents.agent.worker import _delivery_verdict
 
 
 @pytest.mark.parametrize(

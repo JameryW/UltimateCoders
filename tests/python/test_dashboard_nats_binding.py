@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
 
-from ultimate_coders.dashboard.app import (
+from ultimate_agents.dashboard.app import (
     NATS_SUBJECT_DASHBOARD_SNAPSHOT,
     NATS_SUBJECT_TASK_EVENT,
     DashboardApp,
@@ -184,7 +184,7 @@ async def test_dropping_an_owned_client_drops_the_publisher_bound_to_it():
     The retry path only builds a publisher when there is none, so a stale one would
     never be replaced -- the retry would "succeed" while every publish failed.
     """
-    from ultimate_coders.nats_worker import NatsPublisher
+    from ultimate_agents.nats_worker import NatsPublisher
 
     client = _FakeClient()
     app = DashboardApp(orchestrator=None)
@@ -200,7 +200,7 @@ async def test_dropping_an_owned_client_drops_the_publisher_bound_to_it():
 
 async def test_a_publisher_bound_to_another_client_is_left_alone():
     """An injected client's publisher is the caller's; shutdown must not clear it."""
-    from ultimate_coders.nats_worker import NatsPublisher
+    from ultimate_agents.nats_worker import NatsPublisher
 
     injected = _FakeClient()
     owned = _FakeClient()
@@ -217,7 +217,7 @@ async def test_a_publisher_bound_to_another_client_is_left_alone():
 
 async def test_the_retry_rebinds_a_fresh_publisher(monkeypatch):
     """After a close, the next connect gets a publisher over the *new* client."""
-    from ultimate_coders.nats_worker import NatsPublisher
+    from ultimate_agents.nats_worker import NatsPublisher
 
     old = _FakeClient()
     new = _FakeClient()

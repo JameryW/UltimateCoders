@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.bitemporal import (
+from ultimate_agents.architecture.bitemporal import (
     BitemporalClaim,
     BitemporalGraph,
     EpistemicStatus,

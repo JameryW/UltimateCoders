@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.reponorm_compliance import (
+from ultimate_agents.search.reponorm_compliance import (
     REPONORM_COMPLIANCE_ENV,
     SWE_CC_MACHINE_CHECKABLE_POLICIES,
     ComplianceRuleError,

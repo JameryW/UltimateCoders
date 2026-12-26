@@ -7,7 +7,7 @@ import math
 import os
 
 import pytest
-from ultimate_coders.inference import (
+from ultimate_agents.inference import (
     APPROX_EVAL_ARMED_ENV,
     APPROX_EVAL_ENFORCE_ENV,
     DEFAULT_MAX_DISCARD_FRACTION,
@@ -22,7 +22,7 @@ from ultimate_coders.inference import (
     refuse_approx_sourced_uplift,
     retest_agreement_on_change,
 )
-from ultimate_coders.inference.models import REPORT_UPLIFT_ENFORCE_ENV
+from ultimate_agents.inference.models import REPORT_UPLIFT_ENFORCE_ENV
 
 
 def _arm(monkeypatch) -> None:
@@ -251,7 +251,7 @@ def test_filter_ranked_library_prunes_when_armed(monkeypatch):
 )
 def test_publish_kernel_uses_approx_prefilter_when_armed(tmp_path, monkeypatch):
     _arm(monkeypatch)
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository = tmp_path / "repository"
     state = tmp_path / "state"
@@ -283,7 +283,7 @@ def test_publish_kernel_uses_approx_prefilter_when_armed(tmp_path, monkeypatch):
 def test_publish_kernel_unchanged_when_unarmed(tmp_path, monkeypatch):
     monkeypatch.delenv(APPROX_EVAL_ENFORCE_ENV, raising=False)
     monkeypatch.delenv(APPROX_EVAL_ARMED_ENV, raising=False)
-    from ultimate_coders.metainfer_service.execution import publish_kernel
+    from ultimate_agents.metainfer_service.execution import publish_kernel
 
     repository = tmp_path / "repository"
     state = tmp_path / "state"

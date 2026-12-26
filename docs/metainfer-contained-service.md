@@ -29,7 +29,7 @@ git -C /srv/metainfer/source checkout --detach b3f6505a11ab704ee1cfb68e9c1b2c13c
 python -m pip install -r /srv/metainfer/source/requirements.txt
 podman build -f docker/Dockerfile.metainfer-job -t uc-metainfer-job:b3f6505 .
 
-PYTHONPATH=python python -m ultimate_coders.metainfer_service \
+PYTHONPATH=python python -m ultimate_agents.metainfer_service \
   --source /srv/metainfer/source \
   --root /srv/metainfer/tasks \
   --control /srv/metainfer/control \
@@ -165,7 +165,7 @@ interface; it is not the OpenAI Codex CLI. Select it explicitly in --job-env:
 ```json
 {
   "METAINFER_AGENT_BACKEND": "codex",
-  "METAINFER_CODEX_BIN": "/opt/uc/ultimate_coders/metainfer_service/coding.py",
+  "METAINFER_CODEX_BIN": "/opt/uc/ultimate_agents/metainfer_service/coding.py",
   "UC_OLLAMA_URL": "http://CONTAINER-REACHABLE-OLLAMA:11434",
   "UC_OLLAMA_MODEL": "YOUR-INSTALLED-MODEL:TAG",
   "UC_OLLAMA_DIGEST": "EXACT-64-CHARACTER-SHA256-FROM-OLLAMA",

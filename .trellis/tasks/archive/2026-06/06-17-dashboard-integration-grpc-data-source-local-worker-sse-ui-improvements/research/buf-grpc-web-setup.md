@@ -186,7 +186,7 @@ dashboard/src/grpc/
 ```
 
 The generated file exports:
-- TypeScript type aliases for each message (e.g., `type TaskEvent = Message<"ultimate_coders.TaskEvent"> & {...}`)
+- TypeScript type aliases for each message (e.g., `type TaskEvent = Message<"ultimate_agents.TaskEvent"> & {...}`)
 - Schema objects for each message (e.g., `TaskEventSchema: GenMessage<TaskEvent>`)
 - Service descriptor objects (e.g., `TaskService: GenService<{...}>`)
 - File descriptor (e.g., `file_engine: GenFile`)
@@ -218,9 +218,9 @@ export default defineConfig({
         target: "http://localhost:8080",
         changeOrigin: true,
       },
-      // gRPC-Web proxy (tonic-web serves at same port under /ultimate_coders.TaskService/...)
-      // gRPC-Web uses POST to paths like /ultimate_coders.EngineService/Search
-      "^/ultimate_coders\\..*/": {
+      // gRPC-Web proxy (tonic-web serves at same port under /ultimate_agents.TaskService/...)
+      // gRPC-Web uses POST to paths like /ultimate_agents.EngineService/Search
+      "^/ultimate_agents\\..*/": {
         target: "http://localhost:8080",
         changeOrigin: true,
         // gRPC-Web requires these headers
@@ -249,13 +249,13 @@ The project's proto file at `crates/uc-grpc/proto/engine.proto` defines:
 
 - **EngineService** (9 unary RPCs): Search, IndexRepo, GetIndexState, RemoveIndex, ReadMemory, WriteMemory, DeleteMemory, SearchMemory, Health
 - **TaskService** (5 unary + 1 server-streaming): SubmitTask, GetTask, ListTasks, WatchTask (server-streaming), PauseTask, ResumeTask
-- **Package**: `ultimate_coders`
+- **Package**: `ultimate_agents`
 - **No imports** -- The proto file is self-contained
 
 This means:
 - Only `engine.proto` needs to be compiled
 - No `include_imports: true` needed (no external proto dependencies)
-- The generated gRPC-Web paths will be like `/ultimate_coders.TaskService/WatchTask`
+- The generated gRPC-Web paths will be like `/ultimate_agents.TaskService/WatchTask`
 
 ### Related Existing Code
 

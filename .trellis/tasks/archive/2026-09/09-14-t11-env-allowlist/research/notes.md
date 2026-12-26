@@ -2,7 +2,7 @@
 
 ## 现状：唯一收口点
 
-`python/ultimate_coders/agent/sandbox.py::SandboxManager._execute_subprocess`
+`python/ultimate_agents/agent/sandbox.py::SandboxManager._execute_subprocess`
 （line 451）是全部 agent 子进程的**唯一** spawn 点：
 
 - 调用者：`execute()`（line 362，纯 Python 分支，流式 `on_stdout_line` 与非流式
@@ -78,7 +78,7 @@
 ## 已知限制（有意保留，非缺陷）
 
 1. **`PYTHONPATH` 不在清单内**：`local-harness` 以 `sys.executable -m
-   ultimate_coders.agent.harness_local_loop` 起子进程。生产镜像里包是 pip 安装的
+   ultimate_agents.agent.harness_local_loop` 起子进程。生产镜像里包是 pip 安装的
    （无需 PYTHONPATH）；但若某开发机靠 `PYTHONPATH` 才 import 得到包，过滤后该 agent
    的宿主级 PYTHONPATH 会丢失。缓解：`UC_SANDBOX_ENV_EXTRA=PYTHONPATH`（已文档化）。
    选择不默认放行的理由：PYTHONPATH 是子进程代码注入面，且 D11 清单未列它。

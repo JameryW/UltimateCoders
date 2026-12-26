@@ -20,8 +20,8 @@
 | `packages/uc-orchestrator/src/orchestrator/control-signal-subscriber.ts` | TUI already has NATS access — subscribes to `uc.task.event` (line 122), but only handles `task_paused/resumed/cancelled` |
 | `packages/uc-orchestrator/src/grpc/engine_pb.ts` | Generated proto TS — `watchTask` is `server_streaming` (line 3144), available but unused by GrpcBridge |
 | `dashboard/src/hooks/useGrpcWeb.ts` | Dashboard's gRPC-Web client — uses `createClient(TaskService)` + `client.watchTask()` with async-for-await stream (lines 210-235) |
-| `python/ultimate_coders/agent/worker.py` | Worker publishes `subtask_progress` events to NATS with `data={phase, percent, worker_id, step_agent}` (lines 657-663, 1078-1103) |
-| `python/ultimate_coders/nats_worker.py` | `NatsPublisher.publish_event` sends to `uc.task.event` (lines 216-229) |
+| `python/ultimate_agents/agent/worker.py` | Worker publishes `subtask_progress` events to NATS with `data={phase, percent, worker_id, step_agent}` (lines 657-663, 1078-1103) |
+| `python/ultimate_agents/nats_worker.py` | `NatsPublisher.publish_event` sends to `uc.task.event` (lines 216-229) |
 
 ### Existing Streaming Infrastructure
 

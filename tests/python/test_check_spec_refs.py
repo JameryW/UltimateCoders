@@ -787,7 +787,7 @@ def test_real_corpus_unanchored_census_is_reported():
     # §6 increment note names tests/python/test_context_compiler.py and
     # tests/python/test_model_routing.py (both exist, so still 0 unclassified),
     # which moved the census 336 -> 338. The manifest-outbox slice added two
-    # more (python/ultimate_coders/context_outbox.py and
+    # more (python/ultimate_agents/context_outbox.py and
     # tests/python/test_context_outbox.py, both resolved): 338 -> 340. The
     # cache-affinity slice named tests/python/test_context_compiler.py again
     # in its §6 note (already counted once, now twice): 340 -> 341. The
@@ -837,7 +837,7 @@ def test_real_corpus_unanchored_census_is_reported():
     # T8 approx prune: §7-approx-prune names metainfer_service/execution.py and
     # test_approx_prune.py (402 -> 404), both resolved; unclassified stays 0.
     # T9 typed reviewers: typed-review-spec + ticket 09 status name
-    # python/ultimate_coders/agent/typed_review.py, review.py,
+    # python/ultimate_agents/agent/typed_review.py, review.py,
     # tests/python/test_typed_reviewers.py, and the full module path again
     # (404 -> 408), all resolved; unclassified stays 0.
     # T10 reviewer CV thresholds: typed-review-spec regeneration + ticket 10
@@ -1222,7 +1222,7 @@ V19 #74 wiring moved it to 2752, and the V29 #135 wiring moved it to 2813:
             35,
         ),
         (".trellis/spec/frontend/hook-guidelines.md", 109): (
-            "python/ultimate_coders/agent/worker.py",
+            "python/ultimate_agents/agent/worker.py",
             "_save_checkpoint",
             3007,
         ),
@@ -1257,8 +1257,8 @@ def test_real_corpus_line_one_pointers_are_gone():
         for r in guard.collect()
         if r["kind"] == "mention" and r["spec"] == ".trellis/spec/frontend/type-safety.md"
     ]
-    assert (26, "python/ultimate_coders/agent/types.py", "MENTION_RESOLVED") in resolved
-    assert (26, "python/ultimate_coders/config.py", "MENTION_RESOLVED") in resolved
+    assert (26, "python/ultimate_agents/agent/types.py", "MENTION_RESOLVED") in resolved
+    assert (26, "python/ultimate_agents/config.py", "MENTION_RESOLVED") in resolved
 
 
 # --------------------------------------------------------------------------

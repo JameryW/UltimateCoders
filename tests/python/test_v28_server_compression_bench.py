@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ultimate_coders.inference.server_compression_bench import (
+from ultimate_agents.inference.server_compression_bench import (
     CompressionBench,
     CompressionCandidate,
     ServerBench,

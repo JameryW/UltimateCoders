@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from ultimate_coders.engine import Engine
+from ultimate_agents.engine import Engine
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ class TestSearchAsync:
 
     def test_search_async_returns_awaitable(self, engine):
         """search_async() should return a coroutine."""
-        from ultimate_coders._uc_core import PySearchQuery
+        from ultimate_agents._uc_core import PySearchQuery
 
         query = PySearchQuery(query="test")
         coro = engine.search_async(query)
@@ -66,7 +66,7 @@ class TestSearchAsync:
     @pytest.mark.asyncio
     async def test_search_async_returns_search_result(self, engine):
         """await search_async() should return a SearchResult or raise."""
-        from ultimate_coders._uc_core import PySearchQuery
+        from ultimate_agents._uc_core import PySearchQuery
 
         query = PySearchQuery(query="test query")
         try:

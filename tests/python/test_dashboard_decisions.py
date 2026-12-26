@@ -13,9 +13,9 @@ from unittest.mock import MagicMock
 
 import pytest
 from starlette.requests import Request
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.decision_record import DecisionRecordOutbox, decision_key
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.decision_record import DecisionRecordOutbox, decision_key
+from ultimate_agents.runtime_state import RuntimeState
 
 
 def _request(query: str = "", host: str = "127.0.0.1") -> Request:
@@ -238,7 +238,7 @@ def _seed_trail(state, monkeypatch, *, attempts: int = 5, task: str = "t1", subt
     """Seed ``attempts`` records with strictly increasing recorded_at."""
     clock = itertools.count(1000.0, 1.0)
     monkeypatch.setattr(
-        "ultimate_coders.decision_record.time.time", lambda: next(clock)
+        "ultimate_agents.decision_record.time.time", lambda: next(clock)
     )
     outbox = DecisionRecordOutbox(state)
     for attempt in range(attempts):

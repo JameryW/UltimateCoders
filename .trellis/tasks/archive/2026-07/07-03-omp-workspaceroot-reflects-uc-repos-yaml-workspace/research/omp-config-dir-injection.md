@@ -1,6 +1,6 @@
 # Research: OMP Project Config Dir Injection (cwd=~/aiworks scenario)
 
-- **Query**: How does OMP resolve project-level config dirs (.omp/, .claude/) and can it inject MULTIPLE or ADDITIONAL project config roots beyond the single cwd-derived getProjectDir()? Goal: launch OMP with cwd=~/aiworks while still discovering UltimateCoders/.claude/ and vendor/oh-my-pi/.omp/ configs.
+- **Query**: How does OMP resolve project-level config dirs (.omp/, .claude/) and can it inject MULTIPLE or ADDITIONAL project config roots beyond the single cwd-derived getProjectDir()? Goal: launch OMP with cwd=~/aiworks while still discovering UltimateAgents/.claude/ and vendor/oh-my-pi/.omp/ configs.
 - **Scope**: internal (OMP vendored source)
 - **Date**: 2026-07-03
 
@@ -32,7 +32,7 @@
 
 2. **Walk-up lookup** — `findAllNearestProjectConfigDirs(subpath, cwd)` (`config.ts:213`): starts at `cwd`, walks UP via `path.dirname()` until root. For each config base (.omp, .claude, .codex, .gemini), returns the FIRST (nearest) directory found. **It never walks DOWN into subdirectories.** Used by agent discovery (`task/discovery.ts:71`).
 
-**Implication for cwd=~/aiworks**: Starting at `~/aiworks`, walk-up finds nothing (no .omp/.claude at ~/aiworks or ~/). It MISSES `~/aiworks/UltimateCoders/.claude/` and `~/aiworks/UltimateCoders/vendor/oh-my-pi/.omp/` because those are BELOW cwd, and the walk only goes UP. Flat lookup also misses them because it only checks `~/aiworks/.omp` and `~/aiworks/.claude` (the single cwd).
+**Implication for cwd=~/aiworks**: Starting at `~/aiworks`, walk-up finds nothing (no .omp/.claude at ~/aiworks or ~/). It MISSES `~/aiworks/UltimateAgents/.claude/` and `~/aiworks/UltimateAgents/vendor/oh-my-pi/.omp/` because those are BELOW cwd, and the walk only goes UP. Flat lookup also misses them because it only checks `~/aiworks/.omp` and `~/aiworks/.claude` (the single cwd).
 
 ### What's NOT Supported
 
@@ -89,26 +89,26 @@ Since OMP's discovery is purely filesystem-path-based (no path allowlist or cano
 # Launch cwd = ~/aiworks (or a dedicated wrapper dir)
 mkdir -p ~/aiworks/.omp ~/aiworks/.claude
 # Symlink the nested config contents UP into the launch root
-ln -sf ~/aiworks/UltimateCoders/.claude/agents ~/aiworks/.claude/agents
-ln -sf ~/aiworks/UltimateCoders/.claude/commands ~/aiworks/.claude/commands
-ln -sf ~/aiworks/UltimateCoders/.claude/hooks ~/aiworks/.claude/hooks
-ln -sf ~/aiworks/UltimateCoders/.claude/skills ~/aiworks/.claude/skills
-ln -sf ~/aiworks/UltimateCoders/.claude/settings.json ~/aiworks/.claude/settings.json
-ln -sf ~/aiworks/UltimateCoders/vendor/oh-my-pi/.omp/commands ~/aiworks/.omp/commands
-ln -sf ~/aiworks/UltimateCoders/vendor/oh-my-pi/.omp/skills ~/aiworks/.omp/skills
+ln -sf ~/aiworks/UltimateAgents/.claude/agents ~/aiworks/.claude/agents
+ln -sf ~/aiworks/UltimateAgents/.claude/commands ~/aiworks/.claude/commands
+ln -sf ~/aiworks/UltimateAgents/.claude/hooks ~/aiworks/.claude/hooks
+ln -sf ~/aiworks/UltimateAgents/.claude/skills ~/aiworks/.claude/skills
+ln -sf ~/aiworks/UltimateAgents/.claude/settings.json ~/aiworks/.claude/settings.json
+ln -sf ~/aiworks/UltimateAgents/vendor/oh-my-pi/.omp/commands ~/aiworks/.omp/commands
+ln -sf ~/aiworks/UltimateAgents/vendor/oh-my-pi/.omp/skills ~/aiworks/.omp/skills
 ```
 
 Then launch OMP with `cwd=~/aiworks`. The flat `getConfigDirs()` and walk-up `findAllNearestProjectConfigDirs()` will both find `~/aiworks/.omp/` and `~/aiworks/.claude/` and follow the symlinks to the real files.
 
 **Pros**: Works with ALL capability types (commands, skills, agents, hooks, MCP, settings). No OMP code changes. Survives the single-cwd constraint.
-**Cons**: Must maintain symlinks if nested config structure changes. Two `.omp` sources (UltimateCoders has none; vendor/oh-my-pi has one) merge into one `.omp` at cwd — name collisions resolve by-symlink-order.
+**Cons**: Must maintain symlinks if nested config structure changes. Two `.omp` sources (UltimateAgents has none; vendor/oh-my-pi has one) merge into one `.omp` at cwd — name collisions resolve by-symlink-order.
 
 ### Approach 2 (PARTIAL): `--cwd` at the nested repo + `skills.customDirectories` for extras
 
-Launch with `--cwd ~/aiworks/UltimateCoders` (so `.claude/` is discovered natively), then use the `skills.customDirectories` user setting (`settings-schema.ts:3976`) to point at `vendor/oh-my-pi/.omp/skills` for the OMP-native skills.
+Launch with `--cwd ~/aiworks/UltimateAgents` (so `.claude/` is discovered natively), then use the `skills.customDirectories` user setting (`settings-schema.ts:3976`) to point at `vendor/oh-my-pi/.omp/skills` for the OMP-native skills.
 
 **Pros**: No symlinks; uses supported settings.
-**Cons**: Only covers SKILLS. Commands/agents/hooks from `vendor/oh-my-pi/.omp/` are still undiscovered. The UI workspace would show `UltimateCoders` not `~/aiworks` (which may be the actual goal per the task title "workspaceroot reflects uc.repos.yaml workspace").
+**Cons**: Only covers SKILLS. Commands/agents/hooks from `vendor/oh-my-pi/.omp/` are still undiscovered. The UI workspace would show `UltimateAgents` not `~/aiworks` (which may be the actual goal per the task title "workspaceroot reflects uc.repos.yaml workspace").
 
 ### Approach 3 (NOT VIABLE without OMP patch): Fork OMP to add extra-roots
 

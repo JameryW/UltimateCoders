@@ -90,5 +90,5 @@ Used in `executeWave()`: before picking next subtask from queue, check `isConfli
 
 ### Python 侧 reference
 
-* `python/ultimate_coders/agent/conflict.py` — ConflictDetector, ConflictResolver, EditIntent
-* `python/ultimate_coders/agent/orchestrator.py` — _select_next_subtask() conflict check
+* `python/ultimate_agents/agent/conflict.py` — ConflictDetector, ConflictResolver, EditIntent
+* `python/ultimate_agents/agent/orchestrator.py` — _select_next_subtask() conflict check

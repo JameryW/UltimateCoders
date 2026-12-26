@@ -27,6 +27,6 @@ Rust TaskStore 的 `apply_update` 当前只更新 status 和 subtask status，�
 ## Technical Notes
 
 * Rust: `crates/uc-grpc/src/server.rs` — `NatsTaskUpdate`, `NatsSubtaskUpdate`, `apply_update`
-* Python: `python/ultimate_coders/nats_worker.py` — `_make_task_update_payload`, `_subtask_status_to_nats`
+* Python: `python/ultimate_agents/nats_worker.py` — `_make_task_update_payload`, `_subtask_status_to_nats`
 * Proto: `proto/engine.proto` 可能需要扩展（或直接在 JSON 层面添加字段，不走 proto）
 * 当前 `apply_update` 在 `crates/uc-grpc/src/server.rs:445-515`

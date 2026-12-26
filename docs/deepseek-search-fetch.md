@@ -1,6 +1,6 @@
 # DeepSeek Search / Fetch (UC first-party)
 
-UltimateCoders exposes DeepSeek’s official standalone web APIs as tools on
+UltimateAgents exposes DeepSeek’s official standalone web APIs as tools on
 both the **Worker** (sandbox MCP via `engine_mcp`) and the **OMP Extension**
 (`uc_deepseek_web_search` / `uc_deepseek_web_fetch`).
 
@@ -20,8 +20,8 @@ slashes are stripped; UC appends `/v1/tools/search` and `/v1/tools/fetch`.
 
 | Surface | Tool names | Implementation |
 |---------|------------|----------------|
-| Worker MCP (`python -m ultimate_coders.agent.engine_mcp`) | `deepseek_web_search`, `deepseek_web_fetch` | Shared Python client |
-| OMP Extension | `uc_deepseek_web_search`, `uc_deepseek_web_fetch` | Thin TS bridge → `python -m ultimate_coders.agent.deepseek_web` |
+| Worker MCP (`python -m ultimate_agents.agent.engine_mcp`) | `deepseek_web_search`, `deepseek_web_fetch` | Shared Python client |
+| OMP Extension | `uc_deepseek_web_search`, `uc_deepseek_web_fetch` | Thin TS bridge → `python -m ultimate_agents.agent.deepseek_web` |
 
 `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` are on the sandbox **shared** env
 allowlist so every coding-agent subprocess can reach the uc-engine MCP tools

@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from nats.js.errors import NotFoundError
-from ultimate_coders.agent.event_emitter import TaskEventEmitter
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.dashboard.event_history import list_event_history
-from ultimate_coders.nats_worker import NatsWorker
+from ultimate_agents.agent.event_emitter import TaskEventEmitter
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.event_history import list_event_history
+from ultimate_agents.nats_worker import NatsWorker
 
 TASK_ID = "task-history"
 

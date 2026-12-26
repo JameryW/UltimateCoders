@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.knowledge.attempt_chain import (
+from ultimate_agents.knowledge.attempt_chain import (
     NAMESPACE,
     AttemptChainConflictError,
     AttemptChainLedger,
@@ -15,8 +15,8 @@ from ultimate_coders.knowledge.attempt_chain import (
     locate_symbols,
     parse_git_diff,
 )
-from ultimate_coders.knowledge.model import AttemptRef
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.model import AttemptRef
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture(autouse=True)

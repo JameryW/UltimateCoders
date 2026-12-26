@@ -8,7 +8,7 @@ Publish the P0 feature spec (D1–D3) and six vertical-slice implementation tick
 
 1. `Oracle.evaluate` / `OracleVerdict` + `BenchmarkResult` — `eval_role`
 2. `BenchmarkRunner.protect` / measure — independent correctness re-eval
-3. `ultimate_coders.agent.contract` package — `completion_conditions` + non-LLM evaluate
+3. `ultimate_agents.agent.contract` package — `completion_conditions` + non-LLM evaluate
 
 ## Tickets
 

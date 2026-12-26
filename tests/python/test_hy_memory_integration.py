@@ -1,4 +1,4 @@
-"""Tests for the Hy-Memory integration (ultimate_coders.agent.hy_memory).
+"""Tests for the Hy-Memory integration (ultimate_agents.agent.hy_memory).
 
 MEASURED, NOT ASSUMED
 ---------------------
@@ -42,9 +42,9 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import engine_mcp, hy_memory  # noqa: E402
-from ultimate_coders.agent.hy_memory import HY_MEMORY_ENV_ALLOWLIST, CodingMemory  # noqa: E402
-from ultimate_coders.agent.sandbox import SHARED_ENV_ALLOWLIST, SandboxConfig  # noqa: E402
+from ultimate_agents.agent import engine_mcp, hy_memory  # noqa: E402
+from ultimate_agents.agent.hy_memory import HY_MEMORY_ENV_ALLOWLIST, CodingMemory  # noqa: E402
+from ultimate_agents.agent.sandbox import SHARED_ENV_ALLOWLIST, SandboxConfig  # noqa: E402
 
 # ── fakes ────────────────────────────────────────────────────────────
 
@@ -145,7 +145,7 @@ def test_remember_passes_coding_scene_and_isolation_coordinates() -> None:
     client = FakeCodingClient()
     mem = CodingMemory(
         user_id="jameryw",
-        workspace_id="github.com/JameryW/UltimateCoders",
+        workspace_id="github.com/JameryW/UltimateAgents",
         branch="feat/hy-memory",
         client=client,
     )
@@ -156,7 +156,7 @@ def test_remember_passes_coding_scene_and_isolation_coordinates() -> None:
     call = client.add_calls[0]
     assert call["scene"] == "coding"
     assert call["user_id"] == "jameryw"
-    assert call["workspace_id"] == "github.com/JameryW/UltimateCoders"
+    assert call["workspace_id"] == "github.com/JameryW/UltimateAgents"
     assert call["branch"] == "feat/hy-memory"
     assert call["source"] == hy_memory.SOURCE_NAME
     assert call["metadata"] == {"task_id": "t-1"}
@@ -509,7 +509,7 @@ def test_import_guard_stays_total_without_the_mcp_package(tmp_path: Path) -> Non
     pythonpath = os.pathsep.join([str(stub_dir), str(REPO / "python"), env.get("PYTHONPATH", "")])
     env["PYTHONPATH"] = pythonpath
     code = (
-        "import ultimate_coders.agent.engine_mcp as m\n"
+        "import ultimate_agents.agent.engine_mcp as m\n"
         "assert m.Server is None, 'the stub must block the mcp import'\n"
         "assert m.Tool is None, 'Tool must be defined (None) without mcp'\n"
         "assert m.TextContent is None, 'TextContent must be defined (None)'\n"

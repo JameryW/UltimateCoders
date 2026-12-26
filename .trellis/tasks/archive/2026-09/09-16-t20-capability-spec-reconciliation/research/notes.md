@@ -23,9 +23,9 @@ _adaptive_retry          命中文件数=0
 _select_worker           命中文件数=0
 schedule_subtasks        命中文件数=0
 _gather_prior_context    命中文件数=0
-_derive_capabilities     命中文件数=3  packages/uc-orchestrator/src/orchestrator/orchestrator.ts python/ultimate_coders/agent/registry.py python/ultimate_coders/agent/worker.py
-_resolve_agent_config    命中文件数=4  crates/uc-grpc/src/server.rs python/ultimate_coders/agent/types.py python/ultimate_coders/agent/worker.py python/ultimate_coders/agent/nats_worker.py
-_merge_agent_config      命中文件数=1  python/ultimate_coders/agent/sandbox.py
+_derive_capabilities     命中文件数=3  packages/uc-orchestrator/src/orchestrator/orchestrator.ts python/ultimate_agents/agent/registry.py python/ultimate_agents/agent/worker.py
+_resolve_agent_config    命中文件数=4  crates/uc-grpc/src/server.rs python/ultimate_agents/agent/types.py python/ultimate_agents/agent/worker.py python/ultimate_agents/agent/nats_worker.py
+_merge_agent_config      命中文件数=1  python/ultimate_agents/agent/sandbox.py
 ```
 
 ⇒ 前六个是**幽灵**；后三个仍活。这条分界线决定了本票只动规范前半部分。
@@ -66,7 +66,7 @@ done
 
 ```
 _record_experience                   .trellis/spec/backend/agent-capability-spec.md .trellis/tasks/archive/2026-06/06-21-llm-worker/prd.md
-FALLBACK_TOOL                        .trellis/spec/backend/agent-capability-spec.md python/ultimate_coders/agent/types.py
+FALLBACK_TOOL                        .trellis/spec/backend/agent-capability-spec.md python/ultimate_agents/agent/types.py
 test_select_worker_capability_match  .trellis/spec/backend/agent-capability-spec.md
 test_select_worker_fallback_load     .trellis/spec/backend/agent-capability-spec.md
 confidence_threshold                 <无命中>
@@ -76,7 +76,7 @@ experience_key                       <无命中>
 `FALLBACK_TOOL` 进一步取证（它落在源码里，需要判定是「活」还是「孤儿」）：
 
 ```bash
-grep -n -B3 -A12 "FALLBACK_TOOL" python/ultimate_coders/agent/types.py
+grep -n -B3 -A12 "FALLBACK_TOOL" python/ultimate_agents/agent/types.py
 git grep -n "FALLBACK_TOOL\|fallback_tool" -- python tests packages crates
 ```
 
@@ -97,7 +97,7 @@ caps = ["code", "search", "memory", "test", "decompose"]
 
 ```bash
 PYTHONPATH=python .venv/Scripts/python.exe -c "
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.worker import Worker
 w = Worker(worker_id='probe-default')
 print('caps =', w.capabilities)
 print('exact match to 5-element seed:', w.capabilities == ['code','search','memory','test','decompose'])

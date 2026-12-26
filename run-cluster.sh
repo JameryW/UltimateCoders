@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Local distributed cluster startup for UltimateCoders.
+# Local distributed cluster startup for UltimateAgents.
 #
 # Starts: NATS server → gRPC server → N NATS Workers → OMP (optional)
 #
@@ -9,7 +9,7 @@ set -euo pipefail
 #   --workers N     start N workers (default: 2)
 #   --no-omp        skip OMP startup (just backend + workers)
 #   --docker        use Docker Compose for storage backends (TiKV/Qdrant/PG/NATS)
-#   --build         ensure ultimate_coders Python package is built
+#   --build         ensure ultimate_agents Python package is built
 #   --no-dashboard  skip dashboard startup (dashboard starts by default)
 #   --stop          stop all previously started processes
 #   --help          show this help
@@ -71,7 +71,7 @@ for arg in "$@"; do
       echo "  --standalone    run gRPC gateway in a container (standalone deploy)."
       echo "                  Implies local storage containers (incl. NATS) so workers"
       echo "                  have something to connect to. Workers still run on host."
-      echo "  --build         ensure ultimate_coders Python package is built"
+      echo "  --build         ensure ultimate_agents Python package is built"
       echo "  --no-dashboard  skip dashboard startup (dashboard starts by default)."
       echo "                  Dashboard: Vite :5173 (http://localhost:5173) + FastAPI :8080."
       echo "  --stop          stop all previously started processes"
@@ -141,8 +141,8 @@ fi
 
 # ── Build Python package ──────────────────────────────────────
 if [ "$DO_BUILD" = true ] && [ -x "$SCRIPT_DIR/.venv/bin/python3" ]; then
-    "$PYTHON_BIN" -c "import ultimate_coders" 2>/dev/null || {
-        log "Building ultimate_coders Python package..."
+    "$PYTHON_BIN" -c "import ultimate_agents" 2>/dev/null || {
+        log "Building ultimate_agents Python package..."
         cd "$SCRIPT_DIR" && maturin develop --manifest-path crates/uc-python/Cargo.toml
     }
 fi
@@ -239,18 +239,18 @@ if [ "$USE_DOCKER" = true ] && [ "$goto_workers" = false ]; then
         sleep 2
     done
     # ponytail: ensure the database exists (stale volumes may lack it)
-    docker exec docker-postgres-1 psql -U ultimate_coders -d postgres \
-        -c "SELECT 1 FROM pg_database WHERE datname='ultimate_coders'" 2>/dev/null \
+    docker exec docker-postgres-1 psql -U ultimate_agents -d postgres \
+        -c "SELECT 1 FROM pg_database WHERE datname='ultimate_agents'" 2>/dev/null \
         | grep -q 1 || {
-        info "Creating PostgreSQL database 'ultimate_coders'..."
-        docker exec docker-postgres-1 psql -U ultimate_coders -d postgres \
-            -c "CREATE DATABASE ultimate_coders;" 2>/dev/null
+        info "Creating PostgreSQL database 'ultimate_agents'..."
+        docker exec docker-postgres-1 psql -U ultimate_agents -d postgres \
+            -c "CREATE DATABASE ultimate_agents;" 2>/dev/null
     }
     NATS_URL="${NATS_URL:-nats://127.0.0.1:4222}"
     # ponytail: Docker mode → storage env vars point to localhost ports
     export UC_TIKV_PD_ENDPOINTS="${UC_TIKV_PD_ENDPOINTS:-127.0.0.1:2379}"
     export UC_QDRANT_URL="${UC_QDRANT_URL:-http://127.0.0.1:6334}"
-    export UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}"
+    export UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}"
 fi
 
 # ── Start NATS server (if not using Docker) ────────────────────
@@ -292,8 +292,8 @@ if [ "$goto_workers" = false ] && check_port 50051; then
         GRPC_ENV+=(
             UC_TIKV_PD_ENDPOINTS="${UC_TIKV_PD_ENDPOINTS:-127.0.0.1:2379}"
             UC_QDRANT_URL="${UC_QDRANT_URL:-http://127.0.0.1:6334}"
-            UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}"
-            UC_DATABASE_URL="${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}"
+            UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}"
+            UC_DATABASE_URL="${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}"
             UC_TASK_BACKEND="${UC_TASK_BACKEND:-postgres}"
             # Scheduled jobs survive gateway restarts (PG ScheduleStore +
             # restart recovery). Warns + in-memory if PG is unreachable.
@@ -335,7 +335,7 @@ for i in $(seq 1 "$NUM_WORKERS"); do
     UC_WORKER_ID="worker-$i" \
     UC_NATS_URL="$NATS_URL" \
     UC_GRPC_ENDPOINT="http://127.0.0.1:50051" \
-    "$PYTHON_BIN" -m ultimate_coders.nats_worker > "$LOG_DIR/worker-$i.log" 2>&1 &
+    "$PYTHON_BIN" -m ultimate_agents.nats_worker > "$LOG_DIR/worker-$i.log" 2>&1 &
     W_PID=$!
     save_pid "$W_PID" "worker-$i"
     info "Worker $i PID: $W_PID"

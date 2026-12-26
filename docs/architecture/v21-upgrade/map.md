@@ -11,10 +11,10 @@ flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Vulnerability propagation guard | `crates/uc-engine/src/vuln_guard.rs`, `crates/uc-python/src/vuln_guard.rs` | `UC_VULN_GUARD`, `UC_VULN_GUARD_ENFORCE` | worker changed-file/patch audit via PyO3 binding | wired (opt-in) |
-| LARK Lean 4 verifier | `python/ultimate_coders/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | archived |
-| Enterprise DSL skill compiler | `python/ultimate_coders/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | archived |
-| Response store and discovery | `python/ultimate_coders/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
-| Requirement tracker | `python/ultimate_coders/agent/requirement_tracker.py`, `python/ultimate_coders/agent/requirement_audit.py` | `UC_REQUIREMENT_TRACKER`, `UC_REQUIREMENT_AUDIT` | acceptance-bullet coverage event per attempt | wired (opt-in) |
+| LARK Lean 4 verifier | `python/ultimate_agents/acceptance/lark_lean_verifier.py` | `UC_LARK_LEAN_VERIFIER` | acceptance; no caller yet | archived |
+| Enterprise DSL skill compiler | `python/ultimate_agents/agent/dsl_skill_compiler.py` | `UC_DSL_SKILL_COMPILER` | agent skill authoring; no worker caller yet | archived |
+| Response store and discovery | `python/ultimate_agents/search/response_store.py` | `UC_RESPONSE_STORE` | harness oversized tool-output handles | wired (opt-in) |
+| Requirement tracker | `python/ultimate_agents/agent/requirement_tracker.py`, `python/ultimate_agents/agent/requirement_audit.py` | `UC_REQUIREMENT_TRACKER`, `UC_REQUIREMENT_AUDIT` | acceptance-bullet coverage event per attempt | wired (opt-in) |
 | Continuous benchmark calibration | `crates/uc-engine/src/continuous_bench.rs`, `crates/uc-python/src/continuous_bench.rs` | `UC_CONTINUOUS_BENCH`, `UC_CONTINUOUS_BENCH_SPEC_JSON` | inference BenchmarkRunner actual result calibration | wired (opt-in) |
 
 ## Vulnerability propagation and memory audit (#85)
@@ -125,10 +125,10 @@ Verification performed on 2026-11-24:
 # 41 passed, 4281 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/acceptance/lark_lean_verifier.py \
-  python/ultimate_coders/agent/dsl_skill_compiler.py \
-  python/ultimate_coders/search/response_store.py \
-  python/ultimate_coders/agent/requirement_tracker.py \
+  python/ultimate_agents/acceptance/lark_lean_verifier.py \
+  python/ultimate_agents/agent/dsl_skill_compiler.py \
+  python/ultimate_agents/search/response_store.py \
+  python/ultimate_agents/agent/requirement_tracker.py \
   tests/python/test_v21_*.py
 # All checks passed
 

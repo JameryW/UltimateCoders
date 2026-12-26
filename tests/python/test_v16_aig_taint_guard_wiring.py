@@ -6,7 +6,7 @@ import sys
 import types
 
 import pytest
-from ultimate_coders.agent import engine_mcp
+from ultimate_agents.agent import engine_mcp
 
 ENV = "UC_AIG_TAINT_GUARD"
 
@@ -56,9 +56,9 @@ def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyAigTaintGuard = _FakeGuard  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 def test_flag_is_off_by_default_and_keeps_the_original_list(
@@ -94,14 +94,14 @@ def test_missing_extension_binding_fails_open_with_warning(
 ) -> None:
     monkeypatch.setenv(ENV, "1")
     monkeypatch.setitem(
-        sys.modules, "ultimate_coders._uc_core", types.ModuleType("ultimate_coders._uc_core")
+        sys.modules, "ultimate_agents._uc_core", types.ModuleType("ultimate_agents._uc_core")
     )
     original = [_Content(type="text", text="raw")]
     assert engine_mcp._sanitize_tool_result(original) is original
 
 
 def test_pyo3_binding_sanitizes_and_detects_hidden_unicode() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     guard_cls = getattr(core, "PyAigTaintGuard", None)
     if guard_cls is None:
         pytest.skip("PyO3 taint guard binding not built in this environment")

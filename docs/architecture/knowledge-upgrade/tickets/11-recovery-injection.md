@@ -6,7 +6,7 @@
 
 **Blocked by:** T10（视图）、T03（编译面）、T04（账本读）
 **Spec:** [spec-p3.md](../spec-p3.md)
-**Status:** implemented（`python/ultimate_coders/agent/worker.py::
+**Status:** implemented（`python/ultimate_agents/agent/worker.py::
 _load_recovery_view` + `_recovery_context_block`，重试环 1168 行起调用；
 `subtask_retry` 事件在重试决策点（约 1418 行）计算并携带 `data["recovery"]`；
 视图层由 `tests/python/test_recovery_view.py` 覆盖；A-B 测量 harness 已就绪

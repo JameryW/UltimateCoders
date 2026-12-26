@@ -16,8 +16,8 @@ import asyncio
 import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.nats_worker import NatsWorker as _NatsWorker
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.nats_worker import NatsWorker as _NatsWorker
 
 
 def _terminal_sender(publisher):
@@ -227,7 +227,7 @@ async def test_register_with_gateway_refused_while_transport_down():
     nw._subtask_js_available = False
     nw._grpc_endpoint = "http://127.0.0.1:50051"
 
-    with patch("ultimate_coders.nats_worker.Engine") as engine_cls:
+    with patch("ultimate_agents.nats_worker.Engine") as engine_cls:
         await nw._register_with_gateway()
         engine_cls.assert_not_called()
 
@@ -237,7 +237,7 @@ async def test_register_with_gateway_refused_while_transport_down():
 async def test_orchestrator_mode_never_registers_as_a_worker():
     nw = _NatsWorker(project_path="/tmp/test", mode="default")
     nw._grpc_endpoint = "http://127.0.0.1:50051"
-    with patch("ultimate_coders.nats_worker.Engine") as engine_cls:
+    with patch("ultimate_agents.nats_worker.Engine") as engine_cls:
         await nw._register_with_gateway()
         engine_cls.assert_not_called()
     assert nw._grpc_reg_engine is None

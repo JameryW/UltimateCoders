@@ -2,7 +2,7 @@
 
 ## 1. Scope / Trigger
 
-Applies to changes in `ultimate_coders.inference`, its UC adapter, domain routing, benchmark acceptance, and artifact or Memory propagation. UC owns global planning and acceptance; the external MetaInfer service owns specialized execution and GPU allocation.
+Applies to changes in `ultimate_agents.inference`, its UC adapter, domain routing, benchmark acceptance, and artifact or Memory propagation. UC owns global planning and acceptance; the external MetaInfer service owns specialized execution and GPU allocation.
 
 ## 2. Signatures
 
@@ -15,7 +15,7 @@ InferenceInfraAgent.route(description, config=None) -> dict | None
 await NatsPublisher.publish_submit(task_id, description, project_id="", agent_config=None)
 ```
 
-The sandbox adapter launches `python -m ultimate_coders.inference.runner --request <json>` and parses a final JSON envelope with strict `success` and structured evidence. Optional domain evidence uses the existing Worker project Memory API; no execution-envelope or protobuf version change is involved.
+The sandbox adapter launches `python -m ultimate_agents.inference.runner --request <json>` and parses a final JSON envelope with strict `success` and structured evidence. Optional domain evidence uses the existing Worker project Memory API; no execution-envelope or protobuf version change is involved.
 
 ## 3. Contracts
 
@@ -389,7 +389,7 @@ Wrong: prune because enforce is on without the agreement latch, feed approx into
 config types** -- `EngineConfig`, `Subtask`, `BenchmarkResult` and friends. It does
 NOT govern JSON decoded from the external MetaInfer service.
 
-`python/ultimate_coders/inference/service_contract.py` deliberately keeps `proof`,
+`python/ultimate_agents/inference/service_contract.py` deliberately keeps `proof`,
 `contract`, `receipt` and `evidence` as `dict` and probes them with `.get()`
 against the versioned `uc-metainfer/1` contract. That is the correct shape for a
 third-party boundary:
@@ -409,13 +409,13 @@ and serialises itself.
 ## 7b. Convention: the `retryable` exception channel
 
 **What**: an inference exception may carry a class attribute `retryable: bool`.
-`python/ultimate_coders/inference/runner.py` reads it through
+`python/ultimate_agents/inference/runner.py` reads it through
 `getattr(exc, "retryable", not isinstance(exc, asyncio.CancelledError))` and writes
 the value into the outcome record, where it decides whether the failure spends an
 execution retry.
 
 **Why**: R3 requires that waiting for a shared backend slot must NOT consume
-execution retries. The channel is how `python/ultimate_coders/inference/resources.py`
+execution retries. The channel is how `python/ultimate_agents/inference/resources.py`
 marks the capacity wait non-retryable in the *execution* sense while still leaving
 it cancellable and re-dispatchable. It is a Python-side classification and does not
 duplicate `EngineError::is_retryable` (`crates/uc-types/src/error.rs`), which
@@ -453,7 +453,7 @@ separate release criterion.
 
 ### 9.2 Signatures
 
-Command: python -m ultimate_coders.metainfer_service --source PATH --root PATH
+Command: python -m ultimate_agents.metainfer_service --source PATH --root PATH
 --control PATH --workspace-root PATH [repeatable] --backend-id ID --image IMAGE
 [--runtime podman|docker] [--gpu none|wsl|nvidia] [--job-env JSON_FILE]
 [--port 48766]. It listens only on 127.0.0.1.
@@ -589,7 +589,7 @@ must reach that repository before independent Oracle validation.
 
 ### 10.2 Signatures
 
-Inside OCI: python -m ultimate_coders.metainfer_service.execution
+Inside OCI: python -m ultimate_agents.metainfer_service.execution
 --upstream-module metainfer.tasks.evolve_kernel.orchestrator.cli
 --requirements PATH --repository PATH --state-dir PATH --generated-dir PATH.
 publish_kernel(repository: Path, state: Path, generated: Path, kernel: Path) -> dict.
@@ -673,7 +673,7 @@ load_session(directory, thread, profile) persist/validate effective num_ctx.
 Native write_file(path, content, workspace) -> path/kind/bytes/sha256.
 read_workspace_artifacts(workspace, names) -> bounded no-follow file bytes.
 Service: --gpu wsl|nvidia --attest-ollama [--ollama-observe-url URL].
-Native client: /opt/uc/ultimate_coders/metainfer_service/coding.py exec
+Native client: /opt/uc/ultimate_agents/metainfer_service/coding.py exec
 [resume UUID] --json --sandbox workspace-write -C WORKSPACE - (stdin prompt).
 RuntimeState.query(..., task_id_present=True, limit=1) uses indexed ownership.
 

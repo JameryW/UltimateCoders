@@ -26,7 +26,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 #: Everywhere first-party Python is written. `scripts/` counts because the scripts CI
 #: jobs also run under the 3.9 leg.
 TARGETS = (
-    REPO / "python" / "ultimate_coders",
+    REPO / "python" / "ultimate_agents",
     REPO / "tests" / "python",
     REPO / "scripts",
 )

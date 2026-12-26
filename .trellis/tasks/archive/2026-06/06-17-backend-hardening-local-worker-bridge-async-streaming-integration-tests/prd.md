@@ -110,8 +110,8 @@ TUI ──WatchTask──→ broadcast::Receiver<TaskEvent>
 ### Key files
 * `crates/uc-grpc/src/server.rs` — GrpcServer, submit_task, WatchTask stream, TaskStore
 * `crates/uc-grpc/src/local_worker.rs` — LocalWorkerBridge
-* `python/ultimate_coders/local_worker.py` — Python JSON-RPC worker
-* `python/ultimate_coders/agent/orchestrator.py` — Orchestrator (has _select_next_subtask)
+* `python/ultimate_agents/local_worker.py` — Python JSON-RPC worker
+* `python/ultimate_agents/agent/orchestrator.py` — Orchestrator (has _select_next_subtask)
 * `crates/uc-engine/src/checkpoint.rs` — CheckpointManager (for recovery)
 
 ### Existing patterns

@@ -16,20 +16,20 @@ from pathlib import Path
 
 import httpx
 import pytest
-from ultimate_coders.inference import service_contract
-from ultimate_coders.inference.adapter import MetaInferAdapter, RemoteStateUncertainError
-from ultimate_coders.inference.artifact_store import ArtifactStore
-from ultimate_coders.inference.hardware import capture_environment, condition_drift
-from ultimate_coders.inference.reconcile import RemoteJobs
-from ultimate_coders.inference.resources import ResourceBudget
-from ultimate_coders.inference.service_contract import (
+from ultimate_agents.inference import service_contract
+from ultimate_agents.inference.adapter import MetaInferAdapter, RemoteStateUncertainError
+from ultimate_agents.inference.artifact_store import ArtifactStore
+from ultimate_agents.inference.hardware import capture_environment, condition_drift
+from ultimate_agents.inference.reconcile import RemoteJobs
+from ultimate_agents.inference.resources import ResourceBudget
+from ultimate_agents.inference.service_contract import (
     DeploymentContractError,
     validate_quiescence,
     verify_hardware,
     verify_workspace,
 )
-from ultimate_coders.outbox import OutcomeOutbox
-from ultimate_coders.runtime_state import RecordConflictError, RuntimeState
+from ultimate_agents.outbox import OutcomeOutbox
+from ultimate_agents.runtime_state import RecordConflictError, RuntimeState
 
 
 @pytest.fixture
@@ -217,13 +217,13 @@ def test_artifact_download_uses_shared_content_after_worker_files_disappear(stat
 
 def test_actual_gpu_identity_and_condition_drift_are_evidence(monkeypatch):
     monkeypatch.setattr(
-        "ultimate_coders.inference.hardware.shutil.which",
+        "ultimate_agents.inference.hardware.shutil.which",
         lambda name: "nvidia-smi" if name == "nvidia-smi" else None,
     )
     from types import SimpleNamespace
 
     monkeypatch.setattr(
-        "ultimate_coders.inference.hardware.subprocess.run",
+        "ultimate_agents.inference.hardware.subprocess.run",
         lambda *a, **k: SimpleNamespace(
             returncode=0, stdout="0, GPU-real, Actual GPU, 1.2, 8192, 40, 1000, 0\n"
         ),
@@ -430,7 +430,7 @@ async def test_contract_deadline_bounds_a_continuously_trickling_peer(
             else:
                 state = RuntimeState(tmp_path / "state.db", database_url="")
                 adapter = MetaInferAdapter(url, client=client, state=state, operation_id="op")
-                from ultimate_coders.inference.models import InferenceTaskType, MetaInferTask
+                from ultimate_agents.inference.models import InferenceTaskType, MetaInferTask
 
                 task = MetaInferTask(
                     task_type=InferenceTaskType.OPTIMIZE_KERNEL,
@@ -473,7 +473,7 @@ async def test_contract_deadline_bounds_a_continuously_trickling_peer(
 
 @pytest.mark.asyncio
 async def test_old_workspace_receipt_cannot_clear_a_new_probe_owner(state, tmp_path):
-    from ultimate_coders.inference.models import InferenceTaskType, MetaInferTask
+    from ultimate_agents.inference.models import InferenceTaskType, MetaInferTask
 
     def service(request):
         if request.method == "GET":

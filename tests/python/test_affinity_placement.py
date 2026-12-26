@@ -26,12 +26,12 @@ import asyncio
 import hashlib
 from unittest.mock import AsyncMock, MagicMock
 
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange, Subtask
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.engine import Engine
-from ultimate_coders.nats_worker import CONTRACT_VERSION
-from ultimate_coders.nats_worker import NatsWorker as _NatsWorker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange, Subtask
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.engine import Engine
+from ultimate_agents.nats_worker import CONTRACT_VERSION
+from ultimate_agents.nats_worker import NatsWorker as _NatsWorker
 
 
 def _make_worker(mode: str = "worker") -> _NatsWorker:

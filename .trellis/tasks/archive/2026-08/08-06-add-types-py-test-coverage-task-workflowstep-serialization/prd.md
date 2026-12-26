@@ -2,7 +2,7 @@
 
 ## Goal
 
-`python/ultimate_coders/agent/types.py` has `Task.to_dict`/`from_dict` + `WorkflowStep.to_dict`/`from_dict` (serialization for checkpoint persistence) but NO test file. Add coverage, including the `verify_command` exclusion invariant (#561 — verify_command is runtime metadata, intentionally excluded from to_dict/from_dict).
+`python/ultimate_agents/agent/types.py` has `Task.to_dict`/`from_dict` + `WorkflowStep.to_dict`/`from_dict` (serialization for checkpoint persistence) but NO test file. Add coverage, including the `verify_command` exclusion invariant (#561 — verify_command is runtime metadata, intentionally excluded from to_dict/from_dict).
 
 ## What I already know
 
@@ -28,5 +28,5 @@
 
 ## Technical Notes
 
-* `python/ultimate_coders/agent/types.py` — the module (Task, Subtask, SubtaskResult, WorkflowStep, etc.)
+* `python/ultimate_agents/agent/types.py` — the module (Task, Subtask, SubtaskResult, WorkflowStep, etc.)
 * #561 — verify_command field addition + exclusion from serialization

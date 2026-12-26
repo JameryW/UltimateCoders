@@ -465,7 +465,7 @@ impl Engine {
 #### Layout (Adapted for This Project)
 
 ```
-ultimate-coders/
+ultimate-agents/
 ├── Cargo.toml                    # Workspace root
 ├── Cargo.lock
 ├── pyproject.toml                # Root Python project config (maturin)
@@ -537,7 +537,7 @@ ultimate-coders/
 │           └── async_support.rs  # pyo3-async-runtimes integration
 │
 ├── python/                       # Pure Python package (ergonomic layer)
-│   └── ultimate_coders/
+│   └── ultimate_agents/
 │       ├── __init__.py
 │       ├── engine.py             # Engine factory (create_engine)
 │       ├── search/
@@ -600,7 +600,7 @@ thiserror = "1"
 
 ```toml
 [package]
-name = "ultimate-coders-python"
+name = "ultimate-agents-python"
 version = "0.1.0"
 edition = "2021"
 
@@ -625,13 +625,13 @@ requires = ["maturin>=1.7,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "ultimate-coders"
+name = "ultimate-agents"
 version = "0.1.0"
 requires-python = ">=3.9"
 
 [tool.maturin]
 features = ["pyo3/extension-module"]
-module-name = "ultimate_coders._uc_core"
+module-name = "ultimate_agents._uc_core"
 python-source = "python"
 ```
 
@@ -711,7 +711,7 @@ The proto definitions should mirror the `EngineApi` trait exactly:
 
 ```protobuf
 syntax = "proto3";
-package ultimate_coders;
+package ultimate_agents;
 
 service EngineService {
     rpc Search(SearchRequest) returns (SearchResponse);

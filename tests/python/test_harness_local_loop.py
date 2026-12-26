@@ -19,8 +19,8 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as hll
-from ultimate_coders.agent.harness_local_loop import (
+from ultimate_agents.agent import harness_local_loop as hll
+from ultimate_agents.agent.harness_local_loop import (
     LocalLoopHarnessAdapter,
     _final_envelope,
     _normalise_rel_path,
@@ -30,9 +30,9 @@ from ultimate_coders.agent.harness_local_loop import (
     _tool_write_file,
     _within_boundary,
 )
-from ultimate_coders.agent.radio import RadioFileInbox, RadioMessage
-from ultimate_coders.agent.registry import ensure_builtin_plugins, registry
-from ultimate_coders.agent.sandbox import ExecResult, SandboxConfig
+from ultimate_agents.agent.radio import RadioFileInbox, RadioMessage
+from ultimate_agents.agent.registry import ensure_builtin_plugins, registry
+from ultimate_agents.agent.sandbox import ExecResult, SandboxConfig
 
 
 class TestRegistration:
@@ -51,7 +51,7 @@ class TestAdapterRequest:
 
         assert request["command"] == sys.executable
         idx = request["args"].index("-m")
-        assert request["args"][idx + 1] == "ultimate_coders.agent.harness_local_loop"
+        assert request["args"][idx + 1] == "ultimate_agents.agent.harness_local_loop"
         assert "--cwd" in request["args"]
         prompt_file = request["args"][request["args"].index("--prompt-file") + 1]
         with open(prompt_file, encoding="utf-8") as f:
@@ -287,7 +287,7 @@ class TestRunnerTools:
             _safe_resolve(tmp_path, "")
 
     def test_write_read_list_roundtrip(self, tmp_path: Path) -> None:
-        from ultimate_coders.agent.harness_local_loop import _RunStats
+        from ultimate_agents.agent.harness_local_loop import _RunStats
 
         stats = _RunStats()
         payload = {"path": "src/app.py", "content": "print(1)\n"}
@@ -319,7 +319,7 @@ class TestRunnerTools:
     def test_read_ledger_blocks_an_unchanged_repeat_but_allows_changed_content(
         self, tmp_path: Path
     ) -> None:
-        from ultimate_coders.architecture.context_folding import ReadLedger
+        from ultimate_agents.architecture.context_folding import ReadLedger
 
         (tmp_path / "a.txt").write_text("alpha", encoding="utf-8")
         ledger = ReadLedger()
@@ -1065,7 +1065,7 @@ class TestAdversarialSpeculativeReasonerWiring:
         assert calls == 1
 
     def test_wiring_inventory_lists_the_reasoner(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "adv-spec-restart"
@@ -1081,7 +1081,7 @@ class TestKvResidencyProjection:
     def test_block_tokens_are_clamped(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from ultimate_coders.agent import kv_residency as kvres
+        from ultimate_agents.agent import kv_residency as kvres
 
         monkeypatch.setenv(kvres.KV_BLOCK_TOKENS_ENV, "99")
         assert kvres.block_tokens() == 128
@@ -1093,7 +1093,7 @@ class TestKvResidencyProjection:
     def test_missing_binding_is_unavailable(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from ultimate_coders.agent import kv_residency as kvres
+        from ultimate_agents.agent import kv_residency as kvres
 
         monkeypatch.setattr(kvres, "_rust_manager_class", lambda: None)
         projector = kvres.KvResidencyProjector()
@@ -1107,7 +1107,7 @@ class TestKvResidencyProjection:
         capsys: pytest.CaptureFixture,
     ) -> None:
         try:
-            from ultimate_coders._uc_core import PyTripleKvManager  # noqa: F401
+            from ultimate_agents._uc_core import PyTripleKvManager  # noqa: F401
         except (ImportError, AttributeError):
             pytest.skip("PyTripleKvManager is not exported by this build")
 
@@ -1146,7 +1146,7 @@ class TestKvResidencyProjection:
         assert len(final["kv_residency"]) == 2
 
     def test_wiring_inventory_lists_the_kv_projection(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "kv-residency"
@@ -1284,7 +1284,7 @@ class TestHiSentinelWiring:
         assert len(final["commands"]) == 1
 
     def test_wiring_inventory_lists_the_sentinel(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "hi-sentinel"
@@ -1386,7 +1386,7 @@ class TestAutoCompactWiring:
         assert seen[1][2]["role"] == "assistant"
 
     def test_wiring_inventory_lists_the_compactor(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "auto-compact"
@@ -1513,7 +1513,7 @@ class TestResponseStoreWiring:
         assert final["response_store"]["artifacts"] == 0
 
     def test_wiring_inventory_lists_the_store(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "response-store"
@@ -1681,7 +1681,7 @@ class TestCompactionMandateWiring:
         assert "compaction_rules" not in final
 
     def test_wiring_inventory_lists_the_guard(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring
@@ -1779,7 +1779,7 @@ class TestCerPrefixPruning:
         assert "cer" not in final
 
     def test_wiring_inventory_lists_the_predictor(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "cer-prune"
@@ -1882,7 +1882,7 @@ class TestCamp2FileMemoryWiring:
         assert "file_memory" not in final
 
     def test_wiring_inventory_lists_the_memory(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "file-memory"
@@ -1966,7 +1966,7 @@ class TestCodeGrepToolWiring:
         assert "codegrep" not in final
 
     def test_wiring_inventory_lists_the_search(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "codegrep-search"
@@ -2068,7 +2068,7 @@ class TestAppendOnlyMemoryWiring:
         assert "memory_ledger" not in final
 
     def test_wiring_inventory_lists_the_memory(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "append-memory"
@@ -2128,7 +2128,7 @@ class TestAnteWorldModelWiring:
         assert "ante" not in final
 
     def test_wiring_inventory_lists_the_model(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "ante-world-model"
@@ -2182,7 +2182,7 @@ class TestAgentProCompilerWiring:
         assert "agentpro" not in final
 
     def test_wiring_inventory_lists_the_compiler(self) -> None:
-        from ultimate_coders.agent import wiring_status
+        from ultimate_agents.agent import wiring_status
 
         row = next(
             wiring for wiring in wiring_status.WIRINGS if wiring.wiring_id == "agentpro-compile"

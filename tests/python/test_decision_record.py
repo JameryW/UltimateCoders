@@ -12,27 +12,27 @@ import itertools
 import json
 
 import pytest
-from ultimate_coders.agent.context_compiler import (
+from ultimate_agents.agent.context_compiler import (
     ContextItem,
     Tier,
     compile_context,
 )
-from ultimate_coders.agent.routing import ReasoningBudget, RouteDecision
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.routing import ReasoningBudget, RouteDecision
+from ultimate_agents.agent.types import (
     ChangeType,
     FileChange,
     Subtask,
     SubtaskResult,
     SubtaskReview,
 )
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.context_outbox import ContextManifestOutbox, manifest_key
-from ultimate_coders.decision_record import (
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.context_outbox import ContextManifestOutbox, manifest_key
+from ultimate_agents.decision_record import (
     DecisionRecordOutbox,
     context_digest,
     decision_key,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture
@@ -131,7 +131,7 @@ def test_identical_start_is_a_no_op(state, monkeypatch):
     key = decision_key("t", "s", 0)
     clock = itertools.count(1000.0)
     monkeypatch.setattr(
-        "ultimate_coders.decision_record.time.time", lambda: next(clock)
+        "ultimate_agents.decision_record.time.time", lambda: next(clock)
     )
     outbox.record_start(key, worker_id="w1", context_digest="d")
     outbox.record_start(key, worker_id="w1", context_digest="d")
@@ -146,7 +146,7 @@ def test_different_start_replaces_and_restamps(state, monkeypatch):
     key = decision_key("t", "s", 0)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.decision_record.time.time", lambda: clock["now"]
+        "ultimate_agents.decision_record.time.time", lambda: clock["now"]
     )
     outbox.record_start(key, worker_id="w1", context_digest="d1")
     clock["now"] = 5000.0
@@ -163,7 +163,7 @@ def test_replacing_start_preserves_existing_terminal(state, monkeypatch):
     key = decision_key("t", "s", 0)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.decision_record.time.time", lambda: clock["now"]
+        "ultimate_agents.decision_record.time.time", lambda: clock["now"]
     )
     outbox.record_start(key, worker_id="w1")
     clock["now"] = 2000.0
@@ -183,7 +183,7 @@ def test_terminal_merges_and_always_restamps(state, monkeypatch):
     key = decision_key("t", "s", 0)
     clock = {"now": 1000.0}
     monkeypatch.setattr(
-        "ultimate_coders.decision_record.time.time", lambda: clock["now"]
+        "ultimate_agents.decision_record.time.time", lambda: clock["now"]
     )
     outbox.record_start(key, worker_id="w1")
     clock["now"] = 2000.0
@@ -457,11 +457,11 @@ async def test_worktree_allocation_failure_still_records_decision(monkeypatch, t
 
     worker._workspace_manager = _NoWorktree()
     monkeypatch.setattr(
-        "ultimate_coders.inference.agent.InferenceInfraAgent.requires_workspace",
+        "ultimate_agents.inference.agent.InferenceInfraAgent.requires_workspace",
         staticmethod(lambda *a, **k: True),
     )
     monkeypatch.setattr(
-        "ultimate_coders.inference.agent.InferenceInfraAgent.route",
+        "ultimate_agents.inference.agent.InferenceInfraAgent.route",
         staticmethod(lambda *a, **k: None),
     )
 
@@ -500,11 +500,11 @@ async def test_inference_quarantine_failure_still_records_terminal(monkeypatch, 
 
     worker._workspace_manager = _QuarantineWM()
     monkeypatch.setattr(
-        "ultimate_coders.inference.agent.InferenceInfraAgent.requires_workspace",
+        "ultimate_agents.inference.agent.InferenceInfraAgent.requires_workspace",
         staticmethod(lambda *a, **k: True),
     )
     monkeypatch.setattr(
-        "ultimate_coders.inference.agent.InferenceInfraAgent.route",
+        "ultimate_agents.inference.agent.InferenceInfraAgent.route",
         staticmethod(lambda *a, **k: None),
     )
 
@@ -528,7 +528,7 @@ async def test_inference_quarantine_failure_still_records_terminal(monkeypatch, 
 
 
 def test_workspace_summary_sorts_and_caps():
-    from ultimate_coders.decision_record import (
+    from ultimate_agents.decision_record import (
         WORKSPACE_FILE_LIMIT,
         WORKSPACE_TOOL_LIMIT,
         workspace_summary,
@@ -551,7 +551,7 @@ def test_workspace_summary_sorts_and_caps():
 
 
 def test_workspace_summary_is_deterministic_and_dedupes():
-    from ultimate_coders.decision_record import workspace_summary
+    from ultimate_agents.decision_record import workspace_summary
 
     files = [
         FileChange(file_path="b.py", change_type=ChangeType.CREATED),
@@ -568,7 +568,7 @@ def test_workspace_summary_is_deterministic_and_dedupes():
 
 
 def test_workspace_summary_never_copies_diff_content():
-    from ultimate_coders.decision_record import workspace_summary
+    from ultimate_agents.decision_record import workspace_summary
 
     summary = workspace_summary(
         [FileChange(file_path="a.py", change_type=ChangeType.MODIFIED, diff="SECRET")],
@@ -578,7 +578,7 @@ def test_workspace_summary_never_copies_diff_content():
 
 
 def test_workspace_summary_drops_blank_paths_and_empty_evidence():
-    from ultimate_coders.decision_record import workspace_summary
+    from ultimate_agents.decision_record import workspace_summary
 
     assert workspace_summary([FileChange(file_path="  ")], []) is None
     assert workspace_summary([], []) is None
@@ -586,7 +586,7 @@ def test_workspace_summary_drops_blank_paths_and_empty_evidence():
 
 
 def test_terminal_workspace_is_stored_only_when_supplied(state):
-    from ultimate_coders.decision_record import NAMESPACE
+    from ultimate_agents.decision_record import NAMESPACE
 
     outbox = DecisionRecordOutbox(state)
     key = decision_key("t", "s", 0)

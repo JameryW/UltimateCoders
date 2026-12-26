@@ -11,6 +11,7 @@ import { normalizeGrpcStatus } from "@/lib/grpcStatus";
 import { eventTimestampToISO, taskTimestampToISO } from "@/lib/grpcTimestamp";
 import type { ListTasksResponse } from "@/grpc/engine_pb";
 import type { TasksData } from "@/types/dashboard";
+import { getGatewayToken, getStoredToken } from "@/lib/authStorage";
 
 type GrpcSubmitResult = UcSubmitResult;
 type GrpcTaskActionResult = UcTaskActionResult;
@@ -38,7 +39,8 @@ export async function submitNonCodingTask(
   projectId: string,
   agentKind: string,
 ): Promise<GrpcSubmitResult> {
-  const token = localStorage.getItem("uc_dashboard_token");
+  // REST submit carries the Dashboard session token, not the Gateway bearer.
+  const token = getStoredToken();
   const ac = new AbortController();
   const timeoutId = setTimeout(() => ac.abort(), 30_000);
   try {
@@ -90,9 +92,10 @@ export async function submitNonCodingTask(
   }
 }
 
-// ponytail: auth interceptor — reads token from localStorage, attaches as authorization header
+// gRPC-Web auth interceptor — uses the Gateway bearer capability issued at
+// login. Legacy single-token sessions fall back to the stored REST token.
 const authInterceptor: Interceptor = (next) => async (req) => {
-  const token = localStorage.getItem("uc_dashboard_token");
+  const token = getGatewayToken();
   if (token) {
     req.header.set("authorization", `Bearer ${token}`);
   }
@@ -232,6 +235,7 @@ export function useGrpcWeb(opts: UseGrpcWebOptions) {
   const abortRef = useRef<AbortController | null>(null);
   const retryCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const enabled = opts.enabled !== false;
   const optsRef = useRef(opts);
   // eslint-disable-next-line react-hooks/refs -- stable-callback ref-mirror: synchronous to avoid one-frame race in reconnect timers
   optsRef.current = opts;
@@ -441,10 +445,14 @@ export function useGrpcWeb(opts: UseGrpcWebOptions) {
   }, [getTransport]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- canonical connect-on-mount pattern; setState cascades are expected and harmless
+    if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- disconnect transport and clear state when the auth gate closes
+      disconnect();
+      return;
+    }
     connect();
     return disconnect;
-  }, [connect, disconnect]);
+  }, [connect, disconnect, enabled]);
 
   return { connectionState, grpcExhausted, connect, disconnect, submitTask, healthCheck, listTasks, pauseTask, resumeTask, cancelTask };
 }

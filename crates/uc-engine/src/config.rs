@@ -25,7 +25,7 @@ impl EngineConfig {
     ///   skips TiKV, reports short-term memory as healthy, and is the supported mode
     ///   on platforms without a TiKV build (e.g. native Windows).
     /// - `UC_QDRANT_URL`: Qdrant gRPC URL (default: "http://127.0.0.1:6334")
-    /// - `UC_PG_URL`: PostgreSQL connection string (default: "postgres://localhost/ultimatecoders")
+    /// - `UC_PG_URL`: PostgreSQL connection string (default: "postgres://localhost/ultimateagents")
     /// - `UC_NATS_URL`: NATS server URL (default: "nats://127.0.0.1:4222")
     pub fn from_env() -> Self {
         Self {
@@ -99,7 +99,7 @@ impl Default for StorageConfig {
             short_term_backend: ShortTermBackend::Auto,
             qdrant_url: "http://127.0.0.1:6334".into(),
             qdrant_api_key: None,
-            pg_url: "postgres://localhost/ultimatecoders".into(),
+            pg_url: "postgres://localhost/ultimateagents".into(),
             nats_url: "nats://127.0.0.1:4222".into(),
             connect_timeout: Duration::from_secs(10),
         }
@@ -134,7 +134,7 @@ impl StorageConfig {
             // Empty string (compose "${UC_QDRANT_API_KEY:-}") = unauthenticated.
             qdrant_api_key: non_empty_env("UC_QDRANT_API_KEY"),
             pg_url: std::env::var("UC_PG_URL")
-                .unwrap_or_else(|_| "postgres://localhost/ultimatecoders".into()),
+                .unwrap_or_else(|_| "postgres://localhost/ultimateagents".into()),
             nats_url: std::env::var("UC_NATS_URL")
                 .unwrap_or_else(|_| "nats://127.0.0.1:4222".into()),
             connect_timeout: Duration::from_secs(10),

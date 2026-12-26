@@ -4,13 +4,15 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-**UltimateCoders** — 通用分布式 Agent 运行时，默认面向软件交付（Coding），同时支持 Personal、Research 与 Automation Agent。默认 Docker 应用由 Web Dashboard、Dashboard API、Rust Gateway、NATS 和 Python Worker 组成。OMP Extension 是可选的本机终端入口。系统共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
+**UltimateAgents** — 通用分布式 Agent 运行时，默认面向软件交付（Coding），同时支持 Personal、Research 与 Automation Agent。默认 Docker 应用由 Web Dashboard、Dashboard API、Rust Gateway、NATS 和 Python Worker 组成。OMP Extension 是可选的本机终端入口。系统共享分层 Memory，并集成多 Git 仓库的混合检索能力（Text + Semantic + AST）。
 
 ## Architecture
 
 - **Dashboard/Gateway** (独立部署):
   - **Web Dashboard** (React) + **Dashboard API** (FastAPI): 任务提交、监控和事件流
+  - **Rust gRPC Server** (6 crates): uc-types, uc-engine, uc-grpc, uc-grpc-server, uc-media, uc-python
     - EngineService / TaskService / DashboardService / **WorkerService**
+    - Realtime media gateway (`crates/uc-media`, feature `media`): Skydive-shaped full-duplex WebRTC audio/video + ordered JSON data channel, HTTP signaling `POST /realtime/sd` on `UC_MEDIA_ADDR` (default `:50052`). Decision agent `HttpDecisionAgent` calls the local `Valen-Team/Valen-CUA-Preview` service (`scripts/run-decision-service.ps1`, `UC_MEDIA_AGENT=decision`, default `http://127.0.0.1:8088/v1/decide`). See `crates/uc-media/README.md`.
     - Governance plane (PR01–PR06): CaseService / TriggerService / AttentionService / ProactiveService / ApprovalService
       + a NATS JSON bridge; docs in `docs/governance/`
     - WorkerRegistry — 能力感知调度（capabilities + load matching）
@@ -19,12 +21,12 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 - **可选本机入口**: OMP Extension (TypeScript) 通过 `run-omp.sh` 启动，提供 `/uc` 命令和 LLM tools
 - **桥接**: PyO3 FFI (本地) + gRPC-Web (Dashboard→Rust) + gRPC WorkerService (Worker→Gateway) + NATS (subtask dispatch)
 - **存储**: TiKV (短期 Memory) + Qdrant (长期 Memory + 语义检索) + PostgreSQL (结构化元数据)
-- **Agent modes**: `agent_kind` 是产品层任务意图（`coding` 默认、`personal`、`research`、`automation`），adapter 是底层执行器，两者独立。配置与扩展见 `python/ultimate_coders/agent/agent_kinds.py` 和 `docs/architecture/agent-modes.md`；非 Coding 任务可经 Dashboard REST / Orchestrator / NATS 提交，gRPC proto 暂未新增该字段。
+- **Agent modes**: `agent_kind` 是产品层任务意图（`coding` 默认、`personal`、`research`、`automation`），adapter 是底层执行器，两者独立。配置与扩展见 `python/ultimate_agents/agent/agent_kinds.py` 和 `docs/architecture/agent-modes.md`；非 Coding 任务可经 Dashboard REST / Orchestrator / NATS 提交，gRPC proto 暂未新增该字段。
 
 ## Repository Structure
 
 ```
-ultimate-coders/
+ultimate-agents/
 ├── run-omp.sh               # Start optional native OMP extension
 ├── run-gateway.sh           # Manage standalone containerized gateway
 ├── run-cluster.sh           # Start local distributed cluster (NATS + workers)
@@ -35,6 +37,7 @@ ultimate-coders/
 │   ├── uc-engine/            #   LocalEngine + sandbox + scheduler
 │   ├── uc-grpc/              #   gRPC server/client + proto + broadcast + WorkerRegistry
 │   ├── uc-grpc-server/       #   Standalone gRPC server binary
+│   ├── uc-media/             #   Realtime WebRTC audio/video/data media gateway
 │   └── uc-python/            #   PyO3 Python binding
 ├── packages/
 │   └── uc-orchestrator/     # OMP extension (TypeScript)
@@ -43,7 +46,7 @@ ultimate-coders/
 │           ├── orchestrator/ #   Core logic + events + bridges
 │           ├── ui/           #   pi-tui components
 │           └── agents/       #   LLM role prompts
-├── python/ultimate_coders/  # Python layer (Worker)
+├── python/ultimate_agents/  # Python layer (Worker)
 │   ├── agent/               #   Worker, Sandbox, Scheduler
 │   ├── dashboard/           #   FastAPI metrics + SSE
 │   ├── search/              #   SearchQuery builder
@@ -221,7 +224,7 @@ is used).
 
 Gateway and workers speak an execution contract identified by
 `CONTRACT_VERSION` (`uc-types/src/envelope.rs` in Rust, `CONTRACT_VERSION`
-in `python/ultimate_coders/nats_worker.py` — these two MUST be bumped
+in `python/ultimate_agents/nats_worker.py` — these two MUST be bumped
 together). It is carried explicitly on `RegisterWorkerRequest` /
 `WorkerHeartbeatRequest` and echoed on `uc.heartbeat`, and every
 `uc.subtask.execute` dispatch carries an execution envelope
@@ -252,10 +255,12 @@ first, then the workers.** Enforcement:
 - `MemoryKey/MemoryEntry` (uc-types/src/memory.rs) — layered memory
 - `Task/Subtask/AgentEvent` (uc-types/src/agent.rs) — orchestration
 - `WorkerRegistry/RegisteredWorker` (uc-grpc/src/worker_service.rs) — worker registration + capability discovery
+- `MediaGateway` / `SessionCore` / `CommandAgent` / `HttpDecisionAgent` (uc-media) — Skydive-shaped full-duplex realtime sessions: `POST /realtime/sd`, Opus/H.264 tracks with STIME frame timing, ordered JSON data channel, frame-linked commands, safety gating, and asynchronous Valen-CUA-Preview decisions over `/v1/decide`
+- `ValenDecisionEngine` / `build_decision` (python/ultimate_agents/realtime) — local Hugging Face Valen-CUA-Preview 4B decision service (4-bit NF4 on 8 GB GPUs, PyAV H.264 decoding, allowlisted click/label policy)
 
 ## Knowledge Layer (V2.0 evidence-first)
 
-- `python/ultimate_coders/knowledge/` — `model.py` (Visibility / EvidenceKind / ClaimStatus /
+- `python/ultimate_agents/knowledge/` — `model.py` (Visibility / EvidenceKind / ClaimStatus /
   AttemptRef / KnowledgeScope / RevisionBinding), `rollout.py` (stages + budgets,
   `UC_KNOWLEDGE_STAGE` / `UC_RECOVERY_BUDGET_TOKENS` / `UC_KNOWLEDGE_RETRIEVAL_BUDGET_TOKENS`),
   `attempt_chain.py` (immutable attempt patch rounds),
@@ -265,12 +270,12 @@ first, then the workers.** Enforcement:
   `integration.py` (merge/push receipts + repository promotion), `retrieval.py` (budgeted
   graph read face → `Tier.EVIDENCE` items), `signatures.py` (failure-signature normalization
   used by `repeated_failure_rate`), `metrics.py` (offline A-B harness:
-  `python -m ultimate_coders.knowledge.metrics --state <url> [--signatures]`, where
+  `python -m ultimate_agents.knowledge.metrics --state <url> [--signatures]`, where
   `--signatures` prints the normalized failure-signature histogram for calibration;
   procedure in `docs/architecture/knowledge-upgrade/runbook-ab-evaluation.md`), `dashboard.py` (bounded,
   log-safe overview: attempts/evidence/claims/pages counts plus gate allowed/denied and a
-  denial-reason histogram; `python -m ultimate_coders.knowledge.dashboard --state <url>`,
-  `GET /dashboard/api/knowledge` in `python/ultimate_coders/dashboard/app.py`, and the TaskDetail React panel
+  denial-reason histogram; `python -m ultimate_agents.knowledge.dashboard --state <url>`,
+  `GET /dashboard/api/knowledge` in `python/ultimate_agents/dashboard/app.py`, and the TaskDetail React panel
   `dashboard/src/components/panels/KnowledgeOverviewPanel.tsx` + `dashboard/src/lib/knowledge.ts`),
   plus P4 observations
   `survey.py` (AST survey), `deepen.py` (bounded read-only git deepening) and
@@ -299,17 +304,17 @@ first, then the workers.** Enforcement:
 ## Opt-in execution wirings
 
 Forty-one upgrades from the architecture ledger (periods 1–23) now have live callers, all behind
-env flags that default to false. Run `python -m ultimate_coders.agent.wiring_status` (add
+env flags that default to false. Run `python -m ultimate_agents.agent.wiring_status` (add
 `--json` for machines) to print each wiring's ledger item, surface, flags and state: `on`,
 `blocked` (flag set but a prerequisite such as `UC_PROBE_RECOVERY` is not, so nothing runs) or
-`off`. The registry lives in `python/ultimate_coders/agent/wiring_status.py`, and its test
+`off`. The registry lives in `python/ultimate_agents/agent/wiring_status.py`, and its test
 checks every row against the source tree, so a rename cannot leave a stale entry. The dashboard
 serves the same evaluated rows at /dashboard/api/wiring (subject to the dashboard token) and renders
 them in the TaskDetail execution-wirings panel. Pass --coverage to list architecture-map rows
 still marked `module only` (the open wiring debt), --partials to list rows whose map state
 is `wired (partial)`, and --triage to see every triaged row's
 decision - open, superseded, archived or library-only (the table lives in
-`python/ultimate_coders/agent/wiring_triage.py`). Per-item
+`python/ultimate_agents/agent/wiring_triage.py`). Per-item
 design notes are under `docs/architecture/` in the `v<N>-upgrade` map for the ledger period that
 introduced the mechanism.
 
@@ -329,9 +334,9 @@ This is a single-context repository. See `docs/agents/domain.md` for the glossar
 
 ## Codex Issue Workflow
 
-For a new product capability, a multi-ticket initiative, or a named tracker ticket, load `$ultimatecoders-issue-flow`. It owns the Matt-skills-to-Trellis handoff, tracker fallback, isolated-task rule, and quality gates. See `docs/workflows/codex-issue-flow.md` for the human quick start.
+For a new product capability, a multi-ticket initiative, or a named tracker ticket, load `$ultimateagents-issue-flow`. It owns the Matt-skills-to-Trellis handoff, tracker fallback, isolated-task rule, and quality gates. See `docs/workflows/codex-issue-flow.md` for the human quick start.
 
 ## Repository
 
-- **Remote:** https://github.com/JameryW/UltimateCoders
+- **Remote:** https://github.com/JameryW/UltimateAgents
 - **Default branch:** main

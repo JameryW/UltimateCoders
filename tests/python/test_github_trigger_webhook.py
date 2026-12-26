@@ -16,7 +16,7 @@ import json
 from typing import Any
 
 import pytest
-from ultimate_coders.trigger.github_webhook import (
+from ultimate_agents.trigger.github_webhook import (
     KIND_CHECK_RUN,
     KIND_ISSUE_COMMENT,
     KIND_ISSUE_OPENED,

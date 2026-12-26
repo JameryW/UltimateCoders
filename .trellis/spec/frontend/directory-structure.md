@@ -6,14 +6,14 @@
 
 ## Overview
 
-The Python code lives under `python/ultimate_coders/`. It provides the ergonomic Python interface on top of the Rust engine, including the agent orchestration layer, memory wrappers, and search types.
+The Python code lives under `python/ultimate_agents/`. It provides the ergonomic Python interface on top of the Rust engine, including the agent orchestration layer, memory wrappers, and search types.
 
 ---
 
 ## Package Layout
 
 ```
-python/ultimate_coders/
+python/ultimate_agents/
     __init__.py           # Top-level exports (Engine, Orchestrator, Worker, Memory types)
     config.py             # Configuration dataclasses (EngineConfig, StorageConfig, etc.)
     engine.py             # Engine factory -- switches between local/gRPC mode
@@ -46,8 +46,8 @@ python/ultimate_coders/
 
 2. **Re-exports through `__init__.py`** -- Each sub-package's `__init__.py` re-exports the public API so consumers can import from the package root:
    ```python
-   from ultimate_coders.agent.types import Task  # Direct path
-   from ultimate_coders.agent import Task         # Via __init__.py re-export
+   from ultimate_agents.agent.types import Task  # Direct path
+   from ultimate_agents.agent import Task         # Via __init__.py re-export
    ```
 
 3. **Wrappers in the same module as the types they wrap** -- `MemoryKey` and `MemoryEntry` are in `memory/memory.py` alongside the `ShortTermMemory` and `LongTermMemory` wrapper classes

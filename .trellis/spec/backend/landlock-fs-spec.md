@@ -9,8 +9,8 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/landlock.py`,
-`python/ultimate_coders/agent/sandbox.py` (`SandboxManager._execute_subprocess`
+Modules: `python/ultimate_agents/agent/landlock.py`,
+`python/ultimate_agents/agent/sandbox.py` (`SandboxManager._execute_subprocess`
 and the `execute_in_sandbox` bypass guard).
 
 Trigger: any change to Landlock enforce flag, planner, argv wrap, ctypes

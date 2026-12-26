@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.reglos_memory import (
+from ultimate_agents.search.reglos_memory import (
     AppendOnlyMemory,
     CrossFamilyCritic,
     FrozenEvaluator,
@@ -16,7 +16,7 @@ from ultimate_coders.search.reglos_memory import (
 
 def test_flag_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("UC_REGLOS_MEMORY", raising=False)
-    from ultimate_coders.search.reglos_memory import reglos_memory_enabled
+    from ultimate_agents.search.reglos_memory import reglos_memory_enabled
 
     assert reglos_memory_enabled() is False
 

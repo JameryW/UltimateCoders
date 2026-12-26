@@ -44,7 +44,7 @@ docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml \
 #    所有治理 op 都是 missing_permission，这是 fail-closed 的预期行为）：
 #    docker compose -f docker/docker-compose.yml --profile engine \
 #      run -e UC_GOVERNANCE_BACKEND=postgres \
-#          -e UC_DATABASE_URL=postgresql://ultimate_coders:ultimate_coders@postgres:5432/ultimate_coders \
+#          -e UC_DATABASE_URL=postgresql://ultimate_agents:ultimate_agents@postgres:5432/ultimate_agents \
 #          -e UC_POLICY_BOOTSTRAP=dev -e UC_OPERATOR_ID=operator grpc-server
 
 # 2) 至少一个 worker（同宿主；跨宿主见 AGENTS.md 的 UC_SCALE_HOSTS）
@@ -61,7 +61,7 @@ INFO uc_grpc_server::governance_boot: Governance plane initialized durable=true
 INFO uc_grpc_server::governance_boot: Installed governance policy snapshot version=2
 INFO uc_grpc_server::governance_boot: Proactive mode configured mode="off"
 INFO uc_grpc: Governance plane attached to the gRPC server durable=true
-INFO uc_grpc_server: UltimateCoders gRPC server listening on 0.0.0.0:50051
+INFO uc_grpc_server: UltimateAgents gRPC server listening on 0.0.0.0:50051
 ```
 
 > `durable=true` 才是持久化。若显示 `durable=false`，说明 `UC_GOVERNANCE_BACKEND` 不是 `postgres`
@@ -81,7 +81,7 @@ export UC_OPERATOR_ID=operator
 export UC_PROACTIVE_MODE=off                        # 先 off，第 6 节再打开
 cargo run -p uc-grpc-server &                       # 首次编译较慢
 # worker（另开终端，同样的 UC_NATS_URL / 网关地址）
-python -m ultimate_coders.nats_worker               # 或 ./run-cluster.sh --workers 1
+python -m ultimate_agents.nats_worker               # 或 ./run-cluster.sh --workers 1
 ```
 
 > 内存治理后端下 `durable=false`，**只能用来验证行为，不能用来验证持久化**。第 7 节给出持久化验证。
@@ -93,7 +93,7 @@ python -m ultimate_coders.nats_worker               # 或 ./run-cluster.sh --wor
 ```bash
 python - <<'PY'
 import asyncio, os, json, nats
-from ultimate_coders.governance_client import GovernanceClient
+from ultimate_agents.governance_client import GovernanceClient
 
 async def main():
     nc = await nats.connect(os.environ.get("UC_NATS_URL", "nats://127.0.0.1:4222"))
@@ -125,7 +125,7 @@ PY
 ```bash
 python - <<'PY'
 import asyncio, json, os, nats
-from ultimate_coders.governance_client import GovernanceClient
+from ultimate_agents.governance_client import GovernanceClient
 
 async def main():
     nc = await nats.connect(os.environ.get("UC_NATS_URL", "nats://127.0.0.1:4222"))
@@ -165,7 +165,7 @@ PY
 ```bash
 python - <<'PY'
 import asyncio, json, os, nats
-from ultimate_coders.governance_client import GovernanceClient
+from ultimate_agents.governance_client import GovernanceClient
 
 EVENT = {
     "source": "github", "kind": "pull_request_comment",
@@ -207,7 +207,7 @@ scopes）→ `case.transition` 到 `waiting_event` → `trigger.subscription.ups
 ```bash
 python - <<'PY'
 import asyncio, json, os, nats
-from ultimate_coders.governance_client import GovernanceClient
+from ultimate_agents.governance_client import GovernanceClient
 
 async def main():
     nc = await nats.connect(os.environ.get("UC_NATS_URL", "nats://127.0.0.1:4222"))
@@ -233,7 +233,7 @@ PY
 # 两个 worker 已注册（第 1 节），看容量
 python - <<'PY'
 import asyncio, json, os, nats
-from ultimate_coders.governance_client import GovernanceClient
+from ultimate_agents.governance_client import GovernanceClient
 
 async def main():
     nc = await nats.connect(os.environ.get("UC_NATS_URL", "nats://127.0.0.1:4222"))
@@ -256,7 +256,7 @@ PY
 grpcurl -plaintext -import-path crates/uc-grpc/proto -proto engine.proto \
   -H 'x-uc-principal-kind: service' -H 'x-uc-principal-id: resizer' \
   -d '{"action":"deregister","worker_id":"ghost","case_id":"<case_id>"}' \
-  127.0.0.1:50051 ultimate_coders.WorkerService/ScaleWorkers
+  127.0.0.1:50051 ultimate_agents.WorkerService/ScaleWorkers
 ```
 
 判定要点（2026-11-05 本机实测）：
@@ -360,7 +360,7 @@ docker compose -f docker/docker-compose.yml --profile worker down
 已真实通过（第二轮，补齐 worker 与持久化）：
 
 - **S7 容量来自实时注册表**：先有 4 个已注册 worker 时 `worker_slots_total=12`；再用
-  `python -m ultimate_coders.nats_worker --mode worker` 起第 5 个（`UC_GRPC_ENDPOINT=http://127.0.0.1:50051`
+  `python -m ultimate_agents.nats_worker --mode worker` 起第 5 个（`UC_GRPC_ENDPOINT=http://127.0.0.1:50051`
   ——**带 scheme**，否则 `PyEngine` 报 `Connection failed: transport error`），总数变 **15**（4×3+3）。
   再对一个 case raise 一条 `waiting_event` 注意力项：`waiting_event_cases` 0→1、
   `slots_saved_by_quiet_waiting` 0→1，而 `worker_slots_busy` **不变**（安静等待不占槽）。
@@ -377,7 +377,7 @@ docker compose -f docker/docker-compose.yml --profile worker down
   found`），`approval.list?state=used` 出现 `used_at`；第二次立即 `PermissionDenied:
   tool_requires_human_approval: …`。全程不依赖 Docker。
 
-- **Dashboard HTTP 面（2026-11-05）**：`python -m ultimate_coders.dashboard --host 127.0.0.1 --port 8099`
+- **Dashboard HTTP 面（2026-11-05）**：`python -m ultimate_agents.dashboard --host 127.0.0.1 --port 8099`
   （NATS 已连、网关用 memory 后端）后逐一实测：`/dashboard/api/health` 200（`status=degraded` 是内存回退，
   符合预期）、`/api/capacity` 200（`worker_slots_total=12`，来自实时注册表）、`/api/attention`、`/api/cases`、
   `/api/approvals` 均 200；`POST /api/approvals`（agent 身份）→ pending，随后

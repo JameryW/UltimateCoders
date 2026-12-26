@@ -98,4 +98,4 @@
 - `packages/uc-orchestrator/src/orchestrator/worker-bridge.ts` — uc_worker 工具
 - `docker/Dockerfile.grpc` — gateway 镜像（需加 docker CLI）
 - `docker/docker-compose.yml` — worker 服务 + gateway 挂载点
-- `python/ultimate_coders/nats_worker.py:1975` — SIGTERM → deregister 链路（已验证）
+- `python/ultimate_agents/nats_worker.py:1975` — SIGTERM → deregister 链路（已验证）

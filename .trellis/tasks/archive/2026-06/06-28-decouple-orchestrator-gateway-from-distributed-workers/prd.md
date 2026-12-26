@@ -140,8 +140,8 @@ service WorkerService {
 - `crates/uc-grpc/proto/engine.proto` — 新增 WorkerService
 - `crates/uc-grpc/src/server.rs` — GrpcServer 实现 WorkerService
 - `crates/uc-grpc/src/local_worker.rs` — LocalWorkerBridge (不变)
-- `python/ultimate_coders/nats_worker.py` — 新增 gRPC 注册
-- `python/ultimate_coders/agent/worker.py` — Subtask 执行 (不变)
+- `python/ultimate_agents/nats_worker.py` — 新增 gRPC 注册
+- `python/ultimate_agents/agent/worker.py` — Subtask 执行 (不变)
 - `packages/uc-orchestrator/src/orchestrator/grpc-bridge.ts` — OMP bridge (不变)
 
 ### 现有 Spec

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.dockerless_verifier import (
+from ultimate_agents.acceptance.dockerless_verifier import (
     DOCKERLESS_VERIFIER_ENV,
     DockerlessAgenticVerifier,
     DockerlessReport,

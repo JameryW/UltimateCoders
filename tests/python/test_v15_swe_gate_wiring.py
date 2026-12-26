@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_SWE_GATE_VERIFIER"
 ENFORCE = "UC_SWE_GATE_ENFORCE"
@@ -72,9 +72,9 @@ class _FakeVerifier:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PySweGateVerifier = _FakeVerifier  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -189,7 +189,7 @@ def test_missing_observation_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_pyo3_binding_checks_patch_and_functional_evidence() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     verifier_cls = getattr(core, "PySweGateVerifier", None)
     if verifier_cls is None:
         pytest.skip("PyO3 SWE-Gate binding not built in this environment")

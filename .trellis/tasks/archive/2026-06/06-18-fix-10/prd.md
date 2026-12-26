@@ -77,8 +77,8 @@
 
 | 文件 | 修改项 |
 |------|--------|
-| `python/ultimate_coders/dashboard/app.py` | #1 subtasks, #2 状态确认, #3 交替检查, #6 增量, #7 去workaround, #8 CORS, #9 分页, #10 deque |
-| `python/ultimate_coders/nats_worker.py` | #4 create_task |
+| `python/ultimate_agents/dashboard/app.py` | #1 subtasks, #2 状态确认, #3 交替检查, #6 增量, #7 去workaround, #8 CORS, #9 分页, #10 deque |
+| `python/ultimate_agents/nats_worker.py` | #4 create_task |
 | `dashboard/src/hooks/useDashboard.ts` | #5 subtask rank |
 
 ### 关键约束

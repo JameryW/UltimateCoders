@@ -11,10 +11,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.contract import ContractRegistry, contract_digest
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.nats_worker import NatsWorker
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.agent.contract import ContractRegistry, contract_digest
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.nats_worker import NatsWorker
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture

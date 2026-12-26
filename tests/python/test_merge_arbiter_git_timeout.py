@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 
-from ultimate_coders.agent import merge_arbiter as arbiter_module
-from ultimate_coders.agent.merge_arbiter import MergeArbiter
+from ultimate_agents.agent import merge_arbiter as arbiter_module
+from ultimate_agents.agent.merge_arbiter import MergeArbiter
 
 
 class _HungProc:

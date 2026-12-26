@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.ante_world_model import (
+from ultimate_agents.agent.ante_world_model import (
     UC_ANTE_WORLD_MODEL,
     ActionPrediction,
     AnteWorldModel,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.knowledge.evidence import _bounded_payload
+from ultimate_agents.knowledge.evidence import _bounded_payload
 
 
 def _compact(value):

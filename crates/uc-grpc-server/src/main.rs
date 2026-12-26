@@ -1,4 +1,4 @@
-//! UltimateCoders gRPC Server
+//! UltimateAgents gRPC Server
 //!
 //! Standalone binary that starts a tonic gRPC server with LocalEngine.
 //! Serves EngineService, TaskService, and the standard gRPC Health service.
@@ -24,6 +24,8 @@
 //! CORS is configured to allow dashboard origins.
 
 mod governance_boot;
+#[cfg(feature = "media")]
+mod media_boot;
 mod window_watcher;
 
 use std::net::SocketAddr;
@@ -1067,9 +1069,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     tracing::info!(
-        "UltimateCoders gRPC server listening on {} (gRPC-Web enabled)",
+        "UltimateAgents gRPC server listening on {} (gRPC-Web enabled)",
         addr
     );
+
+    // Realtime media gateway (Skydive-shaped full-duplex audio/video/data).
+    // Bound before workspace indexing restore so sessions can connect during
+    // long index warm-up. Media bind/configuration failures degrade to a
+    // warning; the gRPC control plane keeps serving.
+    #[cfg(feature = "media")]
+    let _media_gateway = media_boot::spawn_media_gateway().await;
 
     // Text search is restored from source and can take minutes for a large
     // workspace. Run it only after the TCP listener is bound, then continue
@@ -1201,7 +1210,7 @@ mod tests {
 
     #[test]
     fn postgres_with_url_and_storage_selects_postgres() {
-        let url = "postgresql://uc:uc@localhost:5432/ultimate_coders";
+        let url = "postgresql://uc:uc@localhost:5432/ultimate_agents";
         assert_eq!(
             resolve_schedule_store_choice(Some("postgres"), Some(url), true),
             BackendChoice::Durable(url.to_string())
@@ -1310,7 +1319,7 @@ mod tests {
 
     #[test]
     fn task_postgres_with_url_and_storage_selects_postgres() {
-        let url = "postgresql://uc:uc@localhost:5432/ultimate_coders";
+        let url = "postgresql://uc:uc@localhost:5432/ultimate_agents";
         assert_eq!(
             resolve_task_backend_choice(Some("postgres"), Some(url), true),
             BackendChoice::Durable(url.to_string())

@@ -6,7 +6,7 @@ import base64
 import json
 
 import pytest
-from ultimate_coders.architecture.credential_broker import (
+from ultimate_agents.architecture.credential_broker import (
     MAX_OUTSTANDING_LEASES,
     CredentialBroker,
     CredentialLease,

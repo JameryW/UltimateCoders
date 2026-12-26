@@ -241,6 +241,6 @@ ENTRYPOINT ["/usr/local/bin/uc-worker-entrypoint"]
 # Copy the full Python package from the builder stage — this includes both
 # the pure-Python source AND the compiled _uc_core*.so extension that maturin
 # develop placed into the source tree. A host-context COPY would lack the .so.
-COPY --from=builder /app/python/ultimate_coders /app/python/ultimate_coders
+COPY --from=builder /app/python/ultimate_agents /app/python/ultimate_agents
 
 ENV PYTHONPATH=/app

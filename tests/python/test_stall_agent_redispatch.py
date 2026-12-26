@@ -16,11 +16,11 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent import progress as progress_mod  # noqa: E402
-from ultimate_coders.agent.contract import contract_digest  # noqa: E402
-from ultimate_coders.agent.orchestrator import Orchestrator  # noqa: E402
-from ultimate_coders.agent.progress import ProgressVerdict  # noqa: E402
-from ultimate_coders.agent.stall_redispatch import (  # noqa: E402
+from ultimate_agents.agent import progress as progress_mod  # noqa: E402
+from ultimate_agents.agent.contract import contract_digest  # noqa: E402
+from ultimate_agents.agent.orchestrator import Orchestrator  # noqa: E402
+from ultimate_agents.agent.progress import ProgressVerdict  # noqa: E402
+from ultimate_agents.agent.stall_redispatch import (  # noqa: E402
     STALL_EPISODE_KEY,
     STALL_REDISPATCH_ENFORCE_ENV,
     RedispatchDecision,
@@ -36,7 +36,7 @@ from ultimate_coders.agent.stall_redispatch import (  # noqa: E402
     stall_redispatch_enforce_enabled,
     stall_signal_from_mapping,
 )
-from ultimate_coders.agent.types import (  # noqa: E402
+from ultimate_agents.agent.types import (  # noqa: E402
     Subtask,
     SubtaskResult,
     SubtaskStatus,
@@ -349,7 +349,7 @@ async def test_orchestrator_swap_once_then_escalate(
         return ["grok-build", "codex", "opencode"]
 
     monkeypatch.setattr(
-        "ultimate_coders.agent.registry.available_agents",
+        "ultimate_agents.agent.registry.available_agents",
         _agents,
     )
 

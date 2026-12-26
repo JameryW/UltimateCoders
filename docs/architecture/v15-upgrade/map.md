@@ -14,7 +14,7 @@ authority.
 | --- | --- | --- | --- | --- |
 | SessionFarmer work episodes | `packages/uc-orchestrator/src/harvest/session_farmer.ts` | n/a (library) | explicit `/uc harvest <turns.json>` command | wired (command) |
 | NanoHarness component router | `packages/uc-orchestrator/src/harness/nano_harness_router.ts` | n/a (library) | explicit `/uc harness <tier> <task>` plan command | wired (command) |
-| AttnCompress middleware | `python/ultimate_coders/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
+| AttnCompress middleware | `python/ultimate_agents/agent/attn_compress_middleware.py` | `UC_ATTN_COMPRESS` | agent library; no worker caller yet | archived |
 | SWE-Gate verifier | `crates/uc-engine/src/swe_gate_verifier.rs`, `crates/uc-python/src/swe_gate.rs` | `UC_SWE_GATE_VERIFIER`, `UC_SWE_GATE_ENFORCE` | worker task-declared constraint/functional gate | wired (opt-in) |
 | OS-Bench migration gate | `crates/uc-engine/src/cross_os_migration_gate.rs`, `crates/uc-engine/src/lib.rs` | n/a (additive Rust library) | `CrossOsMigrationGate` exported from `uc-engine` | library only |
 | SINKFLEX / MAGPIE / PTA-IRT | `packages/uc-orchestrator/src/rl/sinkflex_magpie_rl.ts` | n/a (library) | explicit `/uc sinkflex <input.json>` command | wired (command) |
@@ -132,7 +132,7 @@ Verification performed on 2026-11-23:
 # 13 passed, 4107 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/attn_compress_middleware.py \
+  python/ultimate_agents/agent/attn_compress_middleware.py \
   tests/python/test_v15_attn_compress_middleware.py
 # All checks passed
 

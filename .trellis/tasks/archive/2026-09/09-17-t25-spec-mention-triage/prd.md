@@ -48,12 +48,12 @@ issue #675 与守卫 docstring 都写「`tui/**` 27 处描述的是**另一个�
 | # | 类 | 行数 | 锚点 | 一手证据 | 处置 |
 |---|---|---|---|---|---|
 | 1 | **已删子系统：TUI** | **29** | `tui-grpc-spec.md` 27 + `taskservice-grpc-spec.md` 2 | `d7f4631`（见结论 B）；替代物 `packages/uc-orchestrator/src/**` 在仓内 | spec 加**状态横幅**（2 篇）+ 小节注解（1 篇） |
-| 2 | **已删子系统：local-worker JSON-RPC bridge** | 2 | `crates/uc-grpc/src/local_worker.rs`、`python/ultimate_coders/local_worker.py` | **`a368371`** (2026-06-27) *"fix(bridge): replace hand-rolled JSON/gRPC with connectrpc gRPC-Web client (#171)"*，两文件同一提交删除 | 同上：整篇 spec 加横幅 |
+| 2 | **已删子系统：local-worker JSON-RPC bridge** | 2 | `crates/uc-grpc/src/local_worker.rs`、`python/ultimate_agents/local_worker.py` | **`a368371`** (2026-06-27) *"fix(bridge): replace hand-rolled JSON/gRPC with connectrpc gRPC-Web client (#171)"*，两文件同一提交删除 | 同上：整篇 spec 加横幅 |
 | 3 | **运行时/运维提供** | 4 | `uc.scheduler.yaml` | spec 自述：`Gateway loads uc.scheduler.yaml at boot (UC_SCHEDULER_CONFIG env → ./uc.scheduler.yaml). **Missing file = idle scheduler** (opt-in)`（`scheduler-spec.md:329`，另见失败表 `:435/:436`）⇒ 仓里本就不该有 | **带理由的豁免** |
 | 4 | **举例 / 命名规范示例** | 5 | `new_module/impl.rs`（"Add implementation files as needed (e.g., …)"）、`rate_limiter.py`（命名规范表 Example 列）、`index.json`（"checking if `index.json` exists" 的通用探针例）、`record-session.md` ×2（Trellis 跨平台命令模板） | 均出现在**举例语境**，非引用 | **带理由的豁免** |
 | 5 | **目录表列了已删文件** | 1 | `backend/directory-structure.md:72` 的 `sandbox/` 行含 `docker.rs` | **`514ec3b`** (2026-07-12) *"chore(sandbox): remove dead DockerSandbox and UC_SANDBOX_MODE knob (#237)"*；实测 `crates/uc-engine/src/sandbox/` = `{agents/, file_tracker.rs, mod.rs, pool.rs, subprocess.rs}` | **改 spec**（该表是**当前**目录清单，必须为真） |
 | 6 | **测试文件指针已删** | 4 | `tests/python/test_agent.py` ×2（backend/frontend `quality-guidelines.md`）、`test_nats_worker.py`、`test_dashboard.py` | **`47f2add`** (2026-06-26) *"chore: consolidate repo structure (round 2) (#163)"*，三文件均为 `D`（**非 rename**，该提交的 `R100` 只在 docker 文件上） | **改 spec**（指向真实的测试组织） |
-| 7 | **Python → Rust 迁移** | 2 | `python/ultimate_coders/agent/scheduler.py` ×2（`scheduler-spec.md:100`、`dashboard-spec.md:116`） | **`15b5ae3`** (2026-08-04) *"chore: remove dead Python scheduler.py after Rust SchedulerService activation (#548)"*；继任者 `crates/uc-python/src/scheduler.rs` 首行自述 *"PySchedulerService — Python-facing Scheduler class"*，`lib.rs` 注册 `PySchedulerService` | **改 spec**（重指 uc-python） |
+| 7 | **Python → Rust 迁移** | 2 | `python/ultimate_agents/agent/scheduler.py` ×2（`scheduler-spec.md:100`、`dashboard-spec.md:116`） | **`15b5ae3`** (2026-08-04) *"chore: remove dead Python scheduler.py after Rust SchedulerService activation (#548)"*；继任者 `crates/uc-python/src/scheduler.rs` 首行自述 *"PySchedulerService — Python-facing Scheduler class"*，`lib.rs` 注册 `PySchedulerService` | **改 spec**（重指 uc-python） |
 | | **合计** | **47** | | | |
 
 **两轴正交且重叠**（#675 已更正过一次）：按 spec 文件 27/5/3/3/2/2/2/2/1，按路径前缀

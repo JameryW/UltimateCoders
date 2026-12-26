@@ -6,7 +6,7 @@
 //!
 //! Run manually:
 //!   docker compose -f docker/docker-compose.yml up -d --wait postgres
-//!   UC_PG_URL=postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders \
+//!   UC_PG_URL=postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents \
 //!     cargo test -p uc-engine --features storage -- --ignored --test-threads=1 postgres
 //!
 //! Keep `--test-threads=1`: every store constructor runs the migrations, so on a
@@ -50,7 +50,7 @@ use uc_types::search::SymbolKind;
 
 fn pg_url() -> String {
     std::env::var("UC_PG_URL").unwrap_or_else(|_| {
-        "postgresql://ultimate_coders:ultimate_coders@localhost:5432/ultimate_coders".to_string()
+        "postgresql://ultimate_agents:ultimate_agents@localhost:5432/ultimate_agents".to_string()
     })
 }
 

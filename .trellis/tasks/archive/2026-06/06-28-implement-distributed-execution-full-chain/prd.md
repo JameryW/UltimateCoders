@@ -38,7 +38,7 @@ docker-compose 支持 `--scale worker=N`，worker 自动注册能力。
 | `packages/uc-orchestrator/src/orchestrator/orchestrator.ts` | executeSubtask 路由 + decompose/review 远程化 |
 | `packages/uc-orchestrator/src/orchestrator/grpc-bridge.ts` | listWorkers 查询 |
 | `crates/uc-grpc/src/server.rs` | submit_task 本地 fallback |
-| `python/ultimate_coders/nats_worker.py` | worker 注册 decompose/review 能力 |
+| `python/ultimate_agents/nats_worker.py` | worker 注册 decompose/review 能力 |
 
 ## 不做
 

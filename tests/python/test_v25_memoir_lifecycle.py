@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.memoir_lifecycle import (
+from ultimate_agents.search.memoir_lifecycle import (
     MEMOIR_LIFECYCLE_ENV,
     MemoirError,
     MemoirLifecycle,

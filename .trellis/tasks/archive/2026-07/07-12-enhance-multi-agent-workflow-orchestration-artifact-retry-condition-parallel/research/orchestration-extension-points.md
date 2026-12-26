@@ -10,11 +10,11 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/types.py` | Python `WorkflowStep` (L158), `Subtask` (L83), `SubtaskResult` (L66), `AgentEvent` (L399) |
-| `python/ultimate_coders/agent/worker.py` | `_execute_steps` (L1051), `_render_step_prompt` (L1181), `_emit_step_event` (L1033), `execute_subtask` (L592) |
-| `python/ultimate_coders/agent/sandbox.py` | `AgentOutput` (L140), `TokenUsage` (L153), `SandboxManager.execute` (L239), adapters (L572+) |
-| `python/ultimate_coders/nats_worker.py` | `_handle_subtask_execute` (L1431), `_dispatch_remote` (L1274) — **steps missing from Python dispatch** |
-| `python/ultimate_coders/agent/workspace.py` | `WorkspaceManager.acquire` (L178) — single worktree per subtask_id |
+| `python/ultimate_agents/agent/types.py` | Python `WorkflowStep` (L158), `Subtask` (L83), `SubtaskResult` (L66), `AgentEvent` (L399) |
+| `python/ultimate_agents/agent/worker.py` | `_execute_steps` (L1051), `_render_step_prompt` (L1181), `_emit_step_event` (L1033), `execute_subtask` (L592) |
+| `python/ultimate_agents/agent/sandbox.py` | `AgentOutput` (L140), `TokenUsage` (L153), `SandboxManager.execute` (L239), adapters (L572+) |
+| `python/ultimate_agents/nats_worker.py` | `_handle_subtask_execute` (L1431), `_dispatch_remote` (L1274) — **steps missing from Python dispatch** |
+| `python/ultimate_agents/agent/workspace.py` | `WorkspaceManager.acquire` (L178) — single worktree per subtask_id |
 | `crates/uc-types/src/agent.rs` | Rust `WorkflowStep` (L124), `Subtask` (L77), `AgentEvent` (L205) |
 | `crates/uc-engine/src/events.rs` | `AgentEventType::SubtaskProgress` (L56) with step_index/step_total/step_agent/step_status/step_summary fields |
 | `crates/uc-grpc/proto/engine.proto` | `WorkflowStepProto` (L383), `SubtaskProto` (L355), `TaskEvent` (L336) |
@@ -28,7 +28,7 @@
 
 ### 1. AgentOutput Structure (the unit each step produces)
 
-**File**: `python/ultimate_coders/agent/sandbox.py:140-149`
+**File**: `python/ultimate_agents/agent/sandbox.py:140-149`
 
 ```python
 @dataclass
@@ -51,7 +51,7 @@ class AgentOutput:
 
 ### 2. `_render_step_prompt` — Current Artifact Passing
 
-**File**: `python/ultimate_coders/agent/worker.py:1181-1227`
+**File**: `python/ultimate_agents/agent/worker.py:1181-1227`
 
 Currently supports these template variables:
 - `{{prev_summary}}` — previous step's `AgentOutput.summary`
@@ -129,7 +129,7 @@ Serializes via `serde_json` (used in `NatsSubtaskExecute` at server.rs:162) and 
 
 ### 5. AgentEvent / Step Event Emission
 
-**File**: `python/ultimate_coders/agent/worker.py:1033-1049` (`_emit_step_event`)
+**File**: `python/ultimate_agents/agent/worker.py:1033-1049` (`_emit_step_event`)
 
 Emits `subtask_progress` events with:
 - `phase` (e.g. `"step 1/3: claude-code"`)
@@ -294,7 +294,7 @@ The CircuitBreaker operates at the subtask level, not the step level. Step-level
 
 ### Pre-existing Bug: Python `_dispatch_remote` omits `steps`
 
-**File**: `python/ultimate_coders/nats_worker.py:1295-1307`
+**File**: `python/ultimate_agents/nats_worker.py:1295-1307`
 
 The `_dispatch_remote` method serializes the subtask to JSON for NATS dispatch but does NOT include the `steps` field. The Rust server's `NatsSubtaskExecute` (server.rs:1747) DOES include `steps: st.steps.clone()`. This means:
 - Subtasks dispatched from the Rust gRPC server → remote Python workers: steps preserved

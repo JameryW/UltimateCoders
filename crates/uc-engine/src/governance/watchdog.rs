@@ -1,6 +1,6 @@
 //! Watchdog: turns deterministic stall evidence into a bounded recovery decision.
 //!
-//! The division of labour matters. `python/ultimate_coders/agent/progress.py` owns
+//! The division of labour matters. `python/ultimate_agents/agent/progress.py` owns
 //! *detection* — it normalizes error signatures and decides "the same failure
 //! happened again, nothing changed". This module owns *response*: given that
 //! signal, plus how many attempts and replans the case already burned, decide one

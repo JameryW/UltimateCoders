@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.lark_lean_verifier import (
+from ultimate_agents.acceptance.lark_lean_verifier import (
     FAILED,
     LEVEL_2,
     PROVED,

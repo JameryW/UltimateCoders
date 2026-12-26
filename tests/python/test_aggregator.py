@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from ultimate_coders.agent.aggregator import (
+from ultimate_agents.agent.aggregator import (
     AggregationStatus,
     ResultAggregator,
 )
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.types import (
     AdaptationStrategy,
     ChangeType,
     FileChange,

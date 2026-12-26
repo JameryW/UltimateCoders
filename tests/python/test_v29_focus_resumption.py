@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.focus_resumption import (
+from ultimate_agents.architecture.focus_resumption import (
     FOCUS_RESUMPTION_ENV,
     BehaviorEvent,
     BehaviorFingerprint,

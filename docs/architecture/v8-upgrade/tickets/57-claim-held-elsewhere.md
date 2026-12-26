@@ -31,8 +31,8 @@ outcome (`EffectBusyError`), and `_push_base_branch` already answers it for `pre
   the claim untouched; an unreachable remote leaves the effect `UNKNOWN`; a landed publish
   is confirmed with its head.
 
-**Status:** implemented (`python/ultimate_coders/agent/merge_arbiter.py`,
-`python/ultimate_coders/agent/workspace.py`,
+**Status:** implemented (`python/ultimate_agents/agent/merge_arbiter.py`,
+`python/ultimate_agents/agent/workspace.py`,
 `tests/python/test_merge_arbiter_effects.py`,
 `tests/python/test_workspace_push_settle.py`)
 

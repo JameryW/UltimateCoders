@@ -16,13 +16,13 @@
   "base_branch": "main",
   "worktree_path": null,
   "commit": null,
-  "pr_url": "https://github.com/JameryW/UltimateCoders/pull/697",
+  "pr_url": "https://github.com/JameryW/UltimateAgents/pull/697",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "python/ultimate_coders/agent/sandbox.py",
-    "python/ultimate_coders/agent/registry.py",
+    "python/ultimate_agents/agent/sandbox.py",
+    "python/ultimate_agents/agent/registry.py",
     "docker/Dockerfile",
     "docker/.env.example",
     "README.md"

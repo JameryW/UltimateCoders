@@ -77,7 +77,7 @@ T20 期间又发现 `codegraph-integration.md` 的同源段落。
 ### F. 8 处裸文件名歧义
 
 `agent-capability-spec.md` 里 8 处写裸 `types.py`，而仓内有多个 `types.py`
-（`python/ultimate_coders/agent/types.py`、`crates/uc-*/src/types.py` 等）⇒ **欠定**，
+（`python/ultimate_agents/agent/types.py`、`crates/uc-*/src/types.py` 等）⇒ **欠定**，
 工具列为 advisory。
 
 ### G. 手工复核的补充样本：`logging-guidelines.md` 的「Real examples」列表

@@ -45,11 +45,11 @@ $env:UC_RUNTIME_STATE_DIR = ".uc/ab/c"
 
 ```powershell
 # 单臂概况（含失败签名直方图，用来校准签名粒度）
-python -m ultimate_coders.knowledge.metrics --state .uc/ab/b --signatures
-python -m ultimate_coders.knowledge.metrics --state .uc/ab/b --json --signatures
+python -m ultimate_agents.knowledge.metrics --state .uc/ab/b --signatures
+python -m ultimate_agents.knowledge.metrics --state .uc/ab/b --json --signatures
 
 # B 对 C 的配对比较
-python -m ultimate_coders.knowledge.metrics --baseline .uc/ab/b --variant .uc/ab/c --json --signatures
+python -m ultimate_agents.knowledge.metrics --baseline .uc/ab/b --variant .uc/ab/c --json --signatures
 ```
 
 看结果前先看三个健全性字段：
@@ -108,7 +108,7 @@ run 1 direction=<...>  run 2 direction=<...>  -> 是否进入 stage D/E = <yes/n
 - 任务集：`ab-real-4` / `ab-real-5` / `ab-real-6`，任务 id 与描述两臂一致
   （分别创建 `ab_a.txt`=`alpha`、`ab_b.txt`=`beta`、`ab_c.txt`=`gamma`），
   每任务一次 dispatch（attempt 0），`required_capabilities=["code"]`。
-- 结果（`python -m ultimate_coders.knowledge.metrics --baseline .uc/ab/b4
+- 结果（`python -m ultimate_agents.knowledge.metrics --baseline .uc/ab/b4
   --variant .uc/ab/c4 --json --signatures`）：
 
   ```text
@@ -179,7 +179,7 @@ run 1 direction=<...>  run 2 direction=<...>  -> 是否进入 stage D/E = <yes/n
   再 `done()`，从而产生带 usage 的失败重试。两臂 state 为 `.uc/ab/mix-b`
   （`shadow`）与 `.uc/ab/mix-c`（`recovery`），项目仓库在第二臂前重置到
   `535711f`。
-- 结果（`python -m ultimate_coders.knowledge.metrics --baseline .uc/ab/mix-b
+- 结果（`python -m ultimate_agents.knowledge.metrics --baseline .uc/ab/mix-b
   --variant .uc/ab/mix-c --json --signatures`）：
 
   ```text

@@ -8,7 +8,7 @@
 
 ### The Fallback Gap
 
-The Python `Engine` class (`python/ultimate_coders/engine.py:122-265`) implements `_try_grpc_with_fallback` / `_try_grpc_with_fallback_async`. When `mode="grpc"` and `fallback_mode="auto"`:
+The Python `Engine` class (`python/ultimate_agents/engine.py:122-265`) implements `_try_grpc_with_fallback` / `_try_grpc_with_fallback_async`. When `mode="grpc"` and `fallback_mode="auto"`:
 
 1. gRPC call fails with `ConnectionError`/`TimeoutError`/`OSError` → `_activate_fallback()` switches `self._engine` to `self._local_engine` (an in-process `PyEngine` wrapping a Rust `LocalEngine`).
 2. During fallback, all memory writes (`write_memory`, `delete_memory`, `batch_write_memory`) go to the **local** `LocalEngine`'s `MemoryStore`, which uses `ShortTermMemory` backed by an **in-memory `Vec<(String, StoredEntry)>`** fallback (`crates/uc-engine/src/memory/short_term.rs:32`, `:117-124`), NOT TiKV.
@@ -44,7 +44,7 @@ The repo pins `tikv-client = "0.3.0"` (`Cargo.toml:38`). The `RawClient` in this
 
 ### NATS Broadcast (Already Exists for Cache Invalidation)
 
-On normal gRPC memory writes, the worker broadcasts `uc.memory.changed` via NATS (`python/ultimate_coders/agent/worker.py:1199-1222`, `nats_worker.py:1728-1760`). Other workers clear their search cache. This is **not** replayed after fallback recovery currently.
+On normal gRPC memory writes, the worker broadcasts `uc.memory.changed` via NATS (`python/ultimate_agents/agent/worker.py:1199-1222`, `nats_worker.py:1728-1760`). Other workers clear their search cache. This is **not** replayed after fallback recovery currently.
 
 ---
 
@@ -147,7 +147,7 @@ Confirmed from source (`tikv-client 0.3.0`):
 **Files it would touch**:
 | File | Change |
 |------|--------|
-| `python/ultimate_coders/engine.py` | Add `_fallback_write_log`, drain logic in `_check_grpc_recovery`, wrap `write_memory`/`delete_memory`/`batch_write_memory` to log during fallback |
+| `python/ultimate_agents/engine.py` | Add `_fallback_write_log`, drain logic in `_check_grpc_recovery`, wrap `write_memory`/`delete_memory`/`batch_write_memory` to log during fallback |
 | `crates/uc-types/src/memory.rs` | Add `version: u64` (or `timestamp: i64`) to `MemoryEntry` / `StoredEntry` |
 | `crates/uc-engine/src/memory/short_term.rs` | Add `write_cas()` method using `RawClient::with_atomic_for_cas().compare_and_swap()` |
 | `crates/uc-engine/src/memory/mod.rs` | Add `replay_write()` to `MemoryStore` with timestamp comparison + CAS retry loop |
@@ -155,7 +155,7 @@ Confirmed from source (`tikv-client 0.3.0`):
 | `crates/uc-grpc/src/server.rs` | Handle `ReplayMemoryWrite` RPC |
 | `crates/uc-grpc/src/client.rs` | Add `replay_memory_write()` client method |
 | `crates/uc-python/src/engine.rs` | Expose `replay_memory_write` to Python via PyO3 |
-| `python/ultimate_coders/agent/worker.py` | Call NATS broadcast after replay drain |
+| `python/ultimate_agents/agent/worker.py` | Call NATS broadcast after replay drain |
 
 ---
 
@@ -180,7 +180,7 @@ Confirmed from source (`tikv-client 0.3.0`):
 **Files it would touch**:
 | File | Change |
 |------|--------|
-| `python/ultimate_coders/engine.py` | Same as Approach A |
+| `python/ultimate_agents/engine.py` | Same as Approach A |
 | `crates/uc-types/src/memory.rs` | Add `version`/`timestamp` to `MemoryEntry` |
 | `crates/uc-engine/src/memory/mod.rs` | Add `replay_write()` with in-process lock + timestamp compare + blind put |
 | `crates/uc-engine/src/memory/short_term.rs` | No CAS method needed — use existing `write()` (blind put) |
@@ -218,7 +218,7 @@ Confirmed from source (`tikv-client 0.3.0`):
 |------|--------|
 | All files from Approach A or B | Same |
 | `crates/uc-types/src/memory.rs` | HLC tuple field `(phys: i64, logical: u64)` in `MemoryEntry` |
-| `python/ultimate_coders/engine.py` or new `python/ultimate_coders/hlc.py` | HLC implementation (~30 lines) |
+| `python/ultimate_agents/engine.py` or new `python/ultimate_agents/hlc.py` | HLC implementation (~30 lines) |
 | `crates/uc-engine/src/hlc.rs` (new) | Rust HLC implementation (~30 lines) |
 | `crates/uc-engine/src/memory/mod.rs` | HLC-aware `replay_write()` |
 

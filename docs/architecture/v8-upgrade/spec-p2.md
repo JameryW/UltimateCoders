@@ -8,7 +8,7 @@ After a coding subtask **succeeds**, optionally run one same-contract **challeng
 
 ## What to build
 
-1. `python/ultimate_coders/agent/coding_challenger.py` — pure policy + apply helpers mirroring `stall_redispatch.py`:
+1. `python/ultimate_agents/agent/coding_challenger.py` — pure policy + apply helpers mirroring `stall_redispatch.py`:
    - `UC_CODING_CHALLENGER_ENFORCE` (default off)
    - `UC_CODING_CHALLENGER_AGENT` optional override
    - Episode `_uc_challenger_episode` (swaps_used / last_agent / contract_digest)

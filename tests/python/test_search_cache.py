@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time
 
-from ultimate_coders.agent.search_cache import (
+from ultimate_agents.agent.search_cache import (
     WorkerLocalCache,
     get_default_cache,
 )

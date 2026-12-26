@@ -40,7 +40,7 @@ landed. That is exactly what the ledger exists to prevent.
   reports `push_status="unknown"` and leaves the receipt `UNKNOWN`. **Fails on the unfixed
   file** (`failed` instead of `unknown`), which is the retry-authorising bug.
 
-**Status:** implemented (`python/ultimate_coders/agent/workspace.py`,
+**Status:** implemented (`python/ultimate_agents/agent/workspace.py`,
 `tests/python/test_workspace_git_timeout.py`)
 
 **Boundary:** the bound is a fixed 120 s, matching T50's for inference git; a legitimate

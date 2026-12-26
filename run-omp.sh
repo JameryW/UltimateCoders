@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Run OMP with UC Orchestrator extension loaded
-# This is the primary way to interact with UltimateCoders.
+# This is the primary way to interact with UltimateAgents.
 #
 # Usage: ./run-omp.sh [options]
 #   --no-server   skip gRPC server startup (server starts by default)
@@ -103,8 +103,8 @@ for candidate in \
     fi
 done
 if [ "$DO_BUILD" = true ] && [ -n "$BUILD_PYTHON" ]; then
-    "$BUILD_PYTHON" -c "import ultimate_coders" 2>/dev/null || {
-        echo ">>> Building ultimate_coders Python package..."
+    "$BUILD_PYTHON" -c "import ultimate_agents" 2>/dev/null || {
+        echo ">>> Building ultimate_agents Python package..."
         cd "$SCRIPT_DIR" && maturin develop --manifest-path crates/uc-python/Cargo.toml
     }
 fi
@@ -186,16 +186,16 @@ if [ "$USE_DOCKER" = true ]; then
         sleep 2
     done
     # ponytail: ensure the database exists (stale volumes may lack it)
-    docker exec docker-postgres-1 psql -U ultimate_coders -d postgres \
-        -c "SELECT 1 FROM pg_database WHERE datname='ultimate_coders'" 2>/dev/null \
+    docker exec docker-postgres-1 psql -U ultimate_agents -d postgres \
+        -c "SELECT 1 FROM pg_database WHERE datname='ultimate_agents'" 2>/dev/null \
         | grep -q 1 || {
-        echo "    Creating PostgreSQL database 'ultimate_coders'..."
-        docker exec docker-postgres-1 psql -U ultimate_coders -d postgres \
-            -c "CREATE DATABASE ultimate_coders;" 2>/dev/null
+        echo "    Creating PostgreSQL database 'ultimate_agents'..."
+        docker exec docker-postgres-1 psql -U ultimate_agents -d postgres \
+            -c "CREATE DATABASE ultimate_agents;" 2>/dev/null
     }
     export UC_TIKV_PD_ENDPOINTS="${UC_TIKV_PD_ENDPOINTS:-127.0.0.1:2379}"
     export UC_QDRANT_URL="${UC_QDRANT_URL:-http://127.0.0.1:6334}"
-    export UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}"
+    export UC_PG_URL="${UC_PG_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}"
 fi
 
 # ── Start gRPC server (default) ───────────────────────────────
@@ -293,8 +293,8 @@ EOF
             cat >> "$UC_ENV_FILE" <<EOF
 UC_TIKV_PD_ENDPOINTS=${UC_TIKV_PD_ENDPOINTS:-127.0.0.1:2379}
 UC_QDRANT_URL=${UC_QDRANT_URL:-http://127.0.0.1:6334}
-UC_PG_URL=${UC_PG_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}
-UC_DATABASE_URL=${UC_DATABASE_URL:-postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders}
+UC_PG_URL=${UC_PG_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}
+UC_DATABASE_URL=${UC_DATABASE_URL:-postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents}
 UC_TASK_BACKEND=${UC_TASK_BACKEND:-postgres}
 # Scheduled jobs survive gateway restarts (PG ScheduleStore + restart
 # recovery). Warns + in-memory if PG is unreachable.

@@ -41,7 +41,7 @@ describe("HarnessHandbook", () => {
 		const handbook = new HarnessHandbook();
 		handbook.register({
 			responsibility: "feedback_truncation",
-			sourceFile: "python/ultimate_coders/agent/harness_local_loop.py",
+			sourceFile: "python/ultimate_agents/agent/harness_local_loop.py",
 			functionName: "truncate_observation",
 			notes: "keep the failing assertion",
 		});

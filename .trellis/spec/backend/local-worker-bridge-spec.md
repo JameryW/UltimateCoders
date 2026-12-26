@@ -49,7 +49,7 @@ pub struct WorkerSubtaskUpdate {
 }
 ```
 
-### Python (`python/ultimate_coders/local_worker.py`)
+### Python (`python/ultimate_agents/local_worker.py`)
 
 ```python
 class LocalWorker:

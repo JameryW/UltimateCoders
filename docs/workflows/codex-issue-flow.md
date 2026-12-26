@@ -17,7 +17,7 @@ idea or existing issue
 In Codex, invoke:
 
 ```text
-$ultimatecoders-issue-flow <idea, issue URL, or ticket path>
+$ultimateagents-issue-flow <idea, issue URL, or ticket path>
 ```
 
 The entry skill selects GitHub mode only when `gh auth status -h github.com` succeeds. Otherwise it uses the local Markdown tracker described in [issue-tracker.md](../agents/issue-tracker.md). Nothing in the setup creates or changes remote GitHub state.
@@ -36,7 +36,7 @@ Use `$tdd` at the agreed public seams, run the relevant project checks, and run 
 
 `scripts/check-codex-issue-flow.py` holds this page and the skill directories together: it
 asserts that the 14 `.agents/skills/*/SKILL.md` entries exist with matching `name:`
-frontmatter, that `AGENTS.md` points at `$ultimatecoders-issue-flow`, that the entry skill is
+frontmatter, that `AGENTS.md` points at `$ultimateagents-issue-flow`, that the entry skill is
 finished (no `[TODO`) and still references the six named paths and skills, that the four
 `docs/agents/*.md` files exist, and that this page exists.
 `.github/workflows/ci-codex-flow.yml` runs it whenever any of those paths changes.

@@ -33,7 +33,7 @@ recovery, delivery and evidence issues identified after the MetaInfer integratio
 
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/python -q --no-cov -p no:cacheprovider
-.venv\Scripts\python.exe -m ruff check python/ultimate_coders tests/python
+.venv\Scripts\python.exe -m ruff check python/ultimate_agents tests/python
 cargo test -p uc-grpc --features messaging,storage --lib
 cargo test -p uc-engine
 ```
@@ -96,7 +96,7 @@ storage is fixed and the Gateway restarts.
 
 R7's acceptance requires *actual* device identity, not a declared one. The host
 this runs on does carry a real NVIDIA device, so this section records what
-`ultimate_coders.inference.hardware.capture_environment` observed through
+`ultimate_agents.inference.hardware.capture_environment` observed through
 `nvidia-smi`, unmocked:
 
 | Field | Observed |
@@ -141,7 +141,7 @@ service exposing UC's extension endpoints -- `/api/uc/contract`,
 ### Verified against the pinned upstream source
 
 "Stock upstream does not carry those" was previously an inference from the
-naming of `python/ultimate_coders/inference/service_contract.py`. It is now
+naming of `python/ultimate_agents/inference/service_contract.py`. It is now
 checked against the real source: `HuangPuStar/MetaInfer` at pinned revision
 `b3f6505a11ab704ee1cfb68e9c1b2c13c95ac890` (2026-09-29) was checked out and
 searched in full. The result is corroborated by a second, independent

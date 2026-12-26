@@ -7,7 +7,7 @@ knowledge injection into worker prompts.
 
 from __future__ import annotations
 
-from ultimate_coders.knowledge.rollout import (
+from ultimate_agents.knowledge.rollout import (
     ATTEMPT_CHAIN_ROUNDS_ENV,
     DEFAULT_ATTEMPT_CHAIN_MAX_ROUNDS,
     DEFAULT_MAX_PATCH_DIFF_CHARS,

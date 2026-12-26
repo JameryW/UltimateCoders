@@ -109,7 +109,7 @@ This is used by:
 
 ---
 
-### Applicable Patterns for UltimateCoders
+### Applicable Patterns for UltimateAgents
 
 Based on the project's existing architecture and requirements:
 

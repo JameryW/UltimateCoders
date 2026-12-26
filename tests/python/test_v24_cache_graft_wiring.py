@@ -12,12 +12,12 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.search_cache import WorkerLocalCache
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.search.adaptive_code_view import estimate_tokens
-from ultimate_coders.search.cache_graft import CACHE_GRAFT_ENV
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.search_cache import WorkerLocalCache
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.search.adaptive_code_view import estimate_tokens
+from ultimate_agents.search.cache_graft import CACHE_GRAFT_ENV
 
 
 def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:

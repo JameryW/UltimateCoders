@@ -8,7 +8,7 @@
 
 ## Goal
 
-1. New module e.g. `python/ultimate_coders/agent/typed_review.py` (or extend `review.py` carefully without breaking parse gate):
+1. New module e.g. `python/ultimate_agents/agent/typed_review.py` (or extend `review.py` carefully without breaking parse gate):
    - `TYPED_REVIEW_ENFORCE_ENV = "UC_TYPED_REVIEW_ENFORCE"`; `typed_review_enforce_enabled()` default off
    - Re-export / use `FailureKind` from `routing` — **no parallel enum names**
    - `TypedReviewOutcome(kind, enabled, passed, reasons, review_verified: bool)`

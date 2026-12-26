@@ -8,7 +8,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_TENON_RESIDENCY"
 BUDGET_ENV = "UC_TENON_BUDGET_MB"
@@ -60,9 +60,9 @@ class _FakeTenon:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyTenonResidency = _FakeTenon  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -172,7 +172,7 @@ def test_env_budget_and_invalid_budget(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_missing_binding_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(ENV, "1")
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", None)
     worker = object.__new__(worker_module.Worker)
     subtask, group = _group([50, 50])
     allowed, event = worker._tenon_residency_gate(subtask, group)
@@ -200,7 +200,7 @@ def test_planning_exception_fails_closed(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_pyo3_binding_plans_admissions_and_dematerializes_idle() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     residency_cls = getattr(core, "PyTenonResidency", None)
     if residency_cls is None:
         pytest.skip("PyO3 Tenon residency binding not built in this environment")

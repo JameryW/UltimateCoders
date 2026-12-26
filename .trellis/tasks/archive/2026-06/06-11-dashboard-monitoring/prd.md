@@ -2,7 +2,7 @@
 
 ## Goal
 
-为 UltimateCoders 增加嵌入 Orchestrator 的 Web Dashboard，实时监控集群运行状态：引擎健康、Worker 负载、任务执行、调度器状态、夜间窗口、Circuit Breaker、Rate Limiter。让运维和开发者一眼看清系统全貌。
+为 UltimateAgents 增加嵌入 Orchestrator 的 Web Dashboard，实时监控集群运行状态：引擎健康、Worker 负载、任务执行、调度器状态、夜间窗口、Circuit Breaker、Rate Limiter。让运维和开发者一眼看清系统全貌。
 
 ## Requirements
 
@@ -107,7 +107,7 @@ orch.start_dashboard(host="0.0.0.0", port=8080)
 ### 架构分层
 
 ```
-python/ultimate_coders/
+python/ultimate_agents/
 ├── dashboard/
 │   ├── __init__.py
 │   ├── app.py              # FastAPI app + routes + SSE
@@ -145,7 +145,7 @@ python/ultimate_coders/
 
 ## Decision (ADR-lite)
 
-**Context**: 需要为 UltimateCoders 增加 Web Dashboard 监控集群运行情况。需选择技术栈和部署方式。
+**Context**: 需要为 UltimateAgents 增加 Web Dashboard 监控集群运行情况。需选择技术栈和部署方式。
 **Decision**: 方案 A — FastAPI + Jinja2 + Tailwind + SSE，嵌入 Orchestrator
 - Python FastAPI 提供 REST API + SSE 推送 + Jinja2 模板渲染
 - 嵌入 Orchestrator 进程，直接读取内存状态（workers/tasks/scheduler），零延迟
@@ -174,11 +174,11 @@ python/ultimate_coders/
 ## Technical Notes
 
 * `crates/uc-engine/src/local.rs:483-582` — LocalEngine health() 实现 (11 组件)
-* `python/ultimate_coders/agent/orchestrator.py` — Orchestrator 状态 (workers, tasks, pending)
-* `python/ultimate_coders/agent/scheduler.py` — Scheduler API
+* `python/ultimate_agents/agent/orchestrator.py` — Orchestrator 状态 (workers, tasks, pending)
+* `python/ultimate_agents/agent/scheduler.py` — Scheduler API
 * `crates/uc-engine/src/scheduler/service.rs` — SchedulerService
 * `crates/uc-engine/src/circuit_breaker.rs` — CircuitBreaker metrics
 * `crates/uc-engine/src/rate_limiter.rs` — RateLimiter metrics
 * `crates/uc-python/src/engine.rs` — PyEngine health()
-* `python/ultimate_coders/engine.py` — Python Engine.health()
+* `python/ultimate_agents/engine.py` — Python Engine.health()
 * `docker-compose.yml` — 基础设施 health checks

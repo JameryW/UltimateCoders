@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.agent.conflict import (
+from ultimate_agents.agent.conflict import (
     ConflictDetector,
     ConflictResolver,
     ConflictResult,

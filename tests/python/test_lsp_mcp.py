@@ -15,7 +15,7 @@ import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from ultimate_coders.agent.lsp_mcp import (
+from ultimate_agents.agent.lsp_mcp import (
     TextContent,
     _detect_language,
     _document_symbols,
@@ -26,8 +26,8 @@ from ultimate_coders.agent.lsp_mcp import (
     _safe_path,
     _workspace_symbol,
 )
-from ultimate_coders.agent.sandbox import SandboxConfig
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import SandboxConfig
+from ultimate_agents.agent.worker import Worker
 
 # ── Helpers ──────────────────────────────────────────────────────
 
@@ -62,7 +62,7 @@ def _make_symbol(name: str, kind: str) -> MagicMock:
 @pytest.fixture(autouse=True)
 def _clear_ls_cache() -> None:
     """Clear the LanguageServer + CodegraphClient caches between tests."""
-    from ultimate_coders.agent import lsp_mcp
+    from ultimate_agents.agent import lsp_mcp
 
     lsp_mcp._ls_cache.clear()
     lsp_mcp._cg_cache.clear()
@@ -161,7 +161,7 @@ class TestLspTools:
         with open(fpath, "w") as f:
             f.write("def foo(): pass\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_go_to_definition(ws, {"path": "f.py", "line": 1, "character": 5}))
         assert isinstance(result[0], TextContent)
         assert "Definition:" in result[0].text
@@ -179,7 +179,7 @@ class TestLspTools:
             f.write("x = 1\n")
         mock_ls.request_definition.return_value = []
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_go_to_definition(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "No definitions found" in result[0].text
 
@@ -189,7 +189,7 @@ class TestLspTools:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("foo()\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_find_references(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "References (2):" in result[0].text
         # Verify line/char conversion: 1,1 → 0,0
@@ -204,7 +204,7 @@ class TestLspTools:
             f.write("x = 1\n")
         mock_ls.request_references.return_value = []
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_find_references(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "No references found" in result[0].text
 
@@ -214,7 +214,7 @@ class TestLspTools:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("foo\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_hover(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "def foo(x: int) -> str" in result[0].text
         call_args = mock_ls.request_hover.call_args
@@ -228,7 +228,7 @@ class TestLspTools:
             f.write("x\n")
         mock_ls.request_hover.return_value = None
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_hover(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "No hover information" in result[0].text
 
@@ -238,7 +238,7 @@ class TestLspTools:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("def foo(): pass\nclass Bar: pass\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_document_symbols(ws, {"path": "f.py"}))
         assert "foo" in result[0].text
         assert "Bar" in result[0].text
@@ -250,14 +250,14 @@ class TestLspTools:
             f.write("\n")
         mock_ls.request_document_symbols.return_value = ([], "")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_document_symbols(ws, {"path": "f.py"}))
         assert "No symbols found" in result[0].text
 
     def test_workspace_symbol_returns_matches(self, mock_ls: MagicMock, tmp_path: object) -> None:
         ws = str(tmp_path)
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_workspace_symbol(ws, {"query": "foo"}))
         assert "Symbols (1):" in result[0].text
         assert "foo" in result[0].text
@@ -267,7 +267,7 @@ class TestLspTools:
         ws = str(tmp_path)
         mock_ls.request_workspace_symbol.return_value = []
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=mock_ls):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=mock_ls):
             result = asyncio.run(_workspace_symbol(ws, {"query": "nonexistent"}))
         assert "No symbols matching" in result[0].text
 
@@ -288,7 +288,7 @@ class TestRustTsMultilspyPath:
             f.write("fn foo() {}\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ) as mock_get_ls:
             result = asyncio.run(
@@ -309,7 +309,7 @@ class TestRustTsMultilspyPath:
             f.write("function foo() {}\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ) as mock_get_ls:
             result = asyncio.run(
@@ -327,7 +327,7 @@ class TestRustTsMultilspyPath:
             f.write("export const Foo = () => null;\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ) as mock_get_ls:
             result = asyncio.run(
@@ -346,7 +346,7 @@ class TestRustTsMultilspyPath:
             f.write("foo();\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ) as mock_get_ls:
             result = asyncio.run(
@@ -364,7 +364,7 @@ class TestRustTsMultilspyPath:
             f.write("let x = foo();\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ):
             result = asyncio.run(_hover(ws, {"path": "lib.rs", "line": 1, "character": 9}))
@@ -378,7 +378,7 @@ class TestRustTsMultilspyPath:
             f.write("fn foo() {}\n")
 
         with patch(
-            "ultimate_coders.agent.lsp_mcp._get_language_server",
+            "ultimate_agents.agent.lsp_mcp._get_language_server",
             return_value=mock_ls,
         ):
             result = asyncio.run(_document_symbols(ws, {"path": "lib.rs"}))
@@ -397,8 +397,8 @@ class TestRustTsMultilspyPath:
             ]
         )
         with (
-            patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None),
-            patch("ultimate_coders.agent.lsp_mcp._get_codegraph", return_value=cg),
+            patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None),
+            patch("ultimate_agents.agent.lsp_mcp._get_codegraph", return_value=cg),
         ):
             result = asyncio.run(
                 _go_to_definition(ws, {"path": "lib.rs", "line": 1, "character": 1})
@@ -419,7 +419,7 @@ class TestGracefulDegradation:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("x\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None):
             result = asyncio.run(_go_to_definition(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "LSP unavailable" in result[0].text
         assert "multilspy not installed" in result[0].text
@@ -430,7 +430,7 @@ class TestGracefulDegradation:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("x\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None):
             result = asyncio.run(_find_references(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "LSP unavailable" in result[0].text
 
@@ -440,7 +440,7 @@ class TestGracefulDegradation:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("x\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None):
             result = asyncio.run(_hover(ws, {"path": "f.py", "line": 1, "character": 1}))
         assert "LSP unavailable" in result[0].text
 
@@ -450,14 +450,14 @@ class TestGracefulDegradation:
         with open(os.path.join(ws, "f.py"), "w") as f:
             f.write("x\n")
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None):
             result = asyncio.run(_document_symbols(ws, {"path": "f.py"}))
         assert "LSP unavailable" in result[0].text
 
     def test_workspace_symbol_multilspy_unavailable(self, tmp_path: object) -> None:
         ws = str(tmp_path)
 
-        with patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None):
+        with patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None):
             result = asyncio.run(_workspace_symbol(ws, {"query": "foo"}))
         assert "LSP unavailable" in result[0].text
 
@@ -526,8 +526,8 @@ def _fallback_patches(cg_mock: MagicMock | None):
     Pass cg_mock=None to simulate codegraph also unavailable.
     """
     return (
-        patch("ultimate_coders.agent.lsp_mcp._get_language_server", return_value=None),
-        patch("ultimate_coders.agent.lsp_mcp._get_codegraph", return_value=cg_mock),
+        patch("ultimate_agents.agent.lsp_mcp._get_language_server", return_value=None),
+        patch("ultimate_agents.agent.lsp_mcp._get_codegraph", return_value=cg_mock),
     )
 
 

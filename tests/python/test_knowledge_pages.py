@@ -5,17 +5,17 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.knowledge.deepen import GitDeepen
-from ultimate_coders.knowledge.model import KnowledgeScope, RevisionBinding, Visibility
-from ultimate_coders.knowledge.pages import (
+from ultimate_agents.knowledge.deepen import GitDeepen
+from ultimate_agents.knowledge.model import KnowledgeScope, RevisionBinding, Visibility
+from ultimate_agents.knowledge.pages import (
     NAMESPACE,
     KnowledgePages,
     PageClaimRef,
     VersionedPage,
     page_id_for,
 )
-from ultimate_coders.knowledge.survey import ModuleSurvey
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.survey import ModuleSurvey
+from ultimate_agents.runtime_state import RuntimeState
 
 SCOPE = KnowledgeScope(tenant_id="default", repo_id="repo", branch="main")
 OTHER_SCOPE = KnowledgeScope(tenant_id="default", repo_id="other", branch="main")

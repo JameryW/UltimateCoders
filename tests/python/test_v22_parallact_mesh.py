@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.parallact_mesh import (
+from ultimate_agents.agent.parallact_mesh import (
     AgentCapability,
     MeshMode,
     ParallactError,
@@ -14,7 +14,7 @@ from ultimate_coders.agent.parallact_mesh import (
 
 def test_flag_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("UC_PARALLACT_MESH", raising=False)
-    from ultimate_coders.agent.parallact_mesh import parallact_mesh_enabled
+    from ultimate_agents.agent.parallact_mesh import parallact_mesh_enabled
 
     assert parallact_mesh_enabled() is False
 

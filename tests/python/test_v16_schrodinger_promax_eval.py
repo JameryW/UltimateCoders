@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.schrodinger_promax_eval import (
+from ultimate_agents.acceptance.schrodinger_promax_eval import (
     SCHRODINGER_PROMAX_ENV,
     AtomicRefactorTransaction,
     RefactorEdit,

@@ -71,7 +71,7 @@ start_dashboard() {
     fi
     if [ -z "$DASH_PYTHON" ]; then
         echo ">>> warn: no Python interpreter found — dashboard backend skipped" >&2
-    elif ! PYTHONPATH="$DASH_PYTHONPATH" "$DASH_PYTHON" -c 'import fastapi, uvicorn, ultimate_coders.dashboard' >/dev/null 2>&1; then
+    elif ! PYTHONPATH="$DASH_PYTHONPATH" "$DASH_PYTHON" -c 'import fastapi, uvicorn, ultimate_agents.dashboard' >/dev/null 2>&1; then
         echo ">>> warn: dashboard Python dependencies are missing — install with: python -m pip install -e ." >&2
     else
         echo ">>> Starting dashboard backend on :8080..."
@@ -79,7 +79,7 @@ start_dashboard() {
         # In --docker mode it's already set to the NATS container; otherwise
         # the default points at localhost (best-effort — SSE empty if no NATS).
         PYTHONPATH="$DASH_PYTHONPATH" UC_NATS_URL="${UC_NATS_URL:-nats://127.0.0.1:4222}" \
-          "$DASH_PYTHON" -m ultimate_coders.dashboard \
+          "$DASH_PYTHON" -m ultimate_agents.dashboard \
           --host 0.0.0.0 --port 8080 >> "$LOG_DIR/dashboard.log" 2>&1 &
         DASH_PID=$!
         echo "    Dashboard PID: $DASH_PID (logs: $LOG_DIR/dashboard.log)"

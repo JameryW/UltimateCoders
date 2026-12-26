@@ -1,6 +1,6 @@
 //! gRPC client implementing EngineApi via tonic.
 //!
-//! Connects to a remote UltimateCoders gRPC server and delegates
+//! Connects to a remote UltimateAgents gRPC server and delegates
 //! all EngineApi calls over the network.
 //!
 //! Also provides TaskService methods as inherent impl on GrpcEngineClient,

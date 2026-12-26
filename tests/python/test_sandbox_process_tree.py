@@ -15,7 +15,7 @@ import pathlib
 import sys
 import time
 
-from ultimate_coders.agent.sandbox import _kill_process_tree
+from ultimate_agents.agent.sandbox import _kill_process_tree
 
 GRANDCHILD = (
     "import pathlib, sys, time\n"

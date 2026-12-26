@@ -5,7 +5,7 @@
 
 **Blocked by:** D3（符号定位规则）
 **Spec:** [spec-p1.md](../spec-p1.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/attempt_chain.py::
+**Status:** implemented（`python/ultimate_agents/knowledge/attempt_chain.py::
 locate_symbols` 及 `_symbol_nodes` / `_innermost_nodes` / `_hunk_ranges`；
 focused cases in `tests/python/test_attempt_chain.py`）
 

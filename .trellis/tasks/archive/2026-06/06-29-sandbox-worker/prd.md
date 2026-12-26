@@ -57,7 +57,7 @@
 
 ## Technical Notes
 
-* 关键文件：python/ultimate_coders/agent/worker.py, python/ultimate_coders/agent/types.py
+* 关键文件：python/ultimate_agents/agent/worker.py, python/ultimate_agents/agent/types.py
 * AGENT_PROFILES: worker.py:252-266
 * SUBTASK_TEMPLATES: worker.py:268-279
 * _resolve_agent_config: worker.py:281-309

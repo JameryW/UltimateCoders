@@ -1,6 +1,6 @@
 # Agent modes and the general-agent product model
 
-UltimateCoders is a general-purpose, distributed agent runtime. Software
+UltimateAgents is a general-purpose, distributed agent runtime. Software
 delivery remains the default workload because it is the most demanding
 end-to-end use case: isolated workspaces, reproducible tests, merge-time
 arbitration and evidence promotion. The same control plane now also carries
@@ -24,7 +24,7 @@ and audit layers.
 ## Built-in profiles
 
 The canonical catalogue lives in
-`python/ultimate_coders/agent/agent_kinds.py` and is served to clients at
+`python/ultimate_agents/agent/agent_kinds.py` and is served to clients at
 `GET /dashboard/api/agent-kinds`.
 
 | Kind | Outcome | Repository required | Default memory scope | Guardrail |

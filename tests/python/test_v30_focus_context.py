@@ -5,8 +5,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import focus_context as fc
-from ultimate_coders.agent.focus_context import (
+from ultimate_agents.agent import focus_context as fc
+from ultimate_agents.agent.focus_context import (
     MAX_LISTED,
     FocusEntry,
     SubtaskFocus,
@@ -219,7 +219,7 @@ class TestWorkerWiring:
     ) -> None:
         monkeypatch.setenv(fc.FOCUS_CONTEXT_ENV, "1")
         monkeypatch.setenv("UC_FOCUS_RESUMPTION", "1")
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         begin_subtask(_subtask("s1", description="invalidate the cache on write"))
         worker = Worker.__new__(Worker)
@@ -238,7 +238,7 @@ class TestWorkerWiring:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv(fc.FOCUS_CONTEXT_ENV, raising=False)
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         begin_subtask(_subtask("s1"))
         worker = Worker.__new__(Worker)
@@ -249,7 +249,7 @@ class TestWorkerWiring:
     ) -> None:
         monkeypatch.setenv(fc.FOCUS_CONTEXT_ENV, "1")
         monkeypatch.setenv("UC_FOCUS_RESUMPTION", "1")
-        from ultimate_coders.agent.worker import Worker
+        from ultimate_agents.agent.worker import Worker
 
         begin_subtask(_subtask("s1"))
         begin_subtask(_subtask("s2"))

@@ -257,7 +257,7 @@ const clientRef = useRef<TaskServiceClient | null>(null);
 // Wrong — disk I/O + parsing on every method call
 async submitTask(req) {
     const def = await loadProtoDefinition(this.protoPath); // expensive!
-    const client = new def.ultimate_coders.TaskService(this.address, ...);
+    const client = new def.ultimate_agents.TaskService(this.address, ...);
     return client.SubmitTask(req);
 }
 ```
@@ -268,7 +268,7 @@ async submitTask(req) {
 // Correct — load once in constructor, reuse client instance
 constructor(address: string) {
     const def = grpc.loadPackageDefinition(packageDef);
-    this.client = new def.ultimate_coders.TaskService(address, credentials);
+    this.client = new def.ultimate_agents.TaskService(address, credentials);
 }
 async submitTask(req) {
     return new Promise((resolve, reject) => {

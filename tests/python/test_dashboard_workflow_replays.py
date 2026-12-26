@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.dashboard.workflows import (
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.workflows import (
     MAX_REPLAY_RUNS,
     MAX_REPLAY_STEPS,
     build_workflow_replays,
@@ -185,7 +185,7 @@ def test_replay_endpoint_prefers_durable_history(monkeypatch: pytest.MonkeyPatch
         return {"available": True, "events": [history_event], "total": 1}
 
     monkeypatch.setattr(
-        "ultimate_coders.dashboard.app.list_event_history", fake_history
+        "ultimate_agents.dashboard.app.list_event_history", fake_history
     )
 
     body = TestClient(app._app).get("/dashboard/api/workflows/replays").json()

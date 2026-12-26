@@ -10,7 +10,7 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/worker.py` (L1035-1384) | Worker event emission: `_emit_step_event`, `_execute_steps` (parallel path), `_run_single_step` |
+| `python/ultimate_agents/agent/worker.py` (L1035-1384) | Worker event emission: `_emit_step_event`, `_execute_steps` (parallel path), `_run_single_step` |
 | `crates/uc-engine/src/events.rs` (L50-72) | `AgentEventType::SubtaskProgress` Rust variant definition |
 | `crates/uc-grpc/src/conversions.rs` (L925-1003, L1366+) | Rust conversion: `AgentEventType` → proto `TaskEvent` (data map construction) |
 | `crates/uc-grpc/proto/engine.proto` (L336-342) | `TaskEvent` proto: `map<string,string> data = 5` |

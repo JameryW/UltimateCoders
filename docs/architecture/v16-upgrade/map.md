@@ -11,10 +11,10 @@ No new service, database migration, or scheduler is introduced.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | DSH A.I.G taint guard | `crates/uc-engine/src/dsh_aig_taint_guard.rs`, `crates/uc-python/src/taint_guard.rs` | `UC_AIG_TAINT_GUARD` | Python MCP tool-result sanitization via PyO3 binding | wired (opt-in) |
-| Decomposition-tax controller | `python/ultimate_coders/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
+| Decomposition-tax controller | `python/ultimate_agents/agent/decomposition_tax_controller.py` | `UC_DECOMPOSITION_TAX_CONTROLLER` | worker workflow-step re-anchoring | wired (opt-in) |
 | TokenCast budgeter | `crates/uc-engine/src/tokencast_budgeter.rs`, `crates/uc-python/src/token_cast.rs` | `UC_TOKENCAST_BUDGETER`, `UC_TOKENCAST_BUDGET_TOKENS` | local harness per-turn token forecast/action events | wired (opt-in) |
 | Meta-skill adapter | `packages/uc-orchestrator/src/skills/meta_skill_adapter.ts` | `UC_META_SKILL_ADAPTER` | explicit `uc_skill_adapt` OMP tool | wired (opt-in) |
-| SchrodingerRepo / ProMax | `python/ultimate_coders/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
+| SchrodingerRepo / ProMax | `python/ultimate_agents/acceptance/schrodinger_promax_eval.py` | `UC_SCHRODINGER_PROMAX` | acceptance evaluator; no benchmark runner caller yet | archived |
 | Expert rubric calibrator | `crates/uc-engine/src/expert_rubric_calibrator.rs`, `crates/uc-python/src/expert_rubric.rs` | `UC_EXPERT_RUBRIC`, `UC_EXPERT_RUBRIC_ENFORCE` | worker task-declared rubric calibration/score | wired (opt-in) |
 
 ## DSH A.I.G three-channel taint guard (#55)
@@ -141,8 +141,8 @@ Verification performed on 2026-11-23:
 # 30 passed, 4120 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/decomposition_tax_controller.py \
-  python/ultimate_coders/acceptance/schrodinger_promax_eval.py \
+  python/ultimate_agents/agent/decomposition_tax_controller.py \
+  python/ultimate_agents/acceptance/schrodinger_promax_eval.py \
   tests/python/test_v16_*.py
 # All checks passed
 

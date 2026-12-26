@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.repo_rubric_eval import (
+from ultimate_agents.acceptance.repo_rubric_eval import (
     Difficulty,
     DoryLoopPlanner,
     RepoEvidence,
@@ -17,7 +17,7 @@ from ultimate_coders.acceptance.repo_rubric_eval import (
 
 def test_flag_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("UC_REPO_RUBRIC_EVAL", raising=False)
-    from ultimate_coders.acceptance.repo_rubric_eval import repo_rubric_eval_enabled
+    from ultimate_agents.acceptance.repo_rubric_eval import repo_rubric_eval_enabled
 
     assert repo_rubric_eval_enabled() is False
 

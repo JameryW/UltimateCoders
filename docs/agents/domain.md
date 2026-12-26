@@ -1,6 +1,6 @@
 # Domain Documentation
 
-UltimateCoders uses a single domain context. Before designing or implementing a feature, read the repository's `AGENTS.md` and the relevant `.trellis/spec/` guidance. Those describe the current architecture and engineering contracts.
+UltimateAgents uses a single domain context. Before designing or implementing a feature, read the repository's `AGENTS.md` and the relevant `.trellis/spec/` guidance. Those describe the current architecture and engineering contracts.
 
 When present, also read:
 

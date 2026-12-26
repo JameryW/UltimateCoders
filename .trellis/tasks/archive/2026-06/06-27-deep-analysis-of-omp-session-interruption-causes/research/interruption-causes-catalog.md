@@ -56,12 +56,12 @@
 
 | Cause | Mechanism | Symptom | Evidence |
 |---|---|---|---|
-| NATS server down | Connection refused or dropped | Python worker cannot connect; Rust subscriber exits | `python/ultimate_coders/nats_worker.py:663-696` |
-| NATS message loss | Publish while no subscriber | Fire-and-forget publishes silently fail | `python/ultimate_coders/nats_worker.py:239-245` |
-| Python worker crash | Unhandled exception, OOM | Heartbeats stop; after 600s Rust marks tasks Failed | `python/ultimate_coders/nats_worker.py:976-1011` |
-| Remote worker death | Worker disappears without graceful shutdown | After 90s (Python) or 600s (Rust), subtasks reassigned | `python/ultimate_coders/nats_worker.py:1250-1328` |
-| Dispatch deadlock | All subtasks blocked by file conflicts | 30s safety timeout in `_execute_subtasks` prevents permanent hang | `python/ultimate_coders/nats_worker.py:830-838` |
-| JetStream unavailable | Stream/consumer creation fails | Non-fatal: no event replay on restart, live events still work | `python/ultimate_coders/nats_worker.py:434-496` |
+| NATS server down | Connection refused or dropped | Python worker cannot connect; Rust subscriber exits | `python/ultimate_agents/nats_worker.py:663-696` |
+| NATS message loss | Publish while no subscriber | Fire-and-forget publishes silently fail | `python/ultimate_agents/nats_worker.py:239-245` |
+| Python worker crash | Unhandled exception, OOM | Heartbeats stop; after 600s Rust marks tasks Failed | `python/ultimate_agents/nats_worker.py:976-1011` |
+| Remote worker death | Worker disappears without graceful shutdown | After 90s (Python) or 600s (Rust), subtasks reassigned | `python/ultimate_agents/nats_worker.py:1250-1328` |
+| Dispatch deadlock | All subtasks blocked by file conflicts | 30s safety timeout in `_execute_subtasks` prevents permanent hang | `python/ultimate_agents/nats_worker.py:830-838` |
+| JetStream unavailable | Stream/consumer creation fails | Non-fatal: no event replay on restart, live events still work | `python/ultimate_agents/nats_worker.py:434-496` |
 
 ### Layer 6: Resource Exhaustion
 

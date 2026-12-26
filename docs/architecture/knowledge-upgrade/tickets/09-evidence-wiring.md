@@ -5,7 +5,7 @@
 
 **Blocked by:** T07（账本）、T08（门）
 **Spec:** [spec-p2.md](../spec-p2.md)
-**Status:** implemented（`python/ultimate_coders/agent/worker.py::
+**Status:** implemented（`python/ultimate_agents/agent/worker.py::
 _record_attempt_evidence` / `_verification_report`；结构化裁决采集在
 `knowledge/verdicts.py`，签名归一化在 `knowledge/signatures.py`，claim 生产在
 `knowledge/claims.py`；`tests/python/test_worker_attempt_evidence.py` 12 tests、

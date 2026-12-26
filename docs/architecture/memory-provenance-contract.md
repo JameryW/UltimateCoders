@@ -5,7 +5,7 @@ Status: **draft; phase 1 (explicit tag round-trip and automatic defaults), phase
 This is the prerequisite for ledger #129 (MixUA scope and risk fence) and #110
 (MEMOIR usage statistics). #129 is now registered as the partial
 memory-scope-shadow wiring (MCP reads only); #110 is still `needs-contract` in
-`python/ultimate_coders/agent/wiring_triage.py` because per-record recall counts
+`python/ultimate_agents/agent/wiring_triage.py` because per-record recall counts
 are not written yet, and the OMP / Rust recall paths still need the same task
 context.
 
@@ -115,7 +115,7 @@ shadow filtering is phase 2.
 
 ## Phase 1b implementation (automatic defaults, done)
 
-`python/ultimate_coders/memory/provenance.py` gives the Python memory writes the
+`python/ultimate_agents/memory/provenance.py` gives the Python memory writes the
 defaults the contract asks for. With `UC_MIXUA_SCOPE_GUARD` on,
 `LongTermMemory.write` and `ShortTermMemory.write` append any missing
 `uc.scope` / `uc.risk` / `uc.user` / `uc.agent` tag from `UC_MEMORY_SCOPE`

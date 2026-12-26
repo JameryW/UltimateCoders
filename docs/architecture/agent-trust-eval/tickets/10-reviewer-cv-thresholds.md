@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 (typed reviewer interface).
 
-**Status:** implemented (branch `cursor/t10-reviewer-cv-thresholds-7c92`; `python/ultimate_coders/agent/typed_review_thresholds.py` + integration in `typed_review.py`; enablement requires labels **and** CV artifact; pass on `typed_review_score >= threshold`; refuse `calibrated_default`; no magic 0.5 default; `UC_TYPED_REVIEW_ENFORCE` still default off)
+**Status:** implemented (branch `cursor/t10-reviewer-cv-thresholds-7c92`; `python/ultimate_agents/agent/typed_review_thresholds.py` + integration in `typed_review.py`; enablement requires labels **and** CV artifact; pass on `typed_review_score >= threshold`; refuse `calibrated_default`; no magic 0.5 default; `UC_TYPED_REVIEW_ENFORCE` still default off)
 
 - [x] CV artifact schema and loader for per-kind thresholds
 - [x] Loader refuses missing/corrupt artifacts (kind stays disabled)

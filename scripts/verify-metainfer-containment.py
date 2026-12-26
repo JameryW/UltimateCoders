@@ -11,11 +11,11 @@ import sys
 import time
 from pathlib import Path
 
-from ultimate_coders.inference.service_contract import validate_quiescence
-from ultimate_coders.metainfer_service.app import ServiceConfig
-from ultimate_coders.metainfer_service.jobs import ContainedJobs, checkpoint
-from ultimate_coders.metainfer_service.oci import LocalOCI
-from ultimate_coders.metainfer_service.upstream import PINNED_REVISION
+from ultimate_agents.inference.service_contract import validate_quiescence
+from ultimate_agents.metainfer_service.app import ServiceConfig
+from ultimate_agents.metainfer_service.jobs import ContainedJobs, checkpoint
+from ultimate_agents.metainfer_service.oci import LocalOCI
+from ultimate_agents.metainfer_service.upstream import PINNED_REVISION
 
 
 def main() -> None:

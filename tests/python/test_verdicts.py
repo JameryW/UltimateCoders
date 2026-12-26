@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from ultimate_coders.agent.types import SubtaskReview
-from ultimate_coders.knowledge.verdicts import (
+from ultimate_agents.agent.types import SubtaskReview
+from ultimate_agents.knowledge.verdicts import (
     MAX_ISSUES,
     MAX_REASONS,
     REVIEW_APPROVED,

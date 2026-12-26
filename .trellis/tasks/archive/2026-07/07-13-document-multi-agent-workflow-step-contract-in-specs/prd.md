@@ -17,11 +17,11 @@ step schema. Without spec documentation, the contract exists only in code
 - `agent-capability-spec.md` → 0 hits for WorkflowStep/steps[]/step fields.
 - The full contract lives in:
   - `crates/uc-types/src/agent.rs` `WorkflowStep` struct (Rust domain)
-  - `python/ultimate_coders/agent/types.py` `WorkflowStep` dataclass
+  - `python/ultimate_agents/agent/types.py` `WorkflowStep` dataclass
   - `packages/uc-orchestrator/src/orchestrator/scheduler.ts` `WorkflowStepDef`
   - `packages/uc-orchestrator/src/agents/decomposer.md` (LLM prompt + schema — most complete docs)
-  - `python/ultimate_coders/agent/worker.py` `_execute_steps` (execution semantics)
-  - `python/ultimate_coders/agent/step_condition.py` (expression language)
+  - `python/ultimate_agents/agent/worker.py` `_execute_steps` (execution semantics)
+  - `python/ultimate_agents/agent/step_condition.py` (expression language)
 
 ## The gap
 

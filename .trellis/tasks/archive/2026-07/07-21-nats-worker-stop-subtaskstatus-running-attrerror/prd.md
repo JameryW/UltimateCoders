@@ -2,7 +2,7 @@
 
 ## Goal
 
-`NatsWorker.stop()` (`python/ultimate_coders/nats_worker.py:566`) references
+`NatsWorker.stop()` (`python/ultimate_agents/nats_worker.py:566`) references
 `SubtaskStatus.RUNNING` to detect in-flight subtasks during shutdown:
 ```python
 st.status in (SubtaskStatus.RUNNING, SubtaskStatus.ASSIGNED)
@@ -44,5 +44,5 @@ terminal.
 
 ## Technical Notes
 
-- `python/ultimate_coders/nats_worker.py:564-568` (shutdown reporting loop).
-- `python/ultimate_coders/agent/types.py:24-31` (SubtaskStatus enum).
+- `python/ultimate_agents/nats_worker.py:564-568` (shutdown reporting loop).
+- `python/ultimate_agents/agent/types.py:24-31` (SubtaskStatus enum).

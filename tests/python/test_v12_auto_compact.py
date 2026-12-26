@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.auto_compact import (
+from ultimate_agents.agent.auto_compact import (
     UC_AUTO_COMPACT,
     AutoCompactPolicy,
     CompactTrigger,

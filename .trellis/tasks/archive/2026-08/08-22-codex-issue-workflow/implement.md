@@ -4,7 +4,7 @@
 
 1. Install the selected upstream Matt Pocock workflow skills into `.agents/skills/` using the approved skill installer; verify names and supporting files.
 2. Add tracker, label, and domain configuration under `docs/agents/` with GitHub-preferred and local-Markdown fallback semantics.
-3. Create the project-local `ultimatecoders-issue-flow` skill and a concise `AGENTS.md` context pointer.
+3. Create the project-local `ultimateagents-issue-flow` skill and a concise `AGENTS.md` context pointer.
 4. Add the human-readable workflow guide and offline validator.
 5. Run the validator and inspect the installed skills' frontmatter and cross-references.
 6. Run repository documentation/style checks that apply to the changed files.

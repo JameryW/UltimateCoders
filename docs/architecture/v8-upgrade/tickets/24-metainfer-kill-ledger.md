@@ -9,7 +9,7 @@ semantics, or any digest.
 
 **Blocked by:** D16
 
-**Status:** implemented (`python/ultimate_coders/inference/adapter.py`; focused
+**Status:** implemented (`python/ultimate_agents/inference/adapter.py`; focused
 cases in `tests/python/test_metainfer_effects.py`; flag off leaves zero
 `tool_effects` rows and the termination path byte-identical)
 

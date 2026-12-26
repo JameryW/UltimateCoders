@@ -5,7 +5,7 @@
 
 **Blocked by:** 无（D5 / D6 已决定）
 **Spec:** [spec-p0.md](../spec-p0.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/rollout.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/rollout.py`；
 `tests/python/test_rollout.py` 覆盖 A–E 别名、未知值 fail-closed 与各上限 clamp）
 
 **Implementation**

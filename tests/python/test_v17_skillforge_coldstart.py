@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.skillforge_coldstart import (
+from ultimate_agents.search.skillforge_coldstart import (
     SKILLFORGE_COLDSTART_ENV,
     CardScope,
     MutationKind,

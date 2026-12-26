@@ -2,7 +2,7 @@
 
 ## Goal
 
-将 UltimateCoders TUI 从当前 split-pane（Chat + Subtask 左右分栏）布局改为 Claude Code / Codex CLI 风格的 **single-column vertical** 布局，同时保留 v2 已完成的视觉增强（StatusIndicator、tool collapse、footer collapse），提升整体 UX 到同级别 AI Coding CLI 水准。
+将 UltimateAgents TUI 从当前 split-pane（Chat + Subtask 左右分栏）布局改为 Claude Code / Codex CLI 风格的 **single-column vertical** 布局，同时保留 v2 已完成的视觉增强（StatusIndicator、tool collapse、footer collapse），提升整体 UX 到同级别 AI Coding CLI 水准。
 
 ## What I already know
 

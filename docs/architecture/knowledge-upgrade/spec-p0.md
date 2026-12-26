@@ -31,7 +31,7 @@ P4/P5 是 Frontier（见 [map.md](map.md)），本轮不写规格文件。
 
 ## 权威存储与默认关闭（D1 / D5 摘要）
 
-- 知识层的唯一权威是既有 `RuntimeState`（`python/ultimate_coders/runtime_state.py`）：
+- 知识层的唯一权威是既有 `RuntimeState`（`python/ultimate_agents/runtime_state.py`）：
   `UC_DATABASE_URL` 非空时走 PostgreSQL，本地回退到 `UC_RUNTIME_STATE_DIR`
   （默认 `.uc/runtime`）下的 `state.sqlite3`。命名空间：
   `attempt_chain`、`knowledge_evidence`、`knowledge_claims`。
@@ -56,7 +56,7 @@ P4/P5 是 Frontier（见 [map.md](map.md)），本轮不写规格文件。
 
 ## What to build
 
-1. **冻结词汇（`python/ultimate_coders/knowledge/model.py`）**：
+1. **冻结词汇（`python/ultimate_agents/knowledge/model.py`）**：
    `AttemptRef`（`task:subtask:dispatch:attempt` 身份 + `order()`）、
    `Visibility`（attempt/graph/repository + rank）、`EvidenceKind` +
    `DEFAULT_EVIDENCE_TRUST` / `VERIFIED_EVIDENCE_KINDS`、`ClaimStatus`、
@@ -144,12 +144,12 @@ P4/P5 是 Frontier（见 [map.md](map.md)），本轮不写规格文件。
   判优**——它们可以解释差异，但不能替代任务结果。
 - **配对比较**：同一任务在基线与实验组配对，报成功/失败与 attempt 差值的分布，
   而不是两个单点均值；两轮重复取一致方向。
-- **测量实现**：`python/ultimate_coders/knowledge/metrics.py`（T15）已实现
+- **测量实现**：`python/ultimate_agents/knowledge/metrics.py`（T15）已实现
   `collect_samples()` / `compute_metrics()` / `compare_metrics()`（判定词表
   `improved` / `non_inferior` / `regressed` / `inconclusive` / `insufficient_data`，
   token 容差 `TOKEN_TOLERANCE=0.05`），`--signatures` 额外输出归一化失败签名
   直方图（签名粗细度校准的观测面），CLI：
-  `python -m ultimate_coders.knowledge.metrics --state <sqlite-or-pg-url>
+  `python -m ultimate_agents.knowledge.metrics --state <sqlite-or-pg-url>
   [--baseline f.json --variant g.json] [--json] [--signatures]`。跑数步骤、样本量
   与判读顺序见 [runbook-ab-evaluation.md](runbook-ab-evaluation.md)。**真实数据集
   跑数未做**——harness 就绪不等于结论成立。

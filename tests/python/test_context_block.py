@@ -19,14 +19,14 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from ultimate_coders.agent.context_compiler import (
+from ultimate_agents.agent.context_compiler import (
     ContextItem,
     Tier,
     compile_context,
     from_gateway_context_block,
 )
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker
 
 # ── Rendering (compiler adapter + gateway legacy style) ─────────
 

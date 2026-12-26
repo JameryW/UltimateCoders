@@ -13,8 +13,8 @@ import json
 import pathlib
 
 import pytest
-from ultimate_coders.runtime_state import RuntimeState
-from ultimate_coders.submission_dedup import (
+from ultimate_agents.runtime_state import RuntimeState
+from ultimate_agents.submission_dedup import (
     MAX_RECORDED_ATTEMPTS,
     NAMESPACE,
     SubmissionDedup,
@@ -152,7 +152,7 @@ class _FakeOrchestrator:
 def _fake_worker(orchestrator: _FakeOrchestrator, state: RuntimeState):
     """A worker object with only the attributes `_handle_submit` touches."""
 
-    from ultimate_coders.nats_worker import NatsWorker
+    from ultimate_agents.nats_worker import NatsWorker
 
     worker = object.__new__(NatsWorker)
     worker._orchestrator = orchestrator

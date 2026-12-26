@@ -1,4 +1,4 @@
 version: v2
 modules:
   - path: crates/uc-grpc/proto
-    name: buf.build/ultimatecoders/engine
+    name: buf.build/ultimateagents/engine

@@ -2,9 +2,9 @@
 
 The specification a MetaInfer deployment must satisfy before UC will run a
 **mutating** job against it. Everything here is extracted from the code that
-consumes it -- `python/ultimate_coders/inference/service_contract.py`,
-`python/ultimate_coders/inference/adapter.py`,
-`python/ultimate_coders/inference/reconcile.py` and
+consumes it -- `python/ultimate_agents/inference/service_contract.py`,
+`python/ultimate_agents/inference/adapter.py`,
+`python/ultimate_agents/inference/reconcile.py` and
 `scripts/verify-metainfer-release.py` -- not from prose. If this document and
 those files disagree, the files win and this document is wrong.
 

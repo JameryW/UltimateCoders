@@ -11,12 +11,12 @@ introduced.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| ChainSWE chain isolation | `crates/uc-engine/src/chain_isolation.rs`, `python/ultimate_coders/agent/chain_editor.py` | `UC_CHAIN_EDITOR` (Python) | worker post-patch boundary audit | wired (opt-in) |
+| ChainSWE chain isolation | `crates/uc-engine/src/chain_isolation.rs`, `python/ultimate_agents/agent/chain_editor.py` | `UC_CHAIN_EDITOR` (Python) | worker post-patch boundary audit | wired (opt-in) |
 | RST recursive synthesis | `packages/uc-orchestrator/src/rl/rst_synthesizer.ts` | n/a (library) | explicit `/uc rst <seed.json>` command | wired (command) |
-| SetupX LIFO setup | `crates/uc-engine/src/setupx_lifo.rs`, `python/ultimate_coders/search/xpu_store.py` | `UC_XPU_STORE` (Python) | environment setup; no live caller yet | archived |
-| PROBE failure recovery | `python/ultimate_coders/agent/probe_recovery.py`, `python/ultimate_coders/agent/probe_brief.py` | `UC_PROBE_RECOVERY`, `UC_PROBE_BRIEF` | worker step bridge (`failure_diagnosis` in `{{prev_outputs_json}}`) | wired (opt-in) |
+| SetupX LIFO setup | `crates/uc-engine/src/setupx_lifo.rs`, `python/ultimate_agents/search/xpu_store.py` | `UC_XPU_STORE` (Python) | environment setup; no live caller yet | archived |
+| PROBE failure recovery | `python/ultimate_agents/agent/probe_recovery.py`, `python/ultimate_agents/agent/probe_brief.py` | `UC_PROBE_RECOVERY`, `UC_PROBE_BRIEF` | worker step bridge (`failure_diagnosis` in `{{prev_outputs_json}}`) | wired (opt-in) |
 | AgentStepper micro-commits | `crates/uc-engine/src/micro_commit.rs`, `dashboard/src/lib/agentStepper.ts` | n/a (library) | dashboard TaskDetail shadow-commit panel from task events | wired (dashboard panel) |
-| SWE-CI continuous integration | `python/ultimate_coders/acceptance/swe_ci_loop.py` | `UC_SWE_CI_LOOP` | acceptance loop; no runner caller yet | archived |
+| SWE-CI continuous integration | `python/ultimate_agents/acceptance/swe_ci_loop.py` | `UC_SWE_CI_LOOP` | acceptance loop; no runner caller yet | archived |
 
 ## ChainSWE chain isolation (#67)
 
@@ -139,10 +139,10 @@ Verification performed on 2026-11-24:
 # 40 passed, 4179 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/chain_editor.py \
-  python/ultimate_coders/search/xpu_store.py \
-  python/ultimate_coders/agent/probe_recovery.py \
-  python/ultimate_coders/acceptance/swe_ci_loop.py \
+  python/ultimate_agents/agent/chain_editor.py \
+  python/ultimate_agents/search/xpu_store.py \
+  python/ultimate_agents/agent/probe_recovery.py \
+  python/ultimate_agents/acceptance/swe_ci_loop.py \
   tests/python/test_v18_*.py
 # All checks passed
 

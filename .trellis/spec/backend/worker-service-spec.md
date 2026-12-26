@@ -103,7 +103,7 @@ impl WorkerRegistry {
 > dispatch mouths: an optional one would let a future dispatch path silently
 > re-open self-review by omitting it.
 
-### Python Engine (`python/ultimate_coders/engine.py`)
+### Python Engine (`python/ultimate_agents/engine.py`)
 
 ```python
 class Engine:

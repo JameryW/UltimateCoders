@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.knowledge.hse_evolver import (
+from ultimate_agents.knowledge.hse_evolver import (
     UC_HSE_EVOLVER,
     HarnessKind,
     HseEvolver,

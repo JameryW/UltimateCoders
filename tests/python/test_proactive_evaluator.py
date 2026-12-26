@@ -14,9 +14,9 @@ The acceptance pinned here:
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.progress import ProgressVerdict
-from ultimate_coders.budget import BudgetLimits, BudgetVerdict
-from ultimate_coders.proactive.evaluator import (
+from ultimate_agents.agent.progress import ProgressVerdict
+from ultimate_agents.budget import BudgetLimits, BudgetVerdict
+from ultimate_agents.proactive.evaluator import (
     MAX_PROPOSALS_PER_RULE,
     PROPOSAL_KIND_TOKENS,
     EvaluationResult,
@@ -24,7 +24,7 @@ from ultimate_coders.proactive.evaluator import (
     Proposal,
     ProposalKind,
 )
-from ultimate_coders.proactive.modes import ENV_PROACTIVE_MODE, ProactiveMode
+from ultimate_agents.proactive.modes import ENV_PROACTIVE_MODE, ProactiveMode
 
 _KINDS_IN_RULE_ORDER = (
     "fix_failing_ci",

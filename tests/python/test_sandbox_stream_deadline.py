@@ -11,7 +11,7 @@ from __future__ import annotations
 import sys
 
 import pytest
-from ultimate_coders.agent.sandbox import SandboxConfig, SandboxManager
+from ultimate_agents.agent.sandbox import SandboxConfig, SandboxManager
 
 CHATTY_SCRIPT = (
     "import sys, time\n"

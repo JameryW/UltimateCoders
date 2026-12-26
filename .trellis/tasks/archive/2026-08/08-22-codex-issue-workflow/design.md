@@ -2,7 +2,7 @@
 
 ## Boundary
 
-The integration is a project-local layer. It does not modify Trellis internals or the distributed UltimateCoders runtime.
+The integration is a project-local layer. It does not modify Trellis internals or the distributed UltimateAgents runtime.
 
 ```text
 Idea / existing issue
@@ -24,7 +24,7 @@ Idea / existing issue
 
 ## Reusable Surfaces
 
-* `.agents/skills/` holds vendored upstream workflow skills and `ultimatecoders-issue-flow`.
+* `.agents/skills/` holds vendored upstream workflow skills and `ultimateagents-issue-flow`.
 * `docs/agents/issue-tracker.md`, `domain.md`, and `triage-labels.md` provide the durable configuration that upstream Matt skills read.
 * `docs/workflows/codex-issue-flow.md` is the human-readable flow and quick start.
 * `scripts/check-codex-issue-flow.py` verifies local wiring without network access.

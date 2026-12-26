@@ -860,7 +860,7 @@ T43 的 journal 在「账」里留了一行：符号抽取器仍会把路径 tok
 | 修前（`5ee7be2` 的 blob，52567 字节，sha `b70d7ba7…`） | 114 OK / 7 STALE / 9 AMBIG | **28** | 86 OK / **35 STALE** / 9 AMBIG |
 | 修后（工作树） | 同上 | **0** | 114 / 7 / 9（不变） |
 
-注入 = 往 `python/ultimate_coders/agent/worker.py` 追加 `def worker(): return None`。
+注入 = 往 `python/ultimate_agents/agent/worker.py` 追加 `def worker(): return None`。
 前 3 条变化示例：`agent-capability-spec.md:57 / 71 / 574` 都变成 `('STALE', 'worker', 2223)` ——
 **一个 `def` 换来 28 个假 STALE**。修法**卸掉**了这个危害，不只是绕开它。
 收尾：注入后 `worker.py` sha `e63b69ee…`；复原后**另一进程**复算 `55eb36de…` = 基线；守卫 sha 未变。
@@ -1480,8 +1480,8 @@ opposite of the tree, and delivered the branch as `d96f1ca7`.
   execution has produced evidence. Run the gate on the self-hosted GPU runner
   when the pinned service is reachable, and record the evidence separately from
   the CPU fixtures.
-- The `# noqa: UP045` opt-outs in `python/ultimate_coders/dashboard/app.py` and
-  `python/ultimate_coders/agent/event_emitter.py` are the only `Optional[...]`
+- The `# noqa: UP045` opt-outs in `python/ultimate_agents/dashboard/app.py` and
+  `python/ultimate_agents/agent/event_emitter.py` are the only `Optional[...]`
   left. Resolved 2026-10-04: **keep them**. They are not legacy. FastAPI
   evaluates endpoint annotations at runtime and `X | None` raises
   `TypeError: unsupported operand type(s) for |` on CPython 3.9.22, which
@@ -1562,7 +1562,7 @@ unconfigured path stays byte-identical (identity decisions), mirroring
 
 ### Main Changes
 
-- `python/ultimate_coders/agent/routing.py` (new, 606 lines): `Stage` /
+- `python/ultimate_agents/agent/routing.py` (new, 606 lines): `Stage` /
   `RiskLevel` / `FailureKind` enums; `derive_risk` (deterministic, no model
   involved — declared read-only capability outranks keywords, danger keywords
   or ≥3 files → HIGH, unknown shape → MEDIUM); `ReasoningBudget` (identity +
@@ -1639,13 +1639,13 @@ prompt budget under a risk profile.
 
 ### Main Changes
 
-- `python/ultimate_coders/agent/context_compiler.py`: `RISK_RESERVED_SHARE`
+- `python/ultimate_agents/agent/context_compiler.py`: `RISK_RESERVED_SHARE`
   (today `{"high": 0.5}`) keyed on `routing.RiskLevel`'s vocabulary; two-pass
   allocation when a reservation applies. The reservation is a floor, not a
   cap: unclaimed tokens flow back and deferred evidence still competes in
   the ordinary tier order. Risks outside the table (including the default
   `"normal"`) compile byte-identically to the unprofiled path
-- `python/ultimate_coders/agent/worker.py`: the attempt-0 route now runs
+- `python/ultimate_agents/agent/worker.py`: the attempt-0 route now runs
   before context compilation (pure, no side effects) and `compile_context`
   consumes `route.risk` instead of a hardcoded `"normal"`
 - Guard pins re-measured, not guessed: `_save_checkpoint` def 1427 -> 1433
@@ -1702,7 +1702,7 @@ namespace, one record per compile.
 
 ### Main Changes
 
-- `python/ultimate_coders/context_outbox.py` (new): `ContextManifestOutbox`
+- `python/ultimate_agents/context_outbox.py` (new): `ContextManifestOutbox`
   over `RuntimeState`. Key is `task:subtask:attempt` — deliberately unlike
   the terminal outbox's one-fact-per-subtask key, because a manifest is a
   historical snapshot (a retry that recompiles keeps both). No delivery

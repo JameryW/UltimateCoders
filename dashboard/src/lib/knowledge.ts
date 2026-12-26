@@ -4,7 +4,7 @@
  * The backend aggregates the authoritative knowledge namespaces
  * (`attempt_chain`, `knowledge_evidence`, `knowledge_claims`,
  * `knowledge_pages`) into a counts-only payload for one task
- * (`python/ultimate_coders/knowledge/dashboard.py`, served at
+ * (`python/ultimate_agents/knowledge/dashboard.py`, served at
  * `GET /dashboard/api/knowledge`). Claim statements, patch diffs, failure
  * excerpts and page bodies never appear in that payload, so every formatter
  * here reads known numeric fields and never an arbitrary blob.

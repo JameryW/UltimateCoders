@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.stair_tree import (
+from ultimate_agents.search.stair_tree import (
     STAIR_TREE_ENV,
     StairTree,
     TrajectoryLevel,

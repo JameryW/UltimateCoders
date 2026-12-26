@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_SUBAGENT_SAFETY_BARRIER"
 
@@ -62,9 +62,9 @@ class _FakeBarrier:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PySubagentSafetyBarrier = _FakeBarrier  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -169,7 +169,7 @@ def test_shared_and_step_configs_merge(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_missing_binding_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(ENV, "1")
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", None)
     worker = object.__new__(worker_module.Worker)
     subtask, group = _group({"evidence_partitioned": True})
     allowed, event = worker._subagent_safety_gate(subtask, group)
@@ -226,7 +226,7 @@ def test_invalid_barrier_configuration_fails_closed(
 
 
 def test_pyo3_binding_evaluates_delegation_cases() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     barrier_cls = getattr(core, "PySubagentSafetyBarrier", None)
     if barrier_cls is None:
         pytest.skip("PyO3 subagent safety binding not built in this environment")

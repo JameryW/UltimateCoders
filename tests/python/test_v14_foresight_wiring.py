@@ -12,13 +12,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ultimate_coders.acceptance.foresight_residual_auditor import (
+from ultimate_agents.acceptance.foresight_residual_auditor import (
     FORESIGHT_RESIDUAL_AUDITOR_ENV,
 )
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange, Subtask
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange, Subtask
+from ultimate_agents.agent.worker import Worker
 
 
 def _git(root: Path, *args: str) -> None:

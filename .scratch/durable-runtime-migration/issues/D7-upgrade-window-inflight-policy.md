@@ -1,6 +1,6 @@
 # D7-upgrade-window-inflight-policy
 
-Status: decided 2026-09-11 (GitHub #636; full resolution in comment https://github.com/JameryW/UltimateCoders/issues/636#issuecomment-5634986283)
+Status: decided 2026-09-11 (GitHub #636; full resolution in comment https://github.com/JameryW/UltimateAgents/issues/636#issuecomment-5634986283)
 Blocks: T6 release notes
 
 ## Question

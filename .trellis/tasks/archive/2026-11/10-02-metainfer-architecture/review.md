@@ -21,7 +21,7 @@ upsert parent/node/attempt: InProgress/Pending/0 (requested attempt 7)
 
 验收：取消/暂停后迟到的 gRPC、NATS、OMP 快照都无法重新开放任务；Retry 产生新 attempt；旧 attempt 的部分结果和完整快照都被拒绝；重启恢复保留这些规则。
 
-证据：[状态写入](C:/Users/jamer/aiworks/UltimateCoders/crates/uc-grpc/src/server.rs:1430)、[节点 upsert](C:/Users/jamer/aiworks/UltimateCoders/crates/uc-grpc/src/server.rs:1457)、[OMP 桥接](C:/Users/jamer/aiworks/UltimateCoders/packages/uc-orchestrator/src/orchestrator/grpc-bridge.ts:557)、[异步同步](C:/Users/jamer/aiworks/UltimateCoders/packages/uc-orchestrator/src/orchestrator/orchestrator.ts:1872)。
+证据：[状态写入](C:/Users/jamer/aiworks/UltimateAgents/crates/uc-grpc/src/server.rs:1430)、[节点 upsert](C:/Users/jamer/aiworks/UltimateAgents/crates/uc-grpc/src/server.rs:1457)、[OMP 桥接](C:/Users/jamer/aiworks/UltimateAgents/packages/uc-orchestrator/src/orchestrator/grpc-bridge.ts:557)、[异步同步](C:/Users/jamer/aiworks/UltimateAgents/packages/uc-orchestrator/src/orchestrator/orchestrator.ts:1872)。
 
 ## 2. P1：取消响应尚不足以证明远端写入进程退出
 
@@ -33,7 +33,7 @@ UC 收到 `kill` 的 `ok=true` 后，立刻记录 stopped 并释放后端槽位�
 
 验收：停止请求成功但写入进程仍存活时，UC 不回滚、不释放；停止证明失败时隔离；证明齐全后只释放一次。覆盖真实上游与延迟停止故障服务。
 
-证据：[UC 取消处理](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/inference/adapter.py:319)、[上游信号发送](https://github.com/HuangPuStar/MetaInfer/blob/b3f6505a11ab704ee1cfb68e9c1b2c13c95ac890/metainfer/server/proc.py#L281)、[上游 launcher](https://github.com/HuangPuStar/MetaInfer/blob/b3f6505a11ab704ee1cfb68e9c1b2c13c95ac890/metainfer/server/launcher.py#L389)。
+证据：[UC 取消处理](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/inference/adapter.py:319)、[上游信号发送](https://github.com/HuangPuStar/MetaInfer/blob/b3f6505a11ab704ee1cfb68e9c1b2c13c95ac890/metainfer/server/proc.py#L281)、[上游 launcher](https://github.com/HuangPuStar/MetaInfer/blob/b3f6505a11ab704ee1cfb68e9c1b2c13c95ac890/metainfer/server/launcher.py#L389)。
 
 ## 3. P1：共享后端繁忙被当作执行失败
 
@@ -50,7 +50,7 @@ HTTP calls: ['GET']; active slot retained: {'operation_id': 'active-job'}
 
 验收：两个 Worker、一个后端槽位时，第二个任务等待，首个完成后执行；不产生失败事件；等待取消释放自身排队状态；Worker 重启不会重复占槽。
 
-证据：[槽位不足处理](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/inference/adapter.py:176)、[runner 错误分类](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/inference/runner.py:351)。
+证据：[槽位不足处理](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/inference/adapter.py:176)、[runner 错误分类](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/inference/runner.py:351)。
 
 ## 4. P2：隔离状态缺少受控恢复与运维界面
 
@@ -60,7 +60,7 @@ submission_unknown、cleanup_pending、跨主机孤儿租约保留资源是正�
 
 验收：丢失 POST 响应、失联 Worker、取消确认失败均可通过受控流程恢复；并发操作者不会重复释放资源；每次操作都有远端证据及审计。
 
-证据：[隔离租约](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/agent/workspace.py:108)、[实验接口](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/dashboard/app.py:225)、[现有运维规则](C:/Users/jamer/aiworks/UltimateCoders/docs/inference-infra.md:123)。
+证据：[隔离租约](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/agent/workspace.py:108)、[实验接口](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/dashboard/app.py:225)、[现有运维规则](C:/Users/jamer/aiworks/UltimateAgents/docs/inference-infra.md:123)。
 
 ## 5. P2：运行记录模块需要索引、类型和保留策略
 
@@ -70,7 +70,7 @@ RuntimeState 每次调用建立新连接，记录以通用 namespace + TEXT JSON
 
 验收：十万条已交付记录下，重放仅读取有限待发送页；多个 Worker 不重复抢同一交付；归档后旧 dispatch 仍保持幂等；PostgreSQL 和 SQLite 行为一致。
 
-证据：[RuntimeState](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/runtime_state.py:37)、[全量重放扫描](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/nats_worker.py:2930)。
+证据：[RuntimeState](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/runtime_state.py:37)、[全量重放扫描](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/nats_worker.py:2930)。
 
 ## 6. P2：多主机工作区和制品需要显式部署合约
 
@@ -80,7 +80,7 @@ UC 与 MetaInfer 依赖同一绝对路径的共享工作区；Compose 的制品 
 
 验收：GPU Worker 与 Dashboard 分居两台主机时，能执行、验收并下载同一哈希的报告和 patch；共享工作区配置错误在远端任务启动前被检测。
 
-证据：[共享工作区约束](C:/Users/jamer/aiworks/UltimateCoders/docs/inference-infra.md:15)、[跨主机制品约束](C:/Users/jamer/aiworks/UltimateCoders/docs/inference-infra.md:100)、[本机路径下载](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/dashboard/app.py:265)。
+证据：[共享工作区约束](C:/Users/jamer/aiworks/UltimateAgents/docs/inference-infra.md:15)、[跨主机制品约束](C:/Users/jamer/aiworks/UltimateAgents/docs/inference-infra.md:100)、[本机路径下载](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/dashboard/app.py:265)。
 
 ## 7. P2：基准环境指纹与 GPU 独占仍需加强
 
@@ -90,7 +90,7 @@ UC 与 MetaInfer 依赖同一绝对路径的共享工作区；Compose 的制品 
 
 验收：实际设备或驱动改变能被环境校验发现；并发 GPU 任务不能污染验收；声明硬件与实际设备不符会失败；基线与候选的统计及环境证据完整。
 
-证据：[环境指纹](C:/Users/jamer/aiworks/UltimateCoders/python/ultimate_coders/inference/benchmark.py:180)。
+证据：[环境指纹](C:/Users/jamer/aiworks/UltimateAgents/python/ultimate_agents/inference/benchmark.py:180)。
 
 ## 8. P2：补上真实 MetaInfer/GPU 合约验证
 
@@ -100,7 +100,7 @@ UC 与 MetaInfer 依赖同一绝对路径的共享工作区；Compose 的制品 
 
 验收：记录实际版本、硬件、远端任务 ID、完整测量样本、patch/commit 和制品哈希；拒绝与故障路径同样有证据。
 
-证据：[现有验证范围](C:/Users/jamer/aiworks/UltimateCoders/docs/metainfer-reliability-verification.md:75)。
+证据：[现有验证范围](C:/Users/jamer/aiworks/UltimateAgents/docs/metainfer-reliability-verification.md:75)。
 
 ## 建议推进顺序
 

@@ -4,4 +4,4 @@ FROM base_image
 
 # Refresh Python source independently of the expensive Worker build. The
 # compiled _uc_core extension and dashboard dependencies come from base_image.
-COPY python/ultimate_coders /app/python/ultimate_coders
+COPY python/ultimate_agents /app/python/ultimate_agents

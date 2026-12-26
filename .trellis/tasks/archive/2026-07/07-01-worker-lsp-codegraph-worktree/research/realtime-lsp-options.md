@@ -20,11 +20,11 @@ The worker spawns a coding agent (Claude Code / Codex) inside a git worktree per
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/engine_mcp.py` | uc-engine MCP server (stdio): search_code, read_memory, write_memory. Pattern for new MCP servers. |
-| `python/ultimate_coders/agent/fs_mcp.py` | uc-fs MCP server (stdio): read_file, write_file, edit_file. Workspace-scoped, sandboxed paths. **This is the template for a new uc-lsp MCP server.** |
-| `python/ultimate_coders/agent/codegraph.py` | CodegraphClient: direct SQLite reader for `.codegraph/codegraph.db`. FTS5 search, callers/callees, impact BFS, explore. Graceful degradation. |
-| `python/ultimate_coders/agent/sandbox.py` | SandboxConfig.mcp_configs (list of file paths or inline dicts), ClaudeCodeAdapter builds `--mcp-config` CLI flags. |
-| `python/ultimate_coders/agent/workspace.py` | WorkspaceManager: git worktree per subtask at `.uc/worktrees/<ws_id>`. Worktree path is the agent's working directory. |
+| `python/ultimate_agents/agent/engine_mcp.py` | uc-engine MCP server (stdio): search_code, read_memory, write_memory. Pattern for new MCP servers. |
+| `python/ultimate_agents/agent/fs_mcp.py` | uc-fs MCP server (stdio): read_file, write_file, edit_file. Workspace-scoped, sandboxed paths. **This is the template for a new uc-lsp MCP server.** |
+| `python/ultimate_agents/agent/codegraph.py` | CodegraphClient: direct SQLite reader for `.codegraph/codegraph.db`. FTS5 search, callers/callees, impact BFS, explore. Graceful degradation. |
+| `python/ultimate_agents/agent/sandbox.py` | SandboxConfig.mcp_configs (list of file paths or inline dicts), ClaudeCodeAdapter builds `--mcp-config` CLI flags. |
+| `python/ultimate_agents/agent/workspace.py` | WorkspaceManager: git worktree per subtask at `.uc/worktrees/<ws_id>`. Worktree path is the agent's working directory. |
 | `.mcp.json` | Project MCP config: codegraph stdio server (`codegraph serve --mcp`). |
 | `.codegraph/codegraph.db` | 8 MB SQLite, 3158 nodes, 7551 edges. WAL mode. |
 | `docker/Dockerfile` | Worker container: `python:3.11-slim`, no Node.js, no rust-analyzer, no gopls. Only git + Python. |
@@ -36,7 +36,7 @@ The worker spawns a coding agent (Claude Code / Codex) inside a git worktree per
 The existing pattern for a new in-process MCP server:
 
 ```python
-# python/ultimate_coders/agent/<name>_mcp.py
+# python/ultimate_agents/agent/<name>_mcp.py
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import TextContent, Tool
@@ -56,7 +56,7 @@ def main():
 
 Registered via `SandboxConfig.mcp_configs` as inline dict:
 ```json
-{"uc-lsp": {"command": "python", "args": ["-m", "ultimate_coders.agent.lsp_mcp", "--workspace", "/workspace"]}}
+{"uc-lsp": {"command": "python", "args": ["-m", "ultimate_agents.agent.lsp_mcp", "--workspace", "/workspace"]}}
 ```
 
 ---
@@ -238,11 +238,11 @@ Several projects already wrap LSP servers behind an MCP interface. This is direc
 
 ---
 
-### 4. Integration Approaches for UltimateCoders
+### 4. Integration Approaches for UltimateAgents
 
 #### Approach A: `uc-lsp` MCP Server Wrapping `multilspy`
 
-**Shape**: New `python/ultimate_coders/agent/lsp_mcp.py` (parallel to `engine_mcp.py` and `fs_mcp.py`). Wraps multilspy's async `LanguageServer` API. Detects file language by extension, creates the appropriate `LanguageServer.create()` per language, opens files via `didOpen`, sends `didChange` after edits.
+**Shape**: New `python/ultimate_agents/agent/lsp_mcp.py` (parallel to `engine_mcp.py` and `fs_mcp.py`). Wraps multilspy's async `LanguageServer` API. Detects file language by extension, creates the appropriate `LanguageServer.create()` per language, opens files via `didOpen`, sends `didChange` after edits.
 
 **MCP tools exposed**: `lsp_definition`, `lsp_references`, `lsp_document_symbols`, `lsp_hover`, `lsp_workspace_symbol`.
 

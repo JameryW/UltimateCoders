@@ -98,7 +98,7 @@ T26 一手测过：`ruff format --check` 改动前后都失败（用 `git show H
 
 - **今天 `rc=0`**（`Codex issue workflow validation passed.`）；
 - **零个 workflow 运行它** —— 4 个 workflow 里唯一出现它文件名的是 `ci-scripts.yml:20` 的**注释**；
-- 唯一的使用说明在 `.agents/skills/ultimatecoders-issue-flow/SKILL.md:19`：人工在「setup looks incomplete」时跑。
+- 唯一的使用说明在 `.agents/skills/ultimateagents-issue-flow/SKILL.md:19`：人工在「setup looks incomplete」时跑。
 
 ⇒ 它的漂移对**每一个门禁**都不可见。这是真欠账，但属**引入一个新行为门禁的决定**，另票。
 

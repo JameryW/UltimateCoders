@@ -2,7 +2,7 @@
 
 ## Background
 
-User requested upgrading UltimateCoders against the V8 Distributed Agent · Decision · Inference · Training architecture. Wayfinder `docs/architecture/v8-upgrade/` settled D1–D6: UC hardens Agent+Decision+Evidence; Inference stays external; Learning deferred. P0 is the unified Decision Record.
+User requested upgrading UltimateAgents against the V8 Distributed Agent · Decision · Inference · Training architecture. Wayfinder `docs/architecture/v8-upgrade/` settled D1–D6: UC hardens Agent+Decision+Evidence; Inference stays external; Learning deferred. P0 is the unified Decision Record.
 
 Source tickets: `docs/architecture/v8-upgrade/tickets/01-*.md`, `02-*.md`, `03-*.md`.
 

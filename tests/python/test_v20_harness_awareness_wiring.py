@@ -9,7 +9,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_HARNESS_AWARENESS"
 PROFILES_ENV = "UC_ADAPTER_PROFILES_JSON"
@@ -82,9 +82,9 @@ class _FakeRouter:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyHarnessAwarenessRouter = _FakeRouter  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -220,7 +220,7 @@ def test_routing_does_not_treat_missing_profiles_as_zero_cost(
 
 
 def test_pyo3_binding_records_snapshots_and_routes() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     router_cls = getattr(core, "PyHarnessAwarenessRouter", None)
     if router_cls is None:
         pytest.skip("PyO3 harness awareness binding not built in this environment")

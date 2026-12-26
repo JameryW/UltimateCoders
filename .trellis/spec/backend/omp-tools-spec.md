@@ -30,7 +30,7 @@ Trigger: any change to tool schemas, bridge methods, or new tool registration.
 | `uc_deepseek_web_fetch` | deepseek-web-bridge.ts | invokeDeepSeekWebCli → Python CLI | DeepSeek official Fetch API |
 
 Registration pattern: each file exports `register*(pi, bridge)` called from `extension.ts`.
-DeepSeek web tools are an exception: `registerDeepSeekWebTools(pi)` takes no GrpcBridge; HTTP lives in UC Python (`ultimate_coders.agent.deepseek_web`) and the bridge only shells `python -m ultimate_coders.agent.deepseek_web …`.
+DeepSeek web tools are an exception: `registerDeepSeekWebTools(pi)` takes no GrpcBridge; HTTP lives in UC Python (`ultimate_agents.agent.deepseek_web`) and the bridge only shells `python -m ultimate_agents.agent.deepseek_web …`.
 
 ---
 
@@ -315,7 +315,7 @@ gRPC server heartbeat timeout: **120s** (was 600s). Worker crash detected in 2 m
 
 ### Implementing DeepSeek Search/Fetch HTTP in the OMP bridge
 **Symptom**: Duplicate clients, divergent SSRF rules, billing/QPS behavior drift from workers.
-**Fix**: Keep HTTP in `python/ultimate_coders/agent/deepseek_web.py`; OMP only spawns `python -m ultimate_coders.agent.deepseek_web` and parses JSON stdout.
+**Fix**: Keep HTTP in `python/ultimate_agents/agent/deepseek_web.py`; OMP only spawns `python -m ultimate_agents.agent.deepseek_web` and parses JSON stdout.
 
 ### Forgetting to check restart marker on connection failure
 **Symptom**: GrpcBridge says `connected=true` but all calls fail after gRPC server restart.

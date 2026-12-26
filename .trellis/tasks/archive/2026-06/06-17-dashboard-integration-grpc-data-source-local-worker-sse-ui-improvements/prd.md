@@ -50,4 +50,4 @@
 * SSE hook: `dashboard/src/hooks/useSSE.ts` — EventSource with exponential backoff reconnect
 * Dashboard state: `dashboard/src/hooks/useDashboard.ts` — handleSnapshot guard, mergeGrpcTasks
 * Event dedup: `dashboard/src/App.tsx` — seenKeys Map with 2s window + 60s pruning
-* Python SSE: `python/ultimate_coders/dashboard/app.py` — cancellable_sleep, event id, heartbeat
+* Python SSE: `python/ultimate_agents/dashboard/app.py` — cancellable_sleep, event id, heartbeat

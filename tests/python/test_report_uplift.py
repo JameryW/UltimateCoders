@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.inference import (
+from ultimate_agents.inference import (
     EvalRole,
     MetaInferResult,
     MetaInferTask,
@@ -16,14 +16,14 @@ from ultimate_coders.inference import (
     OracleVerdict,
     require_report_role,
 )
-from ultimate_coders.inference.benchmark import BenchmarkRunner, BenchmarkSpec
-from ultimate_coders.inference.models import (
+from ultimate_agents.inference.benchmark import BenchmarkRunner, BenchmarkSpec
+from ultimate_agents.inference.models import (
     EVAL_ROLE_ENFORCE_ENV,
     REPORT_UPLIFT_ENFORCE_ENV,
     published_uplift_verdict,
     report_uplift_enforce_enabled,
 )
-from ultimate_coders.inference.workflow import OptimizationWorkflow
+from ultimate_agents.inference.workflow import OptimizationWorkflow
 
 
 def _make_repository(tmp_path):

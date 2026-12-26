@@ -8,7 +8,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from ultimate_coders.metainfer_service.ollama import OllamaProfile
+from ultimate_agents.metainfer_service.ollama import OllamaProfile
 
 
 @pytest.fixture
@@ -195,7 +195,7 @@ def test_thinking_profile_requires_a_boolean(setting):
 
 @pytest.mark.skipif(os.name != "posix", reason="Native sessions require Linux no-follow files")
 def test_native_session_binds_thinking_mode_and_legacy_false(tmp_path, ollama_peer):
-    from ultimate_coders.metainfer_service.coding import load_session, save_session
+    from ultimate_agents.metainfer_service.coding import load_session, save_session
 
     profile, _ = ollama_peer
     messages = [{"role": "user", "content": "saved"}]
@@ -244,7 +244,7 @@ def test_absolute_deadline_terminates_a_peer_that_keeps_trickling_without_newlin
 def test_http_transport_preserves_the_callers_budget_at_the_real_connection(
     ollama_peer, monkeypatch, budget
 ):
-    from ultimate_coders.metainfer_service import ollama
+    from ultimate_agents.metainfer_service import ollama
 
     profile, peer = ollama_peer
     peer["chunks"] = [{"model": profile.model, "done": True,
@@ -310,7 +310,7 @@ def test_profile_refuses_unbounded_or_non_integer_output_budget(budget):
 
 @pytest.mark.skipif(os.name != "posix", reason="Native sessions require Linux no-follow files")
 def test_native_session_persists_effective_context(tmp_path, ollama_peer):
-    from ultimate_coders.metainfer_service.coding import save_session
+    from ultimate_agents.metainfer_service.coding import save_session
 
     profile, _ = ollama_peer
     configured = OllamaProfile(profile.url, profile.model, profile.digest, num_ctx=4096)
@@ -321,7 +321,7 @@ def test_native_session_persists_effective_context(tmp_path, ollama_peer):
 
 @pytest.mark.skipif(os.name != "posix", reason="Native sessions require Linux no-follow files")
 def test_native_session_resumes_same_context_and_refuses_changed_context(tmp_path, ollama_peer):
-    from ultimate_coders.metainfer_service.coding import load_session, save_session
+    from ultimate_agents.metainfer_service.coding import load_session, save_session
 
     profile, peer = ollama_peer
     configured = OllamaProfile(profile.url, profile.model, profile.digest, num_ctx=4096)
@@ -341,7 +341,7 @@ def test_native_session_resumes_same_context_and_refuses_changed_context(tmp_pat
 
 @pytest.mark.skipif(os.name != "posix", reason="Native sessions require Linux no-follow files")
 def test_legacy_native_session_resumes_only_with_legacy_context(tmp_path, ollama_peer):
-    from ultimate_coders.metainfer_service.coding import load_session
+    from ultimate_agents.metainfer_service.coding import load_session
 
     profile, _ = ollama_peer
     messages = [{"role": "user", "content": "legacy"}]
@@ -358,7 +358,7 @@ def test_legacy_native_session_resumes_only_with_legacy_context(tmp_path, ollama
 def test_native_file_tool_writes_real_bounded_artifact_and_preserves_permissions(tmp_path):
     import hashlib
 
-    from ultimate_coders.metainfer_service.coding import write_file
+    from ultimate_agents.metainfer_service.coding import write_file
 
     text = "Verdict: FAIL\nObserved reference execution failure.\n"
     first = write_file("reviews/result.md", text, tmp_path)
@@ -374,7 +374,7 @@ def test_native_file_tool_writes_real_bounded_artifact_and_preserves_permissions
 
 @pytest.mark.skipif(os.name != "posix", reason="Native artifacts require Linux no-follow files")
 def test_native_file_tool_refuses_escape_symlinks_and_special_files(tmp_path):
-    from ultimate_coders.metainfer_service.coding import write_file
+    from ultimate_agents.metainfer_service.coding import write_file
 
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -396,7 +396,7 @@ def test_native_file_tool_refuses_escape_symlinks_and_special_files(tmp_path):
 
 @pytest.mark.skipif(os.name != "posix", reason="Native artifacts require Linux no-follow files")
 def test_native_file_tool_closes_directory_when_temporary_cleanup_fails(tmp_path, monkeypatch):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     opened = []
     original_open = os.open
@@ -422,7 +422,7 @@ def test_native_file_tool_closes_directory_when_temporary_cleanup_fails(tmp_path
 def test_native_cli_executes_streamed_file_tool_and_emits_distinct_items(
     tmp_path, monkeypatch, ollama_peer, capsys, native_cli_sessions
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -459,7 +459,7 @@ def test_native_cli_executes_streamed_file_tool_and_emits_distinct_items(
     ],
 )
 def test_harness_input_range_rejects_unbounded_samplers_only(source, ok):
-    from ultimate_coders.metainfer_service.coding import (
+    from ultimate_agents.metainfer_service.coding import (
         assess_harness_input_range,
         validate_harness_input_range,
     )
@@ -481,7 +481,7 @@ def test_harness_input_range_rejects_unbounded_samplers_only(source, ok):
 def test_pinned_generator_rejects_unbounded_input_sampling_with_bounded_feedback(
     tmp_path, monkeypatch, ollama_peer, capsys, native_cli_sessions, phase, filename, case
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -535,7 +535,7 @@ def test_pinned_generator_rejects_unbounded_input_sampling_with_bounded_feedback
 def test_pinned_generator_requires_actual_artifact_and_bounds_model_feedback(
     tmp_path, monkeypatch, ollama_peer, capsys, native_cli_sessions, phase, filename, case
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -583,7 +583,7 @@ def test_pinned_generator_requires_actual_artifact_and_bounds_model_feedback(
 def test_native_review_completion_requires_unambiguous_pinned_format(
     tmp_path, monkeypatch, ollama_peer, capsys, native_cli_sessions, tool, verdict
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -630,7 +630,7 @@ def test_native_review_completion_requires_unambiguous_pinned_format(
     ],
 )
 def test_native_review_format_preserves_explicit_verdict(text, valid):
-    from ultimate_coders.metainfer_service.coding import validate_review
+    from ultimate_agents.metainfer_service.coding import validate_review
 
     if valid:
         validate_review(text)
@@ -646,7 +646,7 @@ def test_native_review_format_preserves_explicit_verdict(text, valid):
 def test_native_generator_preserves_unchanged_reviews_without_approving_new_reviews(
     tmp_path, monkeypatch, ollama_peer, capsys, native_cli_sessions, phase, tool, case,
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -691,7 +691,7 @@ def test_native_generator_preserves_unchanged_reviews_without_approving_new_revi
 @pytest.mark.skipif(os.name != "posix", reason="Review files use Linux no-follow descriptors")
 @pytest.mark.parametrize("kind", ["valid", "malformed", "symlink", "fifo", "large"])
 def test_native_review_files_are_bounded_regular_and_close_descriptors(tmp_path, monkeypatch, kind):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     target = tmp_path / "correctness_review.md"
     content = "**Verdict**: FAIL\nSome tests passed.\n"
@@ -729,7 +729,7 @@ def test_native_review_files_are_bounded_regular_and_close_descriptors(tmp_path,
 def test_native_cli_never_writes_or_completes_an_exhausted_response(
     tmp_path, monkeypatch, ollama_peer, capsys, tool, native_cli_sessions
 ):
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     profile, peer = ollama_peer
     monkeypatch.setattr(coding, "require_containment", lambda: None)
@@ -760,7 +760,7 @@ def native_cli_sessions(tmp_path, monkeypatch):
     """Keep real session I/O in this test's directory, away from live OCI jobs."""
     from pathlib import Path
 
-    from ultimate_coders.metainfer_service import coding
+    from ultimate_agents.metainfer_service import coding
 
     sessions = tmp_path / "sessions"
 
@@ -779,7 +779,7 @@ def native_cli_sessions(tmp_path, monkeypatch):
 async def test_native_command_deadline_kills_its_writer_before_returning(tmp_path):
     import asyncio
 
-    from ultimate_coders.metainfer_service.coding import execute_command
+    from ultimate_agents.metainfer_service.coding import execute_command
 
     result = await execute_command(
         "(sleep 1; echo escaped > late-write) & wait", tmp_path, timeout=0.1
@@ -794,7 +794,7 @@ async def test_native_command_deadline_kills_its_writer_before_returning(tmp_pat
 async def test_expired_turn_cannot_start_the_next_tool_in_a_batch(tmp_path):
     import time
 
-    from ultimate_coders.metainfer_service.coding import execute_command
+    from ultimate_agents.metainfer_service.coding import execute_command
 
     deadline = time.monotonic() + 0.1
     result = await execute_command("sleep 5", tmp_path, deadline=deadline)
@@ -811,9 +811,9 @@ def attested_fixture(tmp_path, monkeypatch, ollama_peer):
         pytest.skip("Private Linux OCI evidence")
     from pathlib import Path
 
-    from ultimate_coders.metainfer_service.app import ServiceConfig
-    from ultimate_coders.metainfer_service.jobs import ContainedJobs
-    from ultimate_coders.metainfer_service.ollama import native_client_identity
+    from ultimate_agents.metainfer_service.app import ServiceConfig
+    from ultimate_agents.metainfer_service.jobs import ContainedJobs
+    from ultimate_agents.metainfer_service.ollama import native_client_identity
 
     from .test_metainfer_service import RuntimeFixture
 
@@ -869,7 +869,7 @@ def attested_fixture(tmp_path, monkeypatch, ollama_peer):
     jobs = ContainedJobs(config, runtime, cgroup_root=tmp_path)
     environment = {
         "METAINFER_AGENT_BACKEND": "codex",
-        "METAINFER_CODEX_BIN": "/opt/uc/ultimate_coders/metainfer_service/coding.py",
+        "METAINFER_CODEX_BIN": "/opt/uc/ultimate_agents/metainfer_service/coding.py",
         "UC_OLLAMA_URL": profile.url,
         "UC_OLLAMA_MODEL": profile.model,
         "UC_OLLAMA_DIGEST": profile.digest,
@@ -880,8 +880,8 @@ def attested_fixture(tmp_path, monkeypatch, ollama_peer):
 def test_hardware_http_and_restart_cache_recheck_live_model_without_new_probe(attested_fixture):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from ultimate_coders.metainfer_service.app import add_contract_routes
-    from ultimate_coders.metainfer_service.jobs import ContainedJobs
+    from ultimate_agents.metainfer_service.app import add_contract_routes
+    from ultimate_agents.metainfer_service.jobs import ContainedJobs
 
     config, jobs, runtime, environment, peer = attested_fixture
     jobs.enable_hardware(environment)
@@ -923,7 +923,7 @@ def test_re_attestation_refuses_legacy_ownership_without_a_state(attested_fixtur
 
 
 def test_attested_context_changes_require_quiescent_ownership(attested_fixture):
-    from ultimate_coders.metainfer_service.jobs import ContainedJobs
+    from ultimate_agents.metainfer_service.jobs import ContainedJobs
 
     config, jobs, runtime, environment, _ = attested_fixture
     configured = {**environment, "UC_OLLAMA_NUM_CTX": "4096"}
@@ -961,7 +961,7 @@ def test_implicit_attested_context_cannot_be_overridden_before_launch(attested_f
 def test_attested_thinking_profile_restarts_but_cannot_change_with_an_owned_writer(
     attested_fixture,
 ):
-    from ultimate_coders.metainfer_service.jobs import ContainedJobs
+    from ultimate_agents.metainfer_service.jobs import ContainedJobs
 
     config, jobs, runtime, environment, _ = attested_fixture
     configured = {**environment, "UC_OLLAMA_THINK": "true"}
@@ -998,7 +998,7 @@ def test_hardware_http_accepts_a_cold_query_but_bounds_stalled_identity(
 
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
-    from ultimate_coders.metainfer_service.app import add_contract_routes
+    from ultimate_agents.metainfer_service.app import add_contract_routes
 
     config, jobs, runtime, environment, _ = attested_fixture
     jobs.enable_hardware(environment)

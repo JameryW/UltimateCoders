@@ -77,7 +77,7 @@ Browser (/tui page)
 
 * Dashboard: `dashboard/src/` — React 19, Vite 8, Tailwind 4, 无路由库
 * OMP TUI: `packages/uc-orchestrator/src/ui/` — 6 个 pi-tui 组件
-* FastAPI: `python/ultimate_coders/dashboard/app.py` — ~1583 行，SSE 端点
+* FastAPI: `python/ultimate_agents/dashboard/app.py` — ~1583 行，SSE 端点
 * Auth: `dashboard/src/hooks/useAuth.ts` — Bearer token, localStorage `uc_dashboard_token`
-* Vite proxy: `/ultimate_coders.*` → `:50051`，需加 `/ws/tui` proxy 规则
+* Vite proxy: `/ultimate_agents.*` → `:50051`，需加 `/ws/tui` proxy 规则
 * 无现有 WebSocket 代码

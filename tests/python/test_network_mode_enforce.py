@@ -21,7 +21,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "python"))
 
-from ultimate_coders.agent.network_mode import (  # noqa: E402
+from ultimate_agents.agent.network_mode import (  # noqa: E402
     NETWORK_MODE_ENFORCE_ENV,
     UNSHARE_NETNS_PREFIX,
     NetworkApplyPlan,
@@ -36,7 +36,7 @@ from ultimate_coders.agent.network_mode import (  # noqa: E402
     set_network_mode_applicator,
     set_restricted_applicator,
 )
-from ultimate_coders.agent.sandbox import (  # noqa: E402
+from ultimate_agents.agent.sandbox import (  # noqa: E402
     NetworkMode,
     SandboxConfig,
     SandboxManager,
@@ -99,7 +99,7 @@ def test_plan_none_uses_unshare_when_supported(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.network_mode.platform_supports_unshare_netns",
+        "ultimate_agents.agent.network_mode.platform_supports_unshare_netns",
         lambda: True,
     )
     plan = plan_network_mode("none", enforce=True)
@@ -112,7 +112,7 @@ def test_plan_none_fail_closed_when_unsupported(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.network_mode.platform_supports_unshare_netns",
+        "ultimate_agents.agent.network_mode.platform_supports_unshare_netns",
         lambda: False,
     )
     with pytest.raises(NetworkModeError, match="Refusing start"):
@@ -160,7 +160,7 @@ def test_injected_applicator_overrides_builtin(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "ultimate_coders.agent.network_mode.platform_supports_unshare_netns",
+        "ultimate_agents.agent.network_mode.platform_supports_unshare_netns",
         lambda: False,
     )
 
@@ -312,7 +312,7 @@ async def test_execute_skips_engine_sandbox_when_enforce_on(
             }
 
         def parse_output(self, result):
-            from ultimate_coders.agent.sandbox import AgentOutput
+            from ultimate_agents.agent.sandbox import AgentOutput
 
             return AgentOutput(
                 summary=result.stdout or result.stderr,
@@ -398,7 +398,7 @@ def test_helpers_only_touch_child_argv_not_worker_sockets() -> None:
     import ast
     import inspect
 
-    import ultimate_coders.agent.network_mode as mod
+    import ultimate_agents.agent.network_mode as mod
 
     src = inspect.getsource(mod)
     tree = ast.parse(src)

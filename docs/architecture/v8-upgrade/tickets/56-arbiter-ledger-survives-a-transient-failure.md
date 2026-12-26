@@ -24,7 +24,7 @@ so "no ledger this time" cannot leak into other paths by accident.
 its ledger, and the second publish produces a `CONFIRMED` receipt. Run against the unfixed
 file it fails (1 failed / 10 passed); with the fix, 11 passed.
 
-**Status:** implemented (`python/ultimate_coders/agent/merge_arbiter.py`,
+**Status:** implemented (`python/ultimate_agents/agent/merge_arbiter.py`,
 `tests/python/test_merge_arbiter_effects.py`)
 
 **Boundary:** the publish that cannot be named is still unrecorded by design — this task

@@ -12,13 +12,13 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import MagicMock, patch
 
-from ultimate_coders.agent.llm import (
+from ultimate_agents.agent.llm import (
     LLMErrorClassification,
     LLMRetryExhaustedError,
     _classify_llm_error,
 )
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.agent.worker import Worker, _build_friendly_error
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.agent.worker import Worker, _build_friendly_error
 
 # ── _classify_llm_error ────────────────────────────────────────
 
@@ -155,7 +155,7 @@ class TestWorkerSetsErrorField:
     """Verify that Worker failure paths populate SubtaskResult.error."""
 
     def _make_worker(self, stub_engine) -> Worker:
-        from ultimate_coders.agent.sandbox import SandboxConfig
+        from ultimate_agents.agent.sandbox import SandboxConfig
 
         # engine=None to avoid auto-MCP registration (faster, no deps)
         return Worker(engine=None, sandbox_config=SandboxConfig())
@@ -193,7 +193,7 @@ class TestWorkerSetsErrorField:
 
             # Patch sleep to make retry delays instant
             with patch(
-                "ultimate_coders.agent.worker.asyncio.sleep",
+                "ultimate_agents.agent.worker.asyncio.sleep",
                 new_callable=MagicMock,
             ) as mock_sleep:
 
@@ -232,7 +232,7 @@ class TestWorkerSetsErrorField:
             worker._publish_event = _noop_pub  # type: ignore[assignment]
 
             with patch(
-                "ultimate_coders.agent.worker.asyncio.sleep",
+                "ultimate_agents.agent.worker.asyncio.sleep",
                 new_callable=MagicMock,
             ) as mock_sleep:
 
@@ -272,7 +272,7 @@ class TestWorkerSetsErrorField:
             worker._publish_event = _noop_pub  # type: ignore[assignment]
 
             with patch(
-                "ultimate_coders.agent.worker.asyncio.sleep",
+                "ultimate_agents.agent.worker.asyncio.sleep",
                 new_callable=MagicMock,
             ) as mock_sleep:
 
@@ -383,7 +383,7 @@ class TestParseLitellmEmptyChoices:
     misclassified as an unknown LLM error."""
 
     def test_empty_choices_returns_empty_response_not_indexerror(self) -> None:
-        from ultimate_coders.agent.llm import LLMClient
+        from ultimate_agents.agent.llm import LLMClient
 
         client = LLMClient()
         # Simulate a provider response with no choices.
@@ -397,7 +397,7 @@ class TestParseLitellmEmptyChoices:
         assert out.stop_reason == "empty_choices"
 
     def test_none_choices_returns_empty_response(self) -> None:
-        from ultimate_coders.agent.llm import LLMClient
+        from ultimate_agents.agent.llm import LLMClient
 
         client = LLMClient()
         resp = MagicMock()

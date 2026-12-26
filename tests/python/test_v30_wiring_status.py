@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent import wiring_status as ws
+from ultimate_agents.agent import wiring_status as ws
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ENV_PATTERN = re.compile(r"^UC_[A-Z0-9_]+$")
@@ -95,7 +95,7 @@ class TestRegistryShape:
 
     def test_modules_live_under_the_package(self) -> None:
         for wiring in ws.WIRINGS:
-            assert wiring.module.startswith("ultimate_coders."), wiring.module
+            assert wiring.module.startswith("ultimate_agents."), wiring.module
 
     def test_summaries_are_sentences(self) -> None:
         for wiring in ws.WIRINGS:
@@ -139,7 +139,7 @@ class TestRegistryMatchesCode:
 
     def test_prerequisites_are_declared_by_some_module(self) -> None:
         declared = set()
-        for path in (REPO_ROOT / "python" / "ultimate_coders").rglob("*.py"):
+        for path in (REPO_ROOT / "python" / "ultimate_agents").rglob("*.py"):
             try:
                 declared.update(_module_constants(path).values())
             except SyntaxError:  # pragma: no cover - the package parses

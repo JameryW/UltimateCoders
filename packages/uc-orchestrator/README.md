@@ -1,6 +1,6 @@
-# @ultimate-coders/uc-orchestrator
+# @ultimate-agents/uc-orchestrator
 
-UltimateCoders Orchestrator extension for oh-my-pi.
+UltimateAgents Orchestrator extension for oh-my-pi.
 
 ## Commands
 

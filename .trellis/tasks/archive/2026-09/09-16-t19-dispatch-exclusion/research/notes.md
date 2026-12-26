@@ -83,7 +83,7 @@ Base: ["code", "search", "memory", "test", "decompose", "review"]
 
 若照此推理，就会得出「**每个** worker 默认都持有 `review` ⇒ 只要部署里只有一个 worker，T19 的硬门就会让所有 review 节点**永久卡在 PENDING**」——这是一条会写进票面与记忆、且看起来很有说服力的**错误**结论。
 
-去读一手代码（`python/ultimate_coders/agent/worker.py:433-448`）后发现它**恰好相反**：
+去读一手代码（`python/ultimate_agents/agent/worker.py:433-448`）后发现它**恰好相反**：
 
 ```python
 caps = ["code", "search", "memory", "test", "decompose"]

@@ -13,7 +13,7 @@ Medium thoroughness. Grounded on post-T15 code in `/workspace` (NetworkMode enfo
 | Wire | `SandboxManager._execute_subprocess` after `build_child_env`; engine bypass closed when enforce on |
 | Defaults | `SandboxConfig.network = Full`; `DSEC_DEFAULTS["network"] = Full`; `nats_worker` builds `SandboxConfig(...)` with no network override |
 
-Key API already present for T16 (`python/ultimate_coders/agent/network_mode.py`):
+Key API already present for T16 (`python/ultimate_agents/agent/network_mode.py`):
 
 - `set_restricted_applicator(applicator)` — process-global Restricted planner seam
 - `NetworkApplyPlan(mode, argv_prefix, backend)`
@@ -167,10 +167,10 @@ Gateway (`UC_GATEWAY_ADDR`) and NATS URLs stay off this list by design.
 
 ## 10. Related paths
 
-- `python/ultimate_coders/agent/network_mode.py`
-- `python/ultimate_coders/agent/sandbox.py` (`SandboxConfig`, `SandboxManager.__init__`, `_execute_subprocess`)
-- `python/ultimate_coders/agent/sandbox_dsec.py` (`DSEC_DEFAULTS`, `dsec_sandbox_config`)
-- `python/ultimate_coders/nats_worker.py` (SandboxConfig construction)
+- `python/ultimate_agents/agent/network_mode.py`
+- `python/ultimate_agents/agent/sandbox.py` (`SandboxConfig`, `SandboxManager.__init__`, `_execute_subprocess`)
+- `python/ultimate_agents/agent/sandbox_dsec.py` (`DSEC_DEFAULTS`, `dsec_sandbox_config`)
+- `python/ultimate_agents/nats_worker.py` (SandboxConfig construction)
 - `tests/python/test_network_mode_enforce.py`
 - `.trellis/spec/backend/network-mode-spec.md` (extend or add allowlist section)
 - Ticket 16 / D8 / spec-p2 Seam H

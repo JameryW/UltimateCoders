@@ -110,8 +110,8 @@
 ### R6: 死文件
 
 ```bash
-rm python/ultimate_coders/dashboard/templates/index.html
-rm python/ultimate_coders/dashboard/static/dashboard.js
+rm python/ultimate_agents/dashboard/templates/index.html
+rm python/ultimate_agents/dashboard/static/dashboard.js
 ```
 
 ## Technical Notes
@@ -132,4 +132,4 @@ rm python/ultimate_coders/dashboard/static/dashboard.js
 | `dashboard/src/components/panels/CircuitBreakerPanel.tsx` | R4 engine metrics |
 | `dashboard/src/components/panels/SchedulerPanel.tsx` | R6 timezone |
 | `dashboard/src/App.tsx` | R5 错误可见化 |
-| `python/ultimate_coders/dashboard/` | R6 死文件 |
+| `python/ultimate_agents/dashboard/` | R6 死文件 |

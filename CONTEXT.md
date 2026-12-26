@@ -1,6 +1,6 @@
-# UltimateCoders
+# UltimateAgents
 
-Single-context domain vocabulary for UltimateCoders: orchestration nouns agents
+Single-context domain vocabulary for UltimateAgents: orchestration nouns agents
 must use consistently. Humans own this file; agents must not rewrite it.
 
 ## Language

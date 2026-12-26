@@ -63,13 +63,13 @@
 | `dashboard/src/types/dashboard.ts` | #2 SubtaskSummary 扩展 |
 | `dashboard/src/hooks/useDashboard.ts` | #2 mergeSubtaskEvent, #3 去重 |
 | `dashboard/src/hooks/useDashboardGrpc.ts` | #9 SSE fallback |
-| `python/ultimate_coders/agent/worker.py` | #1 stdout 解析, #6 checkpoint |
-| `python/ultimate_coders/agent/orchestrator.py` | #5 自动调度, #7 事件 version |
-| `python/ultimate_coders/nats_worker.py` | #5 移除手动调度, #8 心跳超时 |
+| `python/ultimate_agents/agent/worker.py` | #1 stdout 解析, #6 checkpoint |
+| `python/ultimate_agents/agent/orchestrator.py` | #5 自动调度, #7 事件 version |
+| `python/ultimate_agents/nats_worker.py` | #5 移除手动调度, #8 心跳超时 |
 | `crates/uc-grpc/src/dashboard_service.rs` | #4 增量推送 |
 | `crates/uc-grpc/src/local_worker.rs` | #7 WorkerTaskEvent version |
-| `python/ultimate_coders/local_worker.py` | #7 ForwardingEventEmitter version |
-| `python/ultimate_coders/dashboard/app.py` | #9 SSE 端点已存在 |
+| `python/ultimate_agents/local_worker.py` | #7 ForwardingEventEmitter version |
+| `python/ultimate_agents/dashboard/app.py` | #9 SSE 端点已存在 |
 
 ### 去重策略
 

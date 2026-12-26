@@ -9,13 +9,13 @@
 * `run-omp.sh` 当前 `--server` 是可选 flag（`START_SERVER=false`），不传则不启动 gRPC server
 * `uc_task` tool（`task-bridge.ts`）通过 `GrpcBridge` 走 HTTP→gRPC-Web 调 `localhost:50051`
 * gRPC server 启动后，`LocalWorkerBridge` 在首次 `submit_task` 时懒启动 Python worker（`ensure_local_worker`）
-* Python worker 是 `ultimate_coders.local_worker` 模块，通过 stdin/stdout JSON-RPC 通信
-* Worker 需要 `ultimate_coders` Python package 已构建（maturin develop）
+* Python worker 是 `ultimate_agents.local_worker` 模块，通过 stdin/stdout JSON-RPC 通信
+* Worker 需要 `ultimate_agents` Python package 已构建（maturin develop）
 * `UC_WORKER_PYTHON` env var 控制 Python 路径，默认 fallback chain: `.venv/bin/python3` → `python3`
 
 ## Assumptions (temporary)
 
-* 用户运行 `run-omp.sh` 时，`.venv` 已存在且 `ultimate_coders` 已构建
+* 用户运行 `run-omp.sh` 时，`.venv` 已存在且 `ultimate_agents` 已构建
 * 不需要 NATS 即可让 local worker 正常工作（当前代码已支持无 NATS 模式）
 
 ## Open Questions
@@ -60,4 +60,4 @@
 
 * 关键文件：`run-omp.sh`, `crates/uc-grpc/src/local_worker.rs`, `crates/uc-grpc/src/server.rs`
 * `GrpcBridge` 默认 `serverUrl: "http://localhost:50051"`
-* `LocalWorkerBridge` 用 `resolve_python_bin()` 找 Python，spawn `python -m ultimate_coders.local_worker`
+* `LocalWorkerBridge` 用 `resolve_python_bin()` 找 Python，spawn `python -m ultimate_agents.local_worker`

@@ -239,7 +239,7 @@ let embedding = match self.embedding_service.embed_single(&content_text).await {
 
 ## gRPC Fallback Mode
 
-The Python `Engine` class supports automatic gRPC-to-local fallback (`python/ultimate_coders/engine.py`):
+The Python `Engine` class supports automatic gRPC-to-local fallback (`python/ultimate_agents/engine.py`):
 
 ### Configuration
 
@@ -313,7 +313,7 @@ gRPC health reflection (`tonic-health`) is also registered, allowing standard `g
 
 ## ResultAggregator (post-wave conflict surfacing)
 
-The `ResultAggregator` (`python/ultimate_coders/agent/aggregator.py`) runs at task completion (`orchestrator._update_task_status`), BEFORE `MergeArbiter`. It's **advisory only** — surfaces same-file conflicts via in-memory 3-way merge, does NOT write merged content (`MergeArbiter` remains the sole writer).
+The `ResultAggregator` (`python/ultimate_agents/agent/aggregator.py`) runs at task completion (`orchestrator._update_task_status`), BEFORE `MergeArbiter`. It's **advisory only** — surfaces same-file conflicts via in-memory 3-way merge, does NOT write merged content (`MergeArbiter` remains the sole writer).
 
 ### Empty-diff data-loss class
 

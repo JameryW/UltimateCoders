@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.latent_sift import (
+from ultimate_agents.acceptance.latent_sift import (
     UC_LATENT_SIFT,
     ChannelTrace,
     ExperienceBank,

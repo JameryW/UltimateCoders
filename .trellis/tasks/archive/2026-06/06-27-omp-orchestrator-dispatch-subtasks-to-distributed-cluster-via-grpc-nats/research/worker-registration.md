@@ -12,9 +12,9 @@
 |---|---|
 | `crates/uc-grpc/src/server.rs` | TaskStore with worker_heartbeats tracking |
 | `crates/uc-grpc/src/dashboard_service.rs` | ListWorkers RPC (NATS passthrough + heartbeat fallback) |
-| `python/ultimate_coders/nats_worker.py` | NatsWorker heartbeat publishing + remote worker discovery |
-| `python/ultimate_coders/agent/orchestrator.py` | Python Orchestrator register_worker + refresh_heartbeat |
-| `python/ultimate_coders/agent/worker.py` | Worker.get_info() + send_heartbeat() |
+| `python/ultimate_agents/nats_worker.py` | NatsWorker heartbeat publishing + remote worker discovery |
+| `python/ultimate_agents/agent/orchestrator.py` | Python Orchestrator register_worker + refresh_heartbeat |
+| `python/ultimate_agents/agent/worker.py` | Worker.get_info() + send_heartbeat() |
 
 ### Registration Model
 

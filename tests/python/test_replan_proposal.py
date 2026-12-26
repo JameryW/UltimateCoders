@@ -17,19 +17,19 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.proactive_bridge import (
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.proactive_bridge import (
     OP_PROPOSAL_SUBMIT,
     evaluation_context,
     propose_on_stall,
 )
-from ultimate_coders.proactive.evaluator import (
+from ultimate_agents.proactive.evaluator import (
     REPLAN_PROPOSAL_ENFORCE_ENV,
     ProactiveEvaluator,
     ProposalKind,
     replan_proposal_enforce_enabled,
 )
-from ultimate_coders.proactive.modes import ProactiveMode
+from ultimate_agents.proactive.modes import ProactiveMode
 
 
 class FakeClient:
@@ -146,7 +146,7 @@ def test_replan_evidence_omits_missing_digest(monkeypatch: pytest.MonkeyPatch) -
 def test_proposal_kind_replan_token_lockstep() -> None:
     assert ProposalKind.REPLAN.value == "replan"
     assert "replan" in (
-        __import__("ultimate_coders.proactive.evaluator", fromlist=["PROPOSAL_KIND_TOKENS"])
+        __import__("ultimate_agents.proactive.evaluator", fromlist=["PROPOSAL_KIND_TOKENS"])
     ).PROPOSAL_KIND_TOKENS
 
 

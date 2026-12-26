@@ -16,22 +16,22 @@ import json
 
 import httpx
 import pytest
-from ultimate_coders.effect_ledger import (
+from ultimate_agents.effect_ledger import (
     NAMESPACE,
     EffectLedger,
     EffectStatus,
     stable_effect_id,
 )
-from ultimate_coders.inference.adapter import (
+from ultimate_agents.inference.adapter import (
     EFFECT_LEDGER_METAINFER_CONTROL_ENV,
     EFFECT_LEDGER_METAINFER_ENV,
     MetaInferAdapter,
     MetaInferError,
     RemoteStateUncertainError,
 )
-from ultimate_coders.inference.models import InferenceTaskType, MetaInferTask
-from ultimate_coders.inference.service_contract import CONTRACT_VERSION
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.inference.models import InferenceTaskType, MetaInferTask
+from ultimate_agents.inference.service_contract import CONTRACT_VERSION
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture

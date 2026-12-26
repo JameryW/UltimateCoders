@@ -10,7 +10,7 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/nats_worker.py` | NATS worker: bridges gRPC TaskService with Python Orchestrator |
+| `python/ultimate_agents/nats_worker.py` | NATS worker: bridges gRPC TaskService with Python Orchestrator |
 | `crates/uc-grpc/src/server.rs` | Rust NATS subscriber, heartbeat monitor, dedup logic |
 | `packages/uc-orchestrator/src/orchestrator/control-signal-subscriber.ts` | TS NATS client for control signals |
 

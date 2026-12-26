@@ -55,7 +55,7 @@ filesystem reconciliation, so a mock would only re-assert the code under test):
 
 The first two fail on the unfixed file; the third passes either way, which is the point.
 
-**Status:** implemented (`python/ultimate_coders/agent/workspace.py`,
+**Status:** implemented (`python/ultimate_agents/agent/workspace.py`,
 `tests/python/test_workspace_cleanup.py`)
 
 **Boundary:** the "stale" decision is unchanged (a directory that is not referenced by an

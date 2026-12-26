@@ -9,14 +9,14 @@ whose push verdict is known. The gate must deny without mutating anything.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.gate import (
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.gate import (
     REASON_INTEGRATION_MISSING,
     REASON_PUSH_UNKNOWN,
     REASON_VALIDATION_FAILED,
     REASON_VALIDATION_MISSING,
 )
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     ClaimStatus,
     EvidenceKind,
@@ -25,8 +25,8 @@ from ultimate_coders.knowledge.model import (
     ValidationResult,
     Visibility,
 )
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 REVISION = "a" * 40
 BASE_REVISION = "b" * 40

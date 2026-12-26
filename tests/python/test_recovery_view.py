@@ -13,9 +13,9 @@ depends on:
 
 from __future__ import annotations
 
-from ultimate_coders.agent.context_compiler import Tier, estimate_tokens
-from ultimate_coders.knowledge.model import AttemptRef
-from ultimate_coders.knowledge.recovery import (
+from ultimate_agents.agent.context_compiler import Tier, estimate_tokens
+from ultimate_agents.knowledge.model import AttemptRef
+from ultimate_agents.knowledge.recovery import (
     DEFAULT_MAX_ROUNDS,
     MAX_HYPOTHESES,
     MAX_PATHS_PER_ROUND,

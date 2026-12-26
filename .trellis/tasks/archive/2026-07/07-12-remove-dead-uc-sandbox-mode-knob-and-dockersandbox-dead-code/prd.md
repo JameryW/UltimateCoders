@@ -6,7 +6,7 @@ Task `07-12-route-multi-agent-step-subtasks-to-capable-workers` (PR #236,
 merged `3916e0aa`) researched the sandbox execution path and documented two
 dead artifacts as **Out of scope (separate cleanup)**:
 
-> Out of scope: building the dead `ultimate-coders/sandbox:latest` image;
+> Out of scope: building the dead `ultimate-agents/sandbox:latest` image;
 > reviving DockerSandbox; removing the dead `UC_SANDBOX_MODE` knob
 > (separate cleanup).
 
@@ -16,16 +16,16 @@ This task is that separate cleanup.
 
 - `crates/uc-engine/src/sandbox/docker.rs` (440 lines) — defines `DockerSandbox`
   struct + `Sandbox` impl. Hardcodes `DEFAULT_SANDBOX_IMAGE =
-  "ultimate-coders/sandbox:latest"` (docker.rs:21). No Dockerfile produces
+  "ultimate-agents/sandbox:latest"` (docker.rs:21). No Dockerfile produces
   this image (confirmed in prior research `sandbox-image-clis.md`).
 - `DockerSandbox` is re-exported at `crates/uc-engine/src/lib.rs:76` but
   **never instantiated** anywhere in the workspace (grep `DockerSandbox::`
   / `DockerSandbox()` → 0 hits outside docker.rs/mod.rs themselves). No
   Python binding (`uc-python` has no `DockerSandbox` export).
 - Production always uses `SubprocessSandbox`:
-  - `python/ultimate_coders/nats_worker.py:834` hardcodes
+  - `python/ultimate_agents/nats_worker.py:834` hardcodes
     `backend="subprocess"`.
-  - `python/ultimate_coders/agent/sandbox.py:56` default `backend="subprocess"`.
+  - `python/ultimate_agents/agent/sandbox.py:56` default `backend="subprocess"`.
 - `UC_SANDBOX_MODE` env var: **no Python or Rust code reads it**
   (`grep -rn UC_SANDBOX_MODE` in `.py`/`.rs` → 0 hits). It appears only as
   `UC_SANDBOX_MODE: "subprocess"` in `docker/docker-compose.yml:245,290`

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.cer_predictor import (
+from ultimate_agents.acceptance.cer_predictor import (
     UC_CER_PREDICTOR,
     CerPredictor,
     HistoricalTask,

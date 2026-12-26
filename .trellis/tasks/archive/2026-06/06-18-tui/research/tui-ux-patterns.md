@@ -292,7 +292,7 @@ Most terminal tools use:
 
 ### What's Realistic for Ink v5
 
-- **Config file approach**: Use `conf` (v15) for XDG-compliant JSON config at `~/.config/ultimate-coders/tui.json`. This handles:
+- **Config file approach**: Use `conf` (v15) for XDG-compliant JSON config at `~/.config/ultimate-agents/tui.json`. This handles:
   - gRPC server address (default: `localhost:50051`)
   - Symbol mode (unicode/ascii/auto)
   - Message cap (default: 2000)
@@ -364,7 +364,7 @@ Most terminal tools use:
   1. **Theme object**: Create a `Theme` interface with semantic color tokens (e.g., `success`, `error`, `warning`, `info`, `muted`, `accent`, `primary`). Map these to actual colors based on a theme selection.
   2. **2-3 built-in themes**: "default" (current colors), "high-contrast" (brighter colors for readability), "monochrome" (no colors, only bold/dim).
   3. **OSC 11 probe**: On startup, query terminal background color. If background is dark (RGB avg < 128), use default theme; if light, use high-contrast or light theme. Fallback to config setting.
-  4. **Config file theme setting**: `theme: "auto" | "dark" | "light" | "high-contrast" | "mono"` in `~/.config/ultimate-coders/tui.json`.
+  4. **Config file theme setting**: `theme: "auto" | "dark" | "light" | "high-contrast" | "mono"` in `~/.config/ultimate-agents/tui.json`.
   5. **Slash command**: `/theme` to show current theme, `/theme <name>` to switch.
 - **Not realistic**: Full custom color mapping like lazygit (too many color tokens for our UI size); Sublime/TextMate-compatible syntax themes (overkill for terminal code rendering).
 
@@ -417,9 +417,9 @@ Most terminal tools use:
 
 ### What's Realistic for Ink v5
 
-- **Session log file**: On TUI startup, create a timestamped log file at `~/.local/share/ultimate-coders/sessions/YYYY-MM-DD-HHMMSS.log`. Append each ChatMessage as it arrives (plain text with timestamps). This provides an audit trail without any UI.
+- **Session log file**: On TUI startup, create a timestamped log file at `~/.local/share/ultimate-agents/sessions/YYYY-MM-DD-HHMMSS.log`. Append each ChatMessage as it arrives (plain text with timestamps). This provides an audit trail without any UI.
 - **Slash command for export**:
-  - `/export` -- write full session to `~/.local/share/ultimate-coders/sessions/` as markdown
+  - `/export` -- write full session to `~/.local/share/ultimate-agents/sessions/` as markdown
   - `/export --json` -- JSONL format (one JSON object per message)
   - `/copy <message-id>` -- copy selected message text to clipboard via OSC 52
 - **Clipboard copy**: Use OSC 52 escape sequence as primary method (works in tmux/screen). Fallback to `clipboardy` for environments where OSC 52 is not supported. The TUI already writes raw escape sequences for cursor control; adding OSC 52 is consistent.

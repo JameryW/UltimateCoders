@@ -31,7 +31,7 @@ import pathlib
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-TARGET = REPO / "python" / "ultimate_coders"
+TARGET = REPO / "python" / "ultimate_agents"
 
 #: Calls whose argument is an awaited-anyway handle.
 AWAIT_HELPERS = frozenset({"shield", "gather", "wait", "wait_for", "wait_for_first"})

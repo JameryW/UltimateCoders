@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.agent.ecloop_gate import (
+from ultimate_agents.agent.ecloop_gate import (
     DEFAULT_MAX_BLOCKS,
     ECLoopGate,
     EvidenceGap,

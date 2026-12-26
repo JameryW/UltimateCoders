@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.knowledge.decision_clarifier import (
+from ultimate_agents.knowledge.decision_clarifier import (
     DECISION_CLARIFIER_ENV,
     DecisionClarifier,
     DecisionParameter,

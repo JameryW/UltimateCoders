@@ -31,7 +31,7 @@ the recovered workspace stayed held** — after the lease had already been marke
 test and the isolation test fail — the latter with the `RuntimeError` escaping the loop
 (2 failed / 4 passed). With the change: 6 passed.
 
-**Status:** implemented (`python/ultimate_coders/inference/reconcile.py`,
+**Status:** implemented (`python/ultimate_agents/inference/reconcile.py`,
 `tests/python/test_workspace_recovery.py`)
 
 **Boundary:** the guards themselves are unchanged — this task adds the missing evidence and

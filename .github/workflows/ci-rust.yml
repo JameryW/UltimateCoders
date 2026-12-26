@@ -110,18 +110,18 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: ultimate_coders
-          POSTGRES_PASSWORD: ultimate_coders
-          POSTGRES_DB: ultimate_coders
+          POSTGRES_USER: ultimate_agents
+          POSTGRES_PASSWORD: ultimate_agents
+          POSTGRES_DB: ultimate_agents
         ports:
           - "5432:5432"
         options: >-
-          --health-cmd "pg_isready -U ultimate_coders"
+          --health-cmd "pg_isready -U ultimate_agents"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      UC_PG_URL: postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders
+      UC_PG_URL: postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -162,8 +162,8 @@ jobs:
     # Only run on main pushes or manual trigger to avoid PR noise from infra flakiness
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     env:
-      UC_PG_URL: postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders
-      UC_PG_URL_TEST: postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders
+      UC_PG_URL: postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents
+      UC_PG_URL_TEST: postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents
       UC_QDRANT_URL: http://127.0.0.1:6334
       UC_TIKV_PD_ENDPOINTS: 127.0.0.1:2379
       UC_NATS_TEST_URL: nats://127.0.0.1:4222

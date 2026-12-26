@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.repo_atlas_view import (
+from ultimate_agents.search.repo_atlas_view import (
     REPO_ATLAS_VIEW_ENABLED_ENV,
     RepoAtlasController,
     RepoGraph,

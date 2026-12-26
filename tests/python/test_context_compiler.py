@@ -12,7 +12,7 @@ import random
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent.context_compiler import (
+from ultimate_agents.agent.context_compiler import (
     DEFAULT_TOKEN_METER,
     ContextItem,
     Tier,
@@ -25,7 +25,7 @@ from ultimate_coders.agent.context_compiler import (
     register_token_meter,
     resolve_token_meter,
 )
-from ultimate_coders.agent.state_sync import ContextInjector
+from ultimate_agents.agent.state_sync import ContextInjector
 
 
 def _item(item_id: str, tier: Tier, content: str, **kwargs) -> ContextItem:

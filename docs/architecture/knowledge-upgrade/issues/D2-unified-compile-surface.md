@@ -17,7 +17,7 @@ Decided: 2026-11-15
 
 1. **单一编译面**：`from_dependency_results()` 与 `from_gateway_context_block()`
    只是适配器，把输入变成 `ContextItem`；预算分配、内容去重、风险预留、tier 打包
-   只在 `compile_context` 里做一次（`python/ultimate_coders/agent/context_compiler.py`）。
+   只在 `compile_context` 里做一次（`python/ultimate_agents/agent/context_compiler.py`）。
 2. **manifest 无缺口**：两条路径之外，`from_search_block()` / `from_hy_memory_block()`
    同样并入同一次编译；`self._last_context_manifest = manifest.summary()` 与
    `await self._record_context_manifest(...)` 在两条路径上都执行。理由写在代码注释里：
@@ -28,7 +28,7 @@ Decided: 2026-11-15
    （`tests/python/test_context_compiler.py`）。
 4. **预算常量**：`UC_CONTEXT_BUDGET_TOKENS`，默认 2000
    （`worker.py::_context_budget_tokens`）；审计落库 key 仍是 `task:subtask:attempt`
-   （`ContextManifestOutbox`，`python/ultimate_coders/context_outbox.py`）。
+   （`ContextManifestOutbox`，`python/ultimate_agents/context_outbox.py`）。
 
 ## Why
 

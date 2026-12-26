@@ -13,7 +13,7 @@
 
 import type { ThemeColor } from "@oh-my-pi/pi-coding-agent";
 
-// ponytail: markers must stay in sync with python/ultimate_coders/agent/llm.py
+// ponytail: markers must stay in sync with python/ultimate_agents/agent/llm.py
 // _TRANSIENT_RETRY_MARKERS and _PERMANENT_ERROR_MARKERS.
 const TRANSIENT_MARKERS = [
 	"瞬时错误", // "transient error" in Chinese (from worker.py friendly summary)

@@ -5,6 +5,7 @@ members = [
     "crates/uc-engine",
     "crates/uc-grpc",
     "crates/uc-grpc-server",
+    "crates/uc-media",
     "crates/uc-python",
 ]
 
@@ -66,4 +67,4 @@ serde_yaml = "0.9"
 version = "0.2.1"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/JameryW/UltimateCoders"
+repository = "https://github.com/JameryW/UltimateAgents"

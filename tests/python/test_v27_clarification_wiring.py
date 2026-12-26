@@ -5,15 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.clarification_context import (
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.clarification_context import (
     CLARIFIER_ENV,
     clarification_context_enabled,
     clarification_plan,
     render_plan,
 )
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker
 
 PERCEPTION_ENV = "UC_PERCEPTION_PASS"
 

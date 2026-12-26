@@ -12,9 +12,9 @@ from unittest.mock import MagicMock
 
 import pytest
 from starlette.requests import Request
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.effect_ledger import EffectLedger, EffectStatus, stable_effect_id
+from ultimate_agents.runtime_state import RuntimeState
 
 
 def _request(query: str = "", host: str = "127.0.0.1") -> Request:

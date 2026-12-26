@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.memory import mem_sidecar, memory
+from ultimate_agents.memory import mem_sidecar, memory
 
 ENV = mem_sidecar.MEM_SIDECAR_ENV
 CONFIDENCE_ENV = mem_sidecar.MEM_SIDECAR_CONFIDENCE_ENV
@@ -57,9 +57,9 @@ class _FakeSidecar:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyMemSidecar = _FakeSidecar  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -149,7 +149,7 @@ def test_low_score_without_lexical_journal_keeps_semantic_results(
 
 
 def test_pyo3_binding_routes_and_exposes_hooks_prefetch() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     sidecar_cls = getattr(core, "PyMemSidecar", None)
     if sidecar_cls is None:
         pytest.skip("PyO3 MemSidecar binding not built in this environment")

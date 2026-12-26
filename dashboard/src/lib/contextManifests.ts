@@ -2,7 +2,7 @@
  * Context-manifest trail helpers.
  *
  * The runtime records one summary per compile under the key
- * `task:subtask:attempt` (python/ultimate_coders/context_outbox.py). This
+ * `task:subtask:attempt` (python/ultimate_agents/context_outbox.py). This
  * module turns those records into something a human can scan. The summary
  * carries no prompt content -- only counts, budgets and drop reasons -- so
  * every formatter here reads known fields and never an arbitrary blob.

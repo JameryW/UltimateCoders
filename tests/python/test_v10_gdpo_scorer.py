@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.gdpo_scorer import (
+from ultimate_agents.acceptance.gdpo_scorer import (
     ComponentScores,
     GDPOGroup,
     GDPOWeight,

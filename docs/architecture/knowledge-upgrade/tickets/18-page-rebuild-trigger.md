@@ -9,7 +9,7 @@ claim 检索面 T14）。
 **Blocked by:** T04（补丁链）、T07/T08（证据与门）、T12（集成收据）、T14（读面）、
 T16（读面聚合页面计数）
 **Spec:** [spec-p3.md](../spec-p3.md)、[spec-p0.md](../spec-p0.md)（P4 是投影，不参与 Stage A–E）
-**Status:** implemented（`python/ultimate_coders/knowledge/integration.py::_rebuild_pages`；
+**Status:** implemented（`python/ultimate_agents/knowledge/integration.py::_rebuild_pages`；
 `knowledge/pages.py::rebuild(..., binding=...)`；`tests/python/test_merge_arbiter_knowledge.py`
 新增重建/幂等/失败隔离用例，`tests/python/test_knowledge_pages.py` 新增显式 binding
 覆盖用例）

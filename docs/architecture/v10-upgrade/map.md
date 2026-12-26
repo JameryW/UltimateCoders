@@ -10,25 +10,25 @@ mandate store.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` (Python read-model) | wired (Python read-model) |
-| PerceptionPass | `python/ultimate_coders/agent/planner.py` | `UC_PERCEPTION_PASS` | worker `_apply_perception_pass` | wired |
-| Plan critic | `python/ultimate_coders/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight + opt-in fail-fast (static targets) | wired (preflight) |
-| Prefix context assembly | `python/ultimate_coders/search/context_assembler.py`, `python/ultimate_coders/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples (harness system prefix outside) | wired (opt-in) |
-| Anti-pattern gate | `python/ultimate_coders/acceptance/anti_pattern_gate.py` | `UC_ANTI_PATTERN_GATE` | worker `_verify_output_anti_patterns` | wired |
-| Mutation augmentation | `python/ultimate_coders/acceptance/mutation_augment.py`, `python/ultimate_coders/acceptance/mutation_cli.py` | `UC_MUTATION_AUGMENT` | acceptance dataset CLI (`python -m ultimate_coders.acceptance.mutation_cli`) | wired (CLI dataset builder) |
+| Boundary contract | `crates/uc-types/src/contract.rs`, `crates/uc-engine/src/lib.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_agents/agent/boundary_contract.py` | `UC_BOUNDARY_CONTRACT`, `UC_BOUNDARY_CONTRACT_ENFORCE` | worker `_apply_perception_pass` / `_verify_output_boundary`; gateway `boundary_admission` / `BoundaryContract::challenge` (Python read-model) | wired (Python read-model) |
+| PerceptionPass | `python/ultimate_agents/agent/planner.py` | `UC_PERCEPTION_PASS` | worker `_apply_perception_pass` | wired |
+| Plan critic | `python/ultimate_agents/agent/planner_critic.py` | `UC_PLANNER_CRITIC` | worker PerceptionPass preflight + opt-in fail-fast (static targets) | wired (preflight) |
+| Prefix context assembly | `python/ultimate_agents/search/context_assembler.py`, `python/ultimate_agents/agent/harness_local_loop.py` | `UC_PREFIX_CONTEXT_ASSEMBLY` | worker prompt assembly + provider cache samples (harness system prefix outside) | wired (opt-in) |
+| Anti-pattern gate | `python/ultimate_agents/acceptance/anti_pattern_gate.py` | `UC_ANTI_PATTERN_GATE` | worker `_verify_output_anti_patterns` | wired |
+| Mutation augmentation | `python/ultimate_agents/acceptance/mutation_augment.py`, `python/ultimate_agents/acceptance/mutation_cli.py` | `UC_MUTATION_AUGMENT` | acceptance dataset CLI (`python -m ultimate_agents.acceptance.mutation_cli`) | wired (CLI dataset builder) |
 | SWE-Prime | `packages/uc-orchestrator/src/rl/swe_prime.ts`, `packages/uc-orchestrator/src/rl/task_trajectory.ts` | `UC_SWE_PRIME`, `UC_SWE_PRIME_EXPORT_DIR` | orchestrator progress collector → task completion → optional JSONL export | wired (orchestrator diagnostic + segment export) |
 | Failure heatmap | `dashboard/src/lib/failureHeatmap.ts`, `dashboard/src/components/FailureHeatmap.tsx` | n/a (presentation) | dashboard overview failure panel | wired (overview feed) |
-| AgentRadio | `python/ultimate_coders/agent/radio.py` | `UC_AGENT_RADIO` | worker tool/step boundary + outbound NATS + inbound JSONL spool | wired (local harness + outbound/inbound NATS spool) |
-| ExecCritic | `python/ultimate_coders/acceptance/exec_critic.py` | `UC_EXEC_CRITIC` | worker declared test-artifact gate (enforced opt-in) | wired (opt-in) |
-| RETRACE | `python/ultimate_coders/acceptance/retrace_verifier.py` | `UC_RETRACE_VERIFIER` | worker diagnostic | wired (diagnostic) |
-| Drift monitor | `python/ultimate_coders/agent/drift_monitor.py` | `UC_DRIFT_MONITOR` | local-harness loop (`drift_advisor`) | wired (local harness) |
-| Cumulative regression | `crates/uc-engine/src/dag.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_coders/agent/orchestrator.py` | n/a (observed-data gate) | gateway result-ingestion gate + Python orchestrator completion gate; Rust plan remains canonical | wired (gateway + Python orchestrator) |
-| Dockerless verifier | `python/ultimate_coders/acceptance/dockerless_verifier.py` | `UC_DOCKERLESS_VERIFIER` | Oracle fallback / TITO filter | wired (diagnostic) |
-| ECLoop gate | `python/ultimate_coders/agent/ecloop_gate.py` | `UC_ECLOOP_GATE` | local-harness edit/submit tool boundary | wired (local harness) |
+| AgentRadio | `python/ultimate_agents/agent/radio.py` | `UC_AGENT_RADIO` | worker tool/step boundary + outbound NATS + inbound JSONL spool | wired (local harness + outbound/inbound NATS spool) |
+| ExecCritic | `python/ultimate_agents/acceptance/exec_critic.py` | `UC_EXEC_CRITIC` | worker declared test-artifact gate (enforced opt-in) | wired (opt-in) |
+| RETRACE | `python/ultimate_agents/acceptance/retrace_verifier.py` | `UC_RETRACE_VERIFIER` | worker diagnostic | wired (diagnostic) |
+| Drift monitor | `python/ultimate_agents/agent/drift_monitor.py` | `UC_DRIFT_MONITOR` | local-harness loop (`drift_advisor`) | wired (local harness) |
+| Cumulative regression | `crates/uc-engine/src/dag.rs`, `crates/uc-grpc/src/server.rs`, `python/ultimate_agents/agent/orchestrator.py` | n/a (observed-data gate) | gateway result-ingestion gate + Python orchestrator completion gate; Rust plan remains canonical | wired (gateway + Python orchestrator) |
+| Dockerless verifier | `python/ultimate_agents/acceptance/dockerless_verifier.py` | `UC_DOCKERLESS_VERIFIER` | Oracle fallback / TITO filter | wired (diagnostic) |
+| ECLoop gate | `python/ultimate_agents/agent/ecloop_gate.py` | `UC_ECLOOP_GATE` | local-harness edit/submit tool boundary | wired (local harness) |
 | TRACE credit | `packages/uc-orchestrator/src/rl/trace_credit.ts`, `packages/uc-orchestrator/src/rl/trace_runtime.ts` | `UC_TRACE_LOGPROBS` | worker turn likelihoods → orchestrator collector (diagnostic credit) | wired (diagnostic) |
-| Observed test execution | `python/ultimate_coders/acceptance/test_execution.py` | `UC_TEST_EXECUTION` | worker observed F2P/P2P delta + opt-in enforce gate | wired (opt-in) |
-| GDPO + skills | `python/ultimate_coders/acceptance/gdpo_scorer.py`, `python/ultimate_coders/knowledge/skill_curriculum.py` | `UC_GDPO_SCORER`, `UC_SKILL_CURRICULUM` | worker declared/observed acceptance scores + validated skill-card injection | wired (opt-in) |
-| SWE-Doctor | `python/ultimate_coders/acceptance/swe_doctor_diag.py` | `UC_SWE_DOCTOR` | worker failed-run diagnosis + retry context | wired (diagnostic) |
+| Observed test execution | `python/ultimate_agents/acceptance/test_execution.py` | `UC_TEST_EXECUTION` | worker observed F2P/P2P delta + opt-in enforce gate | wired (opt-in) |
+| GDPO + skills | `python/ultimate_agents/acceptance/gdpo_scorer.py`, `python/ultimate_agents/knowledge/skill_curriculum.py` | `UC_GDPO_SCORER`, `UC_SKILL_CURRICULUM` | worker declared/observed acceptance scores + validated skill-card injection | wired (opt-in) |
+| SWE-Doctor | `python/ultimate_agents/acceptance/swe_doctor_diag.py` | `UC_SWE_DOCTOR` | worker failed-run diagnosis + retry context | wired (diagnostic) |
 | RL hardening | `crates/uc-engine/src/rl_hardening.rs`, `crates/uc-engine/src/sandbox/cgroup.rs` | `UC_RL_CGROUP` | Linux subprocess sandbox cgroup guard | wired (Linux, default-off) |
 
 ## Boundary contract and planning
@@ -41,7 +41,7 @@ in place. The type is deliberately independent of the existing task-identity
 `agent/contract.py`.
 
 The worker now consumes the same four roles through
-`python/ultimate_coders/agent/boundary_contract.py`: `target_files` from the
+`python/ultimate_agents/agent/boundary_contract.py`: `target_files` from the
 PerceptionPass spec become `editable`, the dependency closure becomes
 `inspect_only`, and unlisted paths fail closed as `inspect_only`. When
 `UC_BOUNDARY_CONTRACT` is on, `_verify_output_boundary` reports changed paths
@@ -128,7 +128,7 @@ exact commands.
 `mutation_augment` generates section-revert, requirement-mismatch, and
 semantic-mutation candidates and computes killed-mutant percentage.
 `mutation_cli` is its explicit acceptance-dataset caller:
-`python -m ultimate_coders.acceptance.mutation_cli --before DIR --after DIR`
+`python -m ultimate_agents.acceptance.mutation_cli --before DIR --after DIR`
 reads two text trees and emits a bounded JSON candidate batch (count and
 kinds). It does not execute mutants, so it never claims a kill rate; running
 mutants remains an acceptance-runner concern.
@@ -257,7 +257,7 @@ loss mask are appended to a JSONL file before the task buffer is cleared. This
 is a segment-level data boundary: no token likelihoods are invented and no
 token-level training pipeline runs here.
 
-`python/ultimate_coders/acceptance/gdpo_scorer.py` normalizes pass, F2P, and P2P components (weights 0.5/0.3/0.2)
+`python/ultimate_agents/acceptance/gdpo_scorer.py` normalizes pass, F2P, and P2P components (weights 0.5/0.3/0.2)
 within a group and then across the batch. When `UC_GDPO_SCORER` is on, the worker consumes an optional
 `agent_config["acceptance_scores"]` rollout group (a list or `{"rollouts": [...]}`) and publishes a bounded
 `acceptance scores` progress event. At least two rollout mappings are required for group normalisation; invalid
@@ -266,14 +266,14 @@ observed `test execution` event contributes one score to a bounded process-local
 `collecting` for the first attempt and `ok` once two observed attempts exist. That group is a task-local
 diagnostic of attempts, not a benchmark rollout batch; an explicit benchmark
 batch can still be supplied through `agent_config["acceptance_scores"]`. The declared path never executes tests or invents F2P/P2P
-rates. `python/ultimate_coders/knowledge/skill_curriculum.py` validates a
+rates. `python/ultimate_agents/knowledge/skill_curriculum.py` validates a
 declared four-field skill card with its declared replay/transfer/safety evidence; when `UC_SKILL_CURRICULUM` is on,
 the worker accepts one `agent_config["skill_card"]` or a declared `skill_cards` list, validates every card, and
 injects only the highest fully validated card ordered by stage, caller priority, then skill id. A failed validation
 is diagnostic and leaves the prompt unchanged; evidence is never inferred from the card itself, and curriculum
 selection is not evidence generation.
 
-`python/ultimate_coders/acceptance/test_execution.py` is the observed counterpart to those declared scores:
+`python/ultimate_agents/acceptance/test_execution.py` is the observed counterpart to those declared scores:
 when `UC_TEST_EXECUTION` is on and `agent_config["test_execution"]` names a `command`, the worker runs that
 pytest command once against the `HEAD` snapshot and once against the working tree, parses JUnit XML, and
 publishes a bounded `test execution` event with pass/F2P/P2P rates and the affected test ids. A non-pytest
@@ -284,7 +284,7 @@ Rust engine's cumulative ancestor-obligation graph, and it is not an Oracle. The
 subprocess, not a coding-sandbox command: enable this only on disposable/containerized workers and only for
 task sources whose commands are trusted.
 
-`python/ultimate_coders/acceptance/swe_doctor_diag.py` produces a `RuntimeDiagnosisReport`: expected behaviour
+`python/ultimate_agents/acceptance/swe_doctor_diag.py` produces a `RuntimeDiagnosisReport`: expected behaviour
 clauses, bounded local-variable snapshots, and the first state-divergence
 frame from pytest `--tb=short --showlocals` or `sys.monitoring` input. The
 local harness reports the bounded output of its most recent failed
@@ -323,7 +323,7 @@ Verification:
 
 ```bash
 .venv/Scripts/python.exe -m pytest tests/python -k v10 -q --no-cov
-.venv/Scripts/python.exe -m ruff check python/ultimate_coders/acceptance python/ultimate_coders/agent/planner.py
+.venv/Scripts/python.exe -m ruff check python/ultimate_agents/acceptance python/ultimate_agents/agent/planner.py
 cd packages/uc-orchestrator && bun test src/rl
 cd dashboard && node --test tests/*.test.mjs && node_modules/.bin/tsc -b
 ```

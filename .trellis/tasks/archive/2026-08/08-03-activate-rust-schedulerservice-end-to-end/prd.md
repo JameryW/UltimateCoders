@@ -96,6 +96,6 @@ The dashboard RPC currently routes to the Python responder. To activate, EITHER:
 * `crates/uc-engine/src/scheduler/service.rs:75` SchedulerService
 * `crates/uc-engine/src/scheduler/service.rs:32` ScheduleDispatcher trait (no-op LoggingDispatcher)
 * `crates/uc-grpc/src/dashboard_service.rs:100` get_scheduler_status (NATS-routed)
-* `python/ultimate_coders/agent/orchestrator.py:112` scheduler=None stub
+* `python/ultimate_agents/agent/orchestrator.py:112` scheduler=None stub
 * `crates/uc-grpc/proto/engine.proto:516` scheduler proto messages
 * [[grpc-json-to-key-mismatch-pattern]] memo: scheduler panel shows "unavailable"

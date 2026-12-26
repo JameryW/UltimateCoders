@@ -220,7 +220,7 @@
 - Heartbeat monitor: `spawn_heartbeat_monitor()` — marks stale tasks as Failed
 
 ### LocalWorkerBridge
-- Spawns `python -m ultimate_coders.local_worker` as subprocess
+- Spawns `python -m ultimate_agents.local_worker` as subprocess
 - Communicates via JSON-RPC 2.0 over stdin/stdout
 - Background notification reader: applies `WorkerTaskUpdate` and `WorkerTaskEvent` to TaskStore
 - Auto-restart on crash with exponential backoff (max 3 retries)
@@ -239,7 +239,7 @@
 
 **Path A: Orchestrator → gRPC (via GrpcBridge HTTP+JSON)**
 1. UCOrchestrator calls `syncTaskToGrpc(task)` → `GrpcBridge.upsertTask()`
-2. GrpcBridge sends HTTP POST to `http://localhost:50051/ultimate_coders.TaskService/UpdateTask` (or SubmitTask)
+2. GrpcBridge sends HTTP POST to `http://localhost:50051/ultimate_agents.TaskService/UpdateTask` (or SubmitTask)
 3. gRPC server's `UpdateTask` RPC updates TaskStore, records transition events, broadcasts to WatchTask streams
 4. **Gap**: GrpcBridge uses HTTP+JSON, not native gRPC. This works but is a custom protocol, not standard gRPC.
 

@@ -327,11 +327,11 @@ class CodegraphClient:
 | `.codegraph/daemon.sock` | Unix socket for codegraph daemon |
 | `.codegraph/daemon.pid` | Daemon process ID |
 | `.codegraph/daemon.log` | Daemon activity log |
-| `python/ultimate_coders/agent/worker.py` | Worker class with LLM tool-calling loop and sandbox execution (860 lines) |
-| `python/ultimate_coders/agent/sandbox.py` | SandboxManager, ClaudeCodeAdapter, CodexAdapter (652 lines) |
-| `python/ultimate_coders/agent/llm.py` | LLMClient with tool calling support |
-| `python/ultimate_coders/agent/orchestrator.py` | Orchestrator class (1043 lines) |
-| `python/ultimate_coders/agent/types.py` | Subtask, SubtaskResult, WorkerInfo types |
+| `python/ultimate_agents/agent/worker.py` | Worker class with LLM tool-calling loop and sandbox execution (860 lines) |
+| `python/ultimate_agents/agent/sandbox.py` | SandboxManager, ClaudeCodeAdapter, CodexAdapter (652 lines) |
+| `python/ultimate_agents/agent/llm.py` | LLMClient with tool calling support |
+| `python/ultimate_agents/agent/orchestrator.py` | Orchestrator class (1043 lines) |
+| `python/ultimate_agents/agent/types.py` | Subtask, SubtaskResult, WorkerInfo types |
 | `~/.claude.json` | Global MCP server config (codegraph configured) |
 | `~/.claude/settings.json` | Permissions including all 8 codegraph MCP tools |
 

@@ -11,13 +11,13 @@ import ast
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.completion_conditions import (
+from ultimate_agents.agent.completion_conditions import (
     CompletionCondition,
     evaluate_completion_conditions,
 )
-from ultimate_coders.agent.review import parse_review
-from ultimate_coders.agent.routing import FailureKind
-from ultimate_coders.agent.typed_review import (
+from ultimate_agents.agent.review import parse_review
+from ultimate_agents.agent.routing import FailureKind
+from ultimate_agents.agent.typed_review import (
     TYPED_REVIEW_ENFORCE_ENV,
     ThresholdArtifact,
     TypedReviewOutcome,
@@ -33,7 +33,7 @@ from ultimate_coders.agent.typed_review import (
 )
 
 _MODULE_PATH = (
-    Path(__file__).resolve().parents[2] / "python" / "ultimate_coders" / "agent" / "typed_review.py"
+    Path(__file__).resolve().parents[2] / "python" / "ultimate_agents" / "agent" / "typed_review.py"
 )
 
 
@@ -129,7 +129,7 @@ def test_no_parallel_failure_kind_enum_in_typed_review_module():
     class_names = {node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)}
     assert "FailureKind" not in class_names
     assert "TypedReviewOutcome" in class_names
-    assert "from ultimate_coders.agent.routing import FailureKind" in source
+    assert "from ultimate_agents.agent.routing import FailureKind" in source
 
 
 # ── labels registry ────────────────────────────────────────────────

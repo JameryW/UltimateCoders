@@ -2,7 +2,7 @@
 
 ## Goal
 
-为 UltimateCoders 的 coding agent（Worker）集成 codegraph 代码知识图谱能力，使其在执行 subtask 时具备结构化代码理解力——包括符号搜索、调用图分析、影响范围评估和受影响测试检测——从而减少盲目的 grep/read 探索，提升修改精度和安全性。
+为 UltimateAgents 的 coding agent（Worker）集成 codegraph 代码知识图谱能力，使其在执行 subtask 时具备结构化代码理解力——包括符号搜索、调用图分析、影响范围评估和受影响测试检测——从而减少盲目的 grep/read 探索，提升修改精度和安全性。
 
 ## What I already know
 
@@ -50,7 +50,7 @@
 
 ## Requirements
 
-* 新增 `python/ultimate_coders/agent/codegraph.py` — `CodegraphClient` 类
+* 新增 `python/ultimate_agents/agent/codegraph.py` — `CodegraphClient` 类
   - 直接 SQLite 查询，5 个核心方法：search、callers、callees、impact、explore
   - 自动检测 `.codegraph/codegraph.db`，不存在时优雅降级（返回空结果）
   - FTS5 搜索 + 结构化查询组合
@@ -131,9 +131,9 @@ class CodegraphClient:
 ## Technical Notes
 
 * 关键文件：
-  - `python/ultimate_coders/agent/worker.py` — Worker._build_tools() / _build_tool_definitions() / _gather_prior_context() / _execute_in_sandbox()
-  - `python/ultimate_coders/agent/llm.py` — LLMClient.complete_with_tools() / make_tool_definition()
-  - `python/ultimate_coders/agent/types.py` — ToolDefinition / ToolCall
+  - `python/ultimate_agents/agent/worker.py` — Worker._build_tools() / _build_tool_definitions() / _gather_prior_context() / _execute_in_sandbox()
+  - `python/ultimate_agents/agent/llm.py` — LLMClient.complete_with_tools() / make_tool_definition()
+  - `python/ultimate_agents/agent/types.py` — ToolDefinition / ToolCall
   - `.codegraph/codegraph.db` — SQLite 知识图谱数据库
 * SQLite WAL 模式允许并发读（Worker 查询不影响 codegraph daemon 写入）
 * FTS5 MATCH 查询语法：`column : "phrase"` 或简单关键词

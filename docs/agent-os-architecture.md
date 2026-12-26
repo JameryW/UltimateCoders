@@ -55,10 +55,10 @@
 
 ## 4. 已具备的确定性内核能力
 
-- **持久记录 + 版本化读写**：`python/ultimate_coders/runtime_state.py` 的
+- **持久记录 + 版本化读写**：`python/ultimate_agents/runtime_state.py` 的
   `mutate`/`versioned_get` 以命名空间 + 版本做 CAS 式更新，SQLite 与
   PostgreSQL 同构；`test_runtime_state.py` 覆盖冷启动与并发。
-- **投递账本**：`python/ultimate_coders/outbox.py` 的 claim/renew/finish
+- **投递账本**：`python/ultimate_agents/outbox.py` 的 claim/renew/finish
   带租约与指数退避；`test_inference_reliability.py` 里的
   `test_result_outbox_survives_disconnect_and_worker_restart` 钉死重启后的
   不重复投递。
@@ -67,12 +67,12 @@
   「读已提交记录」而不是「重新提交」。
 - **副作用去重**：`tests/python/test_nats_dedup_integration.py` 验证
   `msg_id` 去重窗口对重发的折叠，以及**新 attempt 不被误折叠**。
-- **工作区隔离与合并仲裁**：`python/ultimate_coders/agent/workspace.py`
+- **工作区隔离与合并仲裁**：`python/ultimate_agents/agent/workspace.py`
   的租约 + `tests/python/test_merge_arbiter.py` 的冲突检测/同文件非重叠合并。
 - **权限面**：`tests/python/test_sandbox_env_allowlist.py` 与 hy-memory 的
   allowlist 测试证明未知身份拿不到额外凭证，`OPENAI_API_KEY` 不因记忆后端
   而进入共享层。
-- **副作用账本**：`python/ultimate_coders/effect_ledger.py` 把「一次逻辑外部
+- **副作用账本**：`python/ultimate_agents/effect_ledger.py` 把「一次逻辑外部
   操作」与「多次执行尝试」分开。状态机 `PREPARED → IN_FLIGHT →
   {CONFIRMED, FAILED, UNKNOWN}`，`UNKNOWN → RECONCILING →
   {CONFIRMED, PREPARED}`。**`UNKNOWN` 不等于 `FAILED`**：传输中断只能先对账，
@@ -152,7 +152,7 @@ V8 MVP 波次已关闭（P0–P4 / D11）；T18 前驱波次已关闭（T18a–d
 
 ## 6. Context Compiler（P1b，risk 配比 / manifest 审计 / 缓存亲和已落地）
 
-`python/ultimate_coders/agent/context_compiler.py` 把「拼 prompt」变成可测试的
+`python/ultimate_agents/agent/context_compiler.py` 把「拼 prompt」变成可测试的
 编译过程：
 
 - **分层**：P0 契约/策略（永不因预算丢弃）、P1 当前状态与错误、P2 已验证证据、
@@ -171,7 +171,7 @@ V8 MVP 波次已关闭（P0–P4 / D11）；T18 前驱波次已关闭（T18a–d
 - **可观测**：`subtask_started` 事件携带 manifest 摘要（预算、各层计数、
   丢弃原因），排障时能看到「这次 prompt 为什么少了东西」。
 - **审计落库**：同一份摘要同时写入 runtime state 的 `context_manifest`
-  命名空间（`ContextManifestOutbox`，`python/ultimate_coders/context_outbox.py`），
+  命名空间（`ContextManifestOutbox`，`python/ultimate_agents/context_outbox.py`），
   key 为 `task:subtask:attempt`，其中 attempt 是**派发尝试**
   （`dispatch_retry_count`，与 checkpoint / 终态投递同一身份），不是进程内
   重试计数。与终态 outbox「一个 subtask 一条」相反，manifest 是**按 attempt
@@ -260,7 +260,7 @@ V8 MVP 波次已关闭（P0–P4 / D11）；T18 前驱波次已关闭（T18a–d
 
 ### 恢复视图（重试的第二次上下文）
 
-`python/ultimate_coders/knowledge/recovery.py` 把「同一 subtask 链上最近几轮
+`python/ultimate_agents/knowledge/recovery.py` 把「同一 subtask 链上最近几轮
 补丁与结局」编译成一段**有界**文本，作为普通的 P2 证据项进入同一个编译器：
 
 - 事实项 `recovery-facts:<attempt.key()>`：`trust_class="attempt_ledger"`、
@@ -273,7 +273,7 @@ V8 MVP 波次已关闭（P0–P4 / D11）；T18 前驱波次已关闭（T18a–d
 - worker 在 `attempt > 0` 且 stage ≥ `recovery` 时调用它，用**同一个**
   `compile_context` 重新编译整份 context（不是追加第二预算的文本），并沿用
   同一 manifest 键；`subtask_retry` 事件只带 `summary()`（轮数/预算/截断/
-  tokens），不含补丁或失败原文（`python/ultimate_coders/agent/worker.py::
+  tokens），不含补丁或失败原文（`python/ultimate_agents/agent/worker.py::
   _recovery_context_block`，`tests/python/test_recovery_view.py`）。
 
 P1b 三项增量（统一预算、risk 配比、manifest 审计落库）连同本缓存亲和
@@ -338,7 +338,7 @@ Authority 不在 MVP 内，未来若上移也只是把同一组语义搬到网�
 
 ### 9.2 认知门（Epistemic Gate）
 
-`python/ultimate_coders/knowledge/gate.py` 是纯函数，读与晋升都返回
+`python/ultimate_agents/knowledge/gate.py` 是纯函数，读与晋升都返回
 `GateDecision(allowed, visibility, reasons)`：
 
 - **读**：`ATTEMPT` 只允许同一 attempt 链（`same_chain=True`）；`GRAPH` 要求
@@ -387,10 +387,10 @@ Authority 不在 MVP 内，未来若上移也只是把同一组语义搬到网�
 | `merge_arbiter.py::_record_integration` / `_rebuild_pages` | 基分支 push 之后 | 每个合并分支的 `MERGE_RECEIPT` + `PUSH_VERDICT`（`visibility=repository`）；stage `canonical` 且 scope 有 graph_id 时写仓库级 claim，校验 PASS 后以 `integration_ref/integration_sha` 晋升 REPOSITORY（`UNKNOWN` 推送被 `push_unknown` 拒绝）；晋升后按 claim + 集成 binding 幂等重建仓库页（T18，投影失败只计 `pages/errors`，不影响合并） |
 | `worker.py::_load_recovery_view` / `_recovery_context_block` | 重试环 `attempt > 0`、重新路由之后 | 读本链 `prior_rounds()` → 有界恢复视图 → 与首次上下文一起重新编译；`subtask_retry.data["recovery"]` 只带计数 |
 | `worker.py::_knowledge_context_items` | 每次 attempt 组上下文之前（`subtask_started` 发射前） | stage ≥ `graph` 时按 `KnowledgeScope(graph_id=subtask.parent_id)` 读本图内**已晋升** claim，经 `claims_to_context_items` 以 `Tier.EVIDENCE` 注入；`subtask_started.data["knowledge"]` 只带 claims 数/tokens（不含 statement） |
-| `knowledge.metrics::main` | 事后离线（非运行期） | 从 `attempt_chain` + `knowledge_evidence` 采集样本，算 success_rate / avg_attempts / repeated_failure_rate / tokens，并按 task 配对比较 baseline/variant；`--signatures` 额外输出归一化失败签名直方图（校准粒度用，不是判优依据）；CLI：`python -m ultimate_coders.knowledge.metrics --state <sqlite-or-pg-url> [--baseline f.json --variant g.json] [--json] [--signatures]`；跑数步骤见 [knowledge-upgrade/runbook-ab-evaluation.md](architecture/knowledge-upgrade/runbook-ab-evaluation.md) |
+| `knowledge.metrics::main` | 事后离线（非运行期） | 从 `attempt_chain` + `knowledge_evidence` 采集样本，算 success_rate / avg_attempts / repeated_failure_rate / tokens，并按 task 配对比较 baseline/variant；`--signatures` 额外输出归一化失败签名直方图（校准粒度用，不是判优依据）；CLI：`python -m ultimate_agents.knowledge.metrics --state <sqlite-or-pg-url> [--baseline f.json --variant g.json] [--json] [--signatures]`；跑数步骤见 [knowledge-upgrade/runbook-ab-evaluation.md](architecture/knowledge-upgrade/runbook-ab-evaluation.md) |
 | `claims.record_gate_decision`（门裁决落证据） | 每次 `validate_and_promote_delivery` / `promote_failure_claim` / arbiter 晋升之后 | `VALIDATION` 证据：`allowed` / 有界 `reasons` / `target` / `claim_id` / `strategy`，**不含 claim statement**；证据 id 由 payload 派生，重放同一裁决不虚增 |
-| `knowledge.dashboard::main` | 事后只读（非运行期） | 有界概览：attempt 结局、证据 by kind/visibility、claim by status、门裁决 allowed/denied + 理由直方图、知识页生命周期计数；CLI：`python -m ultimate_coders.knowledge.dashboard --state <sqlite-or-pg-url> [--task-id T] [--json]` |
-| `python/ultimate_coders/dashboard/app.py::knowledge_api` | 请求时只读（Dashboard 读面） | `GET /dashboard/api/knowledge?task_id=&limit=`：与 manifests / decisions 同一 `_check_auth`（远程需 token，localhost 直通）；`limit` 1..5000，非法 400；委托 `aggregate_knowledge`，状态不可用时 503 |
+| `knowledge.dashboard::main` | 事后只读（非运行期） | 有界概览：attempt 结局、证据 by kind/visibility、claim by status、门裁决 allowed/denied + 理由直方图、知识页生命周期计数；CLI：`python -m ultimate_agents.knowledge.dashboard --state <sqlite-or-pg-url> [--task-id T] [--json]` |
+| `python/ultimate_agents/dashboard/app.py::knowledge_api` | 请求时只读（Dashboard 读面） | `GET /dashboard/api/knowledge?task_id=&limit=`：与 manifests / decisions 同一 `_check_auth`（远程需 token，localhost 直通）；`limit` 1..5000，非法 400；委托 `aggregate_knowledge`，状态不可用时 503 |
 | `uc-types/src/envelope.rs` planner 预算 | gateway 组 `ContextBlock` 时（运行期，非知识采集） | `UC_PLANNER_VIEW_BUDGET_BYTES`（默认 `CONTEXT_BLOCK_MAX_BYTES` 8192，clamp 512–8192）经 `planner_view_budget_bytes()` 进 `compose_with_budget`；非法/空缺回默认，超上限被降回硬上限；溢出只丢整 entry 并置 `truncated`（T17） |
 | `dashboard/src/components/panels/KnowledgeOverviewPanel.tsx` | 页面渲染时只读（前端读面） | TaskDetail 内挂载；`dashboard/src/lib/knowledge.ts` 只读已知计数字段（attempts/evidence/claims/pages、门 allowed/denied + 前 3 条理由、`truncated`），空数据显式说明「本任务未采集」；**不渲染 claim statement / diff / page body**；7 个 node 测试 |
 
@@ -427,7 +427,7 @@ worker 文件合计 **382 passed**）：
   job（本沙箱离线，仅用独立 rustc 验证了纯函数逻辑）；首次 CI 绿色运行前视为未验收。
 - **Dashboard 读面与前端面板均已接**：`knowledge/dashboard.py`（T16）提供
   有界只读概览与 CLI（门裁决 allowed/denied + 理由直方图、证据/claim/页面计数），
-  `GET /dashboard/api/knowledge` 路由已在 `python/ultimate_coders/dashboard/app.py` 注册并有 4 个测试
+  `GET /dashboard/api/knowledge` 路由已在 `python/ultimate_agents/dashboard/app.py` 注册并有 4 个测试
   （鉴权、limit 校验、schema、内容不外泄）；`dashboard/src/lib/knowledge.ts` +
   `components/panels/KnowledgeOverviewPanel.tsx` 在 TaskDetail 内渲染该概览
   （counts-only，空状态显式说明，7 个 node 测试，`tsc -b` / `eslint` 干净）。

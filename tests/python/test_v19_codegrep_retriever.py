@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.codegrep_retriever import (
+from ultimate_agents.search.codegrep_retriever import (
     CODEGREP_RETRIEVER_ENV,
     CodeGrepRetriever,
     CodeIndex,

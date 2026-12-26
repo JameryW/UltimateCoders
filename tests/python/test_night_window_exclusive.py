@@ -14,8 +14,8 @@ from __future__ import annotations
 import json
 from unittest.mock import AsyncMock, MagicMock
 
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.types import TaskStatus
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.types import TaskStatus
 
 
 def _llm_response(text: str) -> MagicMock:
@@ -242,7 +242,7 @@ class TestHandleSubmitScheduledFlag:
     def _make_worker(self) -> MagicMock:
         """Build a NatsWorker-like mock with just enough to test _handle_submit."""
         worker = MagicMock()
-        from ultimate_coders.runtime_state import RuntimeState
+        from ultimate_agents.runtime_state import RuntimeState
 
         worker._state_store = AsyncMock(return_value=RuntimeState(database_url=""))
         worker._orchestrator = _make_orchestrator()
@@ -273,7 +273,7 @@ class TestHandleSubmitScheduledFlag:
 
     async def test_realtime_payload_defers_when_active(self):
         """Payload without `scheduled` (real-time) defers when window active."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = self._make_worker()
         worker._orchestrator.set_night_window_active(True)
@@ -294,7 +294,7 @@ class TestHandleSubmitScheduledFlag:
 
     async def test_scheduled_payload_bypasses_when_active(self):
         """Payload with `scheduled: true` bypasses deferral."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = self._make_worker()
         worker._orchestrator.set_night_window_active(True)
@@ -316,7 +316,7 @@ class TestHandleSubmitScheduledFlag:
 
     async def test_realtime_payload_executes_when_inactive(self):
         """Payload without `scheduled` executes normally when window inactive."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = self._make_worker()
         # night_window_active is False by default
@@ -336,7 +336,7 @@ class TestHandleSubmitScheduledFlag:
 
     async def test_scheduled_false_explicit_executes_when_inactive(self):
         """Payload with `scheduled: false` (explicit) executes normally."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = self._make_worker()
 

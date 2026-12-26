@@ -2,14 +2,14 @@
  * DeepSeek Web Bridge — registers uc_deepseek_web_search / uc_deepseek_web_fetch
  * with the omp ExtensionAPI when DEEPSEEK_API_KEY is present.
  *
- * HTTP lives in UC Python (`ultimate_coders.agent.deepseek_web`); this file only
+ * HTTP lives in UC Python (`ultimate_agents.agent.deepseek_web`); this file only
  * shells out to that module. Do not reimplement Search/Fetch in TypeScript.
  */
 
 import { spawn } from "node:child_process";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
-const PYTHON_MODULE = "ultimate_coders.agent.deepseek_web";
+const PYTHON_MODULE = "ultimate_agents.agent.deepseek_web";
 
 export function isDeepSeekWebEnabled(): boolean {
 	const key = process.env.DEEPSEEK_API_KEY;
@@ -103,7 +103,7 @@ export async function invokeDeepSeekWebCli(
 				ok: false,
 				error:
 					`Failed to start DeepSeek web CLI (${python}): ${err.message}. ` +
-					"Ensure the UltimateCoders Python package is installed (UC_PYTHON).",
+					"Ensure the UltimateAgents Python package is installed (UC_PYTHON).",
 			});
 		});
 		child.on("close", () => {

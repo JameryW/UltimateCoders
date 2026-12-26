@@ -19,10 +19,10 @@ async def test_live_terminal_outbox_is_durable_and_restart_safe(monkeypatch):
         pytest.skip("Requires private NATS/Gateway and UC_RUNTIME_TEST_GATEWAY_DB")
     import nats
     import psycopg
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import Subtask, SubtaskResult, SubtaskStatus, Task, TaskStatus
-    from ultimate_coders.nats_worker import NatsPublisher, NatsWorker
-    from ultimate_coders.runtime_state import RuntimeState
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import Subtask, SubtaskResult, SubtaskStatus, Task, TaskStatus
+    from ultimate_agents.nats_worker import NatsPublisher, NatsWorker
+    from ultimate_agents.runtime_state import RuntimeState
 
     monkeypatch.setenv("UC_DATABASE_URL", database)
     nc = await nats.connect(url)
@@ -55,7 +55,7 @@ async def test_live_terminal_outbox_is_durable_and_restart_safe(monkeypatch):
             dispatch_retry_count=0,
         )
         task.subtasks = [node]
-        from ultimate_coders.nats_worker import _make_task_update_payload
+        from ultimate_agents.nats_worker import _make_task_update_payload
 
         assert await publisher.confirm_update(_make_task_update_payload(task))
 

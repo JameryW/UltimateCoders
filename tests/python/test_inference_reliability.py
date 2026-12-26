@@ -10,13 +10,13 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.inference import MetaInferResult, MetaInferTask, Oracle
-from ultimate_coders.inference.adapter import MetaInferAdapter, RemoteStateUncertainError
-from ultimate_coders.inference.benchmark import BenchmarkRunner, BenchmarkSpec
-from ultimate_coders.inference.workflow import OptimizationWorkflow
-from ultimate_coders.nats_worker import NatsWorker
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.inference import MetaInferResult, MetaInferTask, Oracle
+from ultimate_agents.inference.adapter import MetaInferAdapter, RemoteStateUncertainError
+from ultimate_agents.inference.benchmark import BenchmarkRunner, BenchmarkSpec
+from ultimate_agents.inference.workflow import OptimizationWorkflow
+from ultimate_agents.nats_worker import NatsWorker
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.mark.asyncio
@@ -111,8 +111,8 @@ async def test_simultaneous_dispatches_execute_once_and_publish_saved_outcome(st
 
 @pytest.mark.asyncio
 async def test_coordinator_restart_recovers_current_gateway_attempt(state):
-    from ultimate_coders.agent.orchestrator import Orchestrator
-    from ultimate_coders.agent.types import Task
+    from ultimate_agents.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.types import Task
 
     task = Task(
         id="graph", description="Optimize", subtasks=[Subtask(id="node", parent_id="graph")]
@@ -165,7 +165,7 @@ async def test_coordinator_restart_recovers_current_gateway_attempt(state):
 
 
 def test_gateway_recovery_preserves_python_plan_and_normalizes_chrono_dates():
-    from ultimate_coders.agent.types import Task
+    from ultimate_agents.agent.types import Task
 
     task = Task(
         id="graph",
@@ -216,7 +216,7 @@ async def test_benchmark_hard_limits_cover_every_sample(tmp_path):
     )
     runner.protect(str(tmp_path))
     measured = await runner.measure(str(tmp_path))
-    from ultimate_coders.inference import OraclePolicy
+    from ultimate_agents.inference import OraclePolicy
 
     reasons = Oracle(OraclePolicy(max_memory_gb=8, max_numerical_error=0.01)).validate(measured)
     assert any("excessive peak_memory" in reason for reason in reasons)
@@ -292,7 +292,7 @@ async def test_result_outbox_survives_disconnect_and_worker_restart(state, monke
     assert state.get("result_outbox", "graph:node")["delivered"] is False
 
     replay_time = time.time() + 10
-    monkeypatch.setattr("ultimate_coders.outbox.time.time", lambda: replay_time)
+    monkeypatch.setattr("ultimate_agents.outbox.time.time", lambda: replay_time)
     restarted = NatsWorker(mode="worker")
     restarted._worker = SimpleNamespace(worker_id="w2", execute_subtask=execute)
     restarted._publisher = SimpleNamespace(publish_terminal=AsyncMock(return_value=True))
@@ -413,7 +413,7 @@ def test_verify_harness_fails_when_harness_changes(tmp_path):
 
 @pytest.mark.asyncio
 async def test_dashboard_artifact_authentication_and_integrity(state, tmp_path, monkeypatch):
-    from ultimate_coders.dashboard.app import DashboardApp
+    from ultimate_agents.dashboard.app import DashboardApp
 
     root = tmp_path / "artifacts"
     experiment = root / "experiment"
@@ -424,7 +424,7 @@ async def test_dashboard_artifact_authentication_and_integrity(state, tmp_path, 
     monkeypatch.setenv("DASHBOARD_PASSWORD", "fixture-password")
     monkeypatch.setenv("UC_METRICS_DB", str(tmp_path / "metrics.db"))
     monkeypatch.setattr(
-        "ultimate_coders.dashboard.metrics._ALERTS_DB_PATH", str(tmp_path / "metrics.db")
+        "ultimate_agents.dashboard.metrics._ALERTS_DB_PATH", str(tmp_path / "metrics.db")
     )
     state.mutate(
         "experiments",

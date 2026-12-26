@@ -11,8 +11,8 @@ runtime, or live route. Every feature flag defaults off.
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
 | Harness refinement search | `packages/uc-orchestrator/src/rl/harness_flow_mcts.ts` | n/a (library) | explicit `/uc harness-search <search.json>` command | wired (command) |
-| Latent tool-observation compression | `python/ultimate_coders/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | archived |
-| Active-window note compactor | `python/ultimate_coders/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | superseded by #31 |
+| Latent tool-observation compression | `python/ultimate_agents/search/coca_latent_ctx.py` | `UC_COCA_LATENT_CTX` | context assembly; no caller yet | archived |
+| Active-window note compactor | `python/ultimate_agents/agent/memento_compactor.py` | `UC_MEMENTO_COMPACTOR` | long-context compaction; no caller yet | superseded by #31 |
 | Three-group tree credit | `packages/uc-orchestrator/src/rl/trigrpo_tree.ts` | n/a (library) | explicit `/uc trigrpo <nodes.json>` command | wired (command) |
 | Cross-source compositional-harm guard | `crates/uc-engine/src/seam_compositional_guard.rs`, `crates/uc-python/src/seam_guard.rs` | `UC_SEAM_GUARD`, `UC_SEAM_GUARD_ENFORCE` | worker instruction/file/tool-output channel hazard gate | wired (opt-in) |
 | Pooled prover and curiosity | `crates/uc-engine/src/prover_pool.rs` | n/a (library) | verification and investigation scheduling; no engine caller yet | library only |
@@ -91,8 +91,8 @@ Verification performed on 2026-11-24:
 # 22 passed, 4452 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/search/coca_latent_ctx.py \
-  python/ultimate_coders/agent/memento_compactor.py \
+  python/ultimate_agents/search/coca_latent_ctx.py \
+  python/ultimate_agents/agent/memento_compactor.py \
   tests/python/test_v26_*.py
 # All checks passed
 

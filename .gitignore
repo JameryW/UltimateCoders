@@ -36,8 +36,8 @@ Thumbs.db
 htmlcov/
 
 # Maturin
-ultimate_coders/_uc_core*.so
-ultimate_coders.libs/
+ultimate_agents/_uc_core*.so
+ultimate_agents.libs/
 
 # Environment
 .env
@@ -86,8 +86,8 @@ data/
 !.agents/skills/code-review/**
 !.agents/skills/grilling/
 !.agents/skills/grilling/**
-!.agents/skills/ultimatecoders-issue-flow/
-!.agents/skills/ultimatecoders-issue-flow/**
+!.agents/skills/ultimateagents-issue-flow/
+!.agents/skills/ultimateagents-issue-flow/**
 .codex/
 .gemini/
 .kimi-code/
@@ -142,3 +142,6 @@ pytest-of-*/
 # child process, so a helper's own temp dir lands beside the sources; it is
 # removed on exit, and this keeps an interrupted run from being staged.
 .uc-codegraph-*/
+
+# Native debug symbols (build artefacts)
+*.pdb

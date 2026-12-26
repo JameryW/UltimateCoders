@@ -1,12 +1,12 @@
-# UltimateCoders
+# UltimateAgents
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Rust CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-rust.yml)
-[![Python CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml)
+[![Rust CI](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-rust.yml)
+[![Python CI](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-python.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#license)
 
-UltimateCoders 是一个通用分布式 Agent 运行时，提供共享分层记忆，以及跨多个仓库的 Text、Semantic、AST 混合检索。同一套控制面同时承载软件交付、个人助理、研究与自动化任务。
+UltimateAgents 是一个通用分布式 Agent 运行时，提供共享分层记忆，以及跨多个仓库的 Text、Semantic、AST 混合检索。同一套控制面同时承载软件交付、个人助理、研究与自动化任务。
 
 默认 Docker 应用由 Web Dashboard、Rust Gateway、NATS 和 Python Worker 组成。oh-my-pi（OMP）扩展作为可选的本机终端入口，通过 `run-omp.sh` 单独使用。Python Worker/Sandbox 默认使用 [xAI Grok Build](https://github.com/xai-org/grok-build) 编程 Agent（`grok`）执行子任务，也支持 Claude Code、Codex、OpenCode、oh-my-pi、MiMo Code 和本地 harness。Rust 核心负责索引、检索、记忆和调度，并向 Dashboard 和 API 消费者推送实时任务事件。
 
@@ -38,7 +38,7 @@ Agent kind 表示用户想要的结果，adapter 表示由哪个执行框架完�
 
 ## 产品特性
 
-UltimateCoders 将终端里的 Agent 变成可观测、可调度的执行平台：
+UltimateAgents 将终端里的 Agent 变成可观测、可调度的执行平台：
 
 | 能力 | 展示内容 | 用户收益 |
 | --- | --- | --- |
@@ -73,8 +73,8 @@ export XAI_API_KEY=your-key
 ### 2. 启动 Docker 应用
 
 ```bash
-git clone https://github.com/JameryW/UltimateCoders.git
-cd UltimateCoders
+git clone https://github.com/JameryW/UltimateAgents.git
+cd UltimateAgents
 docker compose -f docker/docker-compose.yml --profile app up --build
 ```
 
@@ -114,7 +114,7 @@ Compose 启动 Gateway、Dashboard API 和 UI、NATS、存储及 Worker。需要
 
 系统将任务规划、执行控制、编程执行和推理验收分开。默认 Compose 应用运行 Dashboard UI/API、Rust Gateway、Python 规划协调器、NATS 和可扩展 Worker Pool；本机 OMP 扩展是可选入口。
 
-![UltimateCoders 架构概览：Dashboard 与可选 OMP、Python 规划与 Rust 控制、分布式 Worker、NATS 和共享服务](docs/screenshots/architecture-overview.zh-CN.svg)
+![UltimateAgents 架构概览：Dashboard 与可选 OMP、Python 规划与 Rust 控制、分布式 Worker、NATS 和共享服务](docs/screenshots/architecture-overview.zh-CN.svg)
 
 [完整概览图](docs/screenshots/architecture-overview.zh-CN.svg) · [手机竖版](docs/screenshots/architecture-overview-mobile.zh-CN.svg) · [通信协议与验收流程](docs/architecture.md#system-architecture)
 
@@ -138,7 +138,7 @@ MetaInfer 是外部执行后端：UC 负责已分配 worktree、基准保护、O
 
 ## 推理基础设施（MetaInfer）
 
-UltimateCoders 负责全局规划、调度、工作区归属和结果验收。可选的 `InferenceInfraAgent` 将专业执行交给外部 MetaInfer 服务。工具位于 `ultimate_coders.inference`，UC Worker 镜像不需要安装 MetaInfer 源码或 GPU 库。
+UltimateAgents 负责全局规划、调度、工作区归属和结果验收。可选的 `InferenceInfraAgent` 将专业执行交给外部 MetaInfer 服务。工具位于 `ultimate_agents.inference`，UC Worker 镜像不需要安装 MetaInfer 源码或 GPU 库。
 
 | 操作 | 执行后端 | 用途 |
 | --- | --- | --- |
@@ -189,25 +189,25 @@ UC 和 MetaInfer 必须以相同绝对路径访问已分配的真实、独占 Gi
 - **Product Map**：解释 Command、Control、Execution、Knowledge、Event 五个平面的职责、协议和收益。
 - **实时操作**：进入 `#/dashboard` 提交任务并通过 gRPC-Web 查看状态和事件。
 
-本地预览：`http://127.0.0.1:4176/`；运营 Dashboard：`http://127.0.0.1:4176/#/dashboard`。
+公网预览：`https://agents.jameryw.dev/`；运营 Dashboard：`https://agents.jameryw.dev/#/dashboard`。旧域名 `https://uc.jameryw.dev/` 会以 308 永久重定向到新域名（保留路径与请求方法）。本地 Vite 预览：`http://127.0.0.1:4176/`；运营 Dashboard：`http://127.0.0.1:4176/#/dashboard`。
 
 ### 运营 Dashboard
 
-![UltimateCoders 运营 Dashboard：command center 概览](docs/screenshots/dashboard-overview.png)
+![UltimateAgents 运营 Dashboard：command center 概览](docs/screenshots/dashboard-overview.png)
 
 Command center 展示实时 Gateway 健康状态、调度/队列状态、Worker 集群、会话日志，以及可深度链接的视图 —— `#/dashboard/tasks`、`#/dashboard/workers`、`#/dashboard/search`、`#/dashboard/logs`、`#/dashboard/inference` —— 任意界面都可收藏或刷新恢复。
 
 ### 产品能力总览
 
-![UltimateCoders 产品能力总览](docs/screenshots/product-capabilities.png)
+![UltimateAgents 产品能力总览](docs/screenshots/product-capabilities.png)
 
 总览图展示 DAG 编排、能力感知 Worker、Hybrid Search + Memory、MCP 工具服务、事件驱动恢复，以及从本机工作流到集群的部署路径。
 
 ### 产品场景
 
-![UltimateCoders 产品场景](docs/screenshots/product-scenarios.png)
+![UltimateAgents 产品场景](docs/screenshots/product-scenarios.png)
 
-UltimateCoders 面向大型仓库改造、并行交付、线上问题诊断和从本机扩展到集群四类场景，并支持可深度链接的运营视图与跨主机 ScaleWorkers dry-run。核心收益是上下文可复用、执行可观测、容量可扩展。
+UltimateAgents 面向大型仓库改造、并行交付、线上问题诊断和从本机扩展到集群四类场景，并支持可深度链接的运营视图与跨主机 ScaleWorkers dry-run。核心收益是上下文可复用、执行可观测、容量可扩展。
 
 ## 运行时与架构细节
 
@@ -284,8 +284,8 @@ Worker 默认执行 `grok -p ... --output-format streaming-json`。如果部署�
 | --- | --- |
 | `crates/` | Rust 核心、Engine API、gRPC 服务和 PyO3 绑定 |
 | `packages/uc-orchestrator/` | OMP 扩展、DAG 编排、UC 工具和终端 UI |
-| `python/ultimate_coders/` | Python Engine facade、Worker/Sandbox、检索、记忆和 FastAPI Dashboard |
-| `python/ultimate_coders/inference/` | MetaInfer 适配器、InfraAgent 路由、基准、Oracle、优化工作流及执行适配图 |
+| `python/ultimate_agents/` | Python Engine facade、Worker/Sandbox、检索、记忆和 FastAPI Dashboard |
+| `python/ultimate_agents/inference/` | MetaInfer 适配器、InfraAgent 路由、基准、Oracle、优化工作流及执行适配图 |
 | `dashboard/` | Vite + React 产品首页和运营 Dashboard |
 | `docker/` | Gateway、Worker、存储和 compose 配置 |
 | `tests/python/` | Python 单元测试 |
@@ -401,19 +401,19 @@ cp docker/.env.dsec.example docker/.env   # 然后填入 DEEPSEEK_API_KEY
 嵌入使用（不走 Docker）：
 
 ```python
-from ultimate_coders.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
-from ultimate_coders.agent.sandbox import SandboxManager
+from ultimate_agents.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
+from ultimate_agents.agent.sandbox import SandboxManager
 
 ok, message = preflight_dsec()   # 未就绪时返回 (False, "<修复建议>")
 manager = SandboxManager(dsec_sandbox_config(project_path="/repo"))
 output = await manager.execute("修复 main.rs 中失败的测试")
 ```
 
-`python -m ultimate_coders.agent.sandbox_dsec [--check] [--json]` 打印与 doctor 相同的环境报告。凭证经沙箱的 deny-by-default 环境白名单流入（`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL` 会到达 agent，主机密钥不会）。完整参考、排障与测试映射见 [docs/dsec-sandbox.md](docs/dsec-sandbox.md)。
+`python -m ultimate_agents.agent.sandbox_dsec [--check] [--json]` 打印与 doctor 相同的环境报告。凭证经沙箱的 deny-by-default 环境白名单流入（`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL` 会到达 agent，主机密钥不会）。完整参考、排障与测试映射见 [docs/dsec-sandbox.md](docs/dsec-sandbox.md)。
 
 ### Hy-Memory 认知记忆后端
 
-[Hy-Memory](https://github.com/Tencent-Hunyuan/Hy-Memory)（腾讯混元，Apache-2.0，PyPI：`hy-memory`）是**认知记忆后端**：它从编码 Agent 的工具调用轨迹中自动抽取事实与可复用经验，并在 `coding` 场景下维护一条**代码版本演化链**（diff chain）——“最终保留了哪个实现”这类问题可以跨会话回答。它**不是编码 Agent**（`UC_CODING_AGENT` 没有它的取值），任何 Agent 都可以使用。它与仓库既有的 `ultimate_coders.memory` 层互补而非重复：那一层存放 Agent **显式写入**的内容，Hy-Memory 从轨迹**自动抽取**并附加版本链。
+[Hy-Memory](https://github.com/Tencent-Hunyuan/Hy-Memory)（腾讯混元，Apache-2.0，PyPI：`hy-memory`）是**认知记忆后端**：它从编码 Agent 的工具调用轨迹中自动抽取事实与可复用经验，并在 `coding` 场景下维护一条**代码版本演化链**（diff chain）——“最终保留了哪个实现”这类问题可以跨会话回答。它**不是编码 Agent**（`UC_CODING_AGENT` 没有它的取值），任何 Agent 都可以使用。它与仓库既有的 `ultimate_agents.memory` 层互补而非重复：那一层存放 Agent **显式写入**的内容，Hy-Memory 从轨迹**自动抽取**并附加版本链。
 
 ```bash
 pip install "hy-memory==2.0.2"    # 可选依赖；未安装时所有入口优雅降级
@@ -437,17 +437,17 @@ export MEMORY_DATA_DIR="/data/hy-memory"
 进程内使用：
 
 ```python
-from ultimate_coders.agent.hy_memory import CodingMemory
+from ultimate_agents.agent.hy_memory import CodingMemory
 
 mem = CodingMemory(user_id="jameryw",
-                   workspace_id="github.com/JameryW/UltimateCoders",
+                   workspace_id="github.com/JameryW/UltimateAgents",
                    branch="feat/hy-memory")
 mem.remember(messages)                   # {"success": True, "fact_ids": [...], ...}
 hits = mem.recall("search 超时最终用的哪个实现？")   # 永不抛异常
 mem.close()
 ```
 
-`python -m ultimate_coders.agent.hy_memory --check [--json]` 打印启动报告（包安装、版本底线、端点存在性、客户端构造并关闭——无 API 费用；JSON 输出中密钥脱敏）。
+`python -m ultimate_agents.agent.hy_memory --check [--json]` 打印启动报告（包安装、版本底线、端点存在性、客户端构造并关闭——无 API 费用；JSON 输出中密钥脱敏）。
 
 Docker 部署时合并 override，为每个服务转发 `MEMORY_*` 并在 `hymemory_data` 命名卷中持久化记忆。它**不钉任何 Agent**，因此可与 dsec 环境叠加（DeepSeek 同时充当记忆后端的 LLM 提供方）：
 
@@ -494,7 +494,7 @@ SDK 安装后，沙箱 MCP server 还会暴露 `recall_coding_memory` / `remembe
 | `UC_TIKV_PD_ENDPOINTS` | `127.0.0.1:2379` | TiKV PD 地址，逗号分隔 |
 | `UC_QDRANT_URL` | `http://127.0.0.1:6333` | Qdrant REST API 地址 |
 | `UC_QDRANT_API_KEY` | - | 可选的 Qdrant API key |
-| `UC_POSTGRES_URL` | `postgresql://localhost:5432/ultimatecoders` | PostgreSQL 连接 URL |
+| `UC_POSTGRES_URL` | `postgresql://localhost:5432/ultimateagents` | PostgreSQL 连接 URL |
 | `UC_NATS_URL` | `nats://127.0.0.1:4222` | NATS server URL |
 | `UC_PROJECT_PATH` | - | Sandbox 执行时的项目路径 |
 | `UC_CODING_AGENT` | `grok-build` | Worker coding agent：`grok-build`/`grok`、`claude-code`、`codex`、`opencode`、`oh-my-pi`/`omp`、`mimo-code`/`mimo`、`deepseek-harness` 或 `local-harness` |
@@ -533,7 +533,7 @@ Docker Compose 默认凭据：
 
 | 服务 | Host | Port | 用户 | 密码 |
 | --- | --- | --- | --- | --- |
-| PostgreSQL | localhost | 5432 | `ultimate_coders` | `ultimate_coders` |
+| PostgreSQL | localhost | 5432 | `ultimate_agents` | `ultimate_agents` |
 | Qdrant REST | localhost | 6333 | - | - |
 | Qdrant gRPC | localhost | 6334 | - | - |
 | TiKV PD | localhost | 2379 | - | - |

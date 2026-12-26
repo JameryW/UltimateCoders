@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.knowledge.gate import (
+from ultimate_agents.knowledge.gate import (
     ALL_REASON_CODES,
     REASON_ATTEMPT_CHAIN_REQUIRED,
     REASON_ATTEMPT_NOT_SUCCESSFUL,
@@ -32,7 +32,7 @@ from ultimate_coders.knowledge.gate import (
     GateDecision,
     PromotionRequest,
 )
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.model import (
     ClaimStatus,
     KnowledgeScope,
     RevisionBinding,

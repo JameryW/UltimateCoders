@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from ultimate_coders.dashboard.attention_api import TOKEN_ENV, router
+from ultimate_agents.dashboard.attention_api import TOKEN_ENV, router
 
 _UNSET = object()
 
@@ -96,7 +96,7 @@ CASE = {
 
 
 class GovernanceUnavailable(Exception):  # noqa: N818 - deliberately mirrors the real name
-    """Stand-in for ``ultimate_coders.governance_client.GovernanceUnavailable``."""
+    """Stand-in for ``ultimate_agents.governance_client.GovernanceUnavailable``."""
 
 
 class FakeGovernanceClient:
@@ -541,18 +541,18 @@ def test_the_lead_owned_unavailable_type_is_recognised_by_type(
 ) -> None:
     """The real client module raises its own class; the router must match by type.
 
-    ``ultimate_coders.governance_client`` is wired by the Lead, so this test
+    ``ultimate_agents.governance_client`` is wired by the Lead, so this test
     stands in for it with a module of the same name whose exception is
     deliberately called something else: only the ``isinstance`` path can map it
     to 503 (the class-name fallback cannot see it).
     """
-    gateway_module = types.ModuleType("ultimate_coders.governance_client")
+    gateway_module = types.ModuleType("ultimate_agents.governance_client")
 
     class BridgeDownError(Exception):
         """Name does not matter; the router imports the class, it does not guess."""
 
     gateway_module.GovernanceUnavailable = BridgeDownError  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders.governance_client", gateway_module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents.governance_client", gateway_module)
     client = FakeGovernanceClient(error=BridgeDownError("bridge is down"))
 
     with _http(_app(client)) as http:

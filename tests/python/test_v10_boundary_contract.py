@@ -8,16 +8,16 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from ultimate_coders.agent.boundary_contract import (
+from ultimate_agents.agent.boundary_contract import (
     BoundaryContract,
     BoundaryContractError,
     BoundaryRole,
     boundary_contract_enabled,
     boundary_contract_enforce_enabled,
 )
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange
+from ultimate_agents.agent.worker import Worker
 
 
 def test_unlisted_paths_are_inspect_only() -> None:
@@ -66,7 +66,7 @@ def test_contract_rejects_empty_and_duplicate_conflicting_paths() -> None:
 
 
 def test_perception_pass_builds_boundary_contract(monkeypatch) -> None:
-    from ultimate_coders.agent import planner
+    from ultimate_agents.agent import planner
 
     monkeypatch.setenv("UC_BOUNDARY_CONTRACT", "1")
     monkeypatch.delenv("UC_PERCEPTION_PASS", raising=False)

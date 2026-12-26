@@ -7,31 +7,31 @@ from unittest.mock import MagicMock
 
 import pytest
 from starlette.requests import Request
-from ultimate_coders.dashboard.app import DashboardApp
-from ultimate_coders.knowledge.attempt_chain import AttemptChainLedger, AttemptRound
-from ultimate_coders.knowledge.claims import (
+from ultimate_agents.dashboard.app import DashboardApp
+from ultimate_agents.knowledge.attempt_chain import AttemptChainLedger, AttemptRound
+from ultimate_agents.knowledge.claims import (
     attempt_scope,
     record_delivery_claim,
     record_failure_claim,
     validate_and_promote_delivery,
 )
-from ultimate_coders.knowledge.dashboard import (
+from ultimate_agents.knowledge.dashboard import (
     SCHEMA,
     aggregate_knowledge,
     main,
     render_text,
 )
-from ultimate_coders.knowledge.evidence import EvidenceLedger
-from ultimate_coders.knowledge.gate import REASON_ATTEMPT_NOT_SUCCESSFUL, REASON_GRAPH_SCOPE_MISSING
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.evidence import EvidenceLedger
+from ultimate_agents.knowledge.gate import REASON_ATTEMPT_NOT_SUCCESSFUL, REASON_GRAPH_SCOPE_MISSING
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     EvidenceKind,
     KnowledgeScope,
     Visibility,
 )
-from ultimate_coders.knowledge.pages import KnowledgePages
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.pages import KnowledgePages
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 REVISION = "a" * 40
 
@@ -221,7 +221,7 @@ class TestAggregate:
             evidence_ids=(record.evidence_id,),
             signature="boom",
         )
-        from ultimate_coders.knowledge.claims import promote_failure_claim
+        from ultimate_agents.knowledge.claims import promote_failure_claim
 
         promote_failure_claim(ledger, claim.claim_id)
         promote_failure_claim(ledger, claim.claim_id)

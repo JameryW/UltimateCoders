@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ultimate_coders.memory.mixua_scope_guard import (
+from ultimate_agents.memory.mixua_scope_guard import (
     MemoryRecord,
     MixUaScopeGuard,
     RiskTier,

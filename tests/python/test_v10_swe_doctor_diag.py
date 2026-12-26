@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.acceptance.swe_doctor_diag import (
+from ultimate_agents.acceptance.swe_doctor_diag import (
     ExpectedBehaviour,
     RuntimeDiagnosisReport,
     VariableSnapshot,

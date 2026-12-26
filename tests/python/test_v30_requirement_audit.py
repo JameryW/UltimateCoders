@@ -6,7 +6,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent.requirement_audit import (
+from ultimate_agents.agent.requirement_audit import (
     MAX_REQUIREMENTS,
     RequirementAudit,
     audit_requirements,
@@ -14,8 +14,8 @@ from ultimate_coders.agent.requirement_audit import (
     keywords,
     requirement_audit_enabled,
 )
-from ultimate_coders.agent.types import FileChange
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.types import FileChange
+from ultimate_agents.agent.worker import Worker
 
 
 def _flags(monkeypatch: pytest.MonkeyPatch, *, audit: str = "1", tracker: str = "1") -> None:

@@ -1,6 +1,6 @@
 # dsec — the DeepSeek sandbox environment
 
-`dsec` is a named sandbox environment for the UltimateCoders Orchestrator.
+`dsec` is a named sandbox environment for the UltimateAgents Orchestrator.
 It runs coding subtasks through the official **DeepSeek Harness**
 (`dsh --profile headless`), using the same plugin-registry sandbox layer as
 every other agent. This document is the full reference: what the environment
@@ -10,15 +10,15 @@ its guarantees are tested.
 ## 1. What dsec is
 
 The sandbox layer is plugin-registry driven
-(`python/ultimate_coders/agent/registry.py`): an *agent* is an
+(`python/ultimate_agents/agent/registry.py`): an *agent* is an
 `AgentPluginSpec` (adapter factory, API-key env var, CLI probe), and the
 *environment* is a preconfigured selection of one. `dsec` is the DeepSeek
 environment:
 
 | Concept | Value | Defined in |
 |---------|-------|------------|
-| Environment name | `dsec` | `python/ultimate_coders/agent/sandbox_dsec.py` |
-| Agent (canonical) | `deepseek-harness` | `python/ultimate_coders/agent/harness_deepseek.py` |
+| Environment name | `dsec` | `python/ultimate_agents/agent/sandbox_dsec.py` |
+| Agent (canonical) | `deepseek-harness` | `python/ultimate_agents/agent/harness_deepseek.py` |
 | CLI contract | `dsh --profile headless "<task>"` | upstream DeepSeek Harness |
 | Credentials | `DEEPSEEK_API_KEY` (required), `DEEPSEEK_BASE_URL` (optional) | env-based, no Web UI |
 
@@ -73,7 +73,7 @@ default stack). Submit a task and the worker executes each subtask with
 # inside the worker image:
 docker compose ... run --rm --no-deps --build \
   -e DEEPSEEK_API_KEY -e DEEPSEEK_BASE_URL \
-  worker python -m ultimate_coders.agent.sandbox_dsec --check
+  worker python -m ultimate_agents.agent.sandbox_dsec --check
 ```
 
 The doctor validates, with **no API cost**:
@@ -88,8 +88,8 @@ The doctor validates, with **no API cost**:
 ## 3. Embedding it (no Docker)
 
 ```python
-from ultimate_coders.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
-from ultimate_coders.agent.sandbox import SandboxManager
+from ultimate_agents.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
+from ultimate_agents.agent.sandbox import SandboxManager
 
 ok, message = preflight_dsec()   # (True, "dsec environment ready ...") or (False, "<what to fix>")
 
@@ -105,15 +105,15 @@ output = await manager.execute("Fix the failing test in main.rs")
 CLI (same report the doctor prints; `--check` gates the exit code for CI):
 
 ```bash
-python -m ultimate_coders.agent.sandbox_dsec            # human-readable report
-python -m ultimate_coders.agent.sandbox_dsec --json     # machine-readable
-python -m ultimate_coders.agent.sandbox_dsec --check    # exit 1 when not ready
+python -m ultimate_agents.agent.sandbox_dsec            # human-readable report
+python -m ultimate_agents.agent.sandbox_dsec --json     # machine-readable
+python -m ultimate_agents.agent.sandbox_dsec --check    # exit 1 when not ready
 ```
 
 ## 4. Credentials and security posture
 
 Agent subprocesses run with a **deny-by-default** environment allowlist
-(`python/ultimate_coders/agent/sandbox.py`, T11 #653): only base system
+(`python/ultimate_agents/agent/sandbox.py`, T11 #653): only base system
 variables, `UC_*`, proxy variables, and the selected agent's own credential
 variables are inherited from the host. For dsec those are
 `DEEPSEEK_API_KEY` and `DEEPSEEK_BASE_URL`. An unrelated host secret

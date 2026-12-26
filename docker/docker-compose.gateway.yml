@@ -11,7 +11,7 @@
 # External storage example (.env next to this file, or exported in shell):
 #   UC_TIKV_PD_ENDPOINTS=pd.example:2379
 #   UC_QDRANT_URL=http://qdrant.example:6334
-#   UC_PG_URL=postgresql://user:pass@pg.example:5432/ultimate_coders
+#   UC_PG_URL=postgresql://user:pass@pg.example:5432/ultimate_agents
 #   UC_NATS_URL=nats://nats.example:4222
 #
 # For the full-stack dev mode (gateway + storage), use docker-compose.yml
@@ -24,6 +24,7 @@ services:
       dockerfile: docker/Dockerfile.grpc
     ports:
       - "50051:50051"  # gRPC + gRPC-Web
+      - "50052:50052"  # realtime WebRTC signaling + media gateway
     # ── ScaleWorkers support (opt-in) ──────────────────────────────────
     # This standalone gateway profile does NOT mount /var/run/docker.sock by
     # default (it targets storage-external / production-style deployments
@@ -59,8 +60,17 @@ services:
       UC_GRPC_ADDR: "${UC_GRPC_ADDR:-[::]:50051}"
       UC_CORS_MODE: "${UC_CORS_MODE:-}"
       UC_CORS_ORIGINS: "${UC_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+      # Realtime media gateway (Skydive-shaped full-duplex audio/video/data).
+      # Set UC_DASHBOARD_TOKEN to require Bearer auth on signaling/status.
       UC_DASHBOARD_TOKEN: "${UC_DASHBOARD_TOKEN:-}"
       UC_WORKER_TOKEN: "${UC_WORKER_TOKEN:-}"
+      UC_MEDIA_ADDR: "${UC_MEDIA_ADDR:-[::]:50052}"
+      UC_MEDIA_DISABLED: "${UC_MEDIA_DISABLED:-}"
+      UC_MEDIA_AGENT: "${UC_MEDIA_AGENT:-loopback}"
+      UC_MEDIA_MAX_SESSIONS: "${UC_MEDIA_MAX_SESSIONS:-64}"
+      UC_MEDIA_ICE_SERVERS: "${UC_MEDIA_ICE_SERVERS:-}"
+      UC_MEDIA_ICE_USERNAME: "${UC_MEDIA_ICE_USERNAME:-}"
+      UC_MEDIA_ICE_CREDENTIAL: "${UC_MEDIA_ICE_CREDENTIAL:-}"
       # ScaleWorkers: compose file + project name for `docker compose` shell-out.
       # Only effective when docker.sock + compose dir are mounted (see above).
       UC_COMPOSE_FILE: "${UC_COMPOSE_FILE:-/app/docker-compose-root/docker/docker-compose.yml}"

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.anys1_router import (
+from ultimate_agents.architecture.anys1_router import (
     ANYS1_ROUTER_ENV,
     AnyS1Router,
     DecisionOption,

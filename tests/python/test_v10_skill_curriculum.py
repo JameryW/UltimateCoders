@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.knowledge.skill_curriculum import (
+from ultimate_agents.knowledge.skill_curriculum import (
     STAGES,
     SkillCard,
     SkillCurriculum,

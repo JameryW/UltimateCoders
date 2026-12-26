@@ -9,13 +9,13 @@ at all.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.merge_arbiter import MergeArbiter, _ambiguous_push_failure
-from ultimate_coders.effect_ledger import (
+from ultimate_agents.agent.merge_arbiter import MergeArbiter, _ambiguous_push_failure
+from ultimate_agents.effect_ledger import (
     EffectLedger,
     EffectStatus,
     stable_effect_id,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 NEW_HEAD = "a" * 40
 OLD_HEAD = "b" * 40

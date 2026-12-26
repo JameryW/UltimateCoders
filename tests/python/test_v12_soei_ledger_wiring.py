@@ -7,7 +7,7 @@ import types
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_SOEI_LEDGER"
 ENFORCE = "UC_SOEI_LEDGER_ENFORCE"
@@ -90,9 +90,9 @@ class _FakeLedger:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PySoeiLedger = _FakeLedger  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -227,7 +227,7 @@ def test_missing_binding_is_visible_and_enforced(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv(ENV, "1")
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", None)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", None)
     event, error = _worker()._soei_evidence_event(
         _subtask(), _output(), _test_event(), True
     )
@@ -286,7 +286,7 @@ def test_ledger_failure_can_be_enforced(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_pyo3_binding_hash_chain_and_claim_verification() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     ledger_cls = getattr(core, "PySoeiLedger", None)
     if ledger_cls is None:
         pytest.skip("PyO3 Soei ledger binding not built in this environment")

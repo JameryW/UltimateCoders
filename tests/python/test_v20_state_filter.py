@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.state_filter import (
+from ultimate_agents.search.state_filter import (
     STATE_FILTER_ENV,
     ExplicitStateFilter,
     ParsedEvent,

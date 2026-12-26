@@ -22,7 +22,7 @@ import pathlib
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-TARGET = REPO / "python" / "ultimate_coders"
+TARGET = REPO / "python" / "ultimate_agents"
 
 BROAD = frozenset({"Exception", "BaseException", ""})
 MARKER = "# best-effort:"

@@ -25,13 +25,13 @@ export const RUNTIME_RETRY_MAX_MS = 120_000;
 /** Consecutive poll failures after which polling stops instead of hammering. */
 export const RUNTIME_MAX_FAILURES = 3;
 /** Document title while the overview is mounted. */
-export const HOME_DOCUMENT_TITLE = "UltimateCoders — general agent runtime";
+export const HOME_DOCUMENT_TITLE = "UltimateAgents — 通用智能体运行时";
 
 /** `probing` is the pre-probe state; the other two are the probe's verdicts. */
 export type ProbeState = "probing" | "reachable" | "absent";
 /** What the runtime card is allowed to claim. */
 export type ShowcaseRuntimeMode = "checking" | "connecting" | "live" | "stalled" | "preview";
-export type ShowcaseRuntimeBadge = "CHECKING" | "SYNCING" | "LIVE" | "OFFLINE" | "PREVIEW";
+export type ShowcaseRuntimeBadge = "检测中" | "同步中" | "实时" | "离线" | "静态预览";
 /** The subset of `useGrpcWeb`'s connection state this page reacts to. */
 export type TransportState = "connected" | "connecting" | "reconnecting" | "error" | "disconnected";
 
@@ -97,45 +97,45 @@ export function pollingActive(mode: ShowcaseRuntimeMode): boolean {
 export function runtimeBadge(mode: ShowcaseRuntimeMode): ShowcaseRuntimeBadge {
   switch (mode) {
     case "live":
-      return "LIVE";
+      return "实时";
     case "connecting":
-      return "SYNCING";
+      return "同步中";
     case "stalled":
-      return "OFFLINE";
+      return "离线";
     case "preview":
-      return "PREVIEW";
+      return "静态预览";
     default:
-      return "CHECKING";
+      return "检测中";
   }
 }
 
 export function runtimeStatusLabel(mode: ShowcaseRuntimeMode): string {
   switch (mode) {
     case "live":
-      return "Gateway transport connected";
+      return "网关传输已连接";
     case "connecting":
-      return "Connecting to Gateway transport";
+      return "正在连接网关传输";
     case "stalled":
-      return "Gateway stopped answering";
+      return "网关已停止响应";
     case "preview":
-      return "Static preview · no Gateway behind this host";
+      return "静态预览 · 此主机未连接网关";
     default:
-      return "Checking for a Gateway";
+      return "正在检测网关";
   }
 }
 
 export function transportLabel(state: TransportState): string {
   switch (state) {
     case "connected":
-      return "Gateway transport connected";
+      return "网关传输已连接";
     case "connecting":
-      return "Connecting to Gateway transport";
+      return "正在连接网关传输";
     case "reconnecting":
-      return "Reconnecting to Gateway transport";
+      return "正在重新连接网关传输";
     case "error":
-      return "Gateway needs attention";
+      return "网关连接需要检查";
     default:
-      return "Gateway transport disconnected";
+      return "网关传输已断开";
   }
 }
 
@@ -153,13 +153,13 @@ export function shouldStopPolling(consecutiveFailures: number): boolean {
 
 /** Human-readable freshness; a clock skew in the past reads as "just now". */
 export function formatSyncAge(timestamp: number | null, now: number): string {
-  if (timestamp === null) return "waiting for first sync";
+  if (timestamp === null) return "等待首次同步";
   const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
-  if (seconds < 5) return "just now";
-  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 5) return "刚刚";
+  if (seconds < 60) return `${seconds} 秒前`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
+  if (minutes < 60) return `${minutes} 分钟前`;
+  return `${Math.floor(minutes / 60)} 小时前`;
 }
 
 /** Where the operations shell lives inside this SPA. */
@@ -192,26 +192,26 @@ export function showcasePrimaryCta(mode: ShowcaseRuntimeMode): ShowcaseCta {
     // destination — but it is offline right now, and the note has to say so
     // instead of borrowing the "connected" claim.
     return {
-      label: "Open operations dashboard",
+      label: "打开运营面板",
       href: DASHBOARD_HREF,
-      note: "Gateway stopped answering on this host: the dashboard reports OFFLINE until it recovers.",
+      note: "此主机上的网关已停止响应：恢复前，运营面板会显示离线状态。",
     };
   }
   const transportReady = mode === "live" || mode === "connecting";
   if (transportReady) {
     return {
-      label: "Open operations dashboard",
+      label: "打开运营面板",
       href: DASHBOARD_HREF,
       note:
         mode === "live"
-          ? "Connected Gateway · live task events"
-          : "Gateway reachable · connecting the event stream",
+          ? "网关已连接 · 实时同步任务事件"
+          : "网关可访问 · 正在连接事件流",
     };
   }
   return {
-    label: "Explore the execution loop",
+    label: "查看执行闭环",
     href: WORKFLOW_HREF,
-    note: "No Gateway on this host: the operations dashboard runs from a local or cluster deployment.",
+    note: "此主机未连接网关：运营面板需在本地或集群部署中运行。",
   };
 }
 
@@ -287,10 +287,9 @@ export function showcaseMetrics(workflowSteps: number): readonly ShowcaseMetric[
     throw new RangeError(`workflowSteps must be a positive integer, got ${workflowSteps}`);
   }
   return [
-    { value: "01", label: "orchestration layer" },
-    { value: padOrdinal(workflowSteps), label: "execution stages" },
-    { value: "∞", label: "worker scale path" },
-    { value: "24/7", label: "event visibility" },
+    { value: "01", label: "编排层" },
+    { value: padOrdinal(workflowSteps), label: "执行阶段" },
+    { value: "∞", label: "工作节点扩展" },
+    { value: "24/7", label: "事件可观测性" },
   ];
 }
-

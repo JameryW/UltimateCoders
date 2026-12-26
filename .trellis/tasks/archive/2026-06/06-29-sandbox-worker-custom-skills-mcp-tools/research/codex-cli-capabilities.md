@@ -266,7 +266,7 @@ This needs updating because:
 | `.codex/skills/code-review/SKILL.md` | Example skill (orchestrator pattern) |
 | `.github/codex/home/config.toml` | Example config.toml |
 
-### Files Found (Internal -- UltimateCoders repo)
+### Files Found (Internal -- UltimateAgents repo)
 
 | File Path | Description |
 |---|---|

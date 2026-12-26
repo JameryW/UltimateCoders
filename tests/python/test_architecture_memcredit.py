@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.memcredit import (
+from ultimate_agents.architecture.memcredit import (
     ATTEMPT_ONE_BUDGET,
     RETRY_BUDGET,
     DirectoryTrie,

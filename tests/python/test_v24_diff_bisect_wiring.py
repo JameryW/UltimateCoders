@@ -12,10 +12,10 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from ultimate_coders.acceptance.diff_bisect_fuzzer import DIFF_BISECT_FUZZER_ENV
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.types import Subtask, SubtaskStatus, Task, TaskStatus
+from ultimate_agents.acceptance.diff_bisect_fuzzer import DIFF_BISECT_FUZZER_ENV
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.types import Subtask, SubtaskStatus, Task, TaskStatus
 
 
 def _subtask(

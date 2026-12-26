@@ -73,11 +73,11 @@
 
 ## Technical Notes
 
-* Dashboard 文件布局：`python/ultimate_coders/dashboard/{app.py, templates/index.html, static/dashboard.js}`
+* Dashboard 文件布局：`python/ultimate_agents/dashboard/{app.py, templates/index.html, static/dashboard.js}`
 * Spec 文件：`.trellis/spec/backend/dashboard-spec.md`
-* Orchestrator：`python/ultimate_coders/agent/orchestrator.py`
-* Rate limiter / Circuit breaker：`python/ultimate_coders/agent/rate_limiter.py`
-* Agent types：`python/ultimate_coders/agent/types.py`
+* Orchestrator：`python/ultimate_agents/agent/orchestrator.py`
+* Rate limiter / Circuit breaker：`python/ultimate_agents/agent/rate_limiter.py`
+* Agent types：`python/ultimate_agents/agent/types.py`
 * Mermaid.js CDN: `<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js">`
 * 确认模态框需在 `index.html` 中定义 HTML 结构，`dashboard.js` 中管理 show/hide 逻辑
 * POST 端点需在 `_setup_routes()` 中注册，使用 FastAPI 的 `@app.post` 装饰器

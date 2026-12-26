@@ -13,7 +13,7 @@
 
 ### 2. Signatures
 
-#### DashboardApp (`python/ultimate_coders/dashboard/app.py`)
+#### DashboardApp (`python/ultimate_agents/dashboard/app.py`)
 
 ```python
 class DashboardApp:
@@ -61,7 +61,7 @@ class DashboardApp:
   the product overview route. The FastAPI `:8080` port is an API endpoint, not
   the browser UI.
 
-#### TaskEventEmitter (`python/ultimate_coders/agent/event_emitter.py`)
+#### TaskEventEmitter (`python/ultimate_agents/agent/event_emitter.py`)
 
 ```python
 @dataclass
@@ -82,7 +82,7 @@ class TaskEventEmitter:
     def pending_count(self) -> int
 ```
 
-#### Worker Event Integration (`python/ultimate_coders/agent/worker.py`)
+#### Worker Event Integration (`python/ultimate_agents/agent/worker.py`)
 
 ```python
 class Worker:
@@ -90,7 +90,7 @@ class Worker:
     # Emits: subtask_started, subtask_completed, subtask_failed, tool_call, tool_result
 ```
 
-#### LLMClient Hook (`python/ultimate_coders/agent/llm.py`)
+#### LLMClient Hook (`python/ultimate_agents/agent/llm.py`)
 
 ```python
 class LLMClient:
@@ -98,7 +98,7 @@ class LLMClient:
     # on_tool_call signature: async (tool_name: str, tool_input: dict, result: str) -> None
 ```
 
-#### Orchestrator Integration (`python/ultimate_coders/agent/orchestrator.py`)
+#### Orchestrator Integration (`python/ultimate_agents/agent/orchestrator.py`)
 
 ```python
 class Orchestrator:

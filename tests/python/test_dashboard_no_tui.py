@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock
 
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 
 def test_dashboard_routes_exclude_tui_websocket() -> None:

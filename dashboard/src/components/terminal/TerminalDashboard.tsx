@@ -8,6 +8,7 @@ import { TaskDetail } from "@/components/panels/TaskDetail";
 import { TasksPanel } from "@/components/panels/TasksPanel";
 import { WorkersPanel } from "@/components/panels/WorkersPanel";
 import { InferencePanel } from "@/components/panels/InferencePanel";
+import { RealtimeDecisionPanel } from "@/components/panels/RealtimeDecisionPanel";
 import { ApprovalPanel } from "@/components/panels/ApprovalPanel";
 import { EffectQueue } from "@/components/panels/EffectQueuePanel";
 import { AttentionPanel } from "@/components/panels/AttentionPanel";
@@ -55,6 +56,7 @@ const VIEWS: Array<{ id: TerminalView; label: string; meta: string; key: string;
   { id: "memory", label: "记忆", meta: "MEMORY", key: "5", icon: "◌" },
   { id: "logs", label: "日志", meta: "EVENTS", key: "6", icon: "☷" },
   { id: "inference", label: "推理实验", meta: "INFERENCE", key: "7", icon: "◈" },
+  { id: "realtime", label: "实时决策", meta: "VALEN", key: "R", icon: "◉" },
   { id: "attention", label: "待办", meta: "ATTENTION", key: "8", icon: "☑" },
   { id: "approvals", label: "审批", meta: "APPROVALS", key: "9", icon: "✔" },
   { id: "effects", label: "收据", meta: "RECEIPTS", key: "0", icon: "▦" },
@@ -1482,6 +1484,7 @@ export function TerminalDashboard({
       run: () => runQuickCommand(`resume ${selectedTaskForCommand ?? ""}`),
     },
     { id: "cmd-search", label: "检索代码 · search", hint: "进入 Search", keywords: "search 检索 搜索 代码", run: () => setView("search") },
+    { id: "cmd-realtime", label: "实时决策 · realtime", hint: "Valen 画面决策", keywords: "realtime media 实时 决策 全双工 valen", run: () => setView("realtime") },
     { id: "cmd-logs", label: "事件日志 · logs", hint: "进入 Logs", keywords: "logs 日志 事件", run: () => setView("logs") },
     { id: "cmd-refresh", label: "刷新数据 · refresh", hint: "重新拉取面板数据", keywords: "refresh 刷新 重载", run: () => { void onRefresh(); } },
     {
@@ -1495,10 +1498,10 @@ export function TerminalDashboard({
   ];
 
   return (
-    <div className={`terminal-app ${view === "overview" ? "cc-mode" : ""}`} data-theme={theme}>
+    <div className={`terminal-app ${view === "overview" ? "cc-mode" : ""} ${view === "realtime" ? "rt-mode" : ""}`} data-theme={theme}>
       <header className="terminal-topbar">
         <div className="terminal-window-dots" aria-hidden="true"><i className="red" /><i className="yellow" /><i className="green" /></div>
-        <div className={`terminal-brand ${connected ? "online" : "offline"}`}><span>ULTIMATE</span><strong>CODERS</strong></div>
+        <div className={`terminal-brand ${connected ? "online" : "offline"}`}><span>ULTIMATE</span><strong>AGENTS</strong></div>
         <div className="terminal-brand-tag">command center · live status</div>
         <nav className="terminal-tabs" aria-label="视图切换">
           <span className="terminal-tabs-label">视图</span>
@@ -1575,6 +1578,7 @@ export function TerminalDashboard({
                 <InferencePanel variant="terminal" />
               </div>
             )}
+            {view === "realtime" && <RealtimeDecisionPanel />}
             {view === "logs" && (
               <div className="terminal-data-view terminal-logs-layout">
                 <EventLogPanel
@@ -1619,7 +1623,7 @@ export function TerminalDashboard({
           <div key={notice.text} className={`terminal-notice ${notice.tone}`}><span>❯</span>{notice.text}</div>
         </main>
 
-        {view !== "overview" && <AdvisorRail connected={connected} workers={workers} tasks={tasks} eventLog={eventLog} health={health} metrics={metrics} onView={setView} />}
+        {view !== "overview" && view !== "realtime" && <AdvisorRail connected={connected} workers={workers} tasks={tasks} eventLog={eventLog} health={health} metrics={metrics} onView={setView} />}
       </div>
 
       <StatusPillBar connected={connected} grpcState={grpcState} dashGrpcState={dashGrpcState} workers={workers} tasks={tasks} eventLog={eventLog} />

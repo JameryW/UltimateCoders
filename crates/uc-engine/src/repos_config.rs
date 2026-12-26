@@ -1,6 +1,6 @@
 //! Repos config — YAML-based multi-repo configuration + auto-discovery (Rust port).
 //!
-//! Mirrors `python/ultimate_coders/repo_config.py`: parses `uc.repos.yaml`,
+//! Mirrors `python/ultimate_agents/repo_config.py`: parses `uc.repos.yaml`,
 //! scans `scan_dirs` for git repos, and yields `RepoSpec`s ready for
 //! `LocalEngine::index_repo`.
 //!

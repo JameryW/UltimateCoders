@@ -14,10 +14,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from ultimate_coders.agent.types import Subtask, SubtaskResult
-from ultimate_coders.nats_worker import NatsWorker
-from ultimate_coders.outbox import OutcomeOutbox, outcome_fingerprint, outcome_key
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.agent.types import Subtask, SubtaskResult
+from ultimate_agents.nats_worker import NatsWorker
+from ultimate_agents.outbox import OutcomeOutbox, outcome_fingerprint, outcome_key
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture

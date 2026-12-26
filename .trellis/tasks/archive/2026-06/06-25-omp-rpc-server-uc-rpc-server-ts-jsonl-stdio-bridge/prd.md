@@ -93,7 +93,7 @@ Create `uc-rpc-server.ts` — a standalone Bun script that the Python `OmpBridge
 
 ### Python reference
 
-* `python/ultimate_coders/agent/omp_bridge.py` — client side (already exists on feat/dashboard-v3-observability-phase2 branch)
+* `python/ultimate_agents/agent/omp_bridge.py` — client side (already exists on feat/dashboard-v3-observability-phase2 branch)
 
 ### omp ExtensionAPI surface (what we need to stub)
 

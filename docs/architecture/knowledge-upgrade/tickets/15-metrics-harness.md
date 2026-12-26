@@ -6,8 +6,8 @@
 
 **Blocked by:** T04（补丁链）、T09/T12（结局与收据证据）、T13（签名归一化）
 **Spec:** [spec-p0.md](../spec-p0.md#评测协议)
-**Status:** implemented（`python/ultimate_coders/knowledge/metrics.py`；
-CLI `python -m ultimate_coders.knowledge.metrics --state ... [--baseline ... --variant ...]
+**Status:** implemented（`python/ultimate_agents/knowledge/metrics.py`；
+CLI `python -m ultimate_agents.knowledge.metrics --state ... [--baseline ... --variant ...]
 [--json] [--signatures]`；`tests/python/test_knowledge_metrics.py` 15 tests；
 跑数步骤见 [../runbook-ab-evaluation.md](../runbook-ab-evaluation.md)；
 2026-11-15 真实运行记录见该 runbook §7（成功小样本）、§8（失败注入）、§9（带 usage 的失败混合 / 判词管线验收）、§10（AwesomeWorkflows 裁剪的真实 2 步工作流任务，真实 worktree/commit/产物验收 + `non_inferior`，但 stage C 未注入））

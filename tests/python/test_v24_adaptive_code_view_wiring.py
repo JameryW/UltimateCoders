@@ -18,11 +18,11 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.search_cache import WorkerLocalCache
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.search.adaptive_code_view import (
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.search_cache import WorkerLocalCache
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.search.adaptive_code_view import (
     ADAPTIVE_CODE_VIEW_ENV,
     estimate_tokens,
 )
@@ -217,7 +217,7 @@ async def test_adaptive_shaping_failure_falls_back_to_legacy(
     def _boom(*args: object, **kwargs: object) -> str:
         raise RuntimeError("renderer bug")
 
-    monkeypatch.setattr("ultimate_coders.search.adaptive_code_view.render_view", _boom)
+    monkeypatch.setattr("ultimate_agents.search.adaptive_code_view.render_view", _boom)
     st = Subtask(id="s1", description="fix traceback in authenticate", project_id="backend")
 
     ctx = await _worker([_item()])._build_search_context(st)

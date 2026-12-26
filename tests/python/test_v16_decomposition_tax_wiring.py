@@ -9,13 +9,13 @@ seam without running an agent.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.decomposition_tax_controller import (
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.decomposition_tax_controller import (
     DECOMPOSITION_TAX_CONTROLLER_ENV,
 )
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import Subtask
-from ultimate_coders.agent.worker import Worker
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import Subtask
+from ultimate_agents.agent.worker import Worker
 
 
 def _subtask(user_request: str = "fix the failing build without touching CI") -> Subtask:

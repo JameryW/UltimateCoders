@@ -1,8 +1,8 @@
 {
   "type": "module",
-  "name": "@ultimate-coders/uc-orchestrator",
+  "name": "@ultimate-agents/uc-orchestrator",
   "version": "0.2.0",
-  "description": "UltimateCoders Orchestrator extension for oh-my-pi",
+  "description": "UltimateAgents Orchestrator extension for oh-my-pi",
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check-ownership.mjs",

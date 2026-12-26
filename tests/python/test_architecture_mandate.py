@@ -5,7 +5,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from ultimate_coders.architecture.mandate import (
+from ultimate_agents.architecture.mandate import (
     Mandate,
     MandateError,
     canonical_json,

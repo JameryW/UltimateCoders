@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.evogroup_harness import (
+from ultimate_agents.agent.evogroup_harness import (
     EVOGROUP_HARNESS_ENV,
     EvoGroupError,
     EvoGroupHarness,

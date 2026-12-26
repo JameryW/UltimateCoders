@@ -29,7 +29,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.merge_arbiter import MergeArbiter
+from ultimate_agents.agent.merge_arbiter import MergeArbiter
 
 pytestmark = pytest.mark.asyncio
 

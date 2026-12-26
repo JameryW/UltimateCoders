@@ -5,7 +5,7 @@ Blocked by: none (D8 decided)
 
 ## What to build
 
-`python/ultimate_coders/agent/coding_challenger.py` per [spec-p2.md](../spec-p2.md): enforce flag, episode, decide/apply/maybe_apply, `eval_role=report` stamp, champion result stash for compare.
+`python/ultimate_agents/agent/coding_challenger.py` per [spec-p2.md](../spec-p2.md): enforce flag, episode, decide/apply/maybe_apply, `eval_role=report` stamp, champion result stash for compare.
 
 ## Acceptance criteria
 

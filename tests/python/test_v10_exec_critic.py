@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.exec_critic import (
+from ultimate_agents.acceptance.exec_critic import (
     EXEC_CRITIC_ENV,
     MAX_FEEDBACK_CHARS,
     STATUS_HARD_FAIL,

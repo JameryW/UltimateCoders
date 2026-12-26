@@ -12,10 +12,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.agent.workspace import subtask_branch
-from ultimate_coders.effect_ledger import EffectLedger
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.agent.workspace import subtask_branch
+from ultimate_agents.effect_ledger import EffectLedger
+from ultimate_agents.runtime_state import RuntimeState
 
 SUBTASK_ID = "subtask-abcdef1234567890"
 

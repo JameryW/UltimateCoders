@@ -15,7 +15,7 @@
 
 ## Landing notes
 
-- Module splice: `python/ultimate_coders/agent/engine_mcp.py` (`_ontology_tools`, handlers)
-- Authority API unchanged: `python/ultimate_coders/agent/ontology.py` (`list_terms` / `lookup_term`)
+- Module splice: `python/ultimate_agents/agent/engine_mcp.py` (`_ontology_tools`, handlers)
+- Authority API unchanged: `python/ultimate_agents/agent/ontology.py` (`list_terms` / `lookup_term`)
 - Tests: `tests/python/test_ontology_mcp.py` (helper-based; no stdio MCP server)
 - Spec: `.trellis/spec/backend/ontology-loader-spec.md` §6 MCP advertising note

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ultimate_coders.agent.planner_critic import (
+from ultimate_agents.agent.planner_critic import (
     PlanCritic,
     PlanCritique,
     critic_prompt,

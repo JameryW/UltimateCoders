@@ -5,7 +5,7 @@
 ## 1. 起点与判据
 
 `tests/python/test_sandbox_env_allowlist.py:51` 的 `ALL_AGENTS` 是**手抄清单**，与
-`python/ultimate_coders/agent/sandbox.py:80` 的 `ADAPTER_ENV_ALLOWLIST` **平行维护**。
+`python/ultimate_agents/agent/sandbox.py:80` 的 `ADAPTER_ENV_ALLOWLIST` **平行维护**。
 
 2026-09-18 实测两侧的内容与数量：
 

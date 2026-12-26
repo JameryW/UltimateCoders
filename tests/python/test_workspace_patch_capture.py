@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceHandle, WorkspaceManager
+from ultimate_agents.agent.workspace import WorkspaceHandle, WorkspaceManager
 
 pytestmark = pytest.mark.asyncio
 

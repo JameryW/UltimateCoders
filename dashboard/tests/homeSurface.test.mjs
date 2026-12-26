@@ -4,7 +4,7 @@
  * The bug this file exists for: `dashboard/src/index.css` pinned the document
  * with `body { overflow: hidden }`. <html> is `overflow: visible`, so body's
  * value propagates to the viewport and the ~3700px product overview could not be
- * scrolled by wheel or touch on https://uc.jameryw.dev (measured with CDP wheel
+ * scrolled by wheel or touch on https://agents.jameryw.dev (measured with CDP wheel
  * events: scrollY stayed 0). The page also mounted `useGrpcWeb` unconditionally,
  * so the static showcase retried a Gateway stream that does not exist there.
  *
@@ -106,13 +106,12 @@ test("the card stops claiming a transport that stopped answering", () => {
   // A stalled Gateway used to keep the SYNCING badge forever with no poll loop
   // running; the page has to say so and offer the retry that revives the loop.
   assert.match(homePage, /mode === "stalled"/, "the card must render the stalled verdict");
-  assert.match(homePage, /auto refresh paused/, "a stopped loop may not claim auto refresh");
+  assert.match(homePage, /自动刷新已暂停/, "a stopped loop may not claim auto refresh");
   assert.match(
     homePage,
-    /canRefresh && mode !== "stalled" \? "refresh" : "retry"/,
+    /canRefresh && mode !== "stalled" \? "刷新" : "重试"/,
     "the button must say retry when it is the only way to recover",
   );
-  assert.match(homePage, /自动刷新已暂停/, "the stalled hint must explain the paused refresh");
   assert.doesNotMatch(homePage, /shouldStopPolling\(/, "the loop is governed by the mode, not two stops");
 });
 
@@ -128,8 +127,8 @@ test("every nav destination exists in the markup", () => {
 test("the product page presents general agent modes alongside coding", () => {
   assert.match(homePage, /id="home-agent-modes"/);
   assert.match(homePage, /AGENT_MODES/);
-  assert.match(homePage, /One system\.[\s\S]*Every layer connected/);
-  assert.match(homePage, /通用 Agent 基础设施/);
+  assert.match(homePage, /一套系统，[\s\S]*连接每一层能力/);
+  assert.match(homePage, /通用智能体基础设施/);
 });
 
 test("the skip link and its target exist", () => {
@@ -150,10 +149,10 @@ test("the page never claims a live dashboard the host may not have", () => {
   assert.match(homePage, /\{primaryCta\.note\}/, "the CTA note must be the derived explanation");
   assert.match(
     homePage,
-    /primaryIsDashboard \? "Open live dashboard" : "See the execution loop"/,
+    /primaryIsDashboard \? "打开实时面板" : "查看执行闭环"/,
     "the inline dashboard link must stay conditional on the probe verdict",
   );
-  const liveClaims = homePage.match(/"Open live dashboard"/g) ?? [];
+  const liveClaims = homePage.match(/"打开实时面板"/g) ?? [];
   assert.equal(
     liveClaims.length,
     1,
@@ -172,7 +171,7 @@ test("every number and count the page prints is derived from the arrays", () => 
   assert.doesNotMatch(homePage, /Five layers\./, "the layer count must be spelled from the array");
   assert.doesNotMatch(homePage, /五个面板对应真实边界/, "the list must be joined from the data");
   assert.match(homePage, /showcaseMetrics\(workflow\.length\)/, "metrics follow the workflow array");
-  assert.match(homePage, /countWord\(systemLayers\.length\)/, "the heading follows the layer array");
+  assert.doesNotMatch(homePage, /countWord\(/, "the Chinese product page must not print English number words");
   assert.match(homePage, /chineseCount\(systemLayers\.length\)/, "the sentence follows the layer array");
   assert.match(
     homePage,
@@ -188,3 +187,25 @@ test("every number and count the page prints is derived from the arrays", () => 
   assert.match(homePage, /key=\{item\.title\}/);
 });
 
+test("the product page copy is consistently Chinese", () => {
+  assert.match(homePage, /document\.documentElement\.lang = "zh-CN"/);
+  for (const oldEnglishCopy of [
+    "From intent to",
+    "observable execution.",
+    "Skip to content",
+    "One system.",
+    "Every layer connected.",
+    "See every surface.",
+    "Then watch it think.",
+    "A visible path from",
+    "Every step,",
+    "Designed for the work",
+    "Turn the next idea",
+    "READY WHEN YOU ARE",
+    "Open live dashboard",
+    "Open operations dashboard",
+    "refresh replay",
+  ]) {
+    assert.ok(!homePage.includes(oldEnglishCopy), `untranslated product-page copy: ${oldEnglishCopy}`);
+  }
+});

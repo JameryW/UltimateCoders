@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.case_safeguard_ctx import (
+from ultimate_agents.search.case_safeguard_ctx import (
     CallEdge,
     CaseSafeguardContext,
     CaseSafeguardError,
@@ -15,7 +15,7 @@ from ultimate_coders.search.case_safeguard_ctx import (
 
 def test_flag_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("UC_CASE_SAFEGUARD_CTX", raising=False)
-    from ultimate_coders.search.case_safeguard_ctx import case_safeguard_ctx_enabled
+    from ultimate_agents.search.case_safeguard_ctx import case_safeguard_ctx_enabled
 
     assert case_safeguard_ctx_enabled() is False
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.adaptive_code_view import (
+from ultimate_agents.search.adaptive_code_view import (
     ADAPTIVE_CODE_VIEW_ENV,
     AdaptiveCodeViewRouter,
     CodeCandidate,

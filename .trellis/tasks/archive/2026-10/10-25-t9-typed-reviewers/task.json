@@ -16,12 +16,12 @@
   "base_branch": "cursor/t9-typed-reviewers-7c92",
   "worktree_path": null,
   "commit": "84c47b28",
-  "pr_url": "https://github.com/JameryW/UltimateCoders/pull/787",
+  "pr_url": "https://github.com/JameryW/UltimateAgents/pull/787",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [
-    "python/ultimate_coders/agent/typed_review.py",
+    "python/ultimate_agents/agent/typed_review.py",
     "tests/python/test_typed_reviewers.py",
     ".trellis/spec/backend/typed-review-spec.md"
   ],

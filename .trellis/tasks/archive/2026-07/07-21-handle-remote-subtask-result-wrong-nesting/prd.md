@@ -53,6 +53,6 @@ convention.
 
 ## Technical Notes
 
-- `python/ultimate_coders/nats_worker.py:1847-1902` (`_handle_remote_subtask_result`).
-- `python/ultimate_coders/nats_worker.py:109-141` (`_make_task_event_payload`).
-- `python/ultimate_coders/nats_worker.py:1836` (correct nesting reference).
+- `python/ultimate_agents/nats_worker.py:1847-1902` (`_handle_remote_subtask_result`).
+- `python/ultimate_agents/nats_worker.py:109-141` (`_make_task_event_payload`).
+- `python/ultimate_agents/nats_worker.py:1836` (correct nesting reference).

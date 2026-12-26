@@ -9,10 +9,10 @@
 
 ## 1. Scope / Trigger
 
-Modules: `python/ultimate_coders/agent/stall_redispatch.py`,
-`python/ultimate_coders/agent/worker.py` (failure_data + `result.stall_signal`),
-`python/ultimate_coders/agent/orchestrator.py` (Failed→Pending wire),
-`python/ultimate_coders/agent/progress.py` (verdict source only — **no** replan API).
+Modules: `python/ultimate_agents/agent/stall_redispatch.py`,
+`python/ultimate_agents/agent/worker.py` (failure_data + `result.stall_signal`),
+`python/ultimate_agents/agent/orchestrator.py` (Failed→Pending wire),
+`python/ultimate_agents/agent/progress.py` (verdict source only — **no** replan API).
 
 Trigger: any change to the stall redispatch flag, `StallSignal` /
 `build_stall_signal`, episode / decision helpers, or orchestrator apply of
@@ -88,7 +88,7 @@ def maybe_apply_stall_redispatch(
 ) -> RedispatchDecision: ...
 ```
 
-`ProgressVerdict` is imported from `ultimate_coders.agent.progress`.
+`ProgressVerdict` is imported from `ultimate_agents.agent.progress`.
 
 Truthy parser matches other UC flags: ``1`` / ``true`` / ``yes`` / ``on``
 (case-insensitive). Unset / empty / other values → disabled.

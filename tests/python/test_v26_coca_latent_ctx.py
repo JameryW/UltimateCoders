@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.search.coca_latent_ctx import (
+from ultimate_agents.search.coca_latent_ctx import (
     COCA_LATENT_CTX_ENV,
     ActionDistribution,
     CocaLatentCompressor,

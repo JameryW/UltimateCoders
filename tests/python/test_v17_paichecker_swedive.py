@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.paichecker_swedive import (
+from ultimate_agents.acceptance.paichecker_swedive import (
     PAICHECKER_SWEDIVE_ENV,
     CleaningReport,
     DynamicUserSimulator,

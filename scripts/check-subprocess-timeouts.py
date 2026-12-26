@@ -6,7 +6,7 @@ that means one hung `git` (index.lock, credential prompt, network fetch) or `nvi
 (driver wedge) silently occupies a slot with nothing to observe or cancel — the process is
 still "working" from every scheduler's point of view.
 
-The guard walks `python/ultimate_coders/**` and reports each such call, with a small,
+The guard walks `python/ultimate_agents/**` and reports each such call, with a small,
 documented exemption list for the two sites that are themselves **child runners** (they
 execute the workload; their parent bounds them, and a timeout here would cut a legitimate
 long run).
@@ -21,17 +21,17 @@ import pathlib
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-TARGET = REPO / "python" / "ultimate_coders"
+TARGET = REPO / "python" / "ultimate_agents"
 
 CALLS = frozenset({"run", "call", "check_call", "check_output", "Popen"})
 
 #: (relative path, enclosing function or "<module>") -> why no timeout is correct.
 EXEMPT: dict[tuple[str, str], str] = {
-    ("python/ultimate_coders/inference/process.py", "<module>"): (
+    ("python/ultimate_agents/inference/process.py", "<module>"): (
         "child runner: this process *is* the workload; spawn_command's parent side "
         "enforces the timeout"
     ),
-    ("python/ultimate_coders/metainfer_service/execution.py", "main"): (
+    ("python/ultimate_agents/metainfer_service/execution.py", "main"): (
         "child runner: executes the pinned upstream workload; the supervisor bounds it"
     ),
 }

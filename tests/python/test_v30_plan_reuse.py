@@ -12,9 +12,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import ultimate_coders.agent.worker as worker_mod
-from ultimate_coders.agent.context_compiler import ContextItem, Tier
-from ultimate_coders.agent.plan_reuse import (
+import ultimate_agents.agent.worker as worker_mod
+from ultimate_agents.agent.context_compiler import ContextItem, Tier
+from ultimate_agents.agent.plan_reuse import (
     MAX_PLAN_NODES,
     PLAN_REUSE_ENV,
     AttemptSketch,
@@ -24,9 +24,9 @@ from ultimate_coders.agent.plan_reuse import (
     plan_tags,
     sketch_from_round,
 )
-from ultimate_coders.agent.plan_reuse import plan_block as _plan_block
-from ultimate_coders.agent.worker import Worker
-from ultimate_coders.search.stair_tree import STAIR_TREE_ENV
+from ultimate_agents.agent.plan_reuse import plan_block as _plan_block
+from ultimate_agents.agent.worker import Worker
+from ultimate_agents.search.stair_tree import STAIR_TREE_ENV
 
 
 def _round(
@@ -179,7 +179,7 @@ class TestResources:
         result = _plan_block("did it broke", rounds)
         assert result is not None
         tree = None  # helpers below only need nodes from a fresh search
-        from ultimate_coders.agent.plan_reuse import _build_tree  # noqa: PLC0415
+        from ultimate_agents.agent.plan_reuse import _build_tree  # noqa: PLC0415
 
         sketches = [sketch_from_round(item) for item in rounds]
         tree = _build_tree(tuple(sketch for sketch in sketches if sketch))

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.memory.grepmem_memorix import (
+from ultimate_agents.memory.grepmem_memorix import (
     GREPMEM_MEMORIX_ENV,
     EvidenceLossReport,
     GrepMemMemorix,

@@ -16,13 +16,13 @@ import threading
 import time
 
 import pytest
-from ultimate_coders.effect_ledger import (
+from ultimate_agents.effect_ledger import (
     EffectBusyError,
     EffectLedger,
     EffectStatus,
     stable_effect_id,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 THREADS = 8
 

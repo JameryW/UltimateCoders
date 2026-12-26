@@ -16,8 +16,8 @@
 | 治理类型与判定（`crates/uc-types/src/governance/`） | 已落地，带内联测试 （测试：`external_trigger_cannot_hold_authority_granting_permission`、`a_permit_is_single_use`） |
 | 治理存储（`crates/uc-engine/src/governance/`） | 已落地：`RecordStore`（内存 + PostgreSQL）、提交/外发箱、case/mandate、policy、trigger、attention、proactive、watchdog （测试：`same_key_different_content_is_rejected_as_conflict`、`a_repeated_request_converges_instead_of_duplicating`） |
 | gRPC 服务与 NATS 桥（`crates/uc-grpc/src/governance/`） | **已落地**：身份/授权闸口 `policy_interceptor.rs`、五个服务（`case_service.rs` / `trigger_service.rs` / `attention_service.rs` / `proactive_service.rs` / `approval_service.rs`）、NATS 请求/回复分发（31 个 op，`bridge.rs`）、`spawn_nats_bridge`（含 2s outbox 分发器 + 启动时 `outbox.recover`）、`GrpcServer::with_governance` 与 `into_governance_services` / `into_intercepted_governance_services` 接线。网关 bootstrap 见 `crates/uc-grpc-server/src/governance_boot.rs`。**契约以 `crates/uc-grpc/proto/engine.proto` 为权威**，错误码映射见 `crates/uc-grpc/src/governance/mod.rs` |
-| Python 请求方（`python/ultimate_coders/governance_client.py`） | 已落地：NATS request/reply 客户端（submission / case / mandate / trigger / attention / capacity / proactive / watchdog / approval 各组 op） （测试：`tests/python/test_governance_client.py`） |
-| Python 投影与 HTTP 面（`python/ultimate_coders/trigger`/`attention`/`proactive` 包 + `python/ultimate_coders/dashboard/trigger_api.py` / `attention_api.py` / `proactive_api.py` / `approval_api.py`；worker 侧 `python/ultimate_coders/agent/watchdog_bridge.py` / `proactive_bridge.py`） | 已落地，且已挂进 `python/ultimate_coders/dashboard/app.py`；watchdog 与 proactive 已在既有停滞接缝上接线 （测试：`tests/python/test_dashboard_approval_api.py`） |
+| Python 请求方（`python/ultimate_agents/governance_client.py`） | 已落地：NATS request/reply 客户端（submission / case / mandate / trigger / attention / capacity / proactive / watchdog / approval 各组 op） （测试：`tests/python/test_governance_client.py`） |
+| Python 投影与 HTTP 面（`python/ultimate_agents/trigger`/`attention`/`proactive` 包 + `python/ultimate_agents/dashboard/trigger_api.py` / `attention_api.py` / `proactive_api.py` / `approval_api.py`；worker 侧 `python/ultimate_agents/agent/watchdog_bridge.py` / `proactive_bridge.py`） | 已落地，且已挂进 `python/ultimate_agents/dashboard/app.py`；watchdog 与 proactive 已在既有停滞接缝上接线 （测试：`tests/python/test_dashboard_approval_api.py`） |
 | 审计导出（`GET /api/approvals/export.csv`） | 已落地：按 `offset` 翻页取全量审批历史，保留网关原始时间戳，中和表格公式，达到上界时用 `X-UC-Approvals-Truncated` 明示 （测试：`test_export_walks_the_gateway_pages_until_a_short_one`） |
 
 接线已完整：网关启动即建立治理平面（存储 → 策略 → 崩溃恢复 → NATS 桥，见
@@ -33,13 +33,13 @@ NATS + PostgreSQL（见 §4 手工验收）。
 | `UC_GOVERNANCE_BACKEND` | `memory` \| `postgres` \| `pg` | `memory` | 选择治理记录存储后端 | `crates/uc-grpc-server/src/governance_boot.rs::choose_record_store`（未知值 → 内存 + warning，不静默当 postgres） | 生产上误留 `memory`：重启后提交记录、case、mandate、审计**全部消失**——注意 `Governance::in_memory()` 会如实报告 `is_durable() == false`（`crates/uc-engine/src/governance/mod.rs:100-110`，测试 `in_memory_governance_reports_itself_as_not_durable`），不会假装耐用 |
 | `UC_DATABASE_URL` | PostgreSQL URL | 未设置 | 治理表 `governance_records` 与既有 task/graph 表共用同一库 | `crates/uc-engine/src/governance/record_store.rs:263`；既有用法见 `crates/uc-grpc-server/src/main.rs` | 设了 `postgres` 后端却缺这个变量：启动必须**明确失败**而不是静默退回内存（既有后端已按此处理，见 `main.rs` 里 `UC_TASK_BACKEND=postgres but UC_DATABASE_URL not set` 的 reason 写法）；连错库：治理数据与任务数据分裂，`case.run → task_id` 交叉引用查不到 |
 | `UC_POLICY_BOOTSTRAP` | `dev` \| `none` | `none` | `dev` 装载 `PolicyEngine::development_snapshot()`：`user:<UC_OPERATOR_ID>`（默认 `operator`）持全部 15 个权限；`service:dashboard` 与 `user:dashboard` 只持 Dashboard 需要的 9 个（读、提交、case、trigger ingest、attention resolve、proactive propose/execute；**不含** `worker_scale` / `mandate_issue` / `mandate_revoke`）；另给 `agent:uc-worker` 授 `task_submit`，用于 PR01 的消费端回执（`submission.apply`） | `crates/uc-grpc-server/src/governance_boot.rs::bootstrap_policy`；快照定义见 `crates/uc-engine/src/governance/policy.rs::development_snapshot` | 生产误设 `dev`：**任何能提交请求的身份都拿到 `worker_scale` / `mandate_issue` / `merge_grant`**——相当于关掉 PR03；反之 `none` 且没装策略时是空快照，**一切拒绝**（测试 `empty_snapshot_denies_everything`），表现为「所有操作 401/403 类拒绝」 |
-| `UC_PROACTIVE_MODE` | `off` \| `observe` \| `propose` \| `execute` | `off` | 自治上限；只表示「允许到哪一档」，不授予执行权 | Rust 读取点 `crates/uc-grpc-server/src/governance_boot.rs:232-240`（未知值 → 保持 `off` + warning）；Python 解析见 `python/ultimate_coders/proactive/modes.py` | 拼错 → 保持 `off`（安全方向，但功能「没开」，日志里有 warning）；误设 `execute` → 已批准提案可无第二次人工确认就开工（仍需 `proactive_execute` 权限、approved 状态、token 预估不超限） |
-| `UC_WATCHDOG_BRIDGE` | `on` \| `off` | `on` | Worker 是否向网关询问停滞 verdict （`watchdog.stall.report`） | `python/ultimate_coders/agent/watchdog_bridge.py`、`nats_worker._watchdog_governance_client` | `off` 时保留接线前的本地重试策略；网关不可达时同样回落到本地策略（一次 warn，不会冻结恢复） |
-| `UC_GITHUB_WEBHOOK_SECRET` | 任意字符串 | 未设置 | `POST /api/triggers/github` 的 HMAC-SHA256 验签密钥（`X-Hub-Signature-256`） | `python/ultimate_coders/dashboard/trigger_api.py`（`GITHUB_WEBHOOK_SECRET_ENV`） | **未设置时端点 fail-closed 返回 503**——这是有意为之，不是 bug；设错时所有 GitHub 投递验签失败、触发器静默不来（靠轮询对账兜底，但会延迟）；密钥泄露等于允许伪造事件（虽仍不授予权限，见 [pr04-triggers.md](pr04-triggers.md) §7） |
-| `UC_ATTENTION_HUMAN_RESERVE` | 整数 ≥ 0 | `1` | 存在开放 `needs_human` 项时预留的人类优先槽位数；实际预留 = `max(该值, 开放项数)`，上限为槽位总数 | `python/ultimate_coders/attention/capacity.py`（`HUMAN_RESERVE_ENV` / `DEFAULT_HUMAN_RESERVE`） | 设得过大（例如等于槽位总数）：一旦有人工决策在等，**普通工作全部排不上**；设 `0`：决策做出后要排到长任务后面才执行，`needs_human` 失去优先含义。注意没有开放 `needs_human` 时预留恒为 0，所以大值只在有人工工作时才有害 |
-| `UC_WATCHDOG_MAX_REPLANS` | 整数 ≥ 1 | `2` | 每个 case 允许的重规划次数上限；用尽后升级给人 | `python/ultimate_coders/proactive/watchdog_input.py`；镜像 `WatchdogConfig::max_replans`（`crates/uc-types/src/governance/proactive.rs:517-563`） | 太小：正常可恢复的停滞过早升级，人力被叫醒；太大：重规划循环（仍受 `max_attempts` 与效果台账约束，不会无限） |
+| `UC_PROACTIVE_MODE` | `off` \| `observe` \| `propose` \| `execute` | `off` | 自治上限；只表示「允许到哪一档」，不授予执行权 | Rust 读取点 `crates/uc-grpc-server/src/governance_boot.rs:232-240`（未知值 → 保持 `off` + warning）；Python 解析见 `python/ultimate_agents/proactive/modes.py` | 拼错 → 保持 `off`（安全方向，但功能「没开」，日志里有 warning）；误设 `execute` → 已批准提案可无第二次人工确认就开工（仍需 `proactive_execute` 权限、approved 状态、token 预估不超限） |
+| `UC_WATCHDOG_BRIDGE` | `on` \| `off` | `on` | Worker 是否向网关询问停滞 verdict （`watchdog.stall.report`） | `python/ultimate_agents/agent/watchdog_bridge.py`、`nats_worker._watchdog_governance_client` | `off` 时保留接线前的本地重试策略；网关不可达时同样回落到本地策略（一次 warn，不会冻结恢复） |
+| `UC_GITHUB_WEBHOOK_SECRET` | 任意字符串 | 未设置 | `POST /api/triggers/github` 的 HMAC-SHA256 验签密钥（`X-Hub-Signature-256`） | `python/ultimate_agents/dashboard/trigger_api.py`（`GITHUB_WEBHOOK_SECRET_ENV`） | **未设置时端点 fail-closed 返回 503**——这是有意为之，不是 bug；设错时所有 GitHub 投递验签失败、触发器静默不来（靠轮询对账兜底，但会延迟）；密钥泄露等于允许伪造事件（虽仍不授予权限，见 [pr04-triggers.md](pr04-triggers.md) §7） |
+| `UC_ATTENTION_HUMAN_RESERVE` | 整数 ≥ 0 | `1` | 存在开放 `needs_human` 项时预留的人类优先槽位数；实际预留 = `max(该值, 开放项数)`，上限为槽位总数 | `python/ultimate_agents/attention/capacity.py`（`HUMAN_RESERVE_ENV` / `DEFAULT_HUMAN_RESERVE`） | 设得过大（例如等于槽位总数）：一旦有人工决策在等，**普通工作全部排不上**；设 `0`：决策做出后要排到长任务后面才执行，`needs_human` 失去优先含义。注意没有开放 `needs_human` 时预留恒为 0，所以大值只在有人工工作时才有害 |
+| `UC_WATCHDOG_MAX_REPLANS` | 整数 ≥ 1 | `2` | 每个 case 允许的重规划次数上限；用尽后升级给人 | `python/ultimate_agents/proactive/watchdog_input.py`；镜像 `WatchdogConfig::max_replans`（`crates/uc-types/src/governance/proactive.rs:517-563`） | 太小：正常可恢复的停滞过早升级，人力被叫醒；太大：重规划循环（仍受 `max_attempts` 与效果台账约束，不会无限） |
 | `UC_WATCHDOG_MAX_ATTEMPTS` | 整数 ≥ 1 | `5` | 每个 case 的尝试上限；达到即 `stop` | 同上 | 太小：正常重试被 `stop` 打断；太大：**用真钱烧同一个失败**，且停滞感知变慢 |
-| `UC_PROGRESS_STALL_LIMIT` | 整数 ≥ 1 | `2` | 连续多少次「无证据增量」判定为停滞（同一失败签名 + 文件集不变） | 检测侧 `python/ultimate_coders/agent/progress.py`（`UC_PROGRESS_STALL_LIMIT`）；两侧都用 `2` | 设 `1`：一次无增量就判停滞，抖动明显（正常的两步修复会被打断）；设太大：停滞发现迟钝，浪费尝试预算 |
+| `UC_PROGRESS_STALL_LIMIT` | 整数 ≥ 1 | `2` | 连续多少次「无证据增量」判定为停滞（同一失败签名 + 文件集不变） | 检测侧 `python/ultimate_agents/agent/progress.py`（`UC_PROGRESS_STALL_LIMIT`）；两侧都用 `2` | 设 `1`：一次无增量就判停滞，抖动明显（正常的两步修复会被打断）；设太大：停滞发现迟钝，浪费尝试预算 |
 | `UC_OPERATOR_ID` | 任意字符串 | `operator` | `UC_POLICY_BOOTSTRAP=dev` 时装进快照的人类操作者 principal id（Dashboard 用 `user/dashboard`，二者不同） | `crates/uc-grpc-server/src/governance_boot.rs::bootstrap_policy` | 与 Dashboard 实际发送的身份不一致时，`dev` 快照里的人形操作被拒（`missing_permission`）——只会影响 `dev` 引导，不影响持久化策略 |
 | `UC_POLICY_GRANTS_JSON` | JSON 数组 | 未设置 | 显式授权表（持久化策略之外的第二条配置路径）：`[{"kind","id","permissions":[...],"project_id"?}]`；未知权限 token / 不可授权的 kind 一律报错，不静默丢弃 | `crates/uc-grpc-server/src/governance_boot.rs::parse_grants` | 拼错权限名：该条授权不生效并打 error（不会降级成「全允许」）；把 `worker_scale` 授给 `agent`/`worker`：被结构性天花板拒绝 |
 | `UC_WORKER_SLOTS_TOTAL` / `UC_WORKER_SLOTS_BUSY` | 整数 ≥ 0 | `0` | **仅后备**：容量投影优先取网关实时 `WorkerRegistry`（`capacity_totals()`：只算心跳新鲜且声明了 contract version 的 worker，`busy = Σ min(load, capacity)`）；只有在注册表里一个可用槽都没有时才用这两个值 | `crates/uc-grpc/src/worker_service.rs`（`capacity_totals`）、`crates/uc-grpc/src/governance/attention_service.rs`（`get_capacity_with`） | 有 worker 时这两个变量被忽略——手工数字不允许掩盖真实池，否则「省下来的槽位」指标就是虚构的 |
@@ -53,10 +53,10 @@ NATS + PostgreSQL（见 §4 手工验收）。
 
 | 变量 | 影响 | 出处 |
 | --- | --- | --- |
-| `UC_DASHBOARD_TOKEN` | 设置后 `POST /api/triggers/ingest` 与 `attention.resolve` 要求 Bearer；未设置则按既有约定不校验（由外层部署守门） | `python/ultimate_coders/dashboard/trigger_api.py`、`python/ultimate_coders/dashboard/attention_api.py` |
+| `UC_DASHBOARD_TOKEN` | 设置后 `POST /api/triggers/ingest` 与 `attention.resolve` 要求 Bearer；未设置则按既有约定不校验（由外层部署守门） | `python/ultimate_agents/dashboard/trigger_api.py`、`python/ultimate_agents/dashboard/attention_api.py` |
 | `UC_NATS_URL` / NATS 可达性 | 治理桥传输；不可达时 Dashboard 治理端点全部 503 `governance_unavailable`（**不是**空数据） | `governance_client.py` |
-| `UC_COMPLETION_CONDITIONS_ENFORCE` | 打开后完成条件才强制校验；默认关闭。与 PR02 的 `verifying` 状态配合使用 | `python/ultimate_coders/agent/completion_conditions.py` |
-| `UC_REPLAN_PROPOSAL_ENFORCE` | 打开后 watchdog `replan` 可发出结构化 `ProposalKind.REPLAN`（观察/提交仍受 `UC_PROACTIVE_MODE`）；默认关闭；**不**执行新 DAG | `python/ultimate_coders/proactive/evaluator.py`；接线见 `agent/proactive_bridge.py` / `agent/orchestrator.py` |
+| `UC_COMPLETION_CONDITIONS_ENFORCE` | 打开后完成条件才强制校验；默认关闭。与 PR02 的 `verifying` 状态配合使用 | `python/ultimate_agents/agent/completion_conditions.py` |
+| `UC_REPLAN_PROPOSAL_ENFORCE` | 打开后 watchdog `replan` 可发出结构化 `ProposalKind.REPLAN`（观察/提交仍受 `UC_PROACTIVE_MODE`）；默认关闭；**不**执行新 DAG | `python/ultimate_agents/proactive/evaluator.py`；接线见 `agent/proactive_bridge.py` / `agent/orchestrator.py` |
 | `UC_REPLAN_EXECUTE_CHECKLIST_ENFORCE` | 打开后，操作员 **approve** `ProposalKind.replan` 时投影 Attention 清单 + audit `replan_execute_checklist`；默认关闭；**不** `admit_execution` / **不** bump digest / **不** 改 DAG | `crates/uc-grpc/src/governance/proactive_service.rs`（T18b / D12） |
 | `UC_REPLAN_ACCOUNTING_ENFORCE` | 打开后，网关以 `WorkCase.replans_used` 作为权威重规划计数（stall 忽略客户端影子；`replan` 裁决后 CAS +1）；默认关闭；**不** bump digest / **不** 改 DAG / **不** `admit_execution` | `crates/uc-grpc/src/governance/proactive_service.rs`（T18c / D13） |
 | `UC_TASK_BACKEND` / `UC_EVENT_BACKEND` / `UC_GRAPH_SHADOW` | 执行面后端，不属治理层；但 `Governance` 与它们共用 `UC_DATABASE_URL` 时需保证同一个库 | `crates/uc-grpc-server/src/main.rs`、`docs/architecture.md` |
@@ -75,7 +75,7 @@ response ← reply subject                {"ok": true,  "result": {...}}
                                         {"ok": false, "error": {"code": "...", "message": "..."}}
 ```
 
-（`python/ultimate_coders/governance_client.py` 模块文档；默认超时 5s。`ok=false` 不等于传输失败：
+（`python/ultimate_agents/governance_client.py` 模块文档；默认超时 5s。`ok=false` 不等于传输失败：
 前者是**网关拒绝**（4xx + code），后者是不可达/超时（503）。这两种必须能区分，否则「网关挂了」和
 「策略拒绝了」会被混成一个错误。）
 
@@ -129,7 +129,7 @@ cargo run -p uc-grpc-server
 
 ```bash
 export UC_GOVERNANCE_BACKEND=postgres
-export UC_DATABASE_URL='postgresql://…/ultimate_coders'
+export UC_DATABASE_URL='postgresql://…/ultimate_agents'
 export UC_POLICY_BOOTSTRAP=none          # 生产不许 dev
 export UC_PROACTIVE_MODE=off             # 先观察，再谈 autonomy
 export UC_ATTENTION_HUMAN_RESERVE=1
@@ -149,7 +149,7 @@ cargo run -p uc-grpc-server
 
 ### 3.3 Dashboard 侧
 
-`python/ultimate_coders/dashboard/app.py` 已经做了三件事：构造 `GovernanceClient(self._nats_client)`、挂到
+`python/ultimate_agents/dashboard/app.py` 已经做了三件事：构造 `GovernanceClient(self._nats_client)`、挂到
 `app.state.governance_client`、并把 `governance_routes.governance_routers()` 里的三个 router 都
 `include_router` 进去；NATS 连接建立后还会 `attach` 一次（重连场景）。
 
@@ -178,7 +178,7 @@ cargo run -p uc-grpc-server
 
 **必须先升级并重启网关，再升级 worker。** 这条规则不是治理层新加的，而是既有的 contract version
 lockstep 规则（`CLAUDE.md` / `AGENTS.md`：`CONTRACT_VERSION` 在
-`crates/uc-types/src/envelope.rs` 与 `python/ultimate_coders/nats_worker.py` 必须同批 bump；版本不匹配
+`crates/uc-types/src/envelope.rs` 与 `python/ultimate_agents/nats_worker.py` 必须同批 bump；版本不匹配
 时 worker 注册与心跳被**拒绝**，legacy worker 只被观测、永不被派发）。
 
 治理层在此之上还有三条自己的顺序约束：

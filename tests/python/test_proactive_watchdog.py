@@ -18,8 +18,8 @@ from __future__ import annotations
 import logging
 
 import pytest
-from ultimate_coders.agent.progress import ProgressVerdict
-from ultimate_coders.proactive.watchdog_input import (
+from ultimate_agents.agent.progress import ProgressVerdict
+from ultimate_agents.proactive.watchdog_input import (
     DEFAULT_MAX_ATTEMPTS,
     DEFAULT_MAX_REPLANS,
     DEFAULT_STALL_LIMIT,
@@ -86,7 +86,7 @@ def test_watchdog_limits_fall_back_on_garbage(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     environ = {ENV_WATCHDOG_MAX_REPLANS: "two", ENV_WATCHDOG_MAX_ATTEMPTS: "lots"}
-    with caplog.at_level(logging.WARNING, logger="ultimate_coders.proactive.watchdog_input"):
+    with caplog.at_level(logging.WARNING, logger="ultimate_agents.proactive.watchdog_input"):
         limits = WatchdogLimits.from_env(environ)
     assert (limits.max_replans, limits.max_attempts) == (
         DEFAULT_MAX_REPLANS,

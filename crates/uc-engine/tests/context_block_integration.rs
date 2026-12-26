@@ -16,7 +16,7 @@ use uc_engine::GraphStore;
 
 fn pg_test_url() -> String {
     std::env::var("UC_PG_URL_TEST").unwrap_or_else(|_| {
-        "postgresql://ultimate_coders:ultimate_coders@127.0.0.1:5432/ultimate_coders".to_string()
+        "postgresql://ultimate_agents:ultimate_agents@127.0.0.1:5432/ultimate_agents".to_string()
     })
 }
 

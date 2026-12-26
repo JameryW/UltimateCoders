@@ -1,6 +1,6 @@
 # Research: DeepSeek Responses + Search/Fetch APIs
 
-- **Query**: Latest official DeepSeek Search/Fetch APIs for UltimateCoders integration (Responses `web_search`, standalone Search/Fetch HTTP APIs, auth/pricing/streaming/tool_choice, breaking changes vs chat-completions-only docs)
+- **Query**: Latest official DeepSeek Search/Fetch APIs for UltimateAgents integration (Responses `web_search`, standalone Search/Fetch HTTP APIs, auth/pricing/streaming/tool_choice, breaking changes vs chat-completions-only docs)
 - **Scope**: mixed (official api-docs.deepseek.com + in-repo UC DeepSeek surfaces)
 - **Date**: 2026-10-17
 
@@ -10,10 +10,10 @@
 
 | File Path | Description |
 |---|---|
-| `python/ultimate_coders/agent/harness_deepseek.py` | UC `dsh` headless adapter; forwards `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` |
-| `python/ultimate_coders/agent/llm.py` | Chat-completions DeepSeek client via OpenAI-compatible base `https://api.deepseek.com`; default model env `DEEPSEEK_DEFAULT_MODEL` → `deepseek-flash` |
-| `python/ultimate_coders/agent/sandbox.py` | Env allowlist for `deepseek-harness`; tool name aliases include `web_search` / `webfetch` (CLI-agent naming, not a UC DeepSeek Search client) |
-| `python/ultimate_coders/config.py` | Provider key map: `"deepseek": "DEEPSEEK_API_KEY"`; fallback defaults `deepseek` / `deepseek-flash` |
+| `python/ultimate_agents/agent/harness_deepseek.py` | UC `dsh` headless adapter; forwards `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` |
+| `python/ultimate_agents/agent/llm.py` | Chat-completions DeepSeek client via OpenAI-compatible base `https://api.deepseek.com`; default model env `DEEPSEEK_DEFAULT_MODEL` → `deepseek-flash` |
+| `python/ultimate_agents/agent/sandbox.py` | Env allowlist for `deepseek-harness`; tool name aliases include `web_search` / `webfetch` (CLI-agent naming, not a UC DeepSeek Search client) |
+| `python/ultimate_agents/config.py` | Provider key map: `"deepseek": "DEEPSEEK_API_KEY"`; fallback defaults `deepseek` / `deepseek-flash` |
 | `.trellis/tasks/10-17-deepseek-search-fetch/prd.md` | Brainstorm notes; assumed Responses `web_search` on flash-class models (superseded by current Pro-only Responses guide text) |
 
 ### External References (official)
@@ -302,12 +302,12 @@ Keep-alive (model APIs): empty lines (non-stream) or `: keep-alive` SSE comments
 
 ## Code Patterns (UC today)
 
-```20:21:python/ultimate_coders/agent/harness_deepseek.py
+```20:21:python/ultimate_agents/agent/harness_deepseek.py
     DEEPSEEK_API_KEY   — required for real runs
     DEEPSEEK_BASE_URL  — optional; defaults to the public DeepSeek API
 ```
 
-```824:833:python/ultimate_coders/agent/llm.py
+```824:833:python/ultimate_agents/agent/llm.py
         elif self.provider == "deepseek":
             if model.startswith("openai/"):
                 model = model.removeprefix("openai/")

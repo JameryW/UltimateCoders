@@ -20,7 +20,7 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 GUARD = REPO / "scripts" / "check-py39-compat.py"
 TARGETS = (
-    REPO / "python" / "ultimate_coders",
+    REPO / "python" / "ultimate_agents",
     REPO / "tests" / "python",
     REPO / "scripts",
 )

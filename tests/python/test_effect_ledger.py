@@ -9,14 +9,14 @@ reconciliation -- not assumption -- deciding whether a retry is safe.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.effect_ledger import (
+from ultimate_agents.effect_ledger import (
     EffectBusyError,
     EffectLedger,
     EffectStatus,
     EffectTransitionError,
     stable_effect_id,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture()

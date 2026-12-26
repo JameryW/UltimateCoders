@@ -8,7 +8,7 @@ Give every dispatch attempt a durable, log-safe **Decision Record** that joins m
 
 ## What to build
 
-1. `python/ultimate_coders/decision_record.py` — `DecisionRecordOutbox` + `decision_key(task, subtask, attempt)` over `RuntimeState` namespace `decision_record`.
+1. `python/ultimate_agents/decision_record.py` — `DecisionRecordOutbox` + `decision_key(task, subtask, attempt)` over `RuntimeState` namespace `decision_record`.
 2. Worker hooks — record at attempt start (after route + optional context compile); merge terminal outcome when the attempt finishes.
 3. Dashboard — `GET /dashboard/api/decisions?task_id=…[&subtask_id=…]` with the same auth / limit conventions as context manifests (key-order history is enough for P0; `order=recent` may reuse the same pattern if cheap).
 4. Docs — link from `docs/architecture.md` and `docs/agent-os-architecture.md` to the V8 map; ticket 03.

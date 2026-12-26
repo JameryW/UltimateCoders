@@ -9,7 +9,7 @@
 Root cause: in `crates/uc-grpc-server/src/main.rs`, `index_workspace_repos(&engine).await`
 runs **synchronously before** `Server::serve(addr)`. The function is a serial
 `for req in requests { engine.index_repo(req).await }` over all repos in
-`uc.repos.yaml`. When a repo (notably UltimateCoders, 4905 files) triggers a
+`uc.repos.yaml`. When a repo (notably UltimateAgents, 4905 files) triggers a
 full reindex (SHA changed → `falling back to full index`), the call blocks for
 minutes. `Server::serve` is never reached → port 50051 never listens.
 

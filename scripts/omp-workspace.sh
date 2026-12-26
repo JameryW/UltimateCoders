@@ -4,7 +4,7 @@
 # OMP workspace root = uc.repos.yaml workspace_id=aiworks (~/aiworks). OMP
 # launches with cwd here so the UI displays the configured workspace, not
 # vendor/oh-my-pi. OMP's project-config discovery is single-cwd (getProjectDir,
-# walks UP only) — it can't see nested UltimateCoders/.claude or vendor/.omp.
+# walks UP only) — it can't see nested UltimateAgents/.claude or vendor/.omp.
 # setup_omp_workspace symlinks those nested configs up into ~/aiworks so OMP's
 # fs.realpathSync-based discovery follows them. See .trellis research:
 # omp-config-dir-injection.md.
@@ -35,11 +35,11 @@ link_config() {
     ln -sfn "$target" "$linkpath"
 }
 
-# Expose nested OMP project configs (.claude from UltimateCoders, .omp + .uc
+# Expose nested OMP project configs (.claude from UltimateAgents, .omp + .uc
 # from vendor/oh-my-pi) up into OMP_WORKSPACE so single-cwd discovery finds them.
 setup_omp_workspace() {
     mkdir -p "$OMP_WORKSPACE/.claude" "$OMP_WORKSPACE/.omp"
-    # .claude — UltimateCoders repo-level config (agents/commands/hooks/skills/settings)
+    # .claude — UltimateAgents repo-level config (agents/commands/hooks/skills/settings)
     local uc_claude="$SCRIPT_DIR/.claude"
     [ -e "$uc_claude/agents" ]    && link_config "$uc_claude/agents"    "$OMP_WORKSPACE/.claude/agents"
     [ -e "$uc_claude/commands" ]  && link_config "$uc_claude/commands"  "$OMP_WORKSPACE/.claude/commands"

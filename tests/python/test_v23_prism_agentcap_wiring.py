@@ -7,7 +7,7 @@ import sys
 import types
 
 import pytest
-from ultimate_coders.agent import prism_agentcap
+from ultimate_agents.agent import prism_agentcap
 
 ENV = prism_agentcap.PRISM_AGENTCAP_ENV
 POLICY_ENV = prism_agentcap.PRISM_AGENTCAP_POLICY_ENV
@@ -110,12 +110,12 @@ class _FakeCapabilityVerifier:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyPrismMinimizer = _FakeMinimizer  # type: ignore[attr-defined]
     module.PyCapabilityToken = _FakeCapabilityToken  # type: ignore[attr-defined]
     module.PyCapabilityIssuer = _FakeCapabilityIssuer  # type: ignore[attr-defined]
     module.PyAgentCapVerifier = _FakeCapabilityVerifier  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 @pytest.fixture(autouse=True)
@@ -267,7 +267,7 @@ def test_revoking_root_capability_blocks_kept_tool(
 
 
 def test_pyo3_binding_minimizes_required_and_thresholded_privileges() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     minimizer_cls = getattr(core, "PyPrismMinimizer", None)
     if minimizer_cls is None:
         pytest.skip("PyO3 PRISM minimizer binding not built in this environment")
@@ -287,7 +287,7 @@ def test_pyo3_binding_minimizes_required_and_thresholded_privileges() -> None:
 
 
 def test_pyo3_capability_issuer_and_verifier() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     token_cls = getattr(core, "PyCapabilityToken", None)
     issuer_cls = getattr(core, "PyCapabilityIssuer", None)
     verifier_cls = getattr(core, "PyAgentCapVerifier", None)

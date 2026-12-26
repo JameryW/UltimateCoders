@@ -2,7 +2,7 @@
 
 ## Goal
 
-`python/ultimate_coders/agent/event_emitter.py` (`TaskEventEmitter` + `TaskEvent` + `dedup_event_key`) is wired into the orchestrator (line 118) + nats_worker (line 1187) but has NO test file. Add test coverage.
+`python/ultimate_agents/agent/event_emitter.py` (`TaskEventEmitter` + `TaskEvent` + `dedup_event_key`) is wired into the orchestrator (line 118) + nats_worker (line 1187) but has NO test file. Add test coverage.
 
 ## What I already know
 
@@ -25,5 +25,5 @@
 
 ## Technical Notes
 
-* `python/ultimate_coders/agent/event_emitter.py` — the module
-* `python/ultimate_coders/agent/orchestrator.py:118` — usage
+* `python/ultimate_agents/agent/event_emitter.py` — the module
+* `python/ultimate_agents/agent/orchestrator.py:118` — usage

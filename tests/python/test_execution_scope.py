@@ -15,7 +15,7 @@ import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.orchestrator import Orchestrator
 
 # ── helpers ──────────────────────────────────────────────────────────
 
@@ -49,7 +49,7 @@ def _make_handle_submit_worker() -> MagicMock:
     """NatsWorker-like mock with just enough for _handle_submit (mirrors
     the pattern in test_night_window_exclusive.py)."""
     worker = MagicMock()
-    from ultimate_coders.runtime_state import RuntimeState
+    from ultimate_agents.runtime_state import RuntimeState
 
     worker._state_store = AsyncMock(return_value=RuntimeState(database_url=""))
     worker._orchestrator = _make_orchestrator()
@@ -82,21 +82,21 @@ def _make_msg(payload: dict) -> MagicMock:
 
 class TestWorkerProjects:
     def test_unset_env_means_open_worker(self, monkeypatch):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         monkeypatch.delenv("UC_WORKER_PROJECTS", raising=False)
         worker = MagicMock()
         assert NatsWorker._worker_projects(worker) == []
 
     def test_empty_env_means_open_worker(self, monkeypatch):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         monkeypatch.setenv("UC_WORKER_PROJECTS", "")
         worker = MagicMock()
         assert NatsWorker._worker_projects(worker) == []
 
     def test_comma_semicolon_split_trim_and_dedupe(self, monkeypatch):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         monkeypatch.setenv("UC_WORKER_PROJECTS", " alpha , beta ;alpha; ;gamma")
         worker = MagicMock()
@@ -108,7 +108,7 @@ class TestWorkerProjects:
 
 class TestRegisterWithGatewayProjects:
     async def test_scoped_registration_threads_projects(self, monkeypatch):
-        import ultimate_coders.nats_worker as nw
+        import ultimate_agents.nats_worker as nw
 
         monkeypatch.setenv("UC_WORKER_PROJECTS", "alpha, beta")
 
@@ -149,7 +149,7 @@ class TestRegisterWithGatewayProjects:
         assert captured["worker_id"] == "w-1"
 
     async def test_open_worker_registers_with_empty_projects(self, monkeypatch):
-        import ultimate_coders.nats_worker as nw
+        import ultimate_agents.nats_worker as nw
 
         monkeypatch.delenv("UC_WORKER_PROJECTS", raising=False)
 
@@ -192,7 +192,7 @@ class TestRegisterWithGatewayProjects:
 
 class TestHandleSubmitScopeValidation:
     async def test_empty_project_id_rejected(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -209,7 +209,7 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_not_called()
 
     async def test_whitespace_project_id_rejected(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -226,7 +226,7 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_not_called()
 
     async def test_missing_project_id_rejected(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -242,7 +242,7 @@ class TestHandleSubmitScopeValidation:
 
     async def test_concrete_project_id_still_submitted(self):
         """Sanity control: a valid scope flows through unchanged."""
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -260,7 +260,7 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_called_once()
 
     async def test_personal_task_without_repository_is_submitted(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -279,7 +279,7 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_called_once()
 
     async def test_research_task_accepts_missing_project_id(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -296,7 +296,7 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_called_once()
 
     async def test_coding_task_still_requires_project_id(self):
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         msg = _make_msg(
@@ -313,8 +313,8 @@ class TestHandleSubmitScopeValidation:
         worker._spawn_bg.assert_not_called()
 
     async def test_pause_during_decomposition_is_applied_before_dispatch(self):
-        from ultimate_coders.agent.types import TaskStatus
-        from ultimate_coders.nats_worker import NatsWorker
+        from ultimate_agents.agent.types import TaskStatus
+        from ultimate_agents.nats_worker import NatsWorker
 
         worker = _make_handle_submit_worker()
         worker._pending_pause_task_ids = {"t-paused-early"}

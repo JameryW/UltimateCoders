@@ -8,10 +8,10 @@ import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
-from ultimate_coders.agent.context_compiler import ContextItem, ContextManifest, Tier
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import FileChange
-from ultimate_coders.agent.worker import Worker, _parse_sandbox_line
+from ultimate_agents.agent.context_compiler import ContextItem, ContextManifest, Tier
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import FileChange
+from ultimate_agents.agent.worker import Worker, _parse_sandbox_line
 
 
 def test_perception_pass_appends_read_only_spec(tmp_path: Path, monkeypatch) -> None:
@@ -39,7 +39,7 @@ def test_perception_pass_appends_read_only_spec(tmp_path: Path, monkeypatch) -> 
 
 
 def test_perception_pass_failure_keeps_original_context(tmp_path: Path, monkeypatch) -> None:
-    from ultimate_coders.agent import planner
+    from ultimate_agents.agent import planner
 
     worker = object.__new__(Worker)
     subtask = SimpleNamespace(
@@ -869,7 +869,7 @@ def test_skill_cards_without_a_validated_card_are_diagnostic_only(monkeypatch) -
 
 
 def test_test_execution_event_reports_observed_delta(monkeypatch, tmp_path: Path) -> None:
-    from ultimate_coders.acceptance import test_execution
+    from ultimate_agents.acceptance import test_execution
 
     class FakeDelta:
         def to_dict(self):
@@ -917,7 +917,7 @@ def test_test_execution_event_reports_observed_delta(monkeypatch, tmp_path: Path
 
 
 def test_test_execution_is_opt_in(monkeypatch, tmp_path: Path) -> None:
-    from ultimate_coders.acceptance import test_execution
+    from ultimate_agents.acceptance import test_execution
 
     monkeypatch.setattr(test_execution, "test_execution_enabled", lambda: False)
     worker = object.__new__(Worker)
@@ -926,7 +926,7 @@ def test_test_execution_is_opt_in(monkeypatch, tmp_path: Path) -> None:
 
 
 def test_test_execution_enforce_rejects_observed_regressions(monkeypatch, tmp_path: Path) -> None:
-    from ultimate_coders.acceptance import test_execution
+    from ultimate_agents.acceptance import test_execution
 
     class FakeDelta:
         def to_dict(self):
@@ -963,7 +963,7 @@ def test_test_execution_enforce_rejects_observed_regressions(monkeypatch, tmp_pa
 
 
 def test_test_execution_enforce_fails_closed_on_runner_error(monkeypatch, tmp_path: Path) -> None:
-    from ultimate_coders.acceptance import test_execution
+    from ultimate_agents.acceptance import test_execution
 
     monkeypatch.setattr(test_execution, "test_execution_enabled", lambda: True)
     monkeypatch.setattr(

@@ -6,12 +6,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.inference.benchmark import (
+from ultimate_agents.inference.benchmark import (
     BenchmarkRunner,
     BenchmarkSpec,
     IndependentReevalOutcome,
 )
-from ultimate_coders.inference.models import (
+from ultimate_agents.inference.models import (
     INDEPENDENT_REEVAL_ENFORCE_ENV,
     BenchmarkResult,
     independent_reeval_enforce_enabled,

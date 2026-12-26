@@ -12,11 +12,11 @@ This task is that follow-up — remove the now-fully-dead `backend` field.
 
 ## What I already know (verified this session)
 
-- `python/ultimate_coders/agent/sandbox.py:56` — `backend: str = "subprocess"`
+- `python/ultimate_agents/agent/sandbox.py:56` — `backend: str = "subprocess"`
   field on `SandboxConfig`. No code reads it to select a backend.
 - `sandbox.py:35` — docstring `backend: Sandbox isolation backend ("subprocess").`
   (already cleaned of "docker" by PR #237).
-- `python/ultimate_coders/nats_worker.py:834` — the ONLY caller passing
+- `python/ultimate_agents/nats_worker.py:834` — the ONLY caller passing
   `backend="subprocess"` (== the default). Removing the field removes this arg.
 - **No backend-selection logic exists**: grep `\.backend` / `backend=` in
   `sandbox.py`/`worker.py`/`nats_worker.py` → only the field def + the one
@@ -71,7 +71,7 @@ thinking backend selection is configurable. Dead field → delete.
    `SandboxConfig(...)` call.
 3. `test_sandbox.py`: delete the 3 references (lines 35, 49, 56).
 4. Verify: `ruff check`, `pytest tests/python/test_sandbox.py`, and a
-   smoke `python3 -c "from ultimate_coders.agent.sandbox import SandboxConfig; SandboxConfig()"`.
+   smoke `python3 -c "from ultimate_agents.agent.sandbox import SandboxConfig; SandboxConfig()"`.
 
 ## Risk
 

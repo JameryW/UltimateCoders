@@ -15,13 +15,13 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
-from ultimate_coders.dashboard.app import DashboardApp
+from ultimate_agents.dashboard.app import DashboardApp
 
 
 def _make_app(nats_client: object | None = None) -> DashboardApp:
     # DashboardApp normally builds a MetricsAggregator backed by SQLite.
     # Stream-unit tests only need the SSE state, so avoid filesystem state.
-    with patch("ultimate_coders.dashboard.app.MetricsAggregator"):
+    with patch("ultimate_agents.dashboard.app.MetricsAggregator"):
         app = DashboardApp(orchestrator=MagicMock(), nats_client=nats_client)
     app.event_emitter = None
     app._metrics = MagicMock()

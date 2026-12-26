@@ -1,9 +1,9 @@
-# UltimateCoders
+# UltimateAgents
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![Rust CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-rust.yml)
-[![Python CI](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateCoders/actions/workflows/ci-python.yml)
+[![Rust CI](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-rust.yml)
+[![Python CI](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-python.yml/badge.svg)](https://github.com/JameryW/UltimateAgents/actions/workflows/ci-python.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#license)
 
 General-purpose distributed agent runtime with shared layered memory and hybrid retrieval across text, semantic, and AST indexes. Built for coding delivery, personal assistance, research and automation on one control plane.
@@ -18,6 +18,7 @@ The default Docker app uses the Web Dashboard, Rust Gateway, NATS, and Python Wo
 - **Optional OMP extension**: `run-omp.sh` provides native `/uc` commands and LLM-callable tools outside the default Docker app.
 - **Distributed workers**: workers register through `WorkerService`, publish heartbeats and capabilities, and receive capability- and load-aware dispatch from the Gateway; NATS carries cross-process subtasks.
 - **Rust core**: Engine, Task, Dashboard, and Worker services expose unified gRPC/gRPC-Web interfaces with task recovery, event broadcast, and in-memory fallback.
+- **Realtime media gateway + decision model**: the Gateway's `uc-media` module negotiates Skydive-shaped WebRTC sessions (`POST /realtime/sd`, port `50052`) carrying full-duplex Opus audio, H.264 video with STIME frame timing, and an ordered JSON data channel. The integrated `Valen-Team/Valen-CUA-Preview` decision model (4-bit NF4, ~3.1 GiB VRAM on the RTX 4060 laptop) grounds click targets from frames and emits validated frame-linked commands. The Dashboard's **实时决策** view (`#/dashboard/realtime`) provides live service telemetry, screenshot grounding overlay, guarded fallback labels, session monitoring and decision history; see [dashboard/README.md](dashboard/README.md) and [crates/uc-media/README.md](crates/uc-media/README.md).
 - **Cross-repository hybrid retrieval**: one query can combine text, semantic, and AST retrieval across indexed Git repositories.
 - **Layered memory**: short-term memory, long-term semantic memory, and structured metadata use TiKV, Qdrant, and PostgreSQL, with an in-memory fallback when dependencies are unavailable.
 - **Inference infrastructure**: an optional MetaInfer backend provides model porting, kernel/runtime tools and trace analysis; fixed benchmarks, Oracle acceptance, iterative rollback and execution/adaptation graphs connect results to shared memory.
@@ -38,7 +39,7 @@ In the Dashboard task composer, choose the mode next to the task description. No
 
 ## Product Highlights
 
-UltimateCoders turns terminal-based agents into an observable, schedulable execution platform:
+UltimateAgents turns terminal-based agents into an observable, schedulable execution platform:
 
 | Capability | What it shows | User benefit |
 | --- | --- | --- |
@@ -72,8 +73,8 @@ export XAI_API_KEY=your-key
 ### 2. Start the local workflow
 
 ```bash
-git clone https://github.com/JameryW/UltimateCoders.git
-cd UltimateCoders
+git clone https://github.com/JameryW/UltimateAgents.git
+cd UltimateAgents
 docker compose -f docker/docker-compose.yml -f docker/docker-compose.local.yml --profile app up --build
 ```
 
@@ -115,7 +116,7 @@ For build, test, configuration, and external Git deployment details, see [Buildi
 
 The architecture separates task planning, execution authority, coding execution, and inference acceptance. The default Compose app runs the Dashboard UI/API, Rust Gateway, a Python planning coordinator, NATS, and a scalable Worker Pool. The native OMP extension is an optional entry point.
 
-![UltimateCoders overview: Dashboard and optional OMP, Python planning and Rust control, distributed Workers, NATS and shared services](docs/screenshots/architecture-overview.svg)
+![UltimateAgents overview: Dashboard and optional OMP, Python planning and Rust control, distributed Workers, NATS and shared services](docs/screenshots/architecture-overview.svg)
 
 [Full-size overview](docs/screenshots/architecture-overview.svg) · [Mobile view](docs/screenshots/architecture-overview-mobile.svg) · [Protocols and acceptance workflow](docs/architecture.md#system-architecture)
 
@@ -140,7 +141,7 @@ MetaInfer is an external execution backend. UC owns the assigned worktree, bench
 
 ## Inference Infrastructure (MetaInfer)
 
-UltimateCoders keeps global planning, dispatch, worktree ownership and acceptance. The optional `InferenceInfraAgent` delegates specialized execution to an external MetaInfer service. Its tools live in `ultimate_coders.inference`; no MetaInfer source or GPU library is required in the UC Worker image.
+UltimateAgents keeps global planning, dispatch, worktree ownership and acceptance. The optional `InferenceInfraAgent` delegates specialized execution to an external MetaInfer service. Its tools live in `ultimate_agents.inference`; no MetaInfer source or GPU library is required in the UC Worker image.
 
 | Operation | Execution backend | Purpose |
 | --- | --- | --- |
@@ -205,14 +206,18 @@ The product home (`/`) explains capabilities and the execution path. The operati
 The product home is the navigation layer between product understanding and real execution:
 
 - **Runtime Surface**: show Gateway status, version, task count, and WatchTask state through the existing gRPC-Web connection.
+- **Product tour**: real feature screenshots on the product home — realtime click grounding, guarded label fallback, operator login, unified login-error feedback, and the command-center overview. The large stage and the always-visible rail are synchronized; clicking the stage opens a keyboard-operable lightbox (arrows switch captures, `Esc` closes and returns focus).
 - **Product Map**: explain the responsibilities, protocols, and benefits of the Web, Control, Execution, Knowledge, and Event planes.
+- **Refreshed layout**: tighter editorial rhythm, four-across agent modes on desktop, a framed workflow/system map, unified card and hover treatments, and responsive hero/gallery/cards down to phone widths.
 - **Live handoff**: open `#/dashboard` to submit tasks and inspect the real Gateway state.
 
-Local Vite preview: `http://127.0.0.1:4176/`; operations dashboard: `http://127.0.0.1:4176/#/dashboard`.
+![UltimateAgents product home: interactive screenshot tour](docs/screenshots/product-overview-tour.png)
+
+Public preview: `https://agents.jameryw.dev/`; operations dashboard: `https://agents.jameryw.dev/#/dashboard`. The legacy `https://uc.jameryw.dev/` host permanently redirects (308, preserving path and method) to the canonical domain. Local Vite preview: `http://127.0.0.1:4176/`; operations dashboard: `http://127.0.0.1:4176/#/dashboard`.
 
 ### Operations dashboard
 
-![UltimateCoders operations dashboard: command-center overview](docs/screenshots/dashboard-overview.png)
+![UltimateAgents operations dashboard: command-center overview](docs/screenshots/dashboard-overview.png)
 
 The command center shows live Gateway health, dispatch/queue state, the worker swarm, the session log, and deep-linkable views — `#/dashboard/tasks`, `#/dashboard/workers`, `#/dashboard/search`, `#/dashboard/logs`, `#/dashboard/inference` — so any surface can be bookmarked or restored on reload.
 
@@ -220,19 +225,27 @@ The command center shows live Gateway health, dispatch/queue state, the worker s
 
 Task mutations fail closed. With no secret configured, the dashboard API rejects submit / pause / resume / flush / reconcile / scheduler-trigger requests with `503` instead of accepting anonymous work; read endpoints stay available for monitoring.
 
-Set one secret (the legacy `DASHBOARD_PASSWORD` wins when both are set):
+The browser signs in with a **username and password**. Configure the operator
+account explicitly with `DASHBOARD_USERNAME` + `DASHBOARD_PASSWORD`; for a full
+Gateway deployment also set the shared `UC_DASHBOARD_TOKEN` used by gRPC-Web and
+the media routes:
 
 | Variable | Purpose |
 | --- | --- |
-| `DASHBOARD_PASSWORD` | Dashboard-local password/Bearer secret. |
-| `UC_DASHBOARD_TOKEN` | Shared token: also gates the Rust gateway and governance endpoints when the deployment configures them. |
+| `DASHBOARD_USERNAME` | Login username for the single operator account. Defaults to `admin` when unset (`UC_DASHBOARD_USERNAME` is also accepted). |
+| `DASHBOARD_PASSWORD` | Login password and legacy Dashboard-local Bearer secret. When empty, the login password falls back to `UC_DASHBOARD_TOKEN` so existing token-only deployments keep working with username `admin`. |
+| `DASHBOARD_SESSION_TTL_SECONDS` | Lifetime of a signed browser session (default `43200` = 12 h, clamped to 5 min–7 days). |
+| `DASHBOARD_SESSION_SECRET` | Optional dedicated HMAC key for session tokens; defaults to the login password. |
+| `UC_DASHBOARD_TOKEN` | Shared token: gates the Rust gateway/governance/media routes and is handed to the browser as its gRPC-Web capability only after a successful login. |
 | `UC_WORKER_TOKEN` | Optional separate Bearer credential for `WorkerService` registration/heartbeat; falls back to `UC_DASHBOARD_TOKEN` when unset. |
 
-Clients present the secret as `Authorization: Bearer <secret>` or `?token=<secret>` (the SSE and download routes use the query form). The dashboard UI stores the value in `localStorage` under `uc_dashboard_token` and attaches it to REST and gRPC-Web calls.
+`POST /dashboard/api/auth/login` verifies both factors (constant-time, generic failure response) and returns an HMAC-SHA256 signed `ucs1.…` access token with an expiry plus, when configured, the Gateway capability. The browser stores the signed session under `uc_dashboard_token` and the Gateway bearer under `uc_gateway_token`; Dashboard REST/SSE calls use the former and gRPC-Web calls use the latter. Passwords are never stored in the browser or embedded in session tokens. Logging out clears both capabilities; changing the username/password or signing secret invalidates outstanding sessions. `GET /dashboard/api/auth/status` tells the UI whether login is required and whether a presented token is valid.
+
+Existing stateless clients keep working: present `DASHBOARD_PASSWORD` / `UC_DASHBOARD_TOKEN` as `Authorization: Bearer <secret>` or `?token=<secret>` (the SSE and download routes use the query form). Legacy browser sessions that stored only `uc_dashboard_token` remain valid until they expire or the operator logs out. The legacy precedence is unchanged: `DASHBOARD_PASSWORD` wins over `UC_DASHBOARD_TOKEN` for direct Dashboard bearer auth.
 
 Localhost is **not** trusted implicitly: set `UC_DASHBOARD_TRUST_LOCALHOST=1` only for a single-user local deployment; the bypass is ignored for requests carrying `X-Forwarded-For`, `X-Real-IP`, `Forwarded`, or `X-Forwarded-Host`. `UC_DASHBOARD_ALLOW_OPEN_MUTATIONS=1` is an explicit, unsafe development escape hatch — never use it on a reachable host.
 
-The browser submits tasks through **gRPC-Web** (`/ultimate_coders.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. The Rust gateway enforces `UC_DASHBOARD_TOKEN` on the browser/governance services and `UC_WORKER_TOKEN` (or the dashboard token fallback) on `WorkerService`; the bundled compose file passes these credentials to the gateway and worker services and defaults CORS to the local dashboard origins instead of open dev mode. On public hosts, also restrict `UC_CORS_ORIGINS` to the real dashboard origin and keep a reverse proxy in front:
+The browser submits tasks through **gRPC-Web** (`/ultimate_agents.TaskService/SubmitTask`), which the Python dashboard does not sit in front of. The Rust gateway enforces `UC_DASHBOARD_TOKEN` on the browser/governance services and `UC_WORKER_TOKEN` (or the dashboard token fallback) on `WorkerService`; the bundled compose file passes these credentials to the gateway and worker services and defaults CORS to the local dashboard origins instead of open dev mode. On public hosts, also restrict `UC_CORS_ORIGINS` to the real dashboard origin and keep a reverse proxy in front:
 
 ```nginx
 # http { ... } — required for the map below on older nginx builds
@@ -241,7 +254,7 @@ map $http_authorization $uc_dashboard_authorized {
     "Bearer <secret>" 1;
 }
 
-location /ultimate_coders. {
+location /ultimate_agents. {
     if ($uc_dashboard_authorized = 0) { return 401; }
     proxy_pass http://127.0.0.1:15051;
     # keep the existing proxy headers/timeouts here
@@ -250,17 +263,37 @@ location /ultimate_coders. {
 
 Do not expose the gateway or NATS ports directly to the internet: the worker registration and subtask transports are designed for a trusted network (an SSH tunnel or a private network is the supported remote-worker path).
 
+### Realtime media gateway
+
+The Rust gateway also serves a realtime media endpoint on `UC_MEDIA_ADDR` (default `[::]:50052`; published by the gateway Compose files). `POST /realtime/sd` accepts a `session.type = "skydive"` SDP offer plus `transport.type = "webrtc"` and returns HTTP 201 with a session id and SDP answer. One WebRTC peer connection then carries audio, video and an ordered JSON data channel in both directions. The default deterministic `LoopbackAgent` keeps local validation dependency-free; for real decisions start the local Valen-CUA-Preview service and set `UC_MEDIA_AGENT=decision`:
+
+```powershell
+# Terminal 1: loads Valen-CUA-Preview (4-bit NF4, ~3.1 GiB VRAM) on http://127.0.0.1:8088
+pwsh scripts/run-decision-service.ps1 -Port 8088 -Quantization 4bit
+
+# Terminal 2: gateway with the decision model wired to the realtime media session
+$env:UC_MEDIA_AGENT = "decision"
+$env:UC_MEDIA_DECISION_URL = "http://127.0.0.1:8088/v1/decide"
+cargo run -p uc-grpc-server
+```
+
+The decision agent buffers an IDR-anchored H.264 GOP (with SPS/PPS), calls the local model service asynchronously with the typed instruction, narrows returned commands to the safe `computer.move`/`computer.click`/`computer.label` allowlist, and injects them through `SessionCore` with exact frame timestamps. Click instructions require an explicit click/tap/select phrase, actionable intent and grounding confidence ≥ 0.25; other instructions produce display-only labels. Model-backed warm decisions took 0.7–1.2 s on this machine's RTX 4060 8 GB laptop GPU; model selection, HTTP contract and safety details are in [crates/uc-media/README.md](crates/uc-media/README.md).
+
+The Web Dashboard adds a matching **实时决策** view at `#/dashboard/realtime` (or press `R`): it combines live Gateway/model telemetry, a screenshot overlay for bbox/click-point inspection, preset and typed Chinese/English instructions, explicit amber `computer.label` guard states, active WebRTC session monitoring and recent-decision history. The Vite app calls same-origin `GET /dashboard/api/realtime/overview`, `GET /dashboard/api/realtime/sessions` and `POST /dashboard/api/realtime/decide`, which the Dashboard API bridges to the two local services; see [dashboard/README.md](dashboard/README.md).
+
+When `UC_DASHBOARD_TOKEN` is set, `/realtime/sd`, `/realtime/sessions`, `/realtime/sessions/{id}` and the session close route require `Authorization: Bearer <token>`; `/realtime/health` stays open for probes. Use `UC_MEDIA_ICE_SERVERS` (plus optional `UC_MEDIA_ICE_USERNAME` / `UC_MEDIA_ICE_CREDENTIAL`) for NAT traversal and `UC_MEDIA_DISABLED=true` to turn the listener off. Protocol details, limits and deployment notes are in [crates/uc-media/README.md](crates/uc-media/README.md).
+
 ### Product capabilities
 
-![UltimateCoders product capabilities](docs/screenshots/product-capabilities.png)
+![UltimateAgents product capabilities](docs/screenshots/product-capabilities.png)
 
 This overview covers DAG orchestration, capability-aware workers, Hybrid Search + Memory, MCP tool servers, event-driven recovery, and the path from a local workflow to a cluster.
 
 ### Product use cases
 
-![UltimateCoders product use cases](docs/screenshots/product-scenarios.png)
+![UltimateAgents product use cases](docs/screenshots/product-scenarios.png)
 
-UltimateCoders targets large-repository changes, parallel delivery, incident diagnosis, and local-to-cluster expansion — including deep-linkable operations views and cross-host ScaleWorkers dry-run. The recurring benefits are reusable context, observable execution, and scalable capacity.
+UltimateAgents targets large-repository changes, parallel delivery, incident diagnosis, and local-to-cluster expansion — including deep-linkable operations views and cross-host ScaleWorkers dry-run. The recurring benefits are reusable context, observable execution, and scalable capacity.
 
 ## Runtime and architecture
 
@@ -355,8 +388,8 @@ Multiple worker processes execute independent ready nodes from one DAG:
 | --- | --- |
 | `crates/` | Rust core, Engine API, gRPC services and PyO3 binding |
 | `packages/uc-orchestrator/` | OMP extension, DAG orchestration, UC tools and terminal UI |
-| `python/ultimate_coders/` | Python Engine facade, Worker/Sandbox, search, memory and FastAPI dashboard |
-| `python/ultimate_coders/inference/` | MetaInfer adapter, InfraAgent routing, benchmarks, Oracle, optimization workflow and adaptation graphs |
+| `python/ultimate_agents/` | Python Engine facade, Worker/Sandbox, search, memory and FastAPI dashboard |
+| `python/ultimate_agents/inference/` | MetaInfer adapter, InfraAgent routing, benchmarks, Oracle, optimization workflow and adaptation graphs |
 | `dashboard/` | Vite + React product homepage and operations dashboard |
 | `docker/` | Gateway, Worker, storage and compose configuration |
 | `tests/python/` | Python unit tests |
@@ -522,15 +555,15 @@ cp docker/.env.dsec.example docker/.env   # then set DEEPSEEK_API_KEY
 Programmatic use (embedding the sandbox without Docker):
 
 ```python
-from ultimate_coders.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
-from ultimate_coders.agent.sandbox import SandboxManager
+from ultimate_agents.agent.sandbox_dsec import dsec_sandbox_config, preflight_dsec
+from ultimate_agents.agent.sandbox import SandboxManager
 
 ok, message = preflight_dsec()          # (False, "<what to fix>") when not ready
 manager = SandboxManager(dsec_sandbox_config(project_path="/repo"))
 output = await manager.execute("Fix the failing test in main.rs")
 ```
 
-`python -m ultimate_coders.agent.sandbox_dsec [--check] [--json]` prints the
+`python -m ultimate_agents.agent.sandbox_dsec [--check] [--json]` prints the
 same environment report the doctor uses. Credentials flow through the
 sandbox's deny-by-default env allowlist (`DEEPSEEK_API_KEY`,
 `DEEPSEEK_BASE_URL` reach the agent; host secrets do not). See
@@ -547,7 +580,7 @@ trajectures automatically, and in the `coding` scene maintains a **code
 version-evolution chain** (diff chain) — questions like "which implementation
 survived in the end?" can be answered across sessions. It is **not a coding
 agent** (there is no `UC_CODING_AGENT` value for it); every agent can use it.
-It complements — not duplicates — the existing `ultimate_coders.memory`
+It complements — not duplicates — the existing `ultimate_agents.memory`
 layer: that one stores what agents *explicitly* write, Hy-Memory extracts
 from traces *automatically* plus the version chain.
 
@@ -575,17 +608,17 @@ export MEMORY_DATA_DIR="/data/hy-memory"
 In-process use:
 
 ```python
-from ultimate_coders.agent.hy_memory import CodingMemory
+from ultimate_agents.agent.hy_memory import CodingMemory
 
 mem = CodingMemory(user_id="jameryw",
-                   workspace_id="github.com/JameryW/UltimateCoders",
+                   workspace_id="github.com/JameryW/UltimateAgents",
                    branch="feat/hy-memory")
 mem.remember(messages)                   # {"success": True, "fact_ids": [...], ...}
 hits = mem.recall("which search-timeout implementation survived?")  # never raises
 mem.close()
 ```
 
-`python -m ultimate_coders.agent.hy_memory --check [--json]` prints the boot
+`python -m ultimate_agents.agent.hy_memory --check [--json]` prints the boot
 report (package, version floor, endpoint presence, client construct-and-close
 — no API cost; keys masked in JSON output).
 
@@ -606,7 +639,7 @@ When the SDK is installed, the sandbox MCP server also exposes
 `recall_coding_memory` / `remember_coding_memory` (gated on both `mcp` and
 `hy-memory` being importable). The three stdio MCP servers (engine/fs/lsp)
 target the **mcp 1.x** Server API and are pinned as `mcp>=1,<2` (install the
-optional extra with `pip install 'ultimate-coders[mcp]'`); mcp 2.x removed the
+optional extra with `pip install 'ultimate-agents[mcp]'`); mcp 2.x removed the
 `Server.list_tools` decorators and changed the stdio contract, so it is
 rejected with an actionable error. `MEMORY_*` variables reach agent subprocesses
 through the same deny-by-default allowlist as `UC_*`. See
@@ -647,7 +680,7 @@ Configuration is loaded from environment variables with sensible defaults. No co
 | `UC_SHORT_TERM_BACKEND` | `auto` | Short-term memory backend: `auto` (TiKV, in-memory fallback reports degraded) or `memory` (deliberately in-memory; skips TiKV and reports healthy — the supported mode on platforms without a TiKV build, e.g. native Windows) |
 | `UC_QDRANT_URL` | `http://127.0.0.1:6333` | Qdrant REST API URL |
 | `UC_QDRANT_API_KEY` | - | Qdrant API key (optional) |
-| `UC_POSTGRES_URL` | `postgresql://localhost:5432/ultimatecoders` | PostgreSQL connection URL |
+| `UC_POSTGRES_URL` | `postgresql://localhost:5432/ultimateagents` | PostgreSQL connection URL |
 | `UC_NATS_URL` | `nats://127.0.0.1:4222` | NATS server URL |
 | `UC_PROJECT_PATH` | - | Project path for sandbox execution |
 | `UC_CODING_AGENT` | `grok-build` | Worker coding agent: `grok-build`/`grok`, `claude-code`, `codex`, `opencode`, `oh-my-pi`/`omp`, `mimo-code`/`mimo`, `deepseek-harness`, `dsec` (DeepSeek sandbox environment), or `local-harness` |
@@ -693,7 +726,7 @@ Docker Compose default credentials:
 
 | Service | Host | Port | User | Password |
 |---------|------|------|------|----------|
-| PostgreSQL | localhost | 5432 | `ultimate_coders` | `ultimate_coders` |
+| PostgreSQL | localhost | 5432 | `ultimate_agents` | `ultimate_agents` |
 | Qdrant REST | localhost | 6333 | - | - |
 | Qdrant gRPC | localhost | 6334 | - | - |
 | TiKV PD | localhost | 2379 | - | - |

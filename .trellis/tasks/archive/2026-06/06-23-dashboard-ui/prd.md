@@ -2,7 +2,7 @@
 
 ## Goal
 
-完善 UltimateCoders Dashboard 的功能完整性和视觉体验，使其从一个功能可用但视觉粗糙的监控面板，升级为专业、美观、信息密度合理的运维 Dashboard。
+完善 UltimateAgents Dashboard 的功能完整性和视觉体验，使其从一个功能可用但视觉粗糙的监控面板，升级为专业、美观、信息密度合理的运维 Dashboard。
 
 ## Requirements
 

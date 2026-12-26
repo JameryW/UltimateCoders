@@ -13,12 +13,12 @@ import math
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent.completion_conditions import (
+from ultimate_agents.agent.completion_conditions import (
     CompletionCondition,
     evaluate_completion_conditions,
 )
-from ultimate_coders.agent.routing import FailureKind
-from ultimate_coders.agent.typed_review import (
+from ultimate_agents.agent.routing import FailureKind
+from ultimate_agents.agent.typed_review import (
     TYPED_REVIEW_ENFORCE_ENV,
     ThresholdArtifact,
     apply_typed_review,
@@ -35,8 +35,8 @@ from ultimate_coders.agent.typed_review import (
 
 _REPO = Path(__file__).resolve().parents[2]
 _FIXTURE = Path(__file__).resolve().parent / "fixtures" / "reviewer_cv_threshold_schema.json"
-_THRESHOLDS_MODULE = _REPO / "python" / "ultimate_coders" / "agent" / "typed_review_thresholds.py"
-_TYPED_REVIEW_MODULE = _REPO / "python" / "ultimate_coders" / "agent" / "typed_review.py"
+_THRESHOLDS_MODULE = _REPO / "python" / "ultimate_agents" / "agent" / "typed_review_thresholds.py"
+_TYPED_REVIEW_MODULE = _REPO / "python" / "ultimate_agents" / "agent" / "typed_review.py"
 
 
 @pytest.fixture(autouse=True)

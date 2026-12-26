@@ -16,8 +16,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as hll
-from ultimate_coders.agent.shift_guard import (
+from ultimate_agents.agent import harness_local_loop as hll
+from ultimate_agents.agent.shift_guard import (
     UC_SHIFT_GUARD,
     ShiftGuard,
     ShiftPhase,

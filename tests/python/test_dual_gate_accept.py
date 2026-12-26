@@ -7,25 +7,25 @@ import sys
 from pathlib import Path
 
 import pytest
-from ultimate_coders.inference import (
+from ultimate_agents.inference import (
     MetaInferResult,
     MetaInferTask,
     Oracle,
     OraclePolicy,
     OracleVerdict,
 )
-from ultimate_coders.inference.benchmark import (
+from ultimate_agents.inference.benchmark import (
     BenchmarkRunner,
     BenchmarkSpec,
     IndependentReevalOutcome,
 )
-from ultimate_coders.inference.models import (
+from ultimate_agents.inference.models import (
     DUAL_GATE_ENFORCE_ENV,
     BenchmarkResult,
     dual_gate_enforce_enabled,
 )
-from ultimate_coders.inference.oracle import apply_dual_gate
-from ultimate_coders.inference.workflow import OptimizationWorkflow
+from ultimate_agents.inference.oracle import apply_dual_gate
+from ultimate_agents.inference.workflow import OptimizationWorkflow
 
 
 def _make_repository(tmp_path):

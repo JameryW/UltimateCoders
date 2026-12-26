@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
-from ultimate_coders.agent.chain_editor import (
+from ultimate_agents.agent.chain_editor import (
     BugScope,
     ChainEditor,
     ChainPatch,

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.perf_agent import (
+from ultimate_agents.acceptance.perf_agent import (
     PERF_AGENT_ENV,
     OptimizationCandidate,
     PerfAgent,

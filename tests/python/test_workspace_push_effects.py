@@ -8,13 +8,13 @@ otherwise, and a CONFIRMED record means the publish already happened.
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.workspace import WorkspaceHandle, WorkspaceManager
-from ultimate_coders.effect_ledger import (
+from ultimate_agents.agent.workspace import WorkspaceHandle, WorkspaceManager
+from ultimate_agents.effect_ledger import (
     EffectLedger,
     EffectStatus,
     stable_effect_id,
 )
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.runtime_state import RuntimeState
 
 HEAD = "c" * 40
 OLD = "d" * 40

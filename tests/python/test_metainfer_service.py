@@ -15,12 +15,12 @@ import httpx
 import pytest
 from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
-from ultimate_coders.metainfer_service import jobs as jobs_module
-from ultimate_coders.metainfer_service.app import ServiceConfig, add_contract_routes
-from ultimate_coders.metainfer_service.jobs import ContainedJobs
-from ultimate_coders.metainfer_service.observations import contain_observations, read_json
-from ultimate_coders.metainfer_service.oci import LocalOCI
-from ultimate_coders.metainfer_service.upstream import (
+from ultimate_agents.metainfer_service import jobs as jobs_module
+from ultimate_agents.metainfer_service.app import ServiceConfig, add_contract_routes
+from ultimate_agents.metainfer_service.jobs import ContainedJobs
+from ultimate_agents.metainfer_service.observations import contain_observations, read_json
+from ultimate_agents.metainfer_service.oci import LocalOCI
+from ultimate_agents.metainfer_service.upstream import (
     UpstreamLauncher,
     create_service,
     restrict_mutations,
@@ -95,9 +95,9 @@ def job_fixture(tmp_path):
 
 @pytest.mark.asyncio
 async def test_submission_identity_attach_requires_stop_proof_before_capacity_release(tmp_path):
-    from ultimate_coders.inference.reconcile import RemoteJobs
-    from ultimate_coders.inference.resources import ResourceBudget
-    from ultimate_coders.runtime_state import RuntimeState
+    from ultimate_agents.inference.reconcile import RemoteJobs
+    from ultimate_agents.inference.resources import ResourceBudget
+    from ultimate_agents.runtime_state import RuntimeState
 
     config, jobs, runtime, workspace = job_fixture(tmp_path)
     operation = "experiment:1"
@@ -361,7 +361,7 @@ def test_new_hardware_probe_cannot_compete_with_an_unresolved_owned_job(tmp_path
     )
     environment = {
         "METAINFER_AGENT_BACKEND": "codex",
-        "METAINFER_CODEX_BIN": "/opt/uc/ultimate_coders/metainfer_service/coding.py",
+        "METAINFER_CODEX_BIN": "/opt/uc/ultimate_agents/metainfer_service/coding.py",
         "UC_OLLAMA_URL": "http://localhost:11434",
         "UC_OLLAMA_MODEL": "coding:test",
         "UC_OLLAMA_DIGEST": "a" * 64,

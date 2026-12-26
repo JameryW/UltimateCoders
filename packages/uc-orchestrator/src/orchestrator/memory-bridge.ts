@@ -139,7 +139,7 @@ export function registerMemoryTools(pi: ExtensionAPI, bridge: GrpcBridge): void 
 		name: "uc_memory",
 		label: "UC Memory",
 		description:
-			"Read/write/search/delete UltimateCoders layered memory. " +
+			"Read/write/search/delete UltimateAgents layered memory. " +
 			"Scopes: short_term=task(TiKV), long_term=global(Qdrant), metadata=project(PostgreSQL). " +
 			"Also accepts task/project/global.",
 		parameters: memorySchema as never,
@@ -227,7 +227,7 @@ export function registerMemoryTools(pi: ExtensionAPI, bridge: GrpcBridge): void 
 		name: "uc_search",
 		label: "UC Search",
 		description:
-			"Search UltimateCoders hybrid index (text + semantic + AST). " +
+			"Search UltimateAgents hybrid index (text + semantic + AST). " +
 			"Supports filtering by repo, language, and path patterns. " +
 			"Routes through UC Rust engine via gRPC.",
 		parameters: searchSchema as never,

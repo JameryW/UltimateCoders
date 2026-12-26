@@ -50,11 +50,11 @@
 ## Technical Notes
 
 * 关键文件：
-  - `python/ultimate_coders/agent/orchestrator.py` — 主要修改目标
-  - `python/ultimate_coders/agent/llm.py` — LLMClient + ToolDefinition + make_tool_definition
-  - `python/ultimate_coders/agent/codegraph.py` — CodegraphClient (search/callers/callees/impact/explore)
-  - `python/ultimate_coders/agent/types.py` — OrchestratorConfig 扩展
-  - `python/ultimate_coders/search/query.py` — SearchQuery builder
+  - `python/ultimate_agents/agent/orchestrator.py` — 主要修改目标
+  - `python/ultimate_agents/agent/llm.py` — LLMClient + ToolDefinition + make_tool_definition
+  - `python/ultimate_agents/agent/codegraph.py` — CodegraphClient (search/callers/callees/impact/explore)
+  - `python/ultimate_agents/agent/types.py` — OrchestratorConfig 扩展
+  - `python/ultimate_agents/search/query.py` — SearchQuery builder
   - `tests/python/test_agent.py` — 现有测试
 * Tool 结果截断：codegraph.explore 已有 2000 chars 截断，search 结果需加
 * Token 预算：OrchestratorConfig.planning_context_budget 默认 50000

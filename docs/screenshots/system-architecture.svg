@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1140" viewBox="0 0 1440 1140" preserveAspectRatio="xMidYMid meet" xml:lang="en" role="img" aria-labelledby="title desc">
-  <title id="title">UltimateCoders · System architecture</title>
-  <desc id="desc">Service overview of UltimateCoders. Dashboard and optional OMP connect to the Rust Gateway; the Dashboard API and Python planner exchange messages through NATS. The Gateway dispatches ready nodes to Python Workers through JetStream; Workers register through gRPC. Shared services provide search, memory, persistence and model APIs. Optional MetaInfer produces inference candidates; UC benchmarks and accepts or rolls them back.</desc>
+  <title id="title">UltimateAgents · System architecture</title>
+  <desc id="desc">Service overview of UltimateAgents. Dashboard and optional OMP connect to the Rust Gateway; the Dashboard API and Python planner exchange messages through NATS. The Gateway dispatches ready nodes to Python Workers through JetStream; Workers register through gRPC. Shared services provide search, memory, persistence and model APIs. Optional MetaInfer produces inference candidates; UC benchmarks and accepts or rolls them back.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="M1 1 L9 5 L1 9 Z" fill="#60758c"/>
@@ -14,7 +14,7 @@
     </style>
   </defs>
   <rect width="1440" height="1140" fill="#ffffff"/>
-  <text x="40" y="48" font-size="16" class="section muted" text-anchor="start">ULTIMATECODERS</text>
+  <text x="40" y="48" font-size="16" class="section muted" text-anchor="start">ULTIMATEAGENTS</text>
   <text x="40" y="98" font-size="38" class="heading" text-anchor="start">System architecture</text>
   <text x="40" y="136" font-size="21" class="muted" text-anchor="start">Python plans · Rust dispatches · Workers execute</text>
   <path d="M1080 82 H1112" class="connector" marker-end="url(#arrow)"/>

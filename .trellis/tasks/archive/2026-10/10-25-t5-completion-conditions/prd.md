@@ -3,7 +3,7 @@
 ## Source
 
 - Ticket: `docs/architecture/agent-trust-eval/tickets/05-completion-conditions.md`
-- Decision: D3 — dual namespace, export from `ultimate_coders.agent.contract`
+- Decision: D3 — dual namespace, export from `ultimate_agents.agent.contract`
 - Spec: P0 Seam C
 
 ## Goal

@@ -8,7 +8,7 @@ Thoroughness: medium. Goal: pin how T20 wraps T19’s loader into `engine_mcp` w
 
 ## 1. T19 surface ready for wrapping
 
-`python/ultimate_coders/agent/ontology.py` already exports:
+`python/ultimate_agents/agent/ontology.py` already exports:
 
 | Symbol | Contract |
 |--------|----------|
@@ -139,8 +139,8 @@ Reuse pattern from `test_engine_mcp_deepseek_web.py` / `test_memory_tools_*`. Sk
 
 ## 8. Key file references
 
-- `python/ultimate_coders/agent/ontology.py` (T19 loader)
-- `python/ultimate_coders/agent/engine_mcp.py` (registration seam)
+- `python/ultimate_agents/agent/ontology.py` (T19 loader)
+- `python/ultimate_agents/agent/engine_mcp.py` (registration seam)
 - `CONTEXT.md` (human authority)
 - `tests/python/test_ontology_loader.py` (loader contracts — leave intact)
 - `tests/python/test_engine_mcp_deepseek_web.py` (helper-test peer)

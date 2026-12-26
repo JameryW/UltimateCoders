@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 import pytest
-from ultimate_coders.agent.codegraph import CodegraphClient, _sanitize_fts5
+from ultimate_agents.agent.codegraph import CodegraphClient, _sanitize_fts5
 
 # ── Helpers ──────────────────────────────────────────────────────
 

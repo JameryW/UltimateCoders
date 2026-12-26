@@ -93,7 +93,7 @@ pub struct NatsHeartbeat {
 }
 ```
 
-### Python NATS Publisher (`python/ultimate_coders/nats_worker.py`)
+### Python NATS Publisher (`python/ultimate_agents/nats_worker.py`)
 
 ```python
 class NatsPublisher:
@@ -207,7 +207,7 @@ dispatch_mode == PreferRemote → NATS fail → revert to Pending (existing beha
   (only `message_id` differs; `Nats-Msg-Id` adoption is T4). The Python
   orchestrator-mode re-dispatch path (`NatsWorker._dispatch_remote`) stamps
   the identical envelope via `_execution_envelope()` in
-  `python/ultimate_coders/nats_worker.py`; the cross-language golden in
+  `python/ultimate_agents/nats_worker.py`; the cross-language golden in
   `tests/python/test_nats_worker_helpers.py` pins its sha256 derivation to
   the Rust one (`"g-1:n-1:0"` → `394e2a22ec4c60361079d90a62b8a9b7`).
 - `idempotency_key = sha256("{graph_id}:{node_id}:{attempt_id}")` hex,

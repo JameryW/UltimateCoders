@@ -10,12 +10,12 @@ Every feature flag defaults off.
 
 | Area | Modules | Flag | Wired at | State |
 | --- | --- | --- | --- | --- |
-| Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs`, `crates/uc-python/src/kv.rs`, `python/ultimate_coders/agent/kv_residency.py` | `UC_KV_RESIDENCY` | harness prefix-cache residency projection | wired (opt-in) |
-| Task-adaptive code views | `python/ultimate_coders/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
-| Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_coders/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
-| Adversarial speculative reasoning | `python/ultimate_coders/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
-| Differential bisect fuzzing | `python/ultimate_coders/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | orchestrator failed-task graph bisect | wired (opt-in) |
-| Latent-space context grafting | `python/ultimate_coders/search/cache_graft.py` | `UC_CACHE_GRAFT` | worker `_build_search_context` document budget | wired (opt-in) |
+| Three-tier KV residency | `crates/uc-engine/src/triple_kv_manager.rs`, `crates/uc-python/src/kv.rs`, `python/ultimate_agents/agent/kv_residency.py` | `UC_KV_RESIDENCY` | harness prefix-cache residency projection | wired (opt-in) |
+| Task-adaptive code views | `python/ultimate_agents/search/adaptive_code_view.py` | `UC_ADAPTIVE_CODE_VIEW` | worker `_build_search_context`, task-kind routed views | wired (opt-in) |
+| Prompt-injection relative fence | `crates/uc-engine/src/planters_fence.rs`, `crates/uc-python/src/planter.rs`, `python/ultimate_agents/agent/planters_fence.py` | `UC_PLANTERS_FENCE` | engine MCP tool listing + dispatch | wired (opt-in) |
+| Adversarial speculative reasoning | `python/ultimate_agents/agent/adv_spec_reasoner.py` | `UC_ADV_SPEC_REASONER` | local harness critical-turn resample | wired (opt-in) |
+| Differential bisect fuzzing | `python/ultimate_agents/acceptance/diff_bisect_fuzzer.py` | `UC_DIFF_BISECT_FUZZER` | orchestrator failed-task graph bisect | wired (opt-in) |
+| Latent-space context grafting | `python/ultimate_agents/search/cache_graft.py` | `UC_CACHE_GRAFT` | worker `_build_search_context` document budget | wired (opt-in) |
 
 ## Three-tier KV residency (#103)
 
@@ -181,10 +181,10 @@ Verification performed on 2026-11-24:
 # 40 passed, 4382 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/search/adaptive_code_view.py \
-  python/ultimate_coders/agent/adv_spec_reasoner.py \
-  python/ultimate_coders/acceptance/diff_bisect_fuzzer.py \
-  python/ultimate_coders/search/cache_graft.py \
+  python/ultimate_agents/search/adaptive_code_view.py \
+  python/ultimate_agents/agent/adv_spec_reasoner.py \
+  python/ultimate_agents/acceptance/diff_bisect_fuzzer.py \
+  python/ultimate_agents/search/cache_graft.py \
   tests/python/test_v24_*.py
 # All checks passed
 

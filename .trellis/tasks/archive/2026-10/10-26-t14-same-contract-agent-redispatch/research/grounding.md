@@ -6,9 +6,9 @@ Authority: ticket 14, D7, spec-p2 Seam G, T13 observe surface already in tree.
 
 | Path | Role |
 |---|---|
-| `python/ultimate_coders/agent/stall_redispatch.py` | `StallSignal`, `build_stall_signal`, `stall_redispatch_enforce_enabled` (flag default off). **No swap yet.** |
-| `python/ultimate_coders/agent/worker.py` ~1229–1316 | On progress `verdict.action == "stop"`: sets `failure_data["loop_detected"]=True`, attaches `failure_data["stall_signal"]=stall.to_dict()`, then forces `result.retryable=False` and publishes terminal `subtask_failed`. |
-| `python/ultimate_coders/agent/progress.py` | Evidence-only stop/retry; **must stay free of replan/swap**. |
+| `python/ultimate_agents/agent/stall_redispatch.py` | `StallSignal`, `build_stall_signal`, `stall_redispatch_enforce_enabled` (flag default off). **No swap yet.** |
+| `python/ultimate_agents/agent/worker.py` ~1229–1316 | On progress `verdict.action == "stop"`: sets `failure_data["loop_detected"]=True`, attaches `failure_data["stall_signal"]=stall.to_dict()`, then forces `result.retryable=False` and publishes terminal `subtask_failed`. |
+| `python/ultimate_agents/agent/progress.py` | Evidence-only stop/retry; **must stay free of replan/swap**. |
 | `tests/python/test_stall_signal_surface.py` | T13 contracts. |
 | `.trellis/spec/backend/stall-redispatch-spec.md` | Observe-half spec; explicitly defers swap to T14. |
 
@@ -32,7 +32,7 @@ Implication for T14: one-shot same-contract swap is **new** policy. It should re
 | Mechanism | Path |
 |---|---|
 | Default env | `UC_CODING_AGENT` → `SandboxConfig.agent` (default `grok-build`) in `nats_worker.py` ~1563–1569 |
-| Plugin registry | `python/ultimate_coders/agent/registry.py` — `AgentPluginSpec`, `register_agent`, `available_agents()`, `create_adapter`, `capability_names` (discoverable + CLI probe) |
+| Plugin registry | `python/ultimate_agents/agent/registry.py` — `AgentPluginSpec`, `register_agent`, `available_agents()`, `create_adapter`, `capability_names` (discoverable + CLI probe) |
 | Sandbox facade | `sandbox.available_agents()` / `create_adapter()` delegate to registry |
 | Per-subtask override | `Subtask.agent_config` (keys include `agent` / `agent_name`, tools, prompts); `Worker._resolve_agent_config` priority: explicit `agent_config` > capability profiles > description templates |
 | Execute seam | `_execute_in_sandbox` passes `agent=agent_config.get("agent")` into sandbox |
@@ -43,7 +43,7 @@ Alternate agent for T14 should come from **discoverable registered names excludi
 
 | Source | Fields |
 |---|---|
-| `python/ultimate_coders/agent/contract.py` | `contract_digest(text)`, `ContractRegistry.observe` → `ContractVerdict` (`first_seen` / `unchanged` / `changed` + version). Digest = SHA1 of cosmetics-normalized goal text. |
+| `python/ultimate_agents/agent/contract.py` | `contract_digest(text)`, `ContractRegistry.observe` → `ContractVerdict` (`first_seen` / `unchanged` / `changed` + version). Digest = SHA1 of cosmetics-normalized goal text. |
 | Dispatch contract text | `Subtask.user_request` (task-level goal). Empty → no contract gate (legacy). |
 | NATS gate | `nats_worker` ~3087–3128: on `changed` → refuse with `contract_changed` + versions; **no execute**. |
 | StallSignal | Optional `contract_digest` already on dataclass / `to_dict`. |

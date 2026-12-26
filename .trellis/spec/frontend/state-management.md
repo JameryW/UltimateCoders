@@ -19,7 +19,7 @@ State in the Python layer is managed through:
 
 ### TaskStatus
 
-`TaskStatus` (`python/ultimate_coders/agent/types.py`):
+`TaskStatus` (`python/ultimate_agents/agent/types.py`):
 
 ```
 CREATED --> PLANNING --> IN_PROGRESS --> COMPLETED
@@ -39,7 +39,7 @@ Transition triggers:
 
 ### SubtaskStatus
 
-`SubtaskStatus` (`python/ultimate_coders/agent/types.py`):
+`SubtaskStatus` (`python/ultimate_agents/agent/types.py`):
 
 ```
 PENDING --> ASSIGNED --> IN_PROGRESS --> COMPLETED
@@ -61,7 +61,7 @@ Transition triggers:
 
 ## In-Memory State on the Orchestrator
 
-The Orchestrator maintains two primary dictionaries (`python/ultimate_coders/agent/orchestrator.py:117-118`):
+The Orchestrator maintains two primary dictionaries (`python/ultimate_agents/agent/orchestrator.py:117-118`):
 
 ```python
 self.workers: Dict[str, WorkerInfo] = {}
@@ -86,7 +86,7 @@ self.tasks: Dict[str, Task] = {}
 
 Derived state is computed on-the-fly via `@property` on dataclasses:
 
-### Task Properties (`python/ultimate_coders/agent/types.py`)
+### Task Properties (`python/ultimate_agents/agent/types.py`)
 
 ```python
 @property
@@ -106,7 +106,7 @@ def ready_subtasks(self) -> List[Subtask]:
     return [st for st in self.subtasks if st.is_ready and all(dep in completed_ids for dep in st.depends_on)]
 ```
 
-### Subtask Properties (`python/ultimate_coders/agent/types.py`)
+### Subtask Properties (`python/ultimate_agents/agent/types.py`)
 
 ```python
 @property
@@ -122,7 +122,7 @@ def is_failed(self) -> bool:
     return self.status == SubtaskStatus.FAILED
 ```
 
-### WorkerInfo Properties (`python/ultimate_coders/agent/types.py`)
+### WorkerInfo Properties (`python/ultimate_agents/agent/types.py`)
 
 ```python
 @property
@@ -136,7 +136,7 @@ def is_available(self) -> bool:
 
 State is persisted to engine memory (if available) at key lifecycle transitions:
 
-### Task Creation (`python/ultimate_coders/agent/orchestrator.py:149-161`)
+### Task Creation (`python/ultimate_agents/agent/orchestrator.py:149-161`)
 
 ```python
 if self.engine is not None:
@@ -154,11 +154,11 @@ if self.engine is not None:
         logger.warning("Failed to write task to memory", exc_info=True)
 ```
 
-### Subtask Assignment (`python/ultimate_coders/agent/orchestrator.py:256-273`)
+### Subtask Assignment (`python/ultimate_agents/agent/orchestrator.py:256-273`)
 
 Writes assignment details to memory so they can be recovered on orchestrator restart.
 
-### Subtask Result (`python/ultimate_coders/agent/orchestrator.py:329-340`)
+### Subtask Result (`python/ultimate_agents/agent/orchestrator.py:329-340`)
 
 Writes result details including modified files and summary.
 

@@ -7,9 +7,9 @@ path, `Worker.confirmed_effect_ids_for()` as the provider, and the NATS wiring â
 
 **Blocked by:** D18
 
-**Status:** implemented (`python/ultimate_coders/effect_ledger.py`,
-`python/ultimate_coders/agent/orchestrator.py`,
-`python/ultimate_coders/agent/worker.py`, `python/ultimate_coders/nats_worker.py`;
+**Status:** implemented (`python/ultimate_agents/effect_ledger.py`,
+`python/ultimate_agents/agent/orchestrator.py`,
+`python/ultimate_agents/agent/worker.py`, `python/ultimate_agents/nats_worker.py`;
 focused cases in `tests/python/test_effect_ledger.py` and
 `tests/python/test_watchdog_bridge.py`)
 

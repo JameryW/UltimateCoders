@@ -13,8 +13,8 @@ Every feature flag defaults off.
 | Sandbox residency virtualisation | `crates/uc-engine/src/tenon_residency.rs`, `crates/uc-python/src/tenon_residency.rs` | `UC_TENON_RESIDENCY`, `UC_TENON_BUDGET_MB`, `UC_TENON_MAX_OVERSUBSCRIPTION` | parallel workflow residency admission | wired (opt-in) |
 | MCP germline isolation | `crates/uc-engine/src/germline_mcp.rs`, `crates/uc-python/src/germline_mcp.rs` | `UC_GERMLINE_MCP`, `UC_GERMLINE_MCP_POLICY_JSON` | MCP tool-dispatch payload-label isolation with fork release | wired (opt-in) |
 | Causal privilege minimisation | `crates/uc-engine/src/prism_agentcap.rs`, `crates/uc-python/src/prism_agentcap.rs` | `UC_PRISM_AGENTCAP`, `UC_PRISM_AGENTCAP_POLICY_JSON` | local harness pre-dispatch minimized-role tool gate | wired (opt-in) |
-| Shadow MCP routing | `python/ultimate_coders/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + SODS gate with outcome feedback (shadow/enforce) | wired (opt-in) |
-| Skill intent auditing | `python/ultimate_coders/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
+| Shadow MCP routing | `python/ultimate_agents/agent/shadow_mcp_router.py` | `UC_SHADOW_MCP_ROUTER` | MCP polling guard + SODS gate with outcome feedback (shadow/enforce) | wired (opt-in) |
+| Skill intent auditing | `python/ultimate_agents/search/skill_intent_scanner.py` | `UC_SKILL_INTENT_SCANNER` | worker skill-card injection gate | wired (opt-in) |
 | Metal command scheduling | `crates/uc-engine/src/metal_scheduler.rs` | n/a (library) | cross-node execution; no engine caller yet | library only |
 
 ## Sandbox residency virtualisation (#97)
@@ -114,8 +114,8 @@ Verification performed on 2026-11-24:
 # 20 passed, 4362 deselected
 
 .venv/Scripts/python.exe -m ruff check \
-  python/ultimate_coders/agent/shadow_mcp_router.py \
-  python/ultimate_coders/search/skill_intent_scanner.py \
+  python/ultimate_agents/agent/shadow_mcp_router.py \
+  python/ultimate_agents/search/skill_intent_scanner.py \
   tests/python/test_v23_*.py
 # All checks passed
 

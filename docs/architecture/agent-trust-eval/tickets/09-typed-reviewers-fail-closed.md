@@ -4,7 +4,7 @@
 
 **Blocked by:** None.
 
-**Status:** implemented (branch `cursor/t9-typed-reviewers-7c92`; `python/ultimate_coders/agent/typed_review.py` + `UC_TYPED_REVIEW_ENFORCE`; label registry empty by default; stub requires `typed_review_pass is True`; no calibrated mid-score threshold; `parse_review` unchanged)
+**Status:** implemented (branch `cursor/t9-typed-reviewers-7c92`; `python/ultimate_agents/agent/typed_review.py` + `UC_TYPED_REVIEW_ENFORCE`; label registry empty by default; stub requires `typed_review_pass is True`; no calibrated mid-score threshold; `parse_review` unchanged)
 
 - [x] Shared taxonomy with routing FailureKind (no parallel enum names)
 - [x] One reviewer interface per kind; missing labels ⇒ kind disabled

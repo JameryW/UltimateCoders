@@ -10,7 +10,7 @@ subtask.
 Fixing that one gate does not fix the class. The next status value would drift the same way,
 silently, and the test that catches it can only exist if the vocabulary exists.
 
-**Fix.** `python/ultimate_coders/agent/push_status.py` owns the words once:
+**Fix.** `python/ultimate_agents/agent/push_status.py` owns the words once:
 
 - `PushStatus` — the `Literal` type a producer may write;
 - `PUSH_STATUSES` — the complete tuple;
@@ -43,8 +43,8 @@ Measured with a throwaway mutation script (back up, mutate, run the guard, resto
 gate to know only `"failed"` fails 2 cases (`unknown`, `busy`); adding a producer literal
 `"partial"` fails 1; restored → 10 passed.
 
-**Status:** implemented (`python/ultimate_coders/agent/push_status.py`,
-`python/ultimate_coders/agent/worker.py`,
+**Status:** implemented (`python/ultimate_agents/agent/push_status.py`,
+`python/ultimate_agents/agent/worker.py`,
 `tests/python/test_push_status_vocabulary.py`)
 
 **Boundary:** `"skipped"` means "no publish was attempted" (no remote configured) and stays a

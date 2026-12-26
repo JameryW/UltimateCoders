@@ -5,8 +5,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.types import (
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.types import (
     Subtask,
     SubtaskResult,
     SubtaskStatus,

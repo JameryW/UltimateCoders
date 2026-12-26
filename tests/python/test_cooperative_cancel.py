@@ -14,9 +14,9 @@ import os
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from ultimate_coders.agent import sandbox as sandbox_mod
-from ultimate_coders.agent.sandbox import SandboxConfig, SandboxManager, _kill_process_tree
-from ultimate_coders.nats_worker import NatsWorker as _NatsWorker
+from ultimate_agents.agent import sandbox as sandbox_mod
+from ultimate_agents.agent.sandbox import SandboxConfig, SandboxManager, _kill_process_tree
+from ultimate_agents.nats_worker import NatsWorker as _NatsWorker
 
 
 def _make_worker() -> _NatsWorker:
@@ -45,7 +45,7 @@ def _fake_worker(kills: list) -> MagicMock:
 
 
 def _control_worker(task=None) -> _NatsWorker:
-    from ultimate_coders.agent.orchestrator import Orchestrator
+    from ultimate_agents.agent.orchestrator import Orchestrator
 
     worker = _make_worker()
     orch = Orchestrator(llm_client=None)
@@ -63,7 +63,7 @@ def _control_worker(task=None) -> _NatsWorker:
 
 
 async def test_rest_pause_event_updates_gateway_and_local_snapshot():
-    from ultimate_coders.agent.types import Task, TaskStatus
+    from ultimate_agents.agent.types import Task, TaskStatus
 
     task = Task(id="t-pause", status=TaskStatus.IN_PROGRESS)
     worker = _control_worker(task)
@@ -76,7 +76,7 @@ async def test_rest_pause_event_updates_gateway_and_local_snapshot():
 
 
 async def test_duplicate_gateway_pause_error_does_not_block_local_pause():
-    from ultimate_coders.agent.types import Task, TaskStatus
+    from ultimate_agents.agent.types import Task, TaskStatus
 
     task = Task(id="t-pause-duplicate", status=TaskStatus.IN_PROGRESS)
     worker = _control_worker(task)
@@ -102,7 +102,7 @@ async def test_pause_before_decomposition_is_remembered_then_resume_cancels_it()
 
 
 async def test_resume_after_task_finished_while_paused_reconciles_gateway_snapshot():
-    from ultimate_coders.agent.types import Task, TaskStatus
+    from ultimate_agents.agent.types import Task, TaskStatus
 
     task = Task(id="t-late-resume", status=TaskStatus.COMPLETED)
     worker = _control_worker(task)
@@ -115,7 +115,7 @@ async def test_resume_after_task_finished_while_paused_reconciles_gateway_snapsh
 
 
 async def test_resume_while_paused_publishes_in_progress_snapshot():
-    from ultimate_coders.agent.types import Task, TaskStatus
+    from ultimate_agents.agent.types import Task, TaskStatus
 
     task = Task(id="t-resume", status=TaskStatus.PAUSED)
     worker = _control_worker(task)
@@ -186,7 +186,7 @@ async def test_kill_process_tree_reaps_posix_group():
 
 
 def test_worker_kill_node_delegates_to_sandbox_registry():
-    from ultimate_coders.agent.worker import Worker
+    from ultimate_agents.agent.worker import Worker
 
     worker = Worker.__new__(Worker)  # skip heavy __init__
     seen = []
@@ -203,7 +203,7 @@ def test_worker_kill_node_delegates_to_sandbox_registry():
 
 
 def test_worker_kill_node_without_registry_support_is_false():
-    from ultimate_coders.agent.worker import Worker
+    from ultimate_agents.agent.worker import Worker
 
     worker = Worker.__new__(Worker)
     worker._sandbox_manager = object()  # no kill_group attr
@@ -323,7 +323,7 @@ async def test_late_result_after_cancel_is_acked_not_republished():
 
     js_msg.ack = _ack
 
-    from ultimate_coders.agent.types import Subtask
+    from ultimate_agents.agent.types import Subtask
 
     subtask = Subtask(
         id="st-a",

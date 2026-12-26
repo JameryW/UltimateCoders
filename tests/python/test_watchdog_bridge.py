@@ -17,13 +17,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from ultimate_coders.agent.orchestrator import Orchestrator
-from ultimate_coders.agent.watchdog_bridge import (
+from ultimate_agents.agent.orchestrator import Orchestrator
+from ultimate_agents.agent.watchdog_bridge import (
     OP_WATCHDOG_STALL_REPORT,
     consult_watchdog,
     stopping_action,
 )
-from ultimate_coders.proactive.watchdog_input import WatchdogContractError
+from ultimate_agents.proactive.watchdog_input import WatchdogContractError
 
 
 class FakeClient:

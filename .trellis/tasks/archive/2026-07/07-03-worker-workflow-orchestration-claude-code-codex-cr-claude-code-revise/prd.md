@@ -10,7 +10,7 @@
 - 两个 agent adapter 已存在: `crates/uc-engine/src/sandbox/agents/{claude_code,codex}.rs`，各自 build ExecRequest + parse AgentOutput。
 - AgentOutput: `summary` + `file_changes` + `token_usage` + `success`。codex 输出 plain text，claude-code 输出 JSON（含 cost/turns）。
 - Subtask 间已有 `depends_on` 编排（subtask 级），但本次需求是 **subtask 内** agent 间编排。
-- Python worker (`python/ultimate_coders/agent/worker.py`) 调 SandboxManager 跑单 agent，解析 stdout。
+- Python worker (`python/ultimate_agents/agent/worker.py`) 调 SandboxManager 跑单 agent，解析 stdout。
 - Decomposer (`packages/uc-orchestrator/src/agents/decomposer.md`) 生成 subtask 列表，当前不产 step。
 - `agent_config_json` 仅 Rust sandbox 侧消费；Python worker 侧 `SubtaskAgentConfig` 镜像。
 
@@ -79,5 +79,5 @@
 
 ## Technical Notes
 
-- 关键文件: `crates/uc-types/src/agent.rs` (Subtask), `crates/uc-engine/src/sandbox/agents/mod.rs` (adapter), `python/ultimate_coders/agent/worker.py` (执行)
+- 关键文件: `crates/uc-types/src/agent.rs` (Subtask), `crates/uc-engine/src/sandbox/agents/mod.rs` (adapter), `python/ultimate_agents/agent/worker.py` (执行)
 - decomposer 需扩展产出 step 字段

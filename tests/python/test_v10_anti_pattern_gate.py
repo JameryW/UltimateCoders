@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.anti_pattern_gate import (
+from ultimate_agents.acceptance.anti_pattern_gate import (
     AntiPatternFinding,
     AntiPatternReport,
     anti_pattern_gate_enabled,

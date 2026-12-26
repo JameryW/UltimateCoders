@@ -56,7 +56,7 @@ for spec in sorted(SPEC_DIR.rglob("*.md")):           # :464
   `node_type_for` 定义在 `:352`，**偏移 −678**（这个幅度不像「定义上方的 doc comment」）。
   其余：`:140 worker_service.rs:262 → dispatch_gate`（+57，定义 319）、
   `:160 worker_service.rs:307 → dispatch_gate`（+12）、
-  `:121 python/ultimate_coders/agent/types.py:67 → SubtaskResult`（+230）、
+  `:121 python/ultimate_agents/agent/types.py:67 → SubtaskResult`（+230）、
   `:121 sandbox.py:354 → AgentOutput`（−13）、
   `p2-recon.md:21 graph_store.rs:1845 → EventUsage`（+685）。
   ⚠️ 守卫 docstring 已声明 STALE 是**证据给人看，不是门** ⇒ 本票**不把 STALE 升为判词**。
@@ -175,7 +175,7 @@ recon 文档引了 `scripts/check-spec-refs.py:233`（豁免串所在行）。�
 |---|---|---|
 | `graph_store.rs:806-808`（`execution_events` 列） | DDL 实在 **`:920-930`**（`:806-808` 是结构体字面量尾部 + 一段 T10 文档注释） | **不报**（符号未在该行出现 ⇒ 无从算偏移） |
 | `graph_store.rs:2290`（「唯一 INSERT 不写这三列」） | 事件 INSERT 实在 **`:2615`**（`:2290` 是 `merge_grants` 邻域） | **不报**（同上） |
-| `python/ultimate_coders/agent/types.py:67-80`（`SubtaskResult` 无 usage） | `SubtaskResult` 实在 **`:297`**（`:67` 已是 T15 的 `SubtaskUsage`） | 报 `STALE`（符号在此定义于别处） |
+| `python/ultimate_agents/agent/types.py:67-80`（`SubtaskResult` 无 usage） | `SubtaskResult` 实在 **`:297`**（`:67` 已是 T15 的 `SubtaskUsage`） | 报 `STALE`（符号在此定义于别处） |
 | `graph_store.rs:1030/1038`（graph_nodes 的两个 INSERT 变体） | 两个 INSERT 实在 **`:1167` / `:1175`** | 报 `STALE` |
 
 ⇒ **二次印证 docstring 那句「purely structural checks cannot see the drift at all」**：

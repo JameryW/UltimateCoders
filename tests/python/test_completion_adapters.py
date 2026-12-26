@@ -7,13 +7,13 @@ satisfy ``independent_reeval``.
 
 from __future__ import annotations
 
-from ultimate_coders.agent.contract import (
+from ultimate_agents.agent.contract import (
     CompletionCondition,
     evaluate_completion_conditions,
 )
-from ultimate_coders.agent.sandbox import AgentOutput
-from ultimate_coders.agent.types import ChangeType, FileChange
-from ultimate_coders.inference.benchmark import IndependentReevalOutcome
+from ultimate_agents.agent.sandbox import AgentOutput
+from ultimate_agents.agent.types import ChangeType, FileChange
+from ultimate_agents.inference.benchmark import IndependentReevalOutcome
 
 # ── verify_command ─────────────────────────────────────────────────
 

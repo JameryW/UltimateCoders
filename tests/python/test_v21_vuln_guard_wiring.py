@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from ultimate_coders.agent import worker as worker_module
+from ultimate_agents.agent import worker as worker_module
 
 ENV = "UC_VULN_GUARD"
 ENFORCE = "UC_VULN_GUARD_ENFORCE"
@@ -48,9 +48,9 @@ class _FakeGuard:
 
 
 def _install_fake_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("ultimate_coders._uc_core")
+    module = types.ModuleType("ultimate_agents._uc_core")
     module.PyVulnGuard = _FakeGuard  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "ultimate_coders._uc_core", module)
+    monkeypatch.setitem(sys.modules, "ultimate_agents._uc_core", module)
 
 
 def _output(path: str, diff: str) -> SimpleNamespace:
@@ -116,7 +116,7 @@ def test_enforce_turns_findings_into_a_failure(
 
 
 def test_pyo3_binding_audits_memory_and_patch() -> None:
-    core = pytest.importorskip("ultimate_coders._uc_core")
+    core = pytest.importorskip("ultimate_agents._uc_core")
     guard_cls = getattr(core, "PyVulnGuard", None)
     if guard_cls is None:
         pytest.skip("PyO3 vulnerability guard binding not built in this environment")

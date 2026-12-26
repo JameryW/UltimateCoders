@@ -6,7 +6,7 @@
 
 **Blocked by:** D4（读/晋升规则与词表）
 **Spec:** [spec-p2.md](../spec-p2.md)
-**Status:** implemented（`python/ultimate_coders/knowledge/gate.py`；
+**Status:** implemented（`python/ultimate_agents/knowledge/gate.py`；
 `tests/python/test_epistemic_gate.py` 覆盖 15 个理由码与读/晋升规则）
 
 **Implementation**

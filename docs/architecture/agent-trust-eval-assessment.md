@@ -15,7 +15,7 @@
 | # | 用户主张 | 核实 | 证据要点 |
 |---|----------|------|----------|
 | G1 | 没有 DuoDiscover 式秒级近似评测 + 排序一致性检验 | **确认** | 全仓无 DuoDiscover / rank-agreement / Spearman 等；唯一验收路径是完整 `BenchmarkRunner`（warmup + ≥3 reps）+ `Oracle`（`inference/benchmark.py`、`oracle.py`；`docs/inference-infra.md`） |
-| G2 | `review.py` 仅解析格式；无按失败类型的阈值 / 交叉验证 | **确认** | `python/ultimate_coders/agent/review.py` 正好 35 行，只校验 `approved`/`issues`/`suggestions`；失败分类在 `routing.py`，与评审阈值正交 |
+| G2 | `review.py` 仅解析格式；无按失败类型的阈值 / 交叉验证 | **确认** | `python/ultimate_agents/agent/review.py` 正好 35 行，只校验 `approved`/`issues`/`suggestions`；失败分类在 `routing.py`，与评审阈值正交 |
 | G3 | 「验证器错误放行」仍部分依赖自报正确性；文档标部分覆盖 | **部分确认** | `docs/agent-os-architecture.md` F8 状态为「部分」，剩余缺口写的是 **harness 自报 `correctness` attestation**（不是字面「部分覆盖」）。Oracle 以 `BenchmarkResult.correctness` 为硬门；harness 可由 Agent 生成（`metainfer_service/coding.py`） |
 | G4 | 无 Landlock / seccomp；无默认断网 | **确认** | `SubprocessSandbox` 文档写明无 FS/网络隔离；`NetworkMode` 默认 `Full` 且 Python/Rust 子进程路径未强制执行；T11 env allowlist 已落地，但 PRD 明确把 seccomp/网络隔离列为非目标 |
 | G5 | `hy_memory.py` 写好了但 `worker.py` 未调用 | **确认** | `worker.py` 零引用；上下文走 engine memory / search / context compiler；Hy-Memory 经 `engine_mcp` 工具与 `CodingMemory` API 可选接入（`docs/hy-memory.md`） |

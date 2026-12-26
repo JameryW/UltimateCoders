@@ -9,7 +9,7 @@ When `UC_ONTOLOGY_MCP` is on, advertise read-only MCP `list` / `lookup` tools on
 - Ticket: `docs/architecture/agent-trust-eval/tickets/20-ontology-mcp-readonly.md`
 - Decision: [D9](../../docs/architecture/agent-trust-eval/issues/D9-project-ontology-mcp.md)
 - Spec: [spec-p3.md](../../docs/architecture/agent-trust-eval/spec-p3.md) Seam I
-- Loader: `python/ultimate_coders/agent/ontology.py` + `.trellis/spec/backend/ontology-loader-spec.md` (T19 **implemented**)
+- Loader: `python/ultimate_agents/agent/ontology.py` + `.trellis/spec/backend/ontology-loader-spec.md` (T19 **implemented**)
 - Peer MCP gates: `_memory_tools` / `_deepseek_web_tools` in `engine_mcp.py`
 
 ## What I already know
@@ -107,7 +107,7 @@ When `UC_ONTOLOGY_MCP` is on, advertise read-only MCP `list` / `lookup` tools on
 
 ## Technical Approach
 
-1. Add `_ontology_tools()` + handlers in `python/ultimate_coders/agent/engine_mcp.py`.
+1. Add `_ontology_tools()` + handlers in `python/ultimate_agents/agent/engine_mcp.py`.
 2. Splice into `list_tools` / `call_tool` beside `_memory_tools` / `_deepseek_web_tools`.
 3. Add `tests/python/test_engine_mcp_ontology.py` mirroring DeepSeek/Hy-Memory helper tests.
 4. Leave `ontology.py` contracts intact unless a tiny export is required.

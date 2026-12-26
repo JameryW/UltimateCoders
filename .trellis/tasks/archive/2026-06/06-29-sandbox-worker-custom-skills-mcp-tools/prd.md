@@ -104,12 +104,12 @@ SUBTASK_TEMPLATES = {
 
 ## Technical Notes
 
-* Python SandboxConfig: `python/ultimate_coders/agent/sandbox.py:27`
+* Python SandboxConfig: `python/ultimate_agents/agent/sandbox.py:27`
 * Rust SandboxConfig: `crates/uc-engine/src/sandbox/mod.rs:72`
-* ClaudeCodeAdapter: `python/ultimate_coders/agent/sandbox.py:728`
-* CodexAdapter: `python/ultimate_coders/agent/sandbox.py:912`
-* _merge_agent_config: `python/ultimate_coders/agent/sandbox.py:704`
-* Worker._derive_capabilities: `python/ultimate_coders/agent/worker.py:199`
-* Subtask.agent_config: `python/ultimate_coders/agent/types.py:101`
+* ClaudeCodeAdapter: `python/ultimate_agents/agent/sandbox.py:728`
+* CodexAdapter: `python/ultimate_agents/agent/sandbox.py:912`
+* _merge_agent_config: `python/ultimate_agents/agent/sandbox.py:704`
+* Worker._derive_capabilities: `python/ultimate_agents/agent/worker.py:199`
+* Subtask.agent_config: `python/ultimate_agents/agent/types.py:101`
 * Codex config.toml format: `research/codex-cli-capabilities.md`
 * Claude Code CLI flags: `research/claude-code-cli-flags.md`

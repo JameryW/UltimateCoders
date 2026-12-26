@@ -2,7 +2,7 @@
 
 ## Goal
 
-Add a first-party UltimateCoders Search/Fetch client for DeepSeek’s official standalone APIs (`POST /v1/tools/search` and `POST /v1/tools/fetch`), expose them on **both Worker Python tools and OMP Extension tools** whenever `DEEPSEEK_API_KEY` is set, and keep existing `deepseek-harness` coding unchanged.
+Add a first-party UltimateAgents Search/Fetch client for DeepSeek’s official standalone APIs (`POST /v1/tools/search` and `POST /v1/tools/fetch`), expose them on **both Worker Python tools and OMP Extension tools** whenever `DEEPSEEK_API_KEY` is set, and keep existing `deepseek-harness` coding unchanged.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ Add a first-party UltimateCoders Search/Fetch client for DeepSeek’s official s
 
 ## Technical Approach
 
-1. New Python module (e.g. under `python/ultimate_coders/agent/` or `search/`) implementing Search/Fetch client + URL policy helpers.
+1. New Python module (e.g. under `python/ultimate_agents/agent/` or `search/`) implementing Search/Fetch client + URL policy helpers.
 2. Worker: register tools alongside existing agent/MCP tool registration when key present.
 3. OMP: add a thin bridge (patterned after `memory-bridge` / other `*-bridge.ts`) that invokes the UC-side implementation over the existing RPC/bridge path.
 4. Shared tests with httpx mock transport; no live DeepSeek calls in default CI.
@@ -71,8 +71,8 @@ Add a first-party UltimateCoders Search/Fetch client for DeepSeek’s official s
 
 * Official guide: https://api-docs.deepseek.com/guides/search
 * OMP bridges: `packages/uc-orchestrator/src/orchestrator/*-bridge.ts`
-* Worker agent tools: `python/ultimate_coders/agent/`
-* DeepSeek chat path: `python/ultimate_coders/agent/llm.py`
+* Worker agent tools: `python/ultimate_agents/agent/`
+* DeepSeek chat path: `python/ultimate_agents/agent/llm.py`
 * Compose/env: `docker/docker-compose.yml`, `docker/.env.example`
 
 ## Implementation Plan (small PRs)

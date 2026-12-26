@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
-from ultimate_coders.agent import harness_local_loop as h
-from ultimate_coders.agent import wiring_status
-from ultimate_coders.agent.stateful_ptc import STATEFUL_PTC_ENV
+from ultimate_agents.agent import harness_local_loop as h
+from ultimate_agents.agent import wiring_status
+from ultimate_agents.agent.stateful_ptc import STATEFUL_PTC_ENV
 
 
 @pytest.fixture(autouse=True)

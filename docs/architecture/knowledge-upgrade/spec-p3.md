@@ -12,7 +12,7 @@ Blocked by: D4（晋升条件）、D6（预算）。Builds on P1 的补丁链与
 
 ## What to build
 
-1. **纯函数视图（`python/ultimate_coders/knowledge/recovery.py`，已落盘）**：
+1. **纯函数视图（`python/ultimate_agents/knowledge/recovery.py`，已落盘）**：
    - 常量：`RECOVERY_SOURCE = "recovery-ledger"`、
      `RECOVERY_TITLE = "## Prior attempt evidence"`、
      `MAX_PATHS_PER_ROUND = 6`、`MAX_ROUND_DETAIL = 240`、

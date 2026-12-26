@@ -46,7 +46,7 @@ from unittest.mock import AsyncMock
 
 import nats
 import pytest
-from ultimate_coders.nats_worker import NatsWorker
+from ultimate_agents.nats_worker import NatsWorker
 
 pytestmark = pytest.mark.integration
 

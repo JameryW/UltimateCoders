@@ -10,7 +10,7 @@ with its manifest.
 
 ## What to build
 
-1. **`python/ultimate_coders/agent/review_labels.py`** — `LabelManifest` + `load_label_manifest(path)`:
+1. **`python/ultimate_agents/agent/review_labels.py`** — `LabelManifest` + `load_label_manifest(path)`:
    - required: `schema_version` (= 1), `kind`, `labeler`, `labeled_at`, `n_labels`,
      `source_eval_roles`, `corpus_uri`;
    - `kind` must be a `FailureKind` value; `labeler` must not be an agent/worker/

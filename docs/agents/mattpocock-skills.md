@@ -8,4 +8,4 @@ Installed workflow set:
 * `domain-modeling`, `codebase-design`, `prototype`
 * `to-spec`, `to-tickets`, `wayfinder`, `implement`, `tdd`, `code-review`
 
-`ultimatecoders-issue-flow` is project-local. It adds the UltimateCoders tracker fallback and Trellis handoff without modifying the vendored upstream skills.
+`ultimateagents-issue-flow` is project-local. It adds the UltimateAgents tracker fallback and Trellis handoff without modifying the vendored upstream skills.

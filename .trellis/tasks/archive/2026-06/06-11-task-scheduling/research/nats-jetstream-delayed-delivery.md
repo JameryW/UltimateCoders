@@ -6,7 +6,7 @@
 
 ## Findings
 
-### Existing NATS Infrastructure in UltimateCoders
+### Existing NATS Infrastructure in UltimateAgents
 
 | File Path | Description |
 |---|---|
@@ -154,7 +154,7 @@ These headers are **defined as constants** in `async-nats` 0.43+ but the actual 
 | Maturity | New (NATS 2.12, 2024) | Mature (719 stars, active) |
 | Version requirement | NATS Server 2.12+, async-nats 0.43+ | tokio 1.x, async-nats 0.43+ (for NATS storage) |
 
-### Recommendation for UltimateCoders
+### Recommendation for UltimateAgents
 
 **Use Approach C (Dedicated Scheduler + NATS for Triggers)** as the primary mechanism, with NATS delayed delivery as a complementary feature:
 

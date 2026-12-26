@@ -334,7 +334,7 @@ UI 不提供 `user` 选项——那等于人向自己申请，网关也会拒绝
 
 ### 11.3 完成条件（Completion Conditions）
 
-- 评估仍在执行面：`python/ultimate_coders/agent/completion_conditions.py`；治理层只把结果作为不透明 JSON
+- 评估仍在执行面：`python/ultimate_agents/agent/completion_conditions.py`；治理层只把结果作为不透明 JSON
   存在 `WorkCase.completion_conditions`，不解释它（避免两套判定）。
 - 与状态机的对齐是硬约束：`CaseStatus::Verifying → Completed` 是**唯一**进入 `Completed` 的边，
   `Active → Completed` 恒为非法（`crates/uc-types/src/governance/workcase.rs::can_transition_to`，

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.architecture.process_verifier import (
+from ultimate_agents.architecture.process_verifier import (
     CLEAN_SUMMARY,
     ProcessReviewRejected,
     apply_process_review,

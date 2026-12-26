@@ -55,8 +55,8 @@
 ## Technical Notes
 
 * 涉及文件：
-  - `python/ultimate_coders/agent/worker.py` — 默认 execution_mode
-  - `python/ultimate_coders/agent/sandbox.py` — Python SandboxConfig 默认值 + ClaudeCodeAdapter 加 `--dangerously-skip-permissions`
+  - `python/ultimate_agents/agent/worker.py` — 默认 execution_mode
+  - `python/ultimate_agents/agent/sandbox.py` — Python SandboxConfig 默认值 + ClaudeCodeAdapter 加 `--dangerously-skip-permissions`
   - `crates/uc-engine/src/sandbox/mod.rs` — Rust SandboxConfig/ResourceLimits/NetworkMode 默认值
   - `crates/uc-engine/src/sandbox/agents/claude_code.rs` — 加 `--dangerously-skip-permissions` 标志
   - `crates/uc-engine/src/sandbox/subprocess.rs` — 测试中的 test_config

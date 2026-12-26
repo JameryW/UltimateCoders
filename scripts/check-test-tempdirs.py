@@ -14,7 +14,7 @@ sources. `.gitignore` covers pytest's own fallback root (`pytest-of-*/`), not an
 
 `tmp_path` (pytest-owned) and `tempfile.TemporaryDirectory()` (context-managed) both clean up on
 every exit path, including failures. Production code is out of scope: per-run HOME directories
-under `python/ultimate_coders/agent/sandbox.py` are created by `mkdtemp()` on purpose, because
+under `python/ultimate_agents/agent/sandbox.py` are created by `mkdtemp()` on purpose, because
 their lifetime must outlive the call that creates them.
 
 Exit codes: 0 = clean, 1 = findings, 2 = the guard could not run.

@@ -67,11 +67,11 @@ logger = logging.getLogger(__name__)
 ```
 
 **Real examples**:
-- `python/ultimate_coders/agent/orchestrator.py`: `logger = logging.getLogger(__name__)`
-- `python/ultimate_coders/agent/worker.py`: `logger = logging.getLogger(__name__)`
-- `python/ultimate_coders/agent/llm.py:18`
-- `python/ultimate_coders/agent/conflict.py:19`
-- `python/ultimate_coders/agent/sandbox.py:25`
+- `python/ultimate_agents/agent/orchestrator.py`: `logger = logging.getLogger(__name__)`
+- `python/ultimate_agents/agent/worker.py`: `logger = logging.getLogger(__name__)`
+- `python/ultimate_agents/agent/llm.py:18`
+- `python/ultimate_agents/agent/conflict.py:19`
+- `python/ultimate_agents/agent/sandbox.py:25`
 
 ### Log Levels
 

@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from ultimate_coders.attention.model import (
+from ultimate_agents.attention.model import (
     EPOCH,
     MAX_PRIORITY,
     AttentionItem,

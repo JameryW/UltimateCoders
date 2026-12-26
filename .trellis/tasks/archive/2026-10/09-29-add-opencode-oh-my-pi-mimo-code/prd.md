@@ -2,14 +2,14 @@
 
 ## Goal
 
-Allow UltimateCoders workers to select OpenCode, oh-my-pi, or MiMo Code as a coding agent alongside the existing Worker adapters.
+Allow UltimateAgents workers to select OpenCode, oh-my-pi, or MiMo Code as a coding agent alongside the existing Worker adapters.
 
 ## Background
 
 - Worker coding agents are subprocess adapters registered through `AgentAdapterRegistry`; CLI agents are advertised only when their executable is available on `PATH`.
 - Each adapter must build a sandbox subprocess request (`command`, `args`, timeout, work directory, filtered environment) and translate its output/exit state to `AgentOutput`.
 - The worker Docker image currently installs the supported CLI executables. The user confirmed the three new CLIs should also be installed in the standard image.
-- UltimateCoders' existing oh-my-pi integration is a local terminal extension host, not a Worker adapter; this work adds a separate adapter and preserves the existing `run-omp.sh` flow.
+- UltimateAgents' existing oh-my-pi integration is a local terminal extension host, not a Worker adapter; this work adds a separate adapter and preserves the existing `run-omp.sh` flow.
 - MiMo Code is a coding-agent CLI distinct from the MiMo model/API used by UC task planning.
 - GitHub CLI authentication is invalid, so planning artifacts use the local Markdown tracker at `.scratch/`.
 
@@ -54,8 +54,8 @@ Allow UltimateCoders workers to select OpenCode, oh-my-pi, or MiMo Code as a cod
 
 ## Technical Notes
 
-- Existing registration and subprocess contracts: `python/ultimate_coders/agent/registry.py`, `python/ultimate_coders/agent/sandbox.py`, `python/ultimate_coders/agent/harness_deepseek.py`, and `python/ultimate_coders/agent/harness_local_loop.py`.
-- Per-adapter child-process secret boundary: `ADAPTER_ENV_ALLOWLIST` in `python/ultimate_coders/agent/sandbox.py`.
+- Existing registration and subprocess contracts: `python/ultimate_agents/agent/registry.py`, `python/ultimate_agents/agent/sandbox.py`, `python/ultimate_agents/agent/harness_deepseek.py`, and `python/ultimate_agents/agent/harness_local_loop.py`.
+- Per-adapter child-process secret boundary: `ADAPTER_ENV_ALLOWLIST` in `python/ultimate_agents/agent/sandbox.py`.
 - Worker CLI installs: `docker/Dockerfile`; current agent selection docs: `README.md` and `docker/.env.example`.
 - Vendor CLI research:
   - [`research/opencode.md`](research/opencode.md) — current V2 install/CLI, standalone headless JSONL runs, direct MiMo provider configuration, and V2 permission handling.

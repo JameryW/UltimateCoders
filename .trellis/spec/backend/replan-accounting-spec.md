@@ -14,7 +14,7 @@ Modules: `crates/uc-types/src/governance/workcase.rs`,
 `crates/uc-grpc/src/governance/proactive_service.rs` (`report_stall`),
 `crates/uc-grpc/src/governance/case_service.rs` (`CaseView`),
 `crates/uc-grpc/proto/engine.proto` (`CaseProto` / `ReportStallResponse`),
-`python/ultimate_coders/proactive/watchdog_input.py`.
+`python/ultimate_agents/proactive/watchdog_input.py`.
 
 Trigger: changes to `UC_REPLAN_ACCOUNTING_ENFORCE`, `WorkCase.replans_used`,
 or the stall→decide accounting path. Do **not** call `admit_execution` /

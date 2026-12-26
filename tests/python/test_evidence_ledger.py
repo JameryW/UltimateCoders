@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from ultimate_coders.knowledge.evidence import (
+from ultimate_agents.knowledge.evidence import (
     CLAIM_NAMESPACE,
     NAMESPACE,
     ClaimRecord,
@@ -19,7 +19,7 @@ from ultimate_coders.knowledge.evidence import (
     EvidenceRecord,
     ValidationRecord,
 )
-from ultimate_coders.knowledge.gate import (
+from ultimate_agents.knowledge.gate import (
     REASON_ATTEMPT_NOT_SUCCESSFUL,
     REASON_CLAIM_TERMINAL,
     REASON_GRAPH_SCOPE_MISSING,
@@ -30,7 +30,7 @@ from ultimate_coders.knowledge.gate import (
     REASON_VALIDATION_FAILED,
     REASON_VALIDATION_MISSING,
 )
-from ultimate_coders.knowledge.model import (
+from ultimate_agents.knowledge.model import (
     AttemptRef,
     ClaimStatus,
     EvidenceKind,
@@ -40,8 +40,8 @@ from ultimate_coders.knowledge.model import (
     Visibility,
     canonical_json,
 )
-from ultimate_coders.knowledge.rollout import KnowledgeStage
-from ultimate_coders.runtime_state import RuntimeState
+from ultimate_agents.knowledge.rollout import KnowledgeStage
+from ultimate_agents.runtime_state import RuntimeState
 
 
 @pytest.fixture

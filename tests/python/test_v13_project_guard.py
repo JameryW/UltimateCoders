@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.agent.project_guard import (
+from ultimate_agents.agent.project_guard import (
     PROJECT_GUARD_ENABLED_ENV,
     AtomicComponent,
     ComponentState,

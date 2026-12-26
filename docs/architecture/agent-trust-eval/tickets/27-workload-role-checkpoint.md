@@ -7,7 +7,7 @@ be resumed by a `select` run).
 
 **Blocked by:** D11 (same decision; this closes its checkpoint/fail-fast edges)
 
-**Status:** implemented (`python/ultimate_coders/inference/workflow.py`; tests in
+**Status:** implemented (`python/ultimate_agents/inference/workflow.py`; tests in
 `tests/python/test_workload_role_resume.py`)
 
 - [x] `report_benchmark` with a non-report spec raises up front (message names the role)

@@ -7,9 +7,9 @@ settle the effect with a verdict it derived before the takeover.
 
 **Blocked by:** D7 / spec-p1 (follows T37's lease)
 
-**Status:** implemented (`python/ultimate_coders/effect_ledger.py`,
-`python/ultimate_coders/agent/merge_arbiter.py`,
-`python/ultimate_coders/agent/workspace.py`; tests in `tests/python/test_effect_ledger.py`)
+**Status:** implemented (`python/ultimate_agents/effect_ledger.py`,
+`python/ultimate_agents/agent/merge_arbiter.py`,
+`python/ultimate_agents/agent/workspace.py`; tests in `tests/python/test_effect_ledger.py`)
 
 - [x] Live lease held by another owner → `EffectBusyError`, record untouched
 - [x] The lease holder settles its own reconcile

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from ultimate_coders.acceptance.independent_reviewer import (
+from ultimate_agents.acceptance.independent_reviewer import (
     INDEPENDENT_REVIEWER_ENABLED_ENV,
     BoundaryView,
     IndependentReviewer,
